@@ -171,7 +171,6 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			procesador_valor(edificio, a, xpos, ypos, pc, 1, 2, true)
 			xpos += text_x
 			xpos = draw_text_xpos(xpos, ypos, " ")
-			var prev_pc3 = pc[3]
 			temp_val = draw_boton_text_list(xpos, ypos, pc[3], signs,, 10)
 			if pc[3] != temp_val
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 3, valor : temp_val}, true)

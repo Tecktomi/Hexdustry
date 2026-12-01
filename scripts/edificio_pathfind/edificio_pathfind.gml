@@ -3,7 +3,7 @@ function edificio_pathfind(edificio = control.null_edificio){
 		var visitado = usable_grid_bool, temp_queue = array_create(0, 0), size = array_length(edificio.coordenadas), maxi = 6
 		ds_grid_clear(visitado, false)
 		ds_grid_clear(edificio.coordenadas_dis, infinity)
-		var c, temp_complex, aa, bb, aaa, bbb, dis, desj, i, j, counter, bmod
+		var c, aa, bb, aaa, bbb, dis, desj, i, j, counter, bmod
 		for(c = 0; c < size;){
 			aa = edificio.coordenadas[c++]
 			bb = edificio.coordenadas[c++]

@@ -5,8 +5,16 @@ function server_set_instrucciones(edificio = control.null_edificio, cambio, data
 		buffer_write(buffer, buffer_u32, real(timer))
 		buffer_write(buffer, buffer_u16, real(edificio.a))
 		buffer_write(buffer, buffer_u16, real(edificio.b))
+		buffer_write(buffer, buffer_u8, real(edificio.index))
+		buffer_write(buffer, buffer_u32, real(edificio.edificio_index))
 		buffer_write(buffer, buffer_u8, real(cambio))
-		if cambio = cambio_activar{}
+		if cambio = cambio_edificio_modo{
+			buffer_write(buffer, buffer_bool, bool(data.mode))
+			buffer_write(buffer, buffer_f64, real(data.select))
+		}
+		else if cambio = cambio_edificio_eliminar or cambio = cambio_edificio_modulo
+			buffer_write(buffer, buffer_bool, bool(data.cheat))
+		else if cambio = cambio_activar{}
 		else if cambio = cambio_rotar_tunel{}
 		else if cambio = cambio_silo_target{
 			buffer_write(buffer, buffer_f64, real(data._x))

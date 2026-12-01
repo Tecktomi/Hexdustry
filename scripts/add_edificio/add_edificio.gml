@@ -1,30 +1,27 @@
-function add_edificio(index, dir, a, b, _jugador = jugador){
+function add_edificio(index, dir, a, b, _jugador = jugador, def = false){
 	with control{
-		if edificio_bool[# a, b]
+		if not def and edificio_bool[# a, b]
 			exit
-		var temp_complex = abtoxy(a, b), chunk_x = clamp(floor(a / CHUNK_WIDTH), 0, chunk_xsize - 1), chunk_y = clamp(floor(b / CHUNK_HEIGHT), 0, chunk_ysize - 1), len
-		x = temp_complex[0]
-		y = temp_complex[1]
 		var edificio = {
 			index : floor(index),
 			dir : floor(dir),
 			a : floor(a),
 			b : floor(b),
-			x : x,
-			y : y,
-			center_x : x,
-			center_y : y,
-			coordenadas : get_size(a, b, dir, edificio_size[index]),
-			inputs : array_create(0, null_edificio),
+			x : 0,
+			y : 0,
+			center_x : 0,
+			center_y : 0,
+			coordenadas : [],
+			inputs : [],
 			input_index : 0,
-			outputs : array_create(0, null_edificio),
+			outputs : [],
 			output_index : 0,
 			proceso : 0,
 			start : false,
-			carga : array_create(rss_max, 0),
-			carga_max : array_create(rss_max, 0),
-			carga_input : array_create(rss_max, true),
-			carga_output : array_create(rss_max, true),
+			carga : [],
+			carga_max : [],
+			carga_input : [],
+			carga_output : [],
 			carga_id : 0,
 			carga_total : 0,
 			fuel : 0,
@@ -32,35 +29,35 @@ function add_edificio(index, dir, a, b, _jugador = jugador){
 			mode : false,
 			waiting : false,
 			idle : false,
-			link : null_edificio,
-			red : null_red,
-			energia_link : array_create(0, null_edificio),
-			flujo : null_flujo,
-			flujo_link : array_create(0, null_edificio),
-			flujo_2 : null_flujo,
-			flujo_2_link : array_create(0, null_edificio),
-			vida : edificio_vida[index],
-			target : null_dron,
-			target_edificio : null_edificio,
-			torres : array_create(0, null_edificio),
+			link : undefined,
+			red : undefined,
+			energia_link : [],
+			flujo : undefined,
+			flujo_link : [],
+			flujo_2 : undefined,
+			flujo_2_link : [],
+			vida : 0,
+			target : undefined,
+			target_edificio : undefined,
+			torres : [],
 			flujo_consumo : 0,
 			flujo_2_consumo : 0,
-			flujo_consumo_max : edificio_flujo_consumo[index],
+			flujo_consumo_max : 0,
 			energia_consumo : 0,
-			energia_consumo_max : edificio_energia_consumo[index],
-			edificio_index : real(edificio_count++),
-			coordenadas_dis : ds_grid_create(0, 0),
-			vivo : true,
-			emisor : edificio_emisor[index],
-			receptor : edificio_receptor[index],
+			energia_consumo_max : 0,
+			edificio_index : 0,
+			coordenadas_dis : def ? ds_grid_create(xsize, ysize) : ds_grid_create(0, 0),
+			vivo : not def,
+			emisor : false,
+			receptor : false,
 			luz : false,
 			instruccion : array_create(0, array_create(1, 0)),
 			variables : [],
-			procesador_link : array_create(0, null_edificio),
+			procesador_link : [],
 			eliminar : false,
 			agregar : false,
-			chunk_x : chunk_x,
-			chunk_y : chunk_y,
+			chunk_x : 0,
+			chunk_y : 0,
 			target_chunks : array_create(0, [0, 0]),
 			//caminos: 0 = [cos(), 1 = sin()], silo_de_misiles: [0 = petroleo, 1 = tiempo_max], farbicas_de_drones: [0 = salida_x, 1 = salida_y]
 			array_real : array_create(0, 0),
@@ -68,16 +65,16 @@ function add_edificio(index, dir, a, b, _jugador = jugador){
 			yscale : 1,
 			//caminos: rotación de carga, bombas: rotor
 			draw_rot : 0,
-			edificios_cercanos : array_create(0, null_edificio),
-			edificios_cercanos_heridos : array_create(0, null_edificio),
-			reparadores_cercanos : array_create(0, null_edificio),
+			edificios_cercanos : [],
+			edificios_cercanos_heridos : [],
+			reparadores_cercanos : [],
 			imagen : spr_hexagono,
 			sound : null_sound,
 			modulo : false,
-			punteros : array_create(ptre_MAX, 0),
-			prioridad : edificio_prioridad[index],
-			inputs_carga : array_create(0, null_edificio),
-			outputs_carga : array_create(0, null_edificio),
+			punteros : array_create(ptre_MAX, def ? -1 : 0),
+			prioridad : 0,
+			inputs_carga : [],
+			outputs_carga : [],
 			outputs_carga_index : 0,
 			waiting_dron : false,
 			chunk_mina : 0,
@@ -87,6 +84,35 @@ function add_edificio(index, dir, a, b, _jugador = jugador){
 			jugador : _jugador,
 			fuego : 0
 		}
+		if def
+			return edificio
+		var temp_complex = abtoxy(a, b), chunk_x = clamp(floor(a / CHUNK_WIDTH), 0, chunk_xsize - 1), chunk_y = clamp(floor(b / CHUNK_HEIGHT), 0, chunk_ysize - 1), len
+		x = temp_complex[0]
+		y = temp_complex[1]
+		edificio.x = x
+		edificio.y = y
+		edificio.center_x = x
+		edificio.center_y = y
+		edificio.coordenadas = get_size(a, b, dir, edificio_size[index])
+		edificio.carga = array_create(rss_max, 0)
+		edificio.carga_max = array_create(rss_max, 0)
+		edificio.carga_input = array_create(rss_max, true)
+		edificio.carga_output = array_create(rss_max, true)
+		edificio.link = null_edificio
+		edificio.red = null_red
+		edificio.flujo = null_flujo
+		edificio.flujo_2 = null_flujo
+		edificio.vida = edificio_vida[index]
+		edificio.target = null_dron
+		edificio.target_edificio = null_edificio
+		edificio.flujo_consumo_max = edificio_flujo_consumo[index]
+		edificio.energia_consumo_max = edificio_energia_consumo[index]
+		edificio.edificio_index = real(edificio_count++)
+		edificio.emisor = edificio_emisor[index]
+		edificio.receptor = edificio_receptor[index]
+		edificio.chunk_x = chunk_x
+		edificio.chunk_y = chunk_y
+		edificio.prioridad = edificio_prioridad[index]
 		if edificio_size[index] = 2.5{
 			if dir = 0 or dir = 1
 				edificio.center_x += 12
@@ -156,7 +182,7 @@ function add_edificio(index, dir, a, b, _jugador = jugador){
 		//Añadir coordenadas
 		var temp_list_size = get_size(a, b, dir, edificio_size[index]), chunk_mina = chunk_x, chunk_minb = chunk_y, chunk_maxa = chunk_x, chunk_maxb = chunk_y
 		len = array_length(temp_list_size)
-		var c, aa, bb, d, i, j, _chunk_x, _chunk_y, temp_array, temp_edificio, temp_list
+		var c, aa, bb, d, i, j, _chunk_x, _chunk_y, temp_edificio, temp_list
 		if edificio_size[index] != 1
 			for(c = 0; c < len;){
 				aa = clamp(floor(temp_list_size[c++] / CHUNK_WIDTH), 0, chunk_xsize - 1)
@@ -311,12 +337,13 @@ function add_edificio(index, dir, a, b, _jugador = jugador){
 			}
 		}
 		len = array_length(temp_list_size)
+		var _repair_array = repair_array[_jugador]
 		for(c = 0; c < len;){
 			aa = temp_list_size[c++]
 			bb = temp_list_size[c++]
 			edificio_bool[# aa, bb] = true
 			edificio_id[# aa, bb] = edificio
-			repair_id[# aa, bb][_jugador] = -1
+			repair_cancel(aa, bb, _repair_array)
 			if index = id_nucleo
 				edificio.coordenadas_dis[# aa, bb] = 0
 		}
@@ -443,6 +470,8 @@ function add_edificio(index, dir, a, b, _jugador = jugador){
 			edificio.array_real[1] = -1
 			edificio.array_real[2] = 0
 		}
+		if index = id_pantalla
+			edificio.imagen = surface_create(60, 50)
 		return edificio
 	}
 }

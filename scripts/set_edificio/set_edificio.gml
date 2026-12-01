@@ -4,7 +4,7 @@ function set_edificio(mode = false, select = 0, edificio = control.null_edificio
 			exit
 		var index = edificio.index, a, b, c, temp_edificio
 		if (GRABANDO or online) and manual{
-			server_set_edificio(mode, select, edificio)
+			server_set_instrucciones(edificio, cambio_edificio_modo, {mode : mode, select : select})
 			if online and not servidor
 				exit
 		}
@@ -34,7 +34,7 @@ function set_edificio(mode = false, select = 0, edificio = control.null_edificio
 				edificio.flujo.almacen = 0
 			}
 			edificio.select = select
-			if edificio.select >= 0 and edificio.flujo.liquido = -1
+			if edificio.select >= 0 and edificio.flujo_consumo = 0
 				change_flujo(edificio_flujo_consumo[index], edificio)
 			edificio.flujo.liquido = select
 			if grafic_luz and select = idl_lava and not edificio.luz{

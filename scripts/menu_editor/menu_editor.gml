@@ -37,8 +37,7 @@ function menu_editor(){
 			draw_rectangle(100, 100, room_width - 100, room_height - 100, true)
 			draw_set_color(ui_texto)
 			var xpos = 110
-			if draw_boton(110, 110, L.volver, ui_rojo) or keyboard_check_pressed(vk_escape){
-				keyboard_clear(vk_escape)
+			if draw_boton_volver(110, 110, L.volver){
 				mision_actual = -1
 				get_keyboard_string = -1
 				editor_menu = 0
@@ -274,8 +273,7 @@ function menu_editor(){
 			draw_set_color(ui_borde)
 			draw_rectangle(100, 100, room_width - 100, room_height - 100, true)
 			draw_set_color(ui_texto)
-			if draw_boton(110, 110, L.volver, ui_rojo) or keyboard_check_pressed(vk_escape){
-				keyboard_clear(vk_escape)
+			if draw_boton_volver(110, 110, L.volver){
 				mision_actual = -1
 				get_keyboard_string = -1
 				editor_menu = 0
@@ -423,7 +421,7 @@ function menu_editor(){
 						}
 					}
 				if mx = last_mx and my = last_my{
-					var temp_sprite = terreno_sprite[build_index], temp_complex_2
+					var temp_sprite = terreno_sprite[build_index]
 					len = array_length(build_list)
 					for(var i = 0; i < len;){
 						a = build_list[i++]
@@ -597,7 +595,6 @@ function menu_editor(){
 		if draw_boton(10, ypos, L.editar_desde_adentro, ui_azul){
 			array_push(categoria_nombre_disponible, array_last(categoria_nombre))
 			array_push(categoria_index_disponible, array_length(categoria_nombre) - 1)
-			array_push(categoria_edificios_disponible, array_last(categoria_edificios))
 			build_index = -1
 			clear_edit()
 			menu = MENU_EDITOR_JUEGO
@@ -639,36 +636,11 @@ function menu_editor(){
 			draw_set_color(ui_texto)
 			//Cargar
 			if get_file = 1{
-				draw_set_valign(fa_bottom)
-				xpos = 120
-				var temp_text
-				ypos = 200
-				for(a = 0; a < array_length(save_files); a++){
-					temp_text = file_format(save_files[a])
-					if draw_sprite_boton(save_files_png[a],, xpos, ypos, 96, 96, 1){
-						input_layer = 0
-						get_file = 0
-						save_file = file_format(load_escenario_buffer("Scenarios/" + save_files[a]))
-					}
-					if draw_sprite_boton(spr_basura,, xpos - 10, ypos - 30,,, 1){
-						file_delete("Scenarios/" + temp_text + ".txt")
-						file_delete("Scenarios/" + temp_text + ".png")
-						array_delete(save_files, a, 1)
-						array_delete(save_files_png, a, 1)
-						continue
-					}
-					draw_text(xpos + 20, ypos, text_wrap(temp_text, 100))
-					xpos += 120
-					if (a mod 9) = 8{
-						xpos = 120
-						ypos += 150
-					}
-				}
-				draw_set_valign(fa_top)
-				if array_length(save_files) = 0{
-					draw_set_halign(fa_center)
-					draw_text(room_width / 2, 200, L.menu_sin_archivos)
-					draw_set_halign(fa_left)
+				a = draw_lista_archivos("Scenarios", ".txt", save_files, save_files_png)
+				if a >= 0{
+					input_layer = 0
+					get_file = 0
+					save_file = file_format(load_escenario_buffer("Scenarios/" + save_files[a]))
 				}
 			}
 			//Guardar
@@ -697,15 +669,12 @@ function menu_editor(){
 					input_layer = 0
 				}
 			}
-			if draw_boton(120, 120, L.cancelar, ui_rojo,,,, 1) or keyboard_check_pressed(vk_escape){
-				keyboard_clear(vk_escape)
+			if draw_boton_volver(120, 120, L.cancelar, 1){
 				input_layer = 0
 				get_file = 0
 			}
 		}
-		if draw_boton(10, room_height - 140, L.volver, ui_rojo) or keyboard_check_pressed(vk_escape) or (not DEVISE and keyboard_check(vk_backspace)){
-			if not DEVISE
-				keyboard_clear(vk_backspace)
+		if draw_boton_volver(10, room_height - 140, L.volver){
 			menu = MENU_PRINCIPAL
 			camx = max(camx, 0)
 			jugador = 2

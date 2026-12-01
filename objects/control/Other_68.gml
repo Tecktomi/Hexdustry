@@ -23,18 +23,14 @@ if type = network_type_data{
 				network_send_packet(temp_socket, reply, buffer_tell(reply))
 				buffer_delete(reply)
 			}
-			else{
+			else if handle_hello(temp_socket, buffer, slot, player_name)
 				server_jugadores[slot] = temp_socket
-				handle_hello(temp_socket, buffer, slot, player_name)
-			}
 		}
 	}
 	else if msg = net_welcome
 		handle_welcome(buffer)
 	else if msg = net_construir
 		handle_construir(buffer)
-	else if msg = net_delete_edificio
-		handle_delete_edificio(buffer)
     else if msg = net_buscar_server{
 		if servidor{
 			var reply = buffer_create(1, buffer_grow, 1)
@@ -47,14 +43,10 @@ if type = network_type_data{
 		server_ip = async_load[? "ip"]
 		server_buscando_lan = false
 	}
-	else if msg = net_set_edificio
-		handle_set_edificio(buffer)
 	else if msg = net_timer
 		handle_sync_timer(buffer)
 	else if msg = net_mover_dron
 		handle_mover_dron(buffer)
-	else if msg = net_add_modulo
-		handle_add_modulo(buffer)
 	else if msg = net_investigar
 		handle_investigar(buffer)
 	else if msg = net_jugador_unido

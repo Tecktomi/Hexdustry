@@ -4,7 +4,7 @@ function scr_taladro(edificio = control.null_edificio){
 		if edificio_energia[index]
 			var red = edificio.red, red_power = red.eficiencia
 		var carga = edificio.carga
-		var flujo = edificio.flujo, aa, bb, temp_complex, flag, i, j, len
+		var flujo = edificio.flujo, aa, bb, flag, i, j, len
 		if edificio.carga_total < edificio_carga_max[index]{
 			var temp_progreso = 0
 			if index = id_taladro_electrico{

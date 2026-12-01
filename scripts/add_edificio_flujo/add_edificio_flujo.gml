@@ -4,12 +4,11 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 		var index = edificio.index, temp_list_size = get_size(a, b, edificio.dir, edificio_size[index]), temp_list_arround = get_arround(a, b, edificio.dir, edificio_size[index])
 		var forzado = (array_length(edificio_flujo_liquido[index]) > iter), len = array_length(temp_list_size)
 		var my_liquido = forzado ? edificio_flujo_liquido[index, iter] : -1
-		var puntero = (flujo_name = "flujo" ? ptre_flujo_1 : ptre_flujo_2)
 		if tag_edificio_tuberia[index] and array_length(liquido_choose_array) > 1{
 			forzado = true
 			my_liquido = liquido_choose_array[liquido_choose]
 		}
-		var c, temp_complex, aa, bb, d, temp_complex_2, temp_flujo, temp_edificio
+		var c, aa, bb, d, temp_flujo, temp_edificio
 		if index = id_bomba_hidraulica{
 			edificio.select = 0
 			for(c = 0; c < len;){

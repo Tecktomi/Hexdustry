@@ -960,23 +960,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						//Construir
 						if ((DEVISE and mouse_check_button_pressed(mb_left)) or (not DEVISE and mouse_check_button_released(mb_left) and android_building and construible and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10)) and flag_camino and _comprable and (not edificio_bool[# temp_mx, temp_my] or (build_index = id_cruce and edificio_camino[edificio_id[# temp_mx, temp_my].index])){
 							android_building = false
-							var temp_edificio = construir(build_index, build_dir, temp_mx, temp_my, true)
-							/*
-							if temp_edificio != null_edificio and tag_dron_encima[temp_edificio.index]{
-								array_copy(temp_edificio.inputs_carga, 0, build_array_edificios_input, 0, array_length(build_array_edificios_input))
-								for(a = array_length(temp_edificio.inputs_carga) - 1; a >= 0; a--){
-									var temp_edificio_2 = temp_edificio.inputs_carga[a]
-									array_push(temp_edificio_2.outputs_carga, temp_edificio)
-									if array_contains(edificios_salida_drones, temp_edificio_2)
-										array_disorder_remove(edificios_salida_drones, temp_edificio_2, ptre_salida_drones)
-								}
-								array_copy(temp_edificio.outputs_carga, 0, build_array_edificios_output, 0, array_length(build_array_edificios_output))
-								for(a = array_length(temp_edificio.outputs_carga) - 1; a >= 0; a--)
-									array_push(temp_edificio.outputs_carga[a].inputs_carga, temp_edificio)
-								if array_length(temp_edificio.outputs_carga) = 0
-									array_disorder_push(edificios_salida_drones, temp_edificio, ptre_salida_drones)
-							}
-							*/
+							construir(build_index, build_dir, temp_mx, temp_my, true)
 						}
 					}
 					//Arcos eléctricos

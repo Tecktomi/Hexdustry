@@ -54,7 +54,6 @@ function detect_features(){
 			temp_beta.center_y /= b
 		}
 		ds_grid_clear(usable_grid_bool, true)
-		ds_grid_clear(lago_grid, null_lago)
 		array_resize(lagos, 0)
 		for(a = 0; a < xsize; a++)
 			for(b = 0; b < ysize; b++)
@@ -94,7 +93,6 @@ function detect_features(){
 									continue
 								if usable_grid_bool[# aaa, bbb] and (terreno[# aaa, bbb] = c or terreno[# aaa, bbb] = d){
 									usable_grid_bool[# aaa, bbb] = false
-									lago_grid[# aaa, bbb] = temp_lago
 									array_push(temp_list, aaa, bbb, j)
 									array_push(temp_lago.terrenos, aaa, bbb)
 									temp_lago.center_x += aaa

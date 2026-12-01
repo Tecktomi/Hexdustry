@@ -1,6 +1,6 @@
 function menu_pausa(_juego = true, _input_layer = 0){
 	with control{
-		var a, b, xpos, ypos, buffer, temp_text, temp_sprite, key, char
+		var a, b, xpos, ypos, key, char
 		var _show_idioma = true
 		image_index--
 		var color = draw_get_color()
@@ -92,11 +92,11 @@ function menu_pausa(_juego = true, _input_layer = 0){
 				pausa_setting = pausa_general
 			}
 			ypos += text_y * 1.2
-			if draw_boton(xpos, ypos, server_pvp ? "PVP" : "COOP", server_pvp ? ui_rojo : ui_verde,,,, _input_layer)
+			if online
+				draw_boton(xpos, ypos, server_pvp ? "PVP" : "COOP", ui_gris,,,, -1)
+			else if draw_boton(xpos, ypos, server_pvp ? "PVP" : "COOP", server_pvp ? ui_rojo : ui_verde,,,, _input_layer)
 				server_pvp = not server_pvp
-			if draw_boton(xpos, room_height - 200, L.volver, ui_rojo,,,, _input_layer) or (not DEVISE and keyboard_check_pressed(vk_backspace)){
-				if not DEVISE
-					keyboard_clear(vk_backspace)
+			if draw_boton_volver(xpos, room_height - 200, L.volver, _input_layer, -1){
 				pausa_setting = pausa_general
 			}
 		}
@@ -133,10 +133,7 @@ function menu_pausa(_juego = true, _input_layer = 0){
 			draw_text(xpos, ypos, L.pausa_UI)
 			grafic_hideui = draw_toggle(room_width / 2 - 40 - 48, ypos, grafic_hideui)
 			ypos += 80
-			if draw_boton(xpos, ypos, L.volver, ui_rojo,,,, _input_layer) or (not DEVISE and keyboard_check_pressed(vk_backspace)) or keyboard_check_pressed(CONTROL_MENU){
-				keyboard_clear(CONTROL_MENU)
-				if not DEVISE
-					keyboard_clear(vk_backspace)
+			if draw_boton_volver(xpos, ypos, L.volver, _input_layer, CONTROL_MENU){
 				pausa_setting = pausa_general
 			}
 			xpos = room_width / 2 + 40
@@ -237,10 +234,7 @@ function menu_pausa(_juego = true, _input_layer = 0){
 					pausa_setting = pausa_control
 				}
 			}
-			if draw_boton(xpos, ypos, L.volver, ui_rojo,,,, _input_layer) or (not DEVISE and keyboard_check_pressed(vk_backspace)) or keyboard_check_pressed(CONTROL_MENU){
-				keyboard_clear(CONTROL_MENU)
-				if not DEVISE
-					keyboard_clear(vk_backspace)
+			if draw_boton_volver(xpos, ypos, L.volver, _input_layer, CONTROL_MENU){
 				pausa_setting = pausa_general
 			}
 		}

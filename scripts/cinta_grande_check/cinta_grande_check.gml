@@ -1,7 +1,7 @@
 function cinta_grande_check(a, b, dir, index, _jugador = jugador){
 	with control{
 		var build_size = get_size(a, b, dir, edificio_size[index]), build_arround = get_arround(a, b, dir, edificio_size[index]), inputs = array_create(0, null_edificio), outputs = array_create(0, null_edificio)
-		var c, temp_complex, aa, bb, flag, flag_2, edificio, d, e, aaa, bbb, aaaa, bbbb, agua = false, agua_x = -1, agua_y = -1, len = array_length(build_size), prev_build
+		var c, aa, bb, flag, flag_2, edificio, d, e, aaa, bbb, aaaa, bbbb, agua = false, agua_x = -1, agua_y = -1, len = array_length(build_size), prev_build
 		//INPUTS
 		for(c = 0; c < array_length(build_arround);){
 			aa = build_arround[c++]

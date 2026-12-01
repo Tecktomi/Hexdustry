@@ -15,6 +15,7 @@ function load_game_buffer(buffer){
 				set_grid_size()
 			}
 			while not generar_bioma(biome_seed){}
+			clear_edificios()
 		}
 		else if mapa < -1{
 			tutorial = -1 - mapa
@@ -40,7 +41,28 @@ function load_game_buffer(buffer){
 		clima = buffer_read(buffer, buffer_u8)
 		clima_change = buffer_read(buffer, buffer_u64)
 		clima_vision = (clima_tipo = 1) ? 1 - 0.5 * clima : 1
-		var a, b, c, d, e, _texto, len
+		oleadas = bool(buffer_read(buffer, buffer_bool))
+		game_mode = real(buffer_read(buffer, buffer_u8))
+		EQUIPO_LIMIT = real(buffer_read(buffer, buffer_u8))
+		if buffer_read(buffer, buffer_bool)
+			ia_preparar_spawn()
+		var a, b, c, d, e, len
+		#region Menas
+			for(a = 0; a < xsize; a++)
+				for(b = 0; b < ysize; b++){
+					ore[# a, b] = real(buffer_read(buffer, buffer_s8))
+					ore_amount[# a, b] = (ore[# a, b] >= 0) ? real(buffer_read(buffer, buffer_u16)) : 0
+				}
+			len = real(buffer_read(buffer, buffer_u16))
+			for(a = 0; a < len; a++){
+				c = real(buffer_read(buffer, buffer_u16))
+				var _terrenos = array_create(c, 0)
+				for(b = 0; b < c; b++)
+					_terrenos[b] = real(buffer_read(buffer, buffer_u16))
+				if a < array_length(betas)
+					betas[a].terrenos = _terrenos
+			}
+		#endregion
 		#region Misiones
 			load_mision(buffer)
 			mision_camara_step = buffer_read(buffer, buffer_u8)
@@ -58,6 +80,17 @@ function load_game_buffer(buffer){
 			for(b = 0; b < EQUIPOS; b++)
 				array_set(jugador_recursos[b], a, real(buffer_read(buffer, buffer_u32)))
 		image_index = buffer_read(buffer, buffer_u32)
+		len = buffer_read(buffer, buffer_u64)
+		var _jugador = buffer_read(buffer, buffer_u8)
+		var _repair_array = repair_array[_jugador]
+		for(a = 0; a < len; a += 6){
+			array_push(_repair_array, real(buffer_read(buffer, buffer_u16)))
+			array_push(_repair_array, real(buffer_read(buffer, buffer_u16)))
+			array_push(_repair_array, real(buffer_read(buffer, buffer_u8)))
+			array_push(_repair_array, real(buffer_read(buffer, buffer_u8)))
+			array_push(_repair_array, real(buffer_read(buffer, buffer_bool)))
+			array_push(_repair_array, real(buffer_read(buffer, buffer_f64)))
+		}
 		for(b = 0; b < EQUIPOS; b++){
 			var mask_tecnologia = buffer_read(buffer, buffer_u64)
 			var mask_tecnologia_desbloqueable = buffer_read(buffer, buffer_u64)
@@ -80,7 +113,7 @@ function load_game_buffer(buffer){
 			var dir = real(buffer_read(buffer, buffer_u8))
 			a = real(buffer_read(buffer, buffer_u16))
 			b = real(buffer_read(buffer, buffer_u16))
-			var _jugador = real(buffer_read(buffer, buffer_u8))
+			_jugador = real(buffer_read(buffer, buffer_u8))
 			if tag_edificio_tuberia[index]{
 				liquido_choose_array = array_create(2, real(buffer_read(buffer, buffer_s8)))
 				liquido_choose = 0
@@ -96,6 +129,10 @@ function load_game_buffer(buffer){
 		//Cargar estado
 		for(a = 0; a < len; a++)
 			temp_edificios_target[a] = load_edificio(buffer, edificios_totales[a])
+		//Identidad de edificios
+		for(a = 0; a < len; a++)
+			edificios_totales[a].edificio_index = real(buffer_read(buffer, buffer_u32))
+		edificio_count = real(buffer_read(buffer, buffer_u32))
 		//Redes
 		len = real(buffer_read(buffer, buffer_u16))
 		for(a = 0; a < len; a++){
@@ -124,7 +161,7 @@ function load_game_buffer(buffer){
 			a = real(buffer_read(buffer, buffer_u16))
 			b = real(buffer_read(buffer, buffer_u16))
 			var index = real(buffer_read(buffer, buffer_u8))
-			var _jugador = real(buffer_read(buffer, buffer_u8))
+			_jugador = real(buffer_read(buffer, buffer_u8))
 			var dron = add_dron(a, b, index, _jugador)
 		}
 		//Dron - estados
@@ -133,10 +170,14 @@ function load_game_buffer(buffer){
 			dron.dron_counter = real(buffer_read(buffer, buffer_u32))
 			var mask = real(buffer_read(buffer, buffer_u64))
 			c = 0
+			dron.vida_max = dron_vida_max[dron.index]
+			dron.target = null_edificio
+			dron.modo = DRON_IDLE
 			dron.x = real(buffer_read(buffer, buffer_f64))
 			dron.y = real(buffer_read(buffer, buffer_f64))
 			if mask & (1 << c++) dron.vida_max = real(buffer_read(buffer, buffer_f64))
-			if mask & (1 << c++) herir_dron(dron.vida_max - real(buffer_read(buffer, buffer_f64)), dron)
+			dron.vida = dron.vida_max
+			if mask & (1 << c++) dron.vida = real(buffer_read(buffer, buffer_f64))
 			if mask & (1 << c++) dron.target = edificios_totales[real(buffer_read(buffer, buffer_u16))]
 			if mask & (1 << c++){
 				a = real(buffer_read(buffer, buffer_u16))
@@ -195,7 +236,8 @@ function load_game_buffer(buffer){
 			var vmove = real(buffer_read(buffer, buffer_f64))
 			var mask = real(buffer_read(buffer, buffer_u8))
 			c = 0
-			var tipo = municion_tipo_normal, radio = 2500, humo = false, rastreador = false, _jugador = 2, _target = U16_1, _target_build = U16_1
+			var tipo = municion_tipo_normal, radio = 2500, humo = false, rastreador = false, _target = U16_1, _target_build = U16_1
+			_jugador = 2
 			if mask & (1 << c++) tipo = real(buffer_read(buffer, buffer_u8))
 			var dis = real(buffer_read(buffer, buffer_f64))
 			var dmg = real(buffer_read(buffer, buffer_f64))
@@ -224,6 +266,54 @@ function load_game_buffer(buffer){
 			else
 				frecuencias[c] = string(buffer_read(buffer, buffer_string))
 		}
+		#region IA
+			IA = bool(buffer_read(buffer, buffer_bool))
+			if IA{
+				ia_build_pos = real(buffer_read(buffer, buffer_u16))
+				ia_queue_count = real(buffer_read(buffer, buffer_u16))
+				ia_build_rss = real(buffer_read(buffer, buffer_s16))
+				len = real(buffer_read(buffer, buffer_u16))
+				ia_build_queue = array_create(len, 0)
+				var len_2, temp_array
+				for(a = 0; a < len; a++){
+					len_2 = real(buffer_read(buffer, buffer_u8))
+					temp_array = array_create(len_2, 0)
+					for(b = 0; b < len_2; b++)
+						temp_array[b] = real(buffer_read(buffer, buffer_s32))
+					ia_build_queue[a] = temp_array
+				}
+				len = real(buffer_read(buffer, buffer_u16))
+				ia_chunk_construidos_array = array_create(len, 0)
+				for(a = 0; a < len; a++){
+					b = real(buffer_read(buffer, buffer_u16))
+					c = real(buffer_read(buffer, buffer_u16))
+					ia_chunk_construidos_array[a] = [b, c]
+				}
+				for(a = 0; a < chunk_xsize; a++)
+					for(b = 0; b < chunk_ysize; b++){
+						ia_chunk_construidos[# a, b] = bool(buffer_read(buffer, buffer_bool))
+						ia_chunk_defendidos[# a, b] = bool(buffer_read(buffer, buffer_bool))
+					}
+				for(a = 0; a < xsize; a++)
+					for(b = 0; b < ysize; b++){
+						ia_grid_camino[# a, b] = real(buffer_read(buffer, buffer_s16))
+						c = real(buffer_read(buffer, buffer_u16))
+						ia_grid_real[# a, b] = (c = U16_1) ? infinity : c
+					}
+				for(a = 0; a < ore_max; a++){
+					array_resize(ia_ores[a], 0)
+					len = real(buffer_read(buffer, buffer_u16))
+					for(b = 0; b < len; b++){
+						c = real(buffer_read(buffer, buffer_u16))
+						array_push(ia_ores[a], [c, real(buffer_read(buffer, buffer_u16))])
+					}
+				}
+				array_resize(ia_tiles_nucleo, 0)
+				len = real(buffer_read(buffer, buffer_u16))
+				for(a = 0; a < len; a++)
+					array_push(ia_tiles_nucleo, real(buffer_read(buffer, buffer_u16)))
+			}
+		#endregion
 		//Debug
 		var temp_text = ""
 		for(a = 0; a < edificio_max; a++)

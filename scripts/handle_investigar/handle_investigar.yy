@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"handle_investigar",
   "parent":{
-    "name":"In-game",
-    "path":"folders/SCRIPTS/ONLINE/HANDLE/In-game.yy",
+    "name":"HANDLE",
+    "path":"folders/SCRIPTS/ONLINE/HANDLE.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

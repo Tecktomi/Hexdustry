@@ -26,7 +26,7 @@ function ia_find_rss(_ore, _tiles_usados){
 			return {a : 0, b : 0, dir : 0, flag : false, dis : 0}
 		array_push(ia_build_queue, [id_taladro, dir, a, b])
 		//Limpiar terreno debajo
-		var temp_list = get_size(a, b, dir, edificio_size[id_taladro]), angle
+		var temp_list = get_size(a, b, dir, edificio_size[id_taladro])
 		len = array_length(temp_list)
 		for(i = 0; i < len;){
 			aa = temp_list[i++]

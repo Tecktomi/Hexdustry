@@ -1,6 +1,6 @@
 function delete_edificio_flujo(edificio = control.null_edificio, flujo = control.null_flujo){
 	with control{
-		var index = edificio.index, a, temp_edificio, temp_complex
+		var index = edificio.index, a, temp_edificio
 		var flujo_link = (flujo = edificio.flujo) ? edificio.flujo_link : edificio.flujo_2_link
 		change_flujo(0, edificio, flujo)
 		array_disorder_remove_flujo(flujo, edificio)

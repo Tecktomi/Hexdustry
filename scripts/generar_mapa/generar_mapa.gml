@@ -1,7 +1,7 @@
 function generar_mapa(seed = random_get_seed(), instrucciones = array_create(0, array_create(4, 0))){
 	with control{
 		random_set_seed(seed)
-		var size = array_length(instrucciones), i, instruccion, tipo, dat1, dat2, dat3, a, b, temp_list, j, temp_complex, aa, bb, c, bmod, random1, temp_bool, temp_real, len
+		var size = array_length(instrucciones), i, instruccion, tipo, dat1, dat2, dat3, a, b, temp_list, j, aa, bb, c, bmod, random1, temp_bool, temp_real, len
 		for(i = 0; i < size; i++){
 			instruccion = instrucciones[i]
 			tipo = instruccion[0]

@@ -4,7 +4,7 @@ function scr_torres_basicas(edificio = control.null_edificio){
 		if index = id_lanzallamas
 			edificio.array_real[5] = 0
 		if edificio_flujo[index]
-			var flujo = edificio.flujo, flujo_power = flujo.eficiencia
+			var flujo = edificio.flujo
 		//Buscar enemigos
 		if ((timer mod 10) = 0 and edificio.target = null_dron) or edificio.target.vida <= 0{
 			if edificio.target != null_dron

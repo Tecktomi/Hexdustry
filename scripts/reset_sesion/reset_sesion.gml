@@ -11,13 +11,7 @@ function reset_sesion(){
 		mapa_editado = false
 		edificios_counter = array_create(edificio_max, 0)
 		mision_edificios = array_create(edificio_max, true)
-		categoria_nombre_disponible = array_create(0, "")
-		array_copy(categoria_nombre_disponible, 0, categoria_nombre, 0, array_length(categoria_nombre) - 1)
-		categoria_edificios_disponible = array_create(0, array_create(0, 0))
-		array_copy(categoria_edificios_disponible, 0, categoria_edificios, 0, array_length(categoria_edificios))
-		categoria_index_disponible = array_create(0, 0)
-		for(a = 0; a < array_length(categoria_nombre); a++)
-			categoria_index_disponible[a] = a
+		categorias_disponibles()
 		for(a = 0; a < EQUIPOS; a++){
 			edificio_tecnologia[a] = array_create(edificio_max, false)
 			edificio_tecnologia_desbloqueable[a] = array_create(edificio_max, false)

@@ -97,52 +97,22 @@ function menu_principal(){
 			draw_set_halign(fa_left)
 			//Cargar Escenarios
 			if get_file = 1{
-				draw_set_valign(fa_bottom)
-				xpos = 120
-				ypos = 200
-				for(a = 0; a < array_length(save_files); a++){
-					var temp_text = file_format(save_files[a])
-					if draw_sprite_boton(save_files_png[a],, xpos, ypos, 96, 96, 1){
-						tecnologia = true
-						mapa_editado = true
-						GRABANDO = false
-						load_escenario_buffer("Scenarios/" + save_files[a])
-						game_start()
-					}
-					if draw_sprite_boton(spr_basura,, xpos - 10, ypos - 30,,, 1){
-						file_delete("Scenarios/" + temp_text + ".txt")
-						file_delete("Scenarios/" + temp_text + ".png")
-						array_delete(save_files, a, 1)
-						array_delete(save_files_png, a, 1)
-						continue
-					}
-					draw_text(xpos + 20, ypos, text_wrap(temp_text, 100))
-					xpos += 120
-					if (a mod 9) = 8{
-						xpos = 120
-						ypos += 150
-					}
+				a = draw_lista_archivos("Scenarios", ".txt", save_files, save_files_png)
+				if a >= 0{
+					tecnologia = true
+					mapa_editado = true
+					GRABANDO = false
+					load_escenario_buffer("Scenarios/" + save_files[a])
+					game_start()
 				}
-				draw_set_valign(fa_top)
-				if array_length(save_files) = 0{
-					draw_set_halign(fa_center)
-					draw_text(room_width / 2, 200, L.menu_sin_archivos)
-					draw_set_halign(fa_left)
-				}
-				if draw_boton(120, 120, L.cancelar, ui_rojo,,,, 1) or keyboard_check_pressed(vk_escape) or (not DEVISE and keyboard_check(vk_backspace)){
-					if not DEVISE
-						keyboard_clear(vk_backspace)
-					keyboard_clear(vk_escape)
+				if draw_boton_volver(120, 120, L.cancelar, 1){
 					get_file = 2
 				}
 			}
 			//Partida Nueva
 			else if get_file = 2{
 				ypos = 120
-				if draw_boton(120, ypos, L.cancelar, ui_rojo,,,, 1) or keyboard_check_pressed(vk_escape) or (not DEVISE and keyboard_check(vk_backspace)){
-					if not DEVISE
-						keyboard_clear(vk_backspace)
-					keyboard_clear(vk_escape)
+				if draw_boton_volver(120, ypos, L.cancelar, 1){
 					get_file = 0
 					input_layer = 0
 					misiones = array_create(0, null_mision)
@@ -159,18 +129,7 @@ function menu_principal(){
 					if not nucleos[jugador].vivo
 						game_terminar(fin_cerrar_juego, MENU_PRINCIPAL)
 					get_file = 3
-					partidas = scan_files("Saves/*.save", fa_none)
-					var temp_image
-					for(a = array_length(partidas) - 1; a >= 0; a--){
-						if array_length(partidas_png) > a and partidas_png[a] != spr_null_image
-							sprite_delete(partidas_png[a])
-						var temp_text = file_format(partidas[a])
-						if file_exists("Saves/" + temp_text + ".png")
-							temp_image = sprite_add("Saves/" + temp_text + ".png", 1, false, false, 0, 0)
-						else
-							temp_image = spr_null_image
-						partidas_png[a] = temp_image
-					}
+					scan_files_partidas()
 				}
 				draw_set_halign(fa_center)
 				if BROWSER and draw_boton(room_width / 2, ypos, "Grabaciones", ui_azul,,,, 1){
@@ -185,51 +144,21 @@ function menu_principal(){
 			}
 			//Cargar partidas
 			else if get_file = 3{
-				draw_set_valign(fa_bottom)
-				xpos = 120
-				ypos = 200
-				for(a = 0; a < array_length(partidas); a++){
-					var temp_text = file_format(partidas[a])
-					if draw_sprite_boton(partidas_png[a],, xpos, ypos, 96, 96, 1){
-						var buffer = buffer_load("Saves/" + partidas[a])
-						if not load_game_buffer(buffer)
-							show_message(L.archivo_obsoleto)
-						buffer_delete(buffer)
-					}
-					if draw_sprite_boton(spr_basura,, xpos - 10, ypos - 30,,, 1){
-						file_delete("Saves/" + temp_text + ".png")
-						file_delete("Saves/" + temp_text + ".save")
-						array_delete(partidas, a, 1)
-						array_delete(partidas_png, a, 1)
-						continue
-					}
-					draw_text(xpos + 20, ypos, text_wrap(temp_text, 100))
-					xpos += 120
-					if a mod 9 = 8{
-						xpos = 120
-						ypos += 150
-					}
+				a = draw_lista_archivos("Saves", ".save", partidas, partidas_png)
+				if a >= 0{
+					var buffer = buffer_load("Saves/" + partidas[a])
+					if not load_game_buffer(buffer)
+						show_message(L.archivo_obsoleto)
+					buffer_delete(buffer)
 				}
-				draw_set_valign(fa_top)
-				if array_length(partidas) = 0{
-					draw_set_halign(fa_center)
-					draw_text(room_width / 2, 200, L.menu_sin_archivos)
-					draw_set_halign(fa_left)
-				}
-				if draw_boton(120, 120, L.cancelar, ui_rojo,,,, 1) or keyboard_check_pressed(vk_escape) or (not DEVISE and keyboard_check(vk_backspace)){
-					if not DEVISE
-						keyboard_clear(vk_backspace)
-					keyboard_clear(vk_escape)
+				if draw_boton_volver(120, 120, L.cancelar, 1){
 					get_file = 2
 				}
 			}
 			//Multijugador
 			else if get_file = 4{
 				ypos = 110
-				if draw_boton(120, ypos, L.cancelar, ui_rojo,,,, 1) or keyboard_check_pressed(vk_escape) or (not DEVISE and keyboard_check(vk_backspace)){
-					if not DEVISE
-						keyboard_clear(vk_backspace)
-					keyboard_clear(vk_escape)
+				if draw_boton_volver(120, ypos, L.cancelar, 1){
 					get_file = 0
 					input_layer = 0
 					exit
@@ -291,15 +220,12 @@ function menu_principal(){
 					}
 					ypos += text_y * 1.2
 				}
-				if draw_boton(120, 120, L.cancelar, ui_rojo,,,, 1) or keyboard_check_pressed(vk_escape) or (not DEVISE and keyboard_check(vk_backspace)){
-					if not DEVISE
-						keyboard_clear(vk_backspace)
-					keyboard_clear(vk_escape)
+				if draw_boton_volver(120, 120, L.cancelar, 1){
 					get_file = 2
 				}
 			}
 		}
-		else if not DEVISE and keyboard_check(vk_backspace){
+		else if not DEVISE and keyboard_check_pressed(vk_backspace){
 			game_terminar(fin_cerrar_juego, MENU_PRINCIPAL)
 			game_end()
 		}

@@ -6,12 +6,12 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		}
 		var index = edificio.index, pre_vida = edificio.vida, aa = edificio.a, bb = edificio.b, _jugador = edificio.jugador
 		if (online or GRABANDO) and manual and not destruccion{
-			server_delete_edificio(aa, bb)
+			server_set_instrucciones(edificio, cambio_edificio_eliminar, {cheat : _cheat})
 			if online and not servidor
 				exit
 		}
 		var chunk_x = edificio.chunk_x, chunk_y = edificio.chunk_y
-		var a, b, flag, temp_edificio, temp_coordenada_2, i, dis, temp_complex, dron, aaa, bbb
+		var a, b, flag, temp_edificio, i, dis, dron, aaa, bbb
 		edificio.vida = 0
 		array_disorder_remove(edificios_index[index], edificio, ptre_index)
 		if index = id_nucleo and menu = MENU_JUEGO{
@@ -53,6 +53,7 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		array_disorder_remove(edificios_totales, edificio, ptre_total)
 		ds_grid_destroy(edificio.coordenadas_dis)
 		if destruccion{
+			array_push(repair_array[_jugador], aa, bb, index, edificio.dir, edificio.mode, edificio.select)
 			if aliados[# _jugador, jugador]
 				edificios_destruidos++
 			else
@@ -122,14 +123,6 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		}
 		if grafic_luz
 			encender_luz(false, edificio)
-		if destruccion{
-			repair_id[# aa, bb][_jugador] = index
-			repair_dir[# aa, bb][_jugador] = edificio.dir
-			if tag_edificio_seteable[index]{
-				repair_mode[# aa, bb][_jugador] = edificio.mode
-				repair_select[# aa, bb][_jugador] = edificio.select
-			}
-		}
 		if menu = MENU_JUEGO and index = id_nucleo and array_length(edificios_index[id_nucleo]) > 0
 			for(i = array_length(drones) - 1; i >= 0; i--){
 				dron = drones[i]
@@ -359,10 +352,12 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 			show_menu = false
 			show_menu_build = null_edificio
 		}
-		if index = id_pantalla and edificio.imagen != spr_hexagono
-			sprite_delete(edificio.imagen)
+		if index = id_pantalla
+			surface_free(edificio.imagen)
 		if edificio.fuego > 0
 			array_disorder_remove(edificios_fuego, edificio, ptre_fuego)
+		if index = id_nucleo and online and server_pvp and _jugador >= 2 and array_length(edificios_jugador_index[_jugador, id_nucleo]) = 0 and not array_contains(equipos_derrotados, _jugador)
+			array_push(equipos_derrotados, _jugador)
 		delete(edificio)
 	}
 }

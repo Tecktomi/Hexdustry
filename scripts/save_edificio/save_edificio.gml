@@ -1,6 +1,6 @@
 function save_edificio(buffer, edificio = control.null_edificio){
 	with control{
-		var mask = 0, c = 0, a, len, len_2
+		var mask = 0, c = 0, a, len_2
 		mask += (edificio.select != -1) << c++
 		mask += (edificio.mode) << c++
 		mask += (edificio.input_index != 0) << c++

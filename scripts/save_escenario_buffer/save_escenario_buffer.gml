@@ -8,7 +8,7 @@ function save_escenario_buffer(filename){
 		buffer_write(buffer, buffer_u16, spawn_x)
 		buffer_write(buffer, buffer_u16, spawn_y)
 		//Config
-		var seek_config = buffer_tell(buffer), a, b, _mision, len_text, c, temp_text
+		var seek_config = buffer_tell(buffer), a, b, c
 		buffer_write(buffer, buffer_u32, 0) //Placeholder
 		for(a = 0; a < rss_max; a++)
 			buffer_write(buffer, buffer_u16, carga_inicial[a])

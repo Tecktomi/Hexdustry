@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"horno_producir",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"horno_producir",
+  "parent":{
+    "name":"ACCIONES",
+    "path":"folders/SCRIPTS/EDIFICIOS/ACCIONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

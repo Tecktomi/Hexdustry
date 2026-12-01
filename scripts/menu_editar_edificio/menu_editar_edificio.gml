@@ -30,7 +30,7 @@ function menu_editar_edificio(){
 				input_layer = 1
 			}
 			if procesador_add{
-				var width = 0, i, new_instruccion
+				var width = 0
 				for(a = 0; a < array_length(PROCESADOR_INSTRUCCIONES_LENGTH); a++)
 					width = max(width, string_width($"{procesador_instrucciones_nombre[a]} ({a})"))
 				draw_set_color(ui_borde)
@@ -125,8 +125,7 @@ function menu_editar_edificio(){
 						buffer_delete(buffer)
 					}
 				}
-				if draw_boton(120, 120, L.cancelar, ui_rojo,,,, 1) or keyboard_check_pressed(vk_escape){
-					keyboard_clear(vk_escape)
+				if draw_boton_volver(120, 120, L.cancelar, 1){
 					input_layer = 0
 					get_file = 0
 				}
@@ -166,7 +165,7 @@ function menu_editar_edificio(){
 		}
 		else{
 			temp_complex = abtoxy(edificio.a, edificio.b)
-			var width = 80 * zoom, height = 80 * zoom, _jugador = edificio.jugador
+			var width = 80 * zoom, height = 80 * zoom
 			aa = clamp(temp_complex[0] * zoom - camx, width, room_width - width)
 			bb = clamp(temp_complex[1] * zoom - camy, 0, room_height - height)
 			draw_set_color(ui_borde)

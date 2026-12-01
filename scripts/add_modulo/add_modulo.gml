@@ -7,7 +7,7 @@ function add_modulo(edificio = control.null_edificio, manual = false, _cheat = c
 		if b = -1
 			exit
 		if (GRABANDO or online) and manual{
-			server_add_modulo(edificio.a, edificio.b)
+			server_set_instrucciones(edificio, cambio_edificio_modulo, {cheat : _cheat})
 			if online and not servidor
 				exit
 		}

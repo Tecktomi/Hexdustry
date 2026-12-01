@@ -5,7 +5,7 @@ function step(){
 			exit
 		var _seed_vista = sim_random(0x7FFFFFFF)
 		random_set_seed(sim_seed[0])
-		var a, b, cambio, temp_array_real, buffer, edificio, municion, target, _jugador, _tipo, _dmg, temp_complex, muna, munb, len, efecto, humo, fuego, temp_time, flag
+		var a, b, cambio, temp_array_real, buffer, edificio, municion, target, _jugador, _tipo, _dmg, temp_complex, muna, munb, len, humo, fuego, temp_time
 		var temp_complex_list, i, aa, bb, temp_text_right, file, red, flujo, temp_explosion, temp_script
 		//Input multijugador / grabación
 		if (online and not servidor) or REPRODUCIENDO{
@@ -18,14 +18,8 @@ function step(){
 					var msg = buffer_read(buffer_grabacion, buffer_u8)
 					if msg = net_construir
 						handle_construir(buffer_grabacion)
-					else if msg = net_delete_edificio
-						handle_delete_edificio(buffer_grabacion)
-					else if msg = net_set_edificio
-						handle_set_edificio(buffer_grabacion)
 					else if msg = net_mover_dron
 						handle_mover_dron(buffer_grabacion)
-					else if msg = net_add_modulo
-						handle_add_modulo(buffer_grabacion)
 					else if msg = net_investigar
 						handle_investigar(buffer_grabacion)
 					else if msg = net_set_instrucciones
@@ -45,31 +39,25 @@ function step(){
 							if edificio_bool[# cambio.data.tunel_a, cambio.data.tunel_b]
 								build_target = edificio_id[# cambio.data.tunel_a, cambio.data.tunel_b]
 						}
-						else if tag_dron_encima[cambio.data.index]{
-							build_agua = bool(cambio.data.agua)
-							build_agua_x = real(cambio.data.agua_x)
-							build_agua_y = real(cambio.data.agua_y)
-						}
-						else if tag_edificio_tuberia[cambio.data.index]{
-							liquido_choose_array = array_create(2, real(cambio.data.liquido))
-							liquido_choose = 0
-						}
+						else if tag_edificio_tuberia[cambio.data.index]
+							set_liquido_construccion(cambio.data.liquido)
 						construir(cambio.data.index, cambio.data.dir, cambio.data.a, cambio.data.b,, cambio.data.cheat, cambio.data.jugador)
 					}
-					else if cambio.tipo = cambio_delete_edificio
-						delete_edificio(edificio_id[# cambio.data.a, cambio.data.b], false,, cambio.data.cheat)
-					else if cambio.tipo = cambio_set_edificio
-						set_edificio(cambio.data.mode, cambio.data.select, edificio_id[# cambio.data.a, cambio.data.b])
 					else if cambio.tipo = cambio_mover_dron
 						mover_dron(drones[cambio.data.index], cambio.data.x, cambio.data.y)
-					else if cambio.tipo = cambio_add_modulo
-						add_modulo(edificio_id[# cambio.data.a, cambio.data.b],, cambio.data.cheat)
 					else if cambio.tipo = cambio_investigar
 						investigar(cambio.data.index,, cambio.data.cheat, cambio.data.jugador)
-					else if cambio.tipo = cambio_instrucciones
-						set_edificio_instruccion(edificio_id[# cambio.data.a, cambio.data.b], cambio.data.cambio, cambio.data)
+					else if cambio.tipo = cambio_instrucciones{
+						if edificio_bool[# cambio.data.edificio_a, cambio.data.edificio_b]{
+							edificio = edificio_id[# cambio.data.edificio_a, cambio.data.edificio_b]
+							if edificio.edificio_index = cambio.data.edificio_index
+								set_edificio_instruccion(edificio, cambio.data.cambio, cambio.data)
+						}
+					}
 					else if cambio.tipo = cambio_eliminar_jugador
-						eliminar_jugador(cambio.data.pos)
+						eliminar_jugador(cambio.data.pos, cambio.data.limite)
+					else if cambio.tipo = cambio_jugador_unido
+						jugador_unido(cambio.data.slot, cambio.data.limite)
 				}		
 			}
 			if REPRODUCIENDO and grabacion_pos = grabacion_size and array_length(cambios) = 0
@@ -85,7 +73,7 @@ function step(){
 		}
 		acumulator -= LOGIC_DT
 		//Estadísticas / Guardado automático
-		if win = 0{
+		if win = 0 or online{
 			if (++timer mod 3600) = 0{
 				temp_array_real = array_create(rss_max, 0)
 				array_copy(temp_array_real, 0, recursos_obtenidos_time_temp, 0, rss_max)
@@ -343,6 +331,12 @@ function step(){
 				explosion(temp_explosion.x, temp_explosion.y, temp_explosion.edificio, temp_explosion.radio, temp_explosion.dmg, temp_explosion.incendiario, temp_explosion.jugador)
 			}
 			array_resize(explosion_queue, 0)
+		}
+		//Equipos derrotados en PvP
+		if array_length(equipos_derrotados) > 0{
+			for(a = 0; a < array_length(equipos_derrotados); a++)
+				equipo_abandonar(equipos_derrotados[a])
+			array_resize(equipos_derrotados, 0)
 		}
 		//Explosión nuclear
 		if nuclear_step > 0{

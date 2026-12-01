@@ -23,7 +23,7 @@ function generar_bioma(bioma){
 			temp_peso_data = [[idt_piedra_cuprica, 3, 30], [idt_piedra_ferrica, 3, 30], [idt_agua, 2, 30], [idt_petroleo, 2, 20], [idt_pared_de_piedra, 6, 150], [idt_lava, 3, 25], [idt_bauxita, 2, 60]]
 			borde_agua = idt_piedra_cuprica
 		}
-		var size = array_length(temp_peso_data), temp_terreno, cantidad, magnitud, temp_j, j, a, b, temp_list, k, temp_complex, aa, bb, c, len
+		var size = array_length(temp_peso_data), temp_terreno, cantidad, magnitud, temp_j, j, a, b, temp_list, k, aa, bb, c, len
 		for(i = 0; i < size; i++){
 			temp_terreno = temp_peso_data[i, 0]
 			cantidad = temp_peso_data[i, 1] * multiplicador
@@ -234,8 +234,10 @@ function generar_bioma(bioma){
 				spawn_x = irandom_range(3, xsize - 4)
 				spawn_y = 3 + (ysize - 7) * irandom(1)
 			}
-			if a-- = 0
+			if a-- = 0{
+				seed = irandom(0x7FFFFFFF)
 				return false
+			}
 		}
 		until terreno_caminable[terreno[# spawn_x, spawn_y]]
 		clear_olas()

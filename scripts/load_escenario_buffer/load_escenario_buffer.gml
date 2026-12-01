@@ -12,7 +12,7 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 			set_grid_size()
 		spawn_x = real(buffer_read(buffer, buffer_u16))
 		spawn_y = real(buffer_read(buffer, buffer_u16))
-		var seek_config = real(buffer_read(buffer, buffer_u32)), a, b, c, temp_array_string
+		var seek_config = real(buffer_read(buffer, buffer_u32)), a, b, c
 		if _misiones{
 			for(a = 0; a < rss_max; a++)
 				carga_inicial[a] = real(buffer_read(buffer, buffer_u16))
@@ -34,18 +34,7 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 						array_set(edificio_tecnologia[c], a, true)
 				}
 			}
-			categoria_nombre_disponible = array_create(0, "")
-			categoria_index_disponible = array_create(0, 0)
-			for(a = 0; a < array_length(categoria_nombre) - 1; a++){
-				categoria_edificios_disponible[a] = array_create(0, 0)
-				for(b = 0; b < array_length(categoria_edificios[a]); b++)
-					if mision_edificios[categoria_edificios[a, b]]
-						array_push(categoria_edificios_disponible[a], categoria_edificios[a, b])
-				if array_length(categoria_edificios_disponible[a]) > 0{
-					array_push(categoria_nombre_disponible, categoria_nombre[a])
-					array_push(categoria_index_disponible, a)
-				}
-			}
+			categorias_disponibles()
 			oleadas = bool(buffer_read(buffer, buffer_bool))
 			oleadas_tiempo = real(buffer_read(buffer, buffer_u8))
 			oleadas_tiempo_primera = real(buffer_read(buffer, buffer_u8))

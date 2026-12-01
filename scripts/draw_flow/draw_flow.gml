@@ -1,7 +1,7 @@
 function draw_flow(){
 	with control{
-		var h = draw_get_halign(), v = draw_get_valign(), a, b, c, temp_complex, aa, bb, edificio, dir, temp_array_dron, temp_array_dron_2, temp_array_1
-		var temp_array_2, temp_array_3, len, len_2, color, temp_terreno, temp_beta, temp_lago, temp_text
+		var h = draw_get_halign(), v = draw_get_valign(), a, b, c, temp_complex, aa, bb, temp_array_1
+		var temp_array_2, temp_array_3, len, len_2, color, temp_beta, temp_lago, temp_text
 		if flow = 1{
 			draw_set_halign(fa_left)
 			draw_set_valign(fa_top)

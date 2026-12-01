@@ -1,11 +1,19 @@
 function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, data = {}, manual = false){
 	with control{
+		if edificio = null_edificio or edificio.vida <= 0
+			exit
 		if (GRABANDO or online) and manual{
 			server_set_instrucciones(edificio, cambio, data)
 			if online and not servidor
 				exit
 		}
-		if cambio = cambio_activar{
+		if cambio = cambio_edificio_modo
+			set_edificio(data.mode, data.select, edificio)
+		else if cambio = cambio_edificio_eliminar
+			delete_edificio(edificio, false,, data.cheat)
+		else if cambio = cambio_edificio_modulo
+			add_modulo(edificio,, data.cheat)
+		else if cambio = cambio_activar{
 			edificio.agregar = true
 			array_push(edificios_pendientes, edificio)
 		}

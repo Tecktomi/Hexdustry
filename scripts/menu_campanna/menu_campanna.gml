@@ -7,8 +7,7 @@ function menu_campanna(){
 		draw_set_alpha(1)
 		draw_set_color(c_ltgray)
 		draw_roundrect(100, 100, room_width - 100, room_height - 100, false)
-		if draw_boton(110, 110, L.volver, ui_rojo) or keyboard_check_pressed(vk_escape){
-			keyboard_clear(vk_escape)
+		if draw_boton_volver(110, 110, L.volver){
 			menu = MENU_PRINCIPAL
 		}
 		var total_width = WORLD_WIDTH * 96, total_height = WORLD_HEIGHT * TILE_WIDTH

@@ -1,6 +1,5 @@
 function ia_step(){
 	with control{
-		var t = get_timer()
 		if array_length(edificios_jugador_index[JUGADOR_IA, id_nucleo]) = 0{
 			IA = false
 			exit
@@ -9,7 +8,7 @@ function ia_step(){
 		array_set(jugador_recursos[JUGADOR_IA], idr_hierro, 100)
 		var a = 0, b = 0, c = 0, aa = 0, bb = 0, i = 0, j = 0, temp_complex = array_create(0, 0), bmod = 0, dis = 0, dir = 0
 		if array_length(ia_build_queue) = 0{
-			var instruction = ia_queue[ia_queue_count], nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0]
+			var instruction = ia_queue[ia_queue_count]
 			var _tiles_usados = usable_grid_bool
 			ds_grid_clear(_tiles_usados, false)
 			if instruction = ia_queue_cobre or instruction = ia_queue_hierro{
@@ -77,14 +76,12 @@ function ia_step(){
 			}
 			else if instruction = ia_queue_bronce{
 				//Buscar carbón
-				show_debug_message(random(1))
 				var _struct_find_rss = ia_find_rss(ido_carbon, _tiles_usados)
 				if not _struct_find_rss.flag{
 					ia_cancelar_proyecto()
 					exit
 				}
 				//Buscar camino más cercano
-				show_debug_message(1 + random(1))
 				var _distances = usable_grid_real
 				ds_grid_clear(_distances, infinity)
 				var _struct_enrutador = ia_camino_recurso(_struct_find_rss.a, _struct_find_rss.b, [idr_cobre], _distances)
@@ -95,7 +92,6 @@ function ia_step(){
 				var enrutador_a = _struct_enrutador.a, enrutador_b = _struct_enrutador.b
 				var enrutador_salida_a = _struct_enrutador.salida_a, enrutador_salida_b = _struct_enrutador.salida_b
 				//Construir Horno
-				show_debug_message(2 + random(1))
 				var flag = false, pasos = 6
 				dis = _distances[# _struct_enrutador.a, _struct_enrutador.b]
 				temp_complex = abtoxy(_struct_find_rss.a, _struct_find_rss.b)
@@ -162,10 +158,8 @@ function ia_step(){
 				}
 				array_push(ia_build_queue, [id_horno, dir, _struct_enrutador.a, _struct_enrutador.b])
 				//Limpiar terreno
-				show_debug_message(3 + random(1))
 				var temp_list = get_size(_struct_enrutador.a, _struct_enrutador.b, dir, edificio_size[id_horno])
 				//Buscar mejor salida
-				show_debug_message(4 + random(1))
 				var temp_arround = get_arround(_struct_enrutador.a, _struct_enrutador.b, dir, edificio_size[id_horno])
 				var len = array_length(temp_arround)
 				var dis2 = infinity, nucleo_a, nucleo_b
@@ -188,14 +182,12 @@ function ia_step(){
 					exit
 				}
 				//Construir enrutador - horno
-				show_debug_message(5 + random(1))
 				var struct_bfs = ia_bfs([enrutador_salida_a, enrutador_salida_b], temp_list, _tiles_usados)
 				if not struct_bfs.done{
 					ia_cancelar_proyecto()
 					ds_grid_destroy(struct_bfs.bfs)
 					exit
 				}
-				show_debug_message(6 + random(1))
 				array_push(ia_build_queue, [-1, idr_cobre])
 				if not ia_camino_atob(struct_bfs.a, struct_bfs.b, enrutador_a, enrutador_b, struct_bfs.bfs, _tiles_usados){
 					ia_cancelar_proyecto()
@@ -203,7 +195,6 @@ function ia_step(){
 					exit
 				}
 				//Construir carbón - horno
-				show_debug_message(7 + random(1))
 				var arround_taladro = get_arround(_struct_find_rss.a, _struct_find_rss.b, _struct_find_rss.dir, edificio_size[id_taladro])
 				ds_grid_destroy(struct_bfs.bfs)
 				struct_bfs = ia_bfs(arround_taladro, temp_list, _tiles_usados)
@@ -212,7 +203,6 @@ function ia_step(){
 					ds_grid_destroy(struct_bfs.bfs)
 					exit
 				}
-				show_debug_message(8 + random(1))
 				array_push(ia_build_queue, [-1, idr_carbon])
 				if not ia_camino_atob(_struct_find_rss.a, _struct_find_rss.b, aa, bb, struct_bfs.bfs, _tiles_usados){
 					ia_cancelar_proyecto()
@@ -220,7 +210,6 @@ function ia_step(){
 					exit
 				}
 				//Construir horno - núcleo
-				show_debug_message(9 + random(1))
 				len = array_length(temp_list)
 				for(i = 0; i < len;){
 					aa = temp_list[i++]
@@ -231,7 +220,6 @@ function ia_step(){
 				if not ia_camino_nucleo(nucleo_a, nucleo_b, dis2, idr_bronce, _tiles_usados)
 					ia_cancelar_proyecto()
 				ds_grid_destroy(struct_bfs.bfs)
-				show_debug_message(10 + random(1))
 			}
 		}
 		else{
@@ -260,6 +248,5 @@ function ia_step(){
 				}
 			}
 		}
-		show_debug_message(get_timer() - t)
 	}
 }

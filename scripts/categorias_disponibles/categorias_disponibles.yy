@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"categorias_disponibles",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"categorias_disponibles",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

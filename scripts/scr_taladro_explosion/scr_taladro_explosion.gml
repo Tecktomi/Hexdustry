@@ -8,7 +8,7 @@ function scr_taladro_explosion(edificio = control.null_edificio){
 					sound_play(snd_explosion, edificio.center_x, edificio.center_y)
 					edificio.carga[idr_explosivo]--
 					edificio.carga_total--
-					var temp_list = get_size(edificio.a, edificio.b, edificio.dir, edificio_size[index] + 2), flag = false, b, temp_complex, aa, bb, len = array_length(temp_list)
+					var temp_list = get_size(edificio.a, edificio.b, edificio.dir, edificio_size[index] + 2), flag = false, b, aa, bb, len = array_length(temp_list)
 					for(b = 0; b < len;){
 						aa = temp_list[b++]
 						bb = temp_list[b++]

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"horno_receta_disponible",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"horno_receta_disponible",
+  "parent":{
+    "name":"ACCIONES",
+    "path":"folders/SCRIPTS/EDIFICIOS/ACCIONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

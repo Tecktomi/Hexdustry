@@ -6,9 +6,9 @@ var a, b, c, flag
 #endregion
 #region MACROS
 	#region VERSION
-		#macro FILE_VERSION 2026_11_08
+		#macro FILE_VERSION 2026_11_26
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_11_08
+		#macro GRABACION_VERSION 2026_12_01
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -84,13 +84,10 @@ var a, b, c, flag
 		#macro net_hello 0
 		#macro net_welcome 1
 		#macro net_construir 2
-		#macro net_delete_edificio 3
 		#macro net_buscar_server 4
 		#macro net_respuesta_buscar 5
-		#macro net_set_edificio 6
 		#macro net_timer 7
 		#macro net_mover_dron 8
-		#macro net_add_modulo 9
 		#macro net_investigar 10
 		#macro net_jugador_unido 11
 		#macro net_jugador_ido 12
@@ -109,13 +106,11 @@ var a, b, c, flag
 	#endregion
 	#region CAMBIO_in-game
 		#macro cambio_construir 0
-		#macro cambio_delete_edificio 1
-		#macro cambio_set_edificio 2
 		#macro cambio_mover_dron 3
-		#macro cambio_add_modulo 4
 		#macro cambio_investigar 5
 		#macro cambio_instrucciones 6
 		#macro cambio_eliminar_jugador 7
+		#macro cambio_jugador_unido 8
 	#endregion
 	#region EDIFICIO_INSTRUCCION
 		//Instrucciones
@@ -138,6 +133,9 @@ var a, b, c, flag
 		#macro cambio_silo_target 14
 		#macro cambio_vaciar_deposito 15
 		#macro cambio_target_drones 16
+		#macro cambio_edificio_modo 17
+		#macro cambio_edificio_eliminar 18
+		#macro cambio_edificio_modulo 19
 	#endregion
 	#region Clima
 		#macro clima_lluvia 0
@@ -151,7 +149,6 @@ var a, b, c, flag
 	#macro U16_1 65535
 	#macro CHUNK_WIDTH 4
 	#macro CHUNK_HEIGHT 12
-	SIZE_SIZE = [1, 3, 7, 12, 19, 27, 37]
 	DESFACE_A = [[0, 0, -1, -1, 0, 0], [1, 0, 0, 0, 0, 1]]
 	DESFACE_B = [[-1, -2, -1, 1, 2, 1], [-1, -2, -1, 1, 2, 1]]
 	DEFAULT_MAPS = ["Pradera", "Cuevas", "Desierto", "Nieve", "Islas"]
@@ -194,10 +191,8 @@ var a, b, c, flag
 	buffer_grabacion = buffer_create(0, buffer_grow, 1)
 	grabacion_pos = 0
 	grabacion_size = 0
-	grabacion_seed = sim_seed[0]
 #endregion
 DEVISE = (os_type = os_windows)
-var arr0 = array_create(0, 0)
 #region GET_SIZE
 	GET_SIZE = [
 		[//bmod = 0
@@ -378,18 +373,9 @@ for(a = 0; a < array_length(DEFAULT_MAPS); a++){
 		default_maps_image[a] = sprite_add($"{DEFAULT_MAPS[a]}.png", 1, false, false, 0, 0)
 }
 ini_close()
-save_files = BROWSER ? scan_files("*.txt", fa_none) : []
+save_files = []
+save_files_png = []
 if BROWSER{
-	var temp_text, temp_image
-	for(a = array_length(save_files) - 1; a >= 0; a--){
-		save_file = save_files[a]
-		temp_text = file_format(save_file)
-		if file_exists(temp_text + ".png")
-			temp_image = sprite_add(temp_text + ".png", 1, false, false, 0, 0)
-		else
-			temp_image = spr_null_image
-		save_files_png[a] = temp_image
-	}
 	if not directory_exists("Saves")
 		directory_create("Saves")
 	if not directory_exists("Codes")
@@ -457,8 +443,6 @@ L = {}
 	show_menu = false
 	show_menu_build = undefined
 	pausa = 0
-	show_menu_x = 0
-	show_menu_y = 0
 	edificio_count = 0
 	energia_solar = 1
 	flow = 0
@@ -499,7 +483,6 @@ L = {}
 	get_keyboard_string = -1
 	get_keyboard_cursor = 0
 	get_keyboard_text = ""
-	get_keyboard_string_text = ""
 	oleadas = true
 	oleadas_tiempo_primera = 210
 	oleadas_tiempo = 75
@@ -592,8 +575,6 @@ L = {}
 	mapa = -1
 	dificultad = 0
 	clic_sound = false
-	panel_xpos = 0
-	panel_ypos = 0
 	partidas = array_create(0, "")
 	partidas_png = array_create(0, "")
 	grabaciones = array_create(0, "")
@@ -628,6 +609,9 @@ L = {}
 		fuegos_color[a] = make_color_hsv(a, 127, 255)
 	null_surface = -1
 	fondo_pool = array_create(0, null_surface)
+	repair_array = array_create(EQUIPOS)
+	for(a = 0; a < EQUIPOS; a++)
+		repair_array[a] = array_create(0, 0)
 #endregion
 #region Misiones
 	null_mision = def_mision()
@@ -730,6 +714,11 @@ L = {}
 	cambios = array_create(0, null_cambio)
 	server_timer = 0
 	#macro LAG 10
+	#macro TIMEOUT_AVISO 60
+	#macro TIMEOUT_EXPULSION 300
+	#macro TIMEOUT_GRACIA_UNION 600
+	#macro TIMEOUT_CLIENTE 600
+	server_udp = -1
 	server_yendose = false
 	server_sync_counter = 0
 	server_pvp = false
@@ -738,6 +727,8 @@ L = {}
 	EQUIPO_COLOR = [ #bfbfbf, #ff0000, #0000ff, #00ff00, #ffff00, #ff00ff, #00ffff, #ffffff, #000000, #7f0000, #007f00, #00007f, #7f7f00, #7f007f, #007f7f]
 	jugador = 2
 	EQUIPO_LIMIT = 3
+	equipos_derrotados = array_create(0, 0)
+	pvp_rivales = false
 #endregion
 #region UI
 	#macro ui_fondo #282828
@@ -788,7 +779,6 @@ L = {}
 		rot5 : 0
 	}
 	blueprint = array_create(0, null_blueprint)
-	blueprints_file = array_create(0, "")
 	blueprints_image = array_create(0)
 #endregion
 #region Android
@@ -799,18 +789,15 @@ L = {}
 	android_zoom = zoom
 	android_mouse_dis = 0
 	android_hovering = false
-	android_mx = 0
-	android_my = 0
 	android_zooming = false
 	android_building = false
 	android_clic = false
 #endregion
 #region IA
 	IA = false
+	ia_spawn_preparado = false
 	ia_grid_real = ds_grid_create(xsize, ysize)
-	ds_grid_clear(ia_grid_real, infinity)
 	ia_grid_camino = ds_grid_create(xsize, ysize)
-	ds_grid_clear(ia_grid_camino, -1)
 	ia_build_queue = array_create(0, array_create(0, 0))
 	ia_build_pos = 0
 	ia_build_rss = 0
@@ -828,93 +815,12 @@ L = {}
 		ia_queue_defender, ia_queue_defender, ia_queue_defender,]
 	ia_queue_count = 0
 	ia_chunk_construidos = ds_grid_create(chunk_xsize, chunk_ysize)
-	ds_grid_clear(ia_chunk_construidos, false)
 	ia_chunk_construidos_array = array_create(0, [0])
 	ia_chunk_defendidos = ds_grid_create(chunk_xsize, chunk_ysize)
-	ds_grid_clear(ia_chunk_defendidos, false)
 	ia_tiles_nucleo = array_create(0, 0)
 #endregion
 null_sound = sound_play(snd_explosion, 0, 0, 0)
-null_edificio = {
-	index : -1,
-	dir : 0,
-	a : 0,
-	b : 0,
-	x : 0,
-	y : 0,
-	center_x : 0,
-	center_y : 0,
-	coordenadas : array_create(0, 0),
-	inputs : [],
-	input_index : 0,
-	outputs : [],
-	output_index : 0,
-	proceso : 0,
-	start : false,
-	carga : array_create(0, 0),
-	carga_max : array_create(0, 0),
-	carga_input : array_create(0, false),
-	carga_output : array_create(0, false),
-	carga_id : 0,
-	carga_total : 0,
-	fuel : 0,
-	select : -1,
-	mode : false,
-	waiting : false,
-	idle : false,
-	link : undefined,
-	red : undefined,
-	energia_link : [],
-	flujo : undefined,
-	flujo_link: [],
-	flujo_2 : undefined,
-	flujo_2_link : [],
-	vida : 0,
-	target : undefined,
-	target_edificio : undefined,
-	torres : [],
-	flujo_consumo : 0,
-	flujo_2_consumo : 0,
-	flujo_consumo_max : 0,
-	energia_consumo : 0,
-	energia_consumo_max : 0,
-	edificio_index : 0,
-	coordenadas_dis : ds_grid_create(xsize, ysize),
-	vivo : false,
-	emisor : false,
-	receptor : false,
-	luz : false,
-	instruccion : array_create(0, array_create(1, 0)),
-	variables : [],
-	procesador_link : undefined,
-	eliminar : false,
-	agregar : false,
-	chunk_x : 0,
-	chunk_y : 0,
-	target_chunks : array_create(0, [0, 0]),
-	array_real : array_create(0, 0),
-	xscale : 1,
-	yscale : 1,
-	draw_rot : 0,
-	edificios_cercanos : [],
-	edificios_cercanos_heridos : [],
-	reparadores_cercanos : [],
-	imagen : spr_hexagono,
-	sound : null_sound,
-	modulo : false,
-	punteros : array_create(ptre_MAX, -1),
-	prioridad : 0,
-	inputs_carga : [],
-	outputs_carga : [],
-	outputs_carga_index : 0,
-	waiting_dron : false,
-	chunk_mina : 0,
-	chunk_minb : 0,
-	chunk_maxa : 0,
-	chunk_maxb : 0,
-	jugador : -1,
-	fuego : 0
-}
+null_edificio = add_edificio(-1, 0, 0, 0, -1, true)
 #region PUNTEROS
 	#macro ptre_jugador 0
 	#macro ptre_chunk 1
@@ -927,12 +833,11 @@ null_edificio = {
 	#macro ptre_flujo_2 8
 	#macro ptre_torre_dron 9
 	#macro ptre_torre_edificio 10
-	#macro ptre_puerto 11
-	#macro ptre_salida_drones 12
-	#macro ptre_jugador_index 13
-	#macro ptre_fuego 14
-	#macro ptre_chunk_jugador 15
-	#macro ptre_MAX 16
+	#macro ptre_salida_drones 11
+	#macro ptre_jugador_index 12
+	#macro ptre_fuego 13
+	#macro ptre_chunk_jugador 14
+	#macro ptre_MAX 15
 #endregion
 null_edificio.link = null_edificio
 null_edificio.energia_link = array_create(0, null_edificio)
@@ -964,47 +869,7 @@ for(a = 0; a < EQUIPOS; a++)
 //Enemigos
 efectos_nombre = ["Shock", "Fuego"]
 efectos_max = array_length(efectos_nombre)
-null_dron = {
-	a : 0,
-	b : 0,
-	index : 0,
-	x : 0,
-	y : 0,
-	vida_max : 5,
-	vida : 5,
-	target : null_edificio,
-	temp_target : null_edificio,
-	target_dron : undefined,
-	chunk_x : 0,
-	chunk_y : 0,
-	carga : array_create(0, 0),
-	carga_total : 0,
-	modo : 0,
-	torres : array_create(0, null_edificio),
-	dir : 0,
-	dir_move : 0,
-	step : 0,
-	efecto : array_create(efectos_max, 0),
-	move_xmove : 0,
-	move_ymove : 0,
-	move_dis : 0,
-	move_x : 0,
-	move_y : 0,
-	move_a : 0,
-	move_b : 0,
-	target_a : 0,
-	target_b : 0,
-	last_dir : -1,
-	oleada : 0,
-	random_int : random(1),
-	selected : false,
-	jugador : 0,
-	change_pos : false,
-	move_dir : 0,
-	punteros : array_create(ptrd_MAX, -1),
-	instruccion : array_create(0, 0),
-	dron_counter : 0
-}
+null_dron = add_dron(0, 0, 0, 0, true)
 #region PUNTEROS
 	#macro ptrd_jugador 0
 	#macro ptrd_chunk 1
@@ -1047,82 +912,31 @@ null_explosion_mark = {
 }
 #region GRIDS
 	blueprint_grid = ds_grid_create(xsize, ysize)
-	ds_grid_clear(blueprint_grid, false)
 	edificio_bool = ds_grid_create(xsize, ysize)
-	ds_grid_clear(edificio_bool, false)
 	edificio_id = ds_grid_create(xsize, ysize)
-	ds_grid_clear(edificio_id, null_edificio)
 	edificio_draw = ds_grid_create(xsize, ysize)
-	ds_grid_clear(edificio_draw, false)
 	ore = ds_grid_create(xsize, ysize)
-	ds_grid_clear(ore, -1)
 	ore_amount = ds_grid_create(xsize, ysize)
-	ds_grid_clear(ore_amount, 0)
 	terreno = ds_grid_create(xsize, ysize)
-	ds_grid_clear(terreno, 1)
 	ore_random = ds_grid_create(xsize, ysize)
 	pre_abtoxy = ds_grid_create(xsize + 2, ysize + 2)
 	pre_abtox = ds_grid_create(xsize + 2, ysize + 2)
 	pre_abtoy = ds_grid_create(xsize + 2, ysize + 2)
-	repair_id = ds_grid_create(xsize, ysize)
-	repair_dir = ds_grid_create(xsize, ysize)
-	repair_mode = ds_grid_create(xsize, ysize)
-	repair_select = ds_grid_create(xsize, ysize)
-	var aplus = a + 1
-	for(a = 0; a < xsize; a++){
-		aplus = a + 1
-		pre_abtoxy[# a, 0] = [a * 48 + 40, 0]
-		pre_abtoxy[# a, ysizeplus] = [a * 48 + 40, (ysize + 2) * 14]
-		pre_abtox[# a, 0] = (a + 0.5) * 48 + 16
-		pre_abtox[# a, ysizeplus] = (a + 0.5) * 48 + 16
-		pre_abtoy[# a, ysizeplus] = (ysize + 2) * 14
-		for(b = 0; b < ysize; b++){
-			pre_abtoxy[# aplus, b + 1] = [(a + (b & 1) / 2) * 48 + 16, (b + 1) * 14]
-			pre_abtox[# aplus, b + 1] = (a + (b & 1) / 2) * 48 + 16
-			pre_abtoy[# aplus, b + 1] = (b + 1) * 14
-			ore_random[# a, b] = random(1)
-			repair_id[# a, b] = array_create(EQUIPOS, -1)
-			repair_dir[# a, b] = array_create(EQUIPOS, 0)
-			repair_mode[# a, b] = array_create(EQUIPOS, false)
-			repair_select[# a, b] = array_create(EQUIPOS, 0)
-		}
-	}
-	for(b = 0; b < ysize; b++){
-		pre_abtoxy[# 0, b] = [((b & 1) / 2) * 48 + 16, (b + 1) * 14]
-		pre_abtoxy[# xsizeplus, b] = [(xsizeplus + (b & 1) / 2) * 48 + 16, (b + 1) * 14]
-		pre_abtox[# 0, b] = ((b & 1) / 2) * 48 + 16
-		pre_abtox[# xsizeplus, b] = (xsizeplus + (b & 1) / 2) * 48 + 16
-		pre_abtoy[# 0, b] = (b + 1) * 14
-		pre_abtoy[# xsizeplus, b] = (b + 1) * 14
-	}
 	terreno_pared_index = ds_grid_create(xsize, ysize)
-	ds_grid_clear(terreno_pared_index, 0)
 	background_bool = ds_grid_create(chunk_xsize, chunk_ysize)
-	ds_grid_clear(background_bool, false)
 	usable_grid_bool = ds_grid_create(xsize, ysize)
-	ds_grid_clear(usable_grid_bool, false)
 	usable_grid_real = ds_grid_create(xsize, ysize)
-	ds_grid_clear(usable_grid_real, 0)
 	grid_water_distance = ds_grid_create(xsize, ysize)
-	ds_grid_clear(grid_water_distance, infinity)
 	beta_grid = ds_grid_create(xsize, ysize)
-	ds_grid_clear(beta_grid, null_beta)
-	lago_grid = ds_grid_create(xsize, ysize)
-	ds_grid_clear(lago_grid, null_lago)
 	tile_animado_chunk = ds_grid_create(chunk_xsize, chunk_ysize)
-	ds_grid_clear(tile_animado_chunk, 0)
 	background = ds_grid_create(chunk_xsize, chunk_ysize)
 	chunk_dron = ds_grid_create(chunk_xsize, chunk_ysize)
-	chunk_dron_jugador = array_create(EQUIPOS)
 	chunk_edificios = ds_grid_create(chunk_xsize, chunk_ysize)
+	chunk_dron_jugador = array_create(EQUIPOS)
 	chunk_edificios_jugador = array_create(EQUIPOS)
 	for(c = 0; c < EQUIPOS; c++){
-		var temp_grid_edificios = ds_grid_create(chunk_xsize, chunk_ysize)
-		ds_grid_clear(temp_grid_edificios, array_create(0, null_edificio))
-		chunk_edificios_jugador[c] = temp_grid_edificios
-		var temp_grid_dron = ds_grid_create(chunk_xsize, chunk_ysize)
-		ds_grid_clear(temp_grid_dron, array_create(0, null_dron))
-		chunk_dron_jugador[c] = temp_grid_dron
+		chunk_edificios_jugador[c] = ds_grid_create(chunk_xsize, chunk_ysize)
+		chunk_dron_jugador[c] = ds_grid_create(chunk_xsize, chunk_ysize)
 	}
 	chunk_edificios_estatico = ds_grid_create(chunk_xsize, chunk_ysize)
 	chunk_edificios_dinamico = ds_grid_create(chunk_xsize, chunk_ysize)
@@ -1131,23 +945,7 @@ null_explosion_mark = {
 	chunk_edificios_dirty = ds_grid_create(chunk_xsize, chunk_ysize)
 	chunk_explosion = ds_grid_create(chunk_xsize, chunk_ysize)
 	chunk_last_load = ds_grid_create(chunk_xsize, chunk_ysize)
-	ds_grid_clear(chunk_edificios_dirty, true)
-	ds_grid_clear(background, null_surface)
-	ds_grid_clear(chunk_edificios_background, null_surface)
-	ds_grid_clear(chunk_last_load, 0)
-	for(a = 0; a < chunk_xsize; a++)
-		for(b = 0; b < chunk_ysize; b++){
-			chunk_dron[# a, b] = array_create(0, null_dron)
-			chunk_edificios[# a, b] = array_create(0, null_edificio)
-			for(c = 0; c < EQUIPOS; c++){
-				chunk_edificios_jugador[c][# a, b] = array_create(0, null_edificio)
-				chunk_dron_jugador[c][# a, b] = array_create(0, null_dron)
-			}
-			chunk_edificios_estatico[# a, b] = array_create(0, null_edificio)
-			chunk_edificios_dinamico[# a, b] = array_create(0, null_edificio)
-			chunk_edificios_draw[# a, b] = array_create(0, null_edificio)
-			chunk_explosion[# a, b] = array_create(0, null_explosion_mark)
-		}
+	set_grid_size(false)
 #endregion
 //Recursos
 #region Arreglos
@@ -1401,7 +1199,6 @@ liquido_max = array_length(liquido_nombre)
 	edificio_key = array_create(0, "")
 	edificio_vida =	array_create(0, 0)
 	edificio_flujo = array_create(0, false)
-	edificio_flujo_liquidos = array_create(0, 0)
 	edificio_flujo_liquido = array_create(0, array_create(0, 0))
 	edificio_flujo_almacen = array_create(0, 0)
 	edificio_flujo_consumo = array_create(0, 0)
@@ -1566,13 +1363,6 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 				edificio_key[categoria_edificios[a, b]] = $"{a + 1}{chr(ord("A") + b - 10)}"
 		}
 	categoria_nombre = ["Transporte", "Extracción", "Producción", "Electricidad", "Líquidos", "Defensa", "Lógica", "Drones", "Especial"]
-	categoria_nombre_disponible = array_create(0, "")
-	array_copy(categoria_nombre_disponible, 0, categoria_nombre, 0, array_length(categoria_nombre) - 1)
-	categoria_edificios_disponible = array_create(0, array_create(0, 0))
-	array_copy(categoria_edificios_disponible, 0, categoria_edificios, 0, array_length(categoria_edificios))
-	categoria_index_disponible = array_create(0, 0)
-	for(a = 0; a < array_length(categoria_nombre); a++)
-		categoria_index_disponible[a] = a
 #endregion
 #region Planta Quimica
 	planta_quimica_receta = ["Ácido", "Explosivos", "Baterías"]
@@ -1593,6 +1383,7 @@ for(a = 0; a < EQUIPOS; a++){
 	edificio_tecnologia_desbloqueable[a] = array_create(edificio_max, false)
 }
 mision_edificios = array_create(edificio_max, true)
+categorias_disponibles()
 edificio_rotable[id_tunel] = true
 edificio_rotable[id_fabrica_de_drones] = true
 edificio_rotable[id_cinta_grande] = true
@@ -1794,6 +1585,7 @@ edificio_key[id_recurso_infinito] = "1z"
 		tag_edificio_liquido_seleccionable[id_tuberia] = true
 		tag_edificio_liquido_seleccionable[id_deposito] = true
 		tag_edificio_liquido_seleccionable[id_tuberia_subterranea] = true
+		tag_edificio_liquido_seleccionable[id_liquido_infinito] = true
 	#endregion
 	#region edificio_salida_triple
 		tag_edificio_salida_triple = array_create(edificio_max, false)
@@ -2058,7 +1850,7 @@ sort_drones()
 		tecnologia_precio_num[edificio] = array_create(0, 0)
 		for(var a = 0; a < array_length(edificio_precio_id[edificio]); a++){
 			array_push(tecnologia_precio_id[edificio], edificio_precio_id[edificio, a])
-			array_push(tecnologia_precio_num[edificio], round(tecnologia_precio_multiplicador * (5 + edificio_precio_num[edificio, a])))
+			array_push(tecnologia_precio_num[edificio], 5 + edificio_precio_num[edificio, a])
 		}
 		var temp_edificio
 		for(var a = 1; a < argument_count; a++){

@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"server_mover_dron",
   "parent":{
-    "name":"In-game",
-    "path":"folders/SCRIPTS/ONLINE/SERVER/In-game.yy",
+    "name":"SERVER",
+    "path":"folders/SCRIPTS/ONLINE/SERVER.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

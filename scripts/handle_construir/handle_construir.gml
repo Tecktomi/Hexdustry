@@ -8,17 +8,8 @@ function handle_construir(buffer){
 			data.tunel_a = real(buffer_read(buffer, buffer_u16))
 			data.tunel_b = real(buffer_read(buffer, buffer_u16))
 		}
-		else if tag_dron_encima[index]{
-			data.agua = bool(buffer_read(buffer, buffer_bool))
-			data.agua_x = real(buffer_read(buffer,buffer_u16))
-			data.agua_y = real(buffer_read(buffer,buffer_u16))
-			var len = 2 * real(buffer_read(buffer, buffer_u8))
-			data.edificios_salida_drones = array_create(len, 0)
-			for(var i = 0; i < len; i++)
-				data.edificios_salida_drones[i] = real(buffer_read(buffer, buffer_u16))
-		}
 		if tag_edificio_tuberia[index]
-			data.liquido = real(buffer_read(buffer, buffer_u8))
+			data.liquido = real(buffer_read(buffer, buffer_s8))
 		var dir = real(buffer_read(buffer, buffer_u8))
 		var a = real(buffer_read(buffer, buffer_u16))
 		var b = real(buffer_read(buffer, buffer_u16))
@@ -30,15 +21,8 @@ function handle_construir(buffer){
 				if edificio_bool[# data.tunel_a, data.tunel_b]
 					build_target = edificio_id[# data.tunel_a, data.tunel_b]
 			}
-			else if tag_dron_encima[index]{
-				build_agua = bool(data.agua)
-				build_agua_x = real(data.agua_x)
-				build_agua_y = real(data.agua_y)
-			}
-			else if tag_edificio_tuberia[index]{
-				liquido_choose_array = array_create(2, real(data.liquido))
-				liquido_choose = 0
-			}
+			else if tag_edificio_tuberia[index]
+				set_liquido_construccion(data.liquido)
 			if construir(index, dir, a, b,, _cheat, _jugador) != null_edificio
 				server_construir(index, dir, a, b, _cheat, _jugador)
 		}

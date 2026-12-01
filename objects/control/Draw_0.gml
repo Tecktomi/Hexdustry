@@ -19,10 +19,8 @@
 		save_setting("", "fullscreen", window_get_fullscreen())
 	}
 	prev_get_keyboard_string = get_keyboard_string
-	//if keyboard_check_pressed(ord("B"))
-		//test()
 #endregion
-var a, b, c, temp_text, temp_complex, aa = 0, bb = 0, xpos, ypos, temp_array_real, flag, buffer, i, j, temp_complex_2 = array_create(0, 0)
+var a, b, c, temp_text, temp_complex, aa = 0, bb = 0, xpos, ypos, temp_array_real, flag, buffer, i, j
 var _parpadeo = abs(sin(image_index / 20)), len
 if FIRST_TIME{
 	menu_first_time()
@@ -145,18 +143,13 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 			}
 		}
 	//Dibujo Drones
-	var cam_center_x = (room_width / 2 + camx) / zoom, cam_center_y = (room_height / 2 + camy) / zoom, dron, angle, cosa, sina
+	var dron
 	for(a = array_length(drones_no_aereos) - 1; a >= 0; a--){
 		dron = drones_no_aereos[a]
 		if dron.a >= mina and dron.b >= minb and dron.a < maxa and dron.b < maxb
 			draw_dron(dron, EQUIPO_COLOR[dron.jugador])
-		else{
-			draw_set_color(EQUIPO_COLOR[dron.jugador])
-			angle = arctan2(cam_center_y - dron.y, cam_center_x - dron.x)
-			cosa = cos(angle)
-			sina = sin(angle)
-			draw_line(room_width / 2 - 60 * cosa, room_height / 2 - 60 * sina, room_width / 2 - 90 * cosa, room_height / 2 - 90 * sina)
-		}
+		else
+			draw_away(dron.x, dron.y, EQUIPO_COLOR[dron.jugador])
 	}
 	//Munición
 	var municion
@@ -233,13 +226,8 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 		dron = drones_aereos[a]
 		if dron.a >= mina and dron.b >= minb and dron.a < maxa and dron.b < maxb
 			draw_dron(dron, EQUIPO_COLOR[dron.jugador])
-		else{
-			draw_set_color(EQUIPO_COLOR[dron.jugador])
-			angle = arctan2(cam_center_y - dron.y, cam_center_x - dron.x)
-			cosa = cos(angle)
-			sina = sin(angle)
-			draw_line(room_width / 2 - 60 * cosa, room_height / 2 - 60 * sina, room_width / 2 - 90 * cosa, room_height / 2 - 90 * sina)
-		}
+		else
+			draw_away(dron.x, dron.y, EQUIPO_COLOR[dron.jugador])
 	}
 	for(a = array_length(drones) - 1; a >= 0; a--){
 		dron = drones[a]
@@ -247,11 +235,15 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 			draw_vida(dron.x * zoom - camx, dron.y * zoom - camy, dron.vida, dron.vida_max)
 	}
 	//Reconstruir
-	if keyboard_check(CONTROL_REPARAR)
-		for(a = mina; a < maxa; a++)
-			for(b = minb; b < maxb; b++)
-				if repair_id[# a, b][jugador] >= 0
-					draw_edificio(pre_abtox[# a + 1, b + 1], pre_abtoy[# a + 1, b + 1], repair_id[# a, b][jugador], repair_dir[# a, b][jugador], 0.5)
+	if keyboard_check(CONTROL_REPARAR){
+		var _repair_array = repair_array[jugador]
+		for(a = 0; a < array_length(_repair_array); a += 6){
+			aa = _repair_array[a]
+			bb = _repair_array[a + 1]
+			if aa >= mina and bb >= minb and aa <= maxa and bb <= maxb
+				draw_edificio(pre_abtox[# aa + 1, bb + 1], pre_abtoy[# aa + 1, bb + 1], _repair_array[a + 2], _repair_array[a + 3], 0.5)
+		}
+	}
 	//Luz
 	if energia_solar < 1{
 		var luz_alpha = 0.6 * (1 - energia_solar)
@@ -446,7 +438,6 @@ if keyboard_check(CONTROL_BLUEPRINT){
 		blueprint_mod2 = (blueprint_minb & 1)
 		blueprint = array_create(0, null_blueprint)
 		var temp_array_bool = array_create(array_length(edificios_totales), true)
-		var temp_blueprint_mina = infinity, temp_blueprint_maxa = 0, temp_blueprint_minb = infinity, temp_blueprint_maxb = 0
 		for(a = blueprint_mina; a <= blueprint_maxa; a++)
 			for(b = blueprint_minb; b <= blueprint_maxb; b++)
 				if blueprint_grid[# a, b] and edificio_bool[# a, b]{
@@ -647,8 +638,6 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					else{
 						show_menu = true
 						show_menu_build = edificio
-						show_menu_x = edificio.center_x * zoom
-						show_menu_y = edificio.center_y * zoom
 					}
 				}
 			}
@@ -966,25 +955,26 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 	}
 	//Reconstruir edificios
 	else if keyboard_check(CONTROL_REPARAR) and input_layer = 0{
-		b = repair_id[# mx, my][jugador]
-		var temp_text_2 = ""
-		if b > 0{
-			var _comprable = true
-			if not cheat
-				_comprable = check_reconstruible(mx, my, b,, jugador)._comprable
-			if not _comprable{
-				temp_complex = abtoxy(mx, my)
-				draw_sprite_off(spr_rojo, 0, temp_complex[0], temp_complex[1],,,,, 0.5)
-				draw_text_background_off(temp_complex[0] + 20, temp_complex[1], temp_text_2)
+		var _repair_array = repair_array[jugador]
+		for(a = 0; a < array_length(_repair_array); a += 6)
+			if _repair_array[a] = mx and _repair_array[a + 1] = my{
+				var temp_text_2 = "", _comprable = true, _index = _repair_array[a + 2]
+				if not cheat
+					_comprable = check_reconstruible(mx, my, _index,, jugador)._comprable
+				if not _comprable{
+					temp_complex = abtoxy(mx, my)
+					draw_sprite_off(spr_rojo, 0, temp_complex[0], temp_complex[1],,,,, 0.5)
+					draw_text_background_off(temp_complex[0] + 20, temp_complex[1], temp_text_2)
+				}
+				else if mouse_check_button(mb_left){
+					var temp_edificio = construir(_index, _repair_array[a + 3], mx, my, true)
+					if tag_edificio_seteable[_index]
+						set_edificio(_repair_array[a + 4], _repair_array[a + 5], temp_edificio, true)
+				}
+				if mouse_check_button(mb_right)
+					repair_cancel(mx, my, _repair_array)
+				break
 			}
-			else if mouse_check_button(mb_left){
-				var temp_edificio = construir(b, repair_dir[# mx, my][jugador], mx, my, true)
-				if tag_edificio_seteable[b]
-					set_edificio(repair_mode[# mx, my][jugador], repair_select[# mx, my][jugador], temp_edificio, true)
-			}
-			if mouse_check_button(mb_right)
-				repair_id[# mx, my][jugador] = -1
-		}
 	}
 	//Seleccionar drones
 	else if DEVISE and mouse_check_button_pressed(mb_left) and build_index = -1 and input_layer = 0{
@@ -1067,7 +1057,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 		draw_text_background(0, 0, temp_text)
 }
 //Comandar drones
-if array_length(selected_drones) > 0{
+if array_length(selected_drones) > 0 and win = 0{
 	var right_clicked = mouse_check_button_pressed(mb_right)
 	for(a = array_length(selected_drones) - 1; a >= 0; a--){
 		var dron = selected_drones[a]
@@ -1352,17 +1342,29 @@ if menu = MENU_JUEGO{
 		if online and not servidor{
 			if timer + LAG < server_timer
 				acumulator++
-			if ++server_jugadores_timeout[0] = 599
+			if ++server_jugadores_timeout[0] = TIMEOUT_CLIENTE - 1
 				server_jugador_irse()
-			else if server_jugadores_timeout[0] = 600
+			else if server_jugadores_timeout[0] = TIMEOUT_CLIENTE
 				handle_server_break()
 		}
+		//Timeouts de clientes: entre ticks, igual que las demás acciones del servidor
+		if online and servidor
+			server_revisar_conexiones()
 		draw_once = true
 		for(ticks = 0; (acumulator >= LOGIC_DT and ticks < 5) or ticks = 0; ticks++)
 			step()
 	}
 	if info
 		temp_text_right += $"FPS: {fps}\n"
+	//Aviso de conexión inestable
+	if online{
+		if not servidor and server_jugadores_timeout[0] >= TIMEOUT_AVISO
+			temp_text_right += $"{L.conexion_inestable}\n"
+		else if servidor
+			for(var _slot = 1; _slot < MAX_JUGADORES; _slot++)
+				if server_jugadores[_slot] != -1 and server_jugadores_timeout[_slot] >= TIMEOUT_AVISO
+					temp_text_right += $"{server_jugadores_nombre[_slot]}: {L.conexion_inestable}\n"
+	}
 	if oleadas{
 		if oleadas_timer < 60 * oleadas_tiempo_primera{
 			var temp_time = oleadas_timer / 60
@@ -1416,7 +1418,7 @@ if menu = MENU_JUEGO{
 				keyboard_string = ""
 				cheat = not cheat
 			}
-			if cheat and keyboard_check_pressed(CONTROL_WAVES)
+			if cheat and not online and keyboard_check_pressed(CONTROL_WAVES)
 				oleadas = not oleadas
 			if keyboard_check_pressed(CONTROL_ENCICLOPEDIA){
 				if enciclopedia = 0{
@@ -1428,7 +1430,7 @@ if menu = MENU_JUEGO{
 					input_layer = 0
 				}
 			}
-			if cheat and mision_actual >= 0 and string_ends_with(keyboard_string, "uwu")
+			if cheat and not online and mision_actual >= 0 and string_ends_with(keyboard_string, "uwu")
 				pasar_mision()
 		}
 		//Mostrar redes electricas

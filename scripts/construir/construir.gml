@@ -1,7 +1,7 @@
 function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _jugador = jugador){
 	with control{
 		var edificio = null_edificio, xx = pre_abtox[# mx + 1, my + 1], yy = pre_abtoy[# mx + 1, my + 1], flag = check_colision(mx, my, index, dir)
-		var temp_edificio, a, dron, b, temp_jugador
+		var temp_edificio, a, dron, b
 		if flag and not _cheat
 			flag = is_comprable(edificio_precio_id[index], edificio_precio_num[index], _jugador)
 		//Detectar enemigos cerca

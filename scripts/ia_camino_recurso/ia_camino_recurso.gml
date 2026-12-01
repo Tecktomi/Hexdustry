@@ -4,9 +4,7 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances){
 		for(i = array_length(rss) - 1; i >= 0; i--)
 			_tag_rss[rss[i] + 1] = true
 		var aa = 0, bb = 0, j, dis, desj, bmod, maxi = 6, edificio
-		var temp_queue = array_create(0, 0), visitado = ds_grid_create(xsize, ysize)
-		ds_grid_clear(visitado, false)
-		visitado[# a, b] = true
+		var temp_queue = array_create(0, 0)
 		array_push(temp_queue, a, b, 0, 0)//a, b, dis, dir
 		_distances[# a, b] = 0
 		for(var counter = 0; array_length(temp_queue) > counter;){
@@ -33,7 +31,6 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances){
 							else
 								j = edificio.dir
 							array_push(ia_build_queue, [id_enrutador, j, aa, bb])
-							ds_grid_destroy(visitado)
 							return{a : aa, b : bb, done : true, salida_a : a, salida_b : b}
 						}
 						_distances[# aa, bb] = infinity
@@ -43,7 +40,6 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances){
 			}
 			maxi = 3
 		}
-		ds_grid_destroy(visitado)
 		return {a : 0, b : 0, done : false, salida_a : 0, salida_b : 0}
 	}
 }

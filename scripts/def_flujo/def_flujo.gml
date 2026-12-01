@@ -9,7 +9,6 @@ function def_flujo(){
 		eficiencia : 0,
 		punteros : array_create(1, -1),
 		promedio : 0,
-		pre_liq : -1,
 		liquido_forzado : 0
 	}
 	return flujo

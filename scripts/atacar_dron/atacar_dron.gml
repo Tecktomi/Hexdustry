@@ -1,25 +1,15 @@
 function atacar_dron(dron = control.null_dron, edificio = control.null_edificio, target = control.null_dron){
 	with control{
 		var index = dron.index, _jugador = dron.jugador
+		var disparar = false, vel = 25, tipo = municion_tipo_normal, dmg = 0, radio = 50, humo = false, rastreador = false, sonido = false, dispersion = 0
 		//Ataque Araña
 		if index = idd_arana{
 			if dron.step >= dron_step[index]{
 				dron.step = 0
-				if target != null_dron or edificio != null_edificio{
-					var a = dron.x, b = dron.y, vel = 25
-					if target != null_dron
-						var target_x = target.x, target_y = target.y
-					else{
-						target_x = edificio.center_x
-						target_y = edificio.center_y
-					}
-					var dis = point_distance(a, b, target_x, target_y) + 1
-					var municion = add_municion(a, b, vel * (target_x - a) / dis, vel * (target_y - b) / dis, municion_tipo_normal, dis / vel, 12,, target, edificio,,, _jugador)
-					array_push(municiones, municion)
-					sound_play(snd_disparo, a, b, 0.1)
-				}
+				disparar = true
+				dmg = 12
+				sonido = true
 			}
-			return false
 		}
 		//Ataque Explosivo
 		else if index = idd_kamikaze{
@@ -31,64 +21,41 @@ function atacar_dron(dron = control.null_dron, edificio = control.null_edificio,
 		else if index = idd_tanque{
 			if dron.step = dron_step[index]{
 				dron.step = 0
-				if target != null_dron or edificio != null_edificio{
-					var a = dron.x, b = dron.y, vel = 25
-					if target != null_dron
-						var target_x = target.x, target_y = target.y
-					else{
-						target_x = edificio.center_x
-						target_y = edificio.center_y
-					}
-					var dis = point_distance(a, b, target_x, target_y) + 1
-					var municion = add_municion(a, b, vel * (target_x - a) / dis, vel * (target_y - b) / dis, municion_tipo_misil, dis / vel, 30, 60, target, edificio,,, _jugador)
-					array_push(municiones, municion)
-				}
+				disparar = true
+				tipo = municion_tipo_misil
+				dmg = 30
+				radio = 60
 			}
-			return false
 		}
 		//Ataque Helicoptero
 		else if index = idd_helicoptero{
 			if in(dron.step - dron_step[index], 0, 30){
 				if dron.step++ = dron_step[index] + 30
 					dron.step = 0
-				if target != null_dron or edificio != null_edificio{
-					var a = dron.x, b = dron.y, vel = 10
-					if target != null_dron
-						var target_x = target.x, target_y = target.y
-					else{
-						target_x = edificio.center_x
-						target_y = edificio.center_y
-					}
-					var dis = point_distance(a, b, target_x, target_y) + 1
-					var municion = add_municion(a, b, vel * (target_x - a) / dis, vel * (target_y - b) / dis, municion_tipo_misil, dis / vel, 25, 70, target, edificio, true, true, _jugador)
-					array_push(municiones, municion)
-				}
+				disparar = true
+				vel = 10
+				tipo = municion_tipo_misil
+				dmg = 25
+				radio = 70
+				humo = true
+				rastreador = true
 			}
 			if dron.step > dron_step[index] + 30
 				dron.step = 0
-			return false
 		}
 		//Ataque Titán
 		else if index = idd_titan{
 			if in(dron.step - dron_step[index], 0, 15, 30, 45){
 				if dron.step++ = dron_step[index] + 45
 					dron.step = 0
-				if target != null_dron or edificio != null_edificio{
-					var a = dron.x, b = dron.y, vel = 10
-					if target != null_dron
-						var target_x = target.x, target_y = target.y
-					else{
-						target_x = edificio.center_x
-						target_y = edificio.center_y
-					}
-					var dis = point_distance(a, b, target_x, target_y) + 1
-					var municion = add_municion(a, b, vel * (target_x - a) / dis, vel * (target_y - b) / dis, municion_tipo_misil, dis / vel, 100, 50, target, edificio, true,, _jugador)
-					array_push(municiones, municion)
-				}
+				disparar = true
+				vel = 10
+				tipo = municion_tipo_misil
+				dmg = 100
+				humo = true
 			}
 			if dron.step > dron_step[index] + 45
 				dron.step = 0
-			return false
 		}
 		//Ataque Bombardero
 		else if index = idd_bombardero{
@@ -98,47 +65,47 @@ function atacar_dron(dron = control.null_dron, edificio = control.null_edificio,
 			}
 			if dron.step >= dron_step[index] + 75
 				dron.step = 0
-			return false
 		}
 		//Ataque Barco
 		else if index = idd_barco{
 			if dron.step = dron_step[index]{
 				dron.step = 0
-				if target != null_dron or edificio != null_edificio{
-					var a = dron.x, b = dron.y, vel = 20
-					if target != null_dron
-						var target_x = target.x, target_y = target.y
-					else{
-						target_x = edificio.center_x
-						target_y = edificio.center_y
-					}
-					var dis = point_distance(a, b, target_x, target_y) + 1
-					var municion = add_municion(a, b, vel * (target_x - a) / dis, vel * (target_y - b) / dis, municion_tipo_normal, dis / vel, 20,, target, edificio,,, _jugador)
-					array_push(municiones, municion)
-					sound_play(snd_disparo, a, b, 0.1)
-				}
+				disparar = true
+				vel = 20
+				dmg = 20
+				sonido = true
 			}
-			return false
 		}
 		//Ataque Destructor
 		else if index = idd_destructor{
 			if in(dron.step, 0, 20, 40, 60, 80){
-				if target != null_dron or edificio != null_edificio{
-					var a = dron.x, b = dron.y, vel = 20
-					if target != null_dron
-						var target_x = target.x, target_y = target.y
-					else{
-						target_x = edificio.center_x
-						target_y = edificio.center_y
-					}
-					var dis = point_distance(a, b, target_x, target_y) + 1
-					var municion = add_municion(a, b, vel * (target_x + random_range(-25, 25) - a) / dis, vel * (target_y + random_range(-25, 25) - b) / dis, municion_tipo_misil, dis / vel, 50, 50, target, edificio,,, _jugador)
-					array_push(municiones, municion)
-				}
+				disparar = true
+				vel = 20
+				tipo = municion_tipo_misil
+				dmg = 50
+				dispersion = 25
 			}
 			if dron.step >= dron_step[index]
 				dron.step = 0
-			return false
+		}
+		if disparar and (target != null_dron or edificio != null_edificio){
+			var a = dron.x, b = dron.y, target_x, target_y
+			if target != null_dron{
+				target_x = target.x
+				target_y = target.y
+			}
+			else{
+				target_x = edificio.center_x
+				target_y = edificio.center_y
+			}
+			var dis = point_distance(a, b, target_x, target_y) + 1
+			if dispersion > 0{
+				target_y += random_range(-dispersion, dispersion)
+				target_x += random_range(-dispersion, dispersion)
+			}
+			array_push(municiones, add_municion(a, b, vel * (target_x - a) / dis, vel * (target_y - b) / dis, tipo, dis / vel, dmg, radio, target, edificio, humo, rastreador, _jugador))
+			if sonido
+				sound_play(snd_disparo, a, b, 0.1)
 		}
 		return false
 	}
