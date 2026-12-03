@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"reconstruir",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"reconstruir",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

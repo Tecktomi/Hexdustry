@@ -151,8 +151,8 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false){
 			edificios_construidos++
 		array_disorder_push(edificios_index[index], edificio, ptre_index)
 		array_disorder_push(edificios_jugador_index[_jugador, index], edificio, ptre_jugador_index)
-		if mision_actual >= 0 and mision.objetivo = idm_construir and mision.target_id = index and ++mision_counter >= mision.target_num
-			pasar_mision()
+		if _jugador >= 2 and mision_actual >= 0 and mision.objetivo = idm_construir and mision.target_id = index and ++mision_counter[_jugador] >= mision.target_num
+			pasar_mision(_jugador)
 		temp_complex = [0, 0]
 		if index = id_planta_quimica or index = id_fabrica_de_drones or index = id_fabrica_de_drones_grande{
 			edificio.carga_max = array_create(rss_max, 0)

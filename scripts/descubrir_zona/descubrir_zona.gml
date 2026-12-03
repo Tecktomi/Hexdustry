@@ -12,10 +12,10 @@ function descubrir_zona(a, b, _mision = -1){
 			ini_write_real("World visible", $"{aa},{bb}", d)
 		}
 		if _mision != -1{
-			ini_write_real("World _mision", _mision, 1)
+			ini_write_real("World mision", string(_mision), 1)
 			buffer = buffer_create(1024, buffer_grow, 1)
 			save_game_buffer(buffer)
-			buffer_save(buffer, $"Tutorial/_mision{_mision}.save")
+			buffer_save(buffer, $"Tutorial/mision{_mision}.save")
 			buffer_delete(buffer)
 		}
 		ini_close()

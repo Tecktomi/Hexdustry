@@ -1,0 +1,15 @@
+function reconstruir(_repair_array, pos, manual = false, _jugador = control.jugador){
+	with control{
+		var _a = _repair_array[pos], _b = _repair_array[pos + 1], _index = _repair_array[pos + 2], _dir = _repair_array[pos + 3]
+		var _mode = _repair_array[pos + 4], _select = _repair_array[pos + 5], _liquido = _repair_array[pos + 6]
+		var _liquidos = liquido_choose_array, _liquido_choose = liquido_choose
+		liquido_choose_array = (_liquido = -1) ? [] : [_liquido, _liquido]
+		liquido_choose = 0
+		var edificio = construir(_index, _dir, _a, _b, manual,, _jugador)
+		liquido_choose_array = _liquidos
+		liquido_choose = _liquido_choose
+		if tag_edificio_seteable[_index]
+			set_edificio(_mode, _select, edificio, manual)
+		return edificio
+	}
+}

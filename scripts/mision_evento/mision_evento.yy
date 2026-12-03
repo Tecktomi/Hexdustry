@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"mision_evento",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"mision_evento",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

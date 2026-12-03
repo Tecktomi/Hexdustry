@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"entradas_simulacion",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"entradas_simulacion",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

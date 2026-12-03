@@ -20,7 +20,7 @@ function save_game_buffer(buffer){
 		buffer_write(buffer, buffer_u32, oleadas_timer)
 		buffer_write(buffer, buffer_u32, oleadas_tiempo)
 		buffer_write(buffer, buffer_u32, oleadas_tiempo_primera)
-		buffer_write(buffer, buffer_u8, oleada_count)
+		buffer_write(buffer, buffer_u16, oleada_count)
 		buffer_write(buffer, buffer_bool, tecnologia)
 		buffer_write(buffer, buffer_f64, tecnologia_precio_multiplicador)
 		buffer_write(buffer, buffer_f64, multiplicador_vida_enemigos)
@@ -32,7 +32,7 @@ function save_game_buffer(buffer){
 		buffer_write(buffer, buffer_u8, game_mode)
 		buffer_write(buffer, buffer_u8, EQUIPO_LIMIT)
 		buffer_write(buffer, buffer_bool, ia_spawn_preparado)
-		var len, a, b, c, len_2, edificio, dron, red, flujo, i, municion, mask, _repair_array = repair_array[jugador]
+		var len, a, b, c, len_2, edificio, dron, red, flujo, i, municion, mask, _repair_array
 		#region Menas
 			for(a = 0; a < xsize; a++)
 				for(b = 0; b < ysize; b++){
@@ -56,24 +56,28 @@ function save_game_buffer(buffer){
 			buffer_write(buffer, buffer_f64, mision_camera_y_start)
 			buffer_write(buffer, buffer_string, mision_texto_victoria)
 			buffer_write(buffer, buffer_s8, mision_actual)
-			buffer_write(buffer, buffer_u16, mision_counter)
-			buffer_write(buffer, buffer_s16, mision_current_tiempo)
+			for(a = 0; a < EQUIPOS; a++)
+				buffer_write(buffer, buffer_u32, mision_counter[a])
+			buffer_write(buffer, buffer_s32, mision_current_tiempo)
 			buffer_write(buffer, buffer_bool, mision_choosing_coord)
 		#endregion
 		for(a = 0; a < rss_max; a++)
 			for(b = 0; b < EQUIPOS; b++)
 				buffer_write(buffer, buffer_u32, max(jugador_recursos[b, a], 0))
 		buffer_write(buffer, buffer_u32, image_index)
-		len = array_length(_repair_array)
-		buffer_write(buffer,buffer_u64, len)
-		buffer_write(buffer,buffer_u8, jugador)
-		for(a = 0; a < len; a += 6){
-			buffer_write(buffer, buffer_u16, _repair_array[a])
-			buffer_write(buffer, buffer_u16, _repair_array[a + 1])
-			buffer_write(buffer, buffer_u8, _repair_array[a + 2])
-			buffer_write(buffer, buffer_u8, _repair_array[a + 3])
-			buffer_write(buffer, buffer_bool, _repair_array[a + 4])
-			buffer_write(buffer, buffer_f64, _repair_array[a + 5])
+		for(b = 0; b < EQUIPOS; b++){
+			_repair_array = repair_array[b]
+			len = array_length(_repair_array)
+			buffer_write(buffer, buffer_u32, len div REPAIR_SIZE)
+			for(a = 0; a < len; a += REPAIR_SIZE){
+				buffer_write(buffer, buffer_u16, _repair_array[a])
+				buffer_write(buffer, buffer_u16, _repair_array[a + 1])
+				buffer_write(buffer, buffer_u8, _repair_array[a + 2])
+				buffer_write(buffer, buffer_u8, _repair_array[a + 3])
+				buffer_write(buffer, buffer_bool, _repair_array[a + 4])
+				buffer_write(buffer, buffer_f64, _repair_array[a + 5])
+				buffer_write(buffer, buffer_s8, _repair_array[a + 6])
+			}
 		}
 		for(b = 0; b < EQUIPOS; b++){
 			var mask_tecnologia = 0, mask_tecnologia_desbloqueable = 0

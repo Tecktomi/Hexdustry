@@ -237,7 +237,7 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 	//Reconstruir
 	if keyboard_check(CONTROL_REPARAR){
 		var _repair_array = repair_array[jugador]
-		for(a = 0; a < array_length(_repair_array); a += 6){
+		for(a = 0; a < array_length(_repair_array); a += REPAIR_SIZE){
 			aa = _repair_array[a]
 			bb = _repair_array[a + 1]
 			if aa >= mina and bb >= minb and aa <= maxa and bb <= maxb
@@ -956,7 +956,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 	//Reconstruir edificios
 	else if keyboard_check(CONTROL_REPARAR) and input_layer = 0{
 		var _repair_array = repair_array[jugador]
-		for(a = 0; a < array_length(_repair_array); a += 6)
+		for(a = 0; a < array_length(_repair_array); a += REPAIR_SIZE)
 			if _repair_array[a] = mx and _repair_array[a + 1] = my{
 				var temp_text_2 = "", _comprable = true, _index = _repair_array[a + 2]
 				if not cheat
@@ -966,11 +966,8 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					draw_sprite_off(spr_rojo, 0, temp_complex[0], temp_complex[1],,,,, 0.5)
 					draw_text_background_off(temp_complex[0] + 20, temp_complex[1], temp_text_2)
 				}
-				else if mouse_check_button(mb_left){
-					var temp_edificio = construir(_index, _repair_array[a + 3], mx, my, true)
-					if tag_edificio_seteable[_index]
-						set_edificio(_repair_array[a + 4], _repair_array[a + 5], temp_edificio, true)
-				}
+				else if mouse_check_button(mb_left)
+					reconstruir(_repair_array, a, true)
 				if mouse_check_button(mb_right)
 					repair_cancel(mx, my, _repair_array)
 				break
@@ -1350,6 +1347,7 @@ if menu = MENU_JUEGO{
 		//Timeouts de clientes: entre ticks, igual que las demás acciones del servidor
 		if online and servidor
 			server_revisar_conexiones()
+		entradas_simulacion()
 		draw_once = true
 		for(ticks = 0; (acumulator >= LOGIC_DT and ticks < 5) or ticks = 0; ticks++)
 			step()
@@ -1388,7 +1386,7 @@ if menu = MENU_JUEGO{
 		else if mision.objetivo = idm_sobrevivir_oleadas
 			temp_text_right += L.mision_enemigos
 		if not in(mision.objetivo, idm_sin_objetivo, idm_cargar_edificio)
-			temp_text_right += $"\n{mision_counter} / {mision.target_num}"
+			temp_text_right += $"\n{mision_counter[jugador]} / {mision.target_num}"
 		if mision.tiempo > 0 and mision.tiempo_show{
 			var seg = floor(mision_current_tiempo / 60)
 			temp_text_right += $"\n{L.mision_tiempo}: {seg > 60 ? string(floor(seg / 60)) + "m " + string(seg mod 60) : seg}s"
@@ -1419,7 +1417,7 @@ if menu = MENU_JUEGO{
 				cheat = not cheat
 			}
 			if cheat and not online and keyboard_check_pressed(CONTROL_WAVES)
-				oleadas = not oleadas
+				accion_local(accion_oleadas_alternar)
 			if keyboard_check_pressed(CONTROL_ENCICLOPEDIA){
 				if enciclopedia = 0{
 					enciclopedia = 1
@@ -1430,8 +1428,18 @@ if menu = MENU_JUEGO{
 					input_layer = 0
 				}
 			}
-			if cheat and not online and mision_actual >= 0 and string_ends_with(keyboard_string, "uwu")
-				pasar_mision()
+			if cheat and not online and mision_actual >= 0 and string_ends_with(keyboard_string, "uwu"){
+				keyboard_string = ""
+				accion_local(accion_mision)
+			}
+			if cheat and not online and string_ends_with(keyboard_string, "weather"){
+				keyboard_string = ""
+				accion_local(accion_clima)
+			}
+			if cheat and not online and string_ends_with(keyboard_string, "misil"){
+				keyboard_string = ""
+				accion_local(accion_misil)
+			}
 		}
 		//Mostrar redes electricas
 		if keyboard_check(CONTROL_REDES){
@@ -1616,14 +1624,16 @@ if menu = MENU_JUEGO{
 			}
 			//Victoria
 			if (win mod 10) = 1{
-				if tutorial = 1
-					descubrir_zona(4, 8, tutorial)
-				else if tutorial = 2
-					descubrir_zona(4, 3, tutorial)
-				else if tutorial = 3
-					descubrir_zona(3, 7, tutorial)
-				else if tutorial = 4
-					descubrir_zona(4, 2, tutorial)
+				if win_step = 26{
+					if tutorial = 1
+						descubrir_zona(4, 8, tutorial)
+					else if tutorial = 2
+						descubrir_zona(4, 3, tutorial)
+					else if tutorial = 3
+						descubrir_zona(3, 7, tutorial)
+					else if tutorial = 4
+						descubrir_zona(4, 2, tutorial)
+				}
 				if in(tutorial, 1, 2, 3, 4) and draw_boton(room_width / 2, room_height - 250, L.win_siguiente_mision, ui_verde){
 					var file = load_escenario_buffer($"mision_{tutorial + 1}.txt")
 					if file != ""

@@ -103,26 +103,24 @@ function menu_editar_edificio(){
 					flag = false
 					for(a = 0; a < array_length(save_codes); a++)
 						if draw_boton(140, 160 + 30 * a, save_codes[a],,,,, 1){
-							save_file = save_codes[a]
-							if string_count(".txt", save_file)
-								save_file = string_delete(save_file, string_pos(".txt", save_file), string_length(save_file))
+							codigo_file = file_format(save_codes[a])
 							flag = true
 						}
-					save_file = string(draw_boton_text(140, 160 + 30 * (array_length(save_codes) + 1), save_file, false,,, 1))
+					codigo_file = string(draw_boton_text(140, 160 + 30 * (array_length(save_codes) + 1), codigo_file, false,,, 1))
 					draw_text(140 + text_x, 160 + 30 * (array_length(save_codes) + 1), ".txt")
 					input_layer = 1
-					if save_file != "" and (draw_boton(120, 160 + 30 * array_length(save_codes), L.nuevo_archivo,,,,, 1) or keyboard_check_pressed(vk_enter)){
+					if codigo_file != "" and (draw_boton(120, 160 + 30 * array_length(save_codes), L.nuevo_archivo,,,,, 1) or keyboard_check_pressed(vk_enter)){
 						keyboard_clear(vk_enter)
-						save_file += ".txt"
-						flag = true
-						input_layer = 0
-						get_file = 0
+						codigo_file = nombre_archivo(codigo_file, ".txt")
+						flag = codigo_file != ""
 					}
 					if flag{
 						buffer = buffer_create(6, buffer_grow, 1)
 						save_procesador(buffer, edificio)
-						buffer_save(buffer, "Codes/" + save_file)
+						buffer_save(buffer, $"Codes/{codigo_file}.txt")
 						buffer_delete(buffer)
+						input_layer = 0
+						get_file = 0
 					}
 				}
 				if draw_boton_volver(120, 120, L.cancelar, 1){

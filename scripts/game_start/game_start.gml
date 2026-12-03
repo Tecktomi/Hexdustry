@@ -54,7 +54,9 @@ function game_start(_nucleo = true, mision_cumplida = false){
 		win_step = 0
 		menu = MENU_JUEGO
 		image_index = 0
-		mision_counter = 0
+		mision_counter = array_create(EQUIPOS, 0)
+		mision_continuar = -1
+		accion_activa = array_create(accion_max, false)
 		oleadas_timer = 0
 		timer = 0
 		clima = 0

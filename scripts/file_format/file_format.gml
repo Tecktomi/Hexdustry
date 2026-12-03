@@ -1,7 +1,9 @@
 function file_format(file){
-	if string_pos(".", file) > 0
-		file = string_delete(file, string_pos(".", file), string_length(file))
-	while string_pos("/", file) > 0
-		file = string_delete(file, 0, string_pos("/", file))
+	var _barra = string_last_pos("/", file)
+	if _barra > 0
+		file = string_delete(file, 1, _barra)
+	var _punto = string_last_pos(".", file)
+	if _punto > 0
+		file = string_copy(file, 1, _punto - 1)
 	return file
 }

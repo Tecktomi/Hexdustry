@@ -7,19 +7,18 @@ function mover_light(edificio = control.null_edificio){
 			var index = temp_edificio.index, dir = edificio.dir
 			edificio.carga[out]--
 			edificio.carga_total--
-			if temp_edificio.jugador = jugador and mision_actual >= 0 and mision.objetivo = idm_cargar_edificio and mision.target_id = index
-				pasar_mision()
+			if temp_edificio.jugador >= 2 and mision_actual >= 0 and mision.objetivo = idm_cargar_edificio and mision.target_id = index
+				pasar_mision(temp_edificio.jugador)
 			if tag_recurso_piedra[out] and tag_edificio_piedra[index]
 				out = idr_piedra
 			else if tag_recurso_uranio[out] and tag_edificio_uranio[index]
 				out = idr_uranio_bruto
 			if index = id_nucleo{
 				jugador_recursos[edificio.jugador, out]++
-				if temp_edificio.jugador = jugador{
+				if temp_edificio.jugador = jugador
 					recursos_obtenidos_time_temp[out]++
-					if mision_actual >= 0 and mision.objetivo = idm_conseguir and mision.target_id = out and ++mision_counter >= mision.target_num
-						pasar_mision()
-				}
+				if temp_edificio.jugador >= 2 and mision_actual >= 0 and mision.objetivo = idm_conseguir and mision.target_id = out and ++mision_counter[temp_edificio.jugador] >= mision.target_num
+					pasar_mision(temp_edificio.jugador)
 			}
 			temp_edificio.carga[out]++
 			temp_edificio.carga_total++

@@ -21,7 +21,7 @@ function menu_campanna(){
 					bb = 2 * temp_complex[1] + (room_height - total_height) / 2
 					if draw_sprite_boton(world_sprite[# a, b],, aa, bb, 64, 56,, hover_sprite_boton_text({a : $"{a}, {b}, {view}"})) and view = 2{
 						ini_open("settings.ini")
-						if ini_key_exists("World mision", world_tutorial[# a, b]){
+						if ini_key_exists("World mision", string(world_tutorial[# a, b])) and file_exists($"Tutorial/mision{world_tutorial[# a, b]}.save"){
 							buffer = buffer_load($"Tutorial/mision{world_tutorial[# a, b]}.save")
 							if load_game_buffer(buffer){
 								game_start(, true)

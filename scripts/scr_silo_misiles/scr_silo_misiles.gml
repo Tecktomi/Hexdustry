@@ -33,8 +33,8 @@ function scr_silo_misiles(edificio = control.null_edificio){
 					edificio.array_real[0] -= 4 * flujo_power
 			}
 			//Terminar misil
-			if (edificio.proceso >= tiempo_max and edificio.array_real[0] <= 0) or (cheat and not online and string_ends_with(keyboard_string, "misil")){
-				keyboard_string = ""
+			if (edificio.proceso >= tiempo_max and edificio.array_real[0] <= 0) or accion_activa[accion_misil]{
+				accion_activa[accion_misil] = false
 				edificio.mode = true
 				change_energia(0, edificio)
 				change_flujo(0, edificio)

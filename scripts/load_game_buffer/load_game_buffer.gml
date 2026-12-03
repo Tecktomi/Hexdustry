@@ -32,7 +32,7 @@ function load_game_buffer(buffer){
 		oleadas_timer = buffer_read(buffer, buffer_u32)
 		oleadas_tiempo = buffer_read(buffer, buffer_u32)
 		oleadas_tiempo_primera = buffer_read(buffer, buffer_u32)
-		oleada_count = buffer_read(buffer, buffer_u8)
+		oleada_count = buffer_read(buffer, buffer_u16)
 		tecnologia = buffer_read(buffer, buffer_bool)
 		tecnologia_precio_multiplicador = buffer_read(buffer, buffer_f64)
 		multiplicador_vida_enemigos = buffer_read(buffer, buffer_f64)
@@ -69,27 +69,31 @@ function load_game_buffer(buffer){
 			mision_camera_x_start = buffer_read(buffer, buffer_f64)
 			mision_camera_y_start = buffer_read(buffer, buffer_f64)
 			mision_texto_victoria = buffer_read(buffer, buffer_string)
-			mision_actual = buffer_read(buffer, buffer_s8)
-			mision_counter = buffer_read(buffer, buffer_u16)
-			mision_current_tiempo = buffer_read(buffer, buffer_s16)
+			var _mision_actual = buffer_read(buffer, buffer_s8), _mision_counter = array_create(EQUIPOS, 0)
+			for(a = 0; a < EQUIPOS; a++)
+				_mision_counter[a] = real(buffer_read(buffer, buffer_u32))
+			mision_current_tiempo = buffer_read(buffer, buffer_s32)
 			mision_choosing_coord = buffer_read(buffer, buffer_bool)
-			if mision_actual >= 0 and mision_actual < array_length(misiones)
-				mision = misiones[mision_actual]
+			mision_actual = -1
 		#endregion
 		for(a = 0; a < rss_max; a++)
 			for(b = 0; b < EQUIPOS; b++)
 				array_set(jugador_recursos[b], a, real(buffer_read(buffer, buffer_u32)))
 		image_index = buffer_read(buffer, buffer_u32)
-		len = buffer_read(buffer, buffer_u64)
-		var _jugador = buffer_read(buffer, buffer_u8)
-		var _repair_array = repair_array[_jugador]
-		for(a = 0; a < len; a += 6){
-			array_push(_repair_array, real(buffer_read(buffer, buffer_u16)))
-			array_push(_repair_array, real(buffer_read(buffer, buffer_u16)))
-			array_push(_repair_array, real(buffer_read(buffer, buffer_u8)))
-			array_push(_repair_array, real(buffer_read(buffer, buffer_u8)))
-			array_push(_repair_array, real(buffer_read(buffer, buffer_bool)))
-			array_push(_repair_array, real(buffer_read(buffer, buffer_f64)))
+		var _jugador, _repair_array
+		for(b = 0; b < EQUIPOS; b++){
+			_repair_array = repair_array[b]
+			array_resize(_repair_array, 0)
+			len = real(buffer_read(buffer, buffer_u32))
+			repeat(len){
+				array_push(_repair_array, real(buffer_read(buffer, buffer_u16)))
+				array_push(_repair_array, real(buffer_read(buffer, buffer_u16)))
+				array_push(_repair_array, real(buffer_read(buffer, buffer_u8)))
+				array_push(_repair_array, real(buffer_read(buffer, buffer_u8)))
+				array_push(_repair_array, real(buffer_read(buffer, buffer_bool)))
+				array_push(_repair_array, real(buffer_read(buffer, buffer_f64)))
+				array_push(_repair_array, real(buffer_read(buffer, buffer_s8)))
+			}
 		}
 		for(b = 0; b < EQUIPOS; b++){
 			var mask_tecnologia = buffer_read(buffer, buffer_u64)
@@ -133,6 +137,10 @@ function load_game_buffer(buffer){
 		for(a = 0; a < len; a++)
 			edificios_totales[a].edificio_index = real(buffer_read(buffer, buffer_u32))
 		edificio_count = real(buffer_read(buffer, buffer_u32))
+		mision_actual = _mision_actual
+		mision_counter = _mision_counter
+		if mision_actual >= 0 and mision_actual < array_length(misiones)
+			mision = misiones[mision_actual]
 		//Redes
 		len = real(buffer_read(buffer, buffer_u16))
 		for(a = 0; a < len; a++){

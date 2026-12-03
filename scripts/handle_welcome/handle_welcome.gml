@@ -5,6 +5,7 @@ function handle_welcome(buffer){
 		cheat = bool(buffer_read(buffer, buffer_bool))
 		var slot = real(buffer_read(buffer, buffer_u8))
 		jugador = server_pvp ? slot + 2 : 2
+		GRABANDO = false
 		if not load_game_buffer(buffer)
 			show_message(L.archivo_obsoleto)
 		pvp_rivales = server_pvp

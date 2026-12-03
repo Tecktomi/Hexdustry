@@ -2,9 +2,10 @@ function handle_jugador_eliminado(buffer){
 	with control{
 		if server_yendose{
 			server_yendose = false
-			network_destroy(server)
+			network_destroy(socket)
 			server = -1
 			servidor = false
+			server_jugadores_nombre = array_create(MAX_JUGADORES, "")
 			jugador = 2
 			drones_propios = drones_jugador[jugador]
 		}

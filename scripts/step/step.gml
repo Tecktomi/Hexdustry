@@ -6,7 +6,7 @@ function step(){
 		var _seed_vista = sim_random(0x7FFFFFFF)
 		random_set_seed(sim_seed[0])
 		var a, b, cambio, temp_array_real, buffer, edificio, municion, target, _jugador, _tipo, _dmg, temp_complex, muna, munb, len, humo, fuego, temp_time
-		var temp_complex_list, i, aa, bb, temp_text_right, file, red, flujo, temp_explosion, temp_script
+		var temp_complex_list, i, aa, bb, temp_text_right, file, red, flujo, temp_explosion, temp_script, _oleada_forzada, _continuar, _equipo
 		//Input multijugador / grabación
 		if (online and not servidor) or REPRODUCIENDO{
 			//Carga perezosa grabación
@@ -26,6 +26,10 @@ function step(){
 						handle_set_instrucciones(buffer_grabacion)
 					else if msg = net_jugador_ido
 						handle_jugador_ido(buffer_grabacion)
+					else if msg = net_mision_movimiento or msg = net_mision_continuar
+						handle_mision_evento(buffer_grabacion, msg)
+					else if msg = net_accion
+						handle_accion(buffer_grabacion)
 					grabacion_pos = buffer_tell(buffer_grabacion)
 				}
 			//Aplicar cambios
@@ -58,10 +62,18 @@ function step(){
 						eliminar_jugador(cambio.data.pos, cambio.data.limite)
 					else if cambio.tipo = cambio_jugador_unido
 						jugador_unido(cambio.data.slot, cambio.data.limite)
+					else if cambio.tipo = cambio_mision
+						mision_evento(cambio.data.msg, cambio.data.equipo)
+					else if cambio.tipo = cambio_accion
+						accion_activa[cambio.data.accion] = true
 				}		
 			}
 			if REPRODUCIENDO and grabacion_pos = grabacion_size and array_length(cambios) = 0
 				REPRODUCIENDO = false
+		}
+		if accion_activa[accion_oleadas_alternar]{
+			accion_activa[accion_oleadas_alternar] = false
+			oleadas = not oleadas
 		}
 		//Heartbeat servidor
 		if online and servidor{
@@ -200,11 +212,17 @@ function step(){
 			}
 		}
 		//Oleadas
-		if oleadas and (++oleadas_timer >= 60 * oleadas_tiempo_primera or (not online and not chat_input and keyboard_check_pressed(vk_enter))){
+		_oleada_forzada = accion_activa[accion_oleada]
+		accion_activa[accion_oleada] = false
+		if oleadas and (++oleadas_timer >= 60 * oleadas_tiempo_primera or _oleada_forzada){
 			temp_time = oleadas_timer / 60 - oleadas_tiempo_primera
-			if (temp_time mod oleadas_tiempo) = 0 or (not online and not chat_input and keyboard_check_pressed(vk_enter)){
-				if mision_actual >= 0 and mision.objetivo = idm_sobrevivir_oleadas and ++mision_counter >= mision.target_num
-					oleadas = false
+			if (temp_time mod oleadas_tiempo) = 0 or _oleada_forzada{
+				if mision_actual >= 0 and mision.objetivo = idm_sobrevivir_oleadas{
+					for(_equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++)
+						mision_counter[_equipo]++
+					if mision_counter[2] >= mision.target_num
+						oleadas = false
+				}
 				temp_complex_list = get_size(spawn_x, spawn_y, 0, 7)
 				len = min(array_length(temp_complex_list), ++oleada_count + 2)
 				i = 0
@@ -246,14 +264,18 @@ function step(){
 		}
 		//Misiones
 		temp_text_right = ""
-		if mision_actual >= 0 and win = 0{
-			a = mision_actual
-			if in(mision.objetivo, idm_sin_objetivo, idm_cargar_edificio) and not oleadas and (not chat_input and keyboard_check_pressed(vk_enter)){
-				keyboard_clear(vk_enter)
+		_continuar = mision_continuar
+		mision_continuar = -1
+		if accion_activa[accion_mision]{
+			accion_activa[accion_mision] = false
+			if mision_actual >= 0
 				pasar_mision()
-			}
+		}
+		if mision_actual >= 0 and (win = 0 or online){
+			if _continuar >= 0 and in(mision.objetivo, idm_sin_objetivo, idm_cargar_edificio) and not oleadas
+				pasar_mision(_continuar)
 			if mision.tiempo > 0{
-				if mision_camara_step <= 0 and --mision_current_tiempo <= 0{
+				if --mision_current_tiempo <= 0{
 					if mision.tiempo_victoria
 						pasar_mision()
 					else
@@ -261,25 +283,29 @@ function step(){
 				}
 			}
 			else if mision.objetivo = idm_tener_acumulado{
-				mision_counter = jugador_recursos[jugador, mision.target_id]
-				if mision_counter >= mision.target_num{
-					pasar_mision()
-					a++
+				for(_equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++){
+					mision_counter[_equipo] = jugador_recursos[_equipo, mision.target_id]
+					if mision_counter[_equipo] >= mision.target_num{
+						pasar_mision(_equipo)
+						break
+					}
 				}
 			}
 			else if mision.objetivo = idm_tener_construido{
-				mision_counter = edificios_counter[mision.target_id]
-				if mision_counter >= mision.target_num{
-					pasar_mision()
-					a++
+				for(_equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++){
+					mision_counter[_equipo] = array_length(edificios_jugador_index[_equipo, mision.target_id])
+					if mision_counter[_equipo] >= mision.target_num{
+						pasar_mision(_equipo)
+						break
+					}
 				}
 			}
 			else if mision.objetivo = idm_apretar_ADWS{
-				mision_counter += (keyboard_check(CONTROL_RIGHT) or keyboard_check(CONTROL_LEFT) or keyboard_check(CONTROL_UP) or keyboard_check(CONTROL_DOWN))
-				if mision_counter >= mision.target_num{
-					pasar_mision()
-					a++
-				}
+				for(_equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++)
+					if mision_counter[_equipo] >= mision.target_num{
+						pasar_mision(_equipo)
+						break
+					}
 			}
 		}
 		if mision_actual = -1 and in(tutorial, 1, 2, 3, 4) and win = 0{
@@ -353,8 +379,8 @@ function step(){
 		//IA
 		if IA and timer mod 20 = 0
 			ia_step()
-		if timer >= clima_change or cheat and not online and not GRABANDO and string_ends_with(keyboard_string, "weather"){
-			keyboard_string = ""
+		if timer >= clima_change or accion_activa[accion_clima]{
+			accion_activa[accion_clima] = false
 			clima_step = clima
 			clima = 1 - clima
 			clima_change += irandom_range(6_000, 12_000)

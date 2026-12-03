@@ -78,4 +78,6 @@ if type = network_type_data{
 		handle_mensaje(buffer)
 	else if msg = net_set_instrucciones
 		handle_set_instrucciones(buffer)
+	else if msg = net_mision_movimiento or msg = net_mision_continuar
+		handle_mision_evento(buffer, msg, async_load[? "id"])
 }

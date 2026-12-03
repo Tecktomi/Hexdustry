@@ -30,6 +30,7 @@ function equipo_abandonar(_equipo){
 		array_resize(puerto_carga_array[_equipo], 0)
 		puerto_carga_atended[_equipo] = 0
 		nucleos[_equipo] = null_edificio
+		array_resize(repair_array[_equipo], 0)
 		pvp_revisar_victoria()
 	}
 }

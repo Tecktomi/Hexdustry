@@ -59,7 +59,7 @@ function menu_editor(){
 				array_push(misiones, _mision)
 				mision_actual = size
 				if save_file != ""
-					save_escenario_buffer(save_file + ".txt")
+					save_escenario_buffer($"Scenarios/{save_file}.txt")
 			}
 			draw_set_color(ui_fondo)
 			draw_rectangle(room_width / 2, 110, room_width - 110, room_height - 110, false)
@@ -649,7 +649,7 @@ function menu_editor(){
 				var flag = false
 				for(a = 0; a < array_length(save_files); a++)
 					if draw_boton(140, 160 + 30 * a, save_files[a],,,,, 1){
-						save_file = save_files[a]
+						save_file = file_format(save_files[a])
 						flag = true
 					}
 				if not flag{
@@ -658,13 +658,12 @@ function menu_editor(){
 					input_layer = 1
 					if save_file != "" and (draw_boton(120, 160 + 30 * array_length(save_files), L.nuevo_archivo, ui_verde,,,, 1) or keyboard_check_pressed(vk_enter)){
 						keyboard_clear(vk_enter)
-						if not string_count(".txt", save_file)
-							save_file += ".txt"
-						flag = true
+						save_file = nombre_archivo(save_file, ".txt")
+						flag = save_file != ""
 					}
 				}
 				if flag{
-					save_escenario_buffer("Scenarios/" + save_file)
+					save_escenario_buffer($"Scenarios/{save_file}.txt")
 					get_file = 0
 					input_layer = 0
 				}

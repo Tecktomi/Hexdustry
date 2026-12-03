@@ -3,7 +3,7 @@ function dron_logic(){
 		var a, b, dron, dron_x, dron_y, index, vel, chunk_x, chunk_y, temp_complex, edificio, i, j
 		var u, v, dis, min_dis, aa, bb, dir, c, _comprable, flag, temp_beta, temp_complex_2
 		var min_puerto, minu, minv, maxu, maxv, ataque, min_dis_eu, aaa, bbb, disi, _posibles, closest_dis, chunk, max_prioridad
-		var temp_chunk_dron, temp_dron_size, temp_array, temp_dis, temp_dron, _jugador, dron_a, dron_b, bmod, aereo, alcance, _repair_array, _index
+		var temp_chunk_dron, temp_dron_size, temp_array, temp_dis, temp_dron, _jugador, dron_a, dron_b, bmod, aereo, alcance, _repair_array, _index, _pos
 		for(a = array_length(drones) - 1; a >= 0; a--){
 			if a >= array_length(drones)
 				continue
@@ -177,16 +177,17 @@ function dron_logic(){
 				//Buscar edificios destruidos
 				if dron.modo = DRON_IDLE{
 					_repair_array = repair_array[_jugador]
-					for(a = 0; a < array_length(_repair_array); a += 6)
-						if tag_edificio_construible[_repair_array[a + 2]]{
-							dron.move_a = _repair_array[a]
-							dron.move_b = _repair_array[a + 1]
+					if array_length(_repair_array) > 0{
+						_pos = REPAIR_SIZE * irandom(array_length(_repair_array) div REPAIR_SIZE - 1)
+						if tag_edificio_construible[_repair_array[_pos + 2]]{
+							dron.move_a = _repair_array[_pos]
+							dron.move_b = _repair_array[_pos + 1]
 							temp_complex = abtoxy(dron.move_a, dron.move_b)
 							dron.move_xmove = temp_complex[0]
 							dron.move_ymove = temp_complex[1]
 							dron.modo = DRON_RECONSTRUIR
-							break
 						}
+					}
 				}
 				//Reconstruir edificios
 				else if dron.modo = DRON_RECONSTRUIR{
@@ -200,24 +201,18 @@ function dron_logic(){
 					//Reconstruir
 					else{
 						_repair_array = repair_array[_jugador]
-						for(b = 0; b < array_length(_repair_array); b += 6){
-							i = _repair_array[b]
-							j = _repair_array[b + 1]
-							if i = dron.move_a and j = dron.move_b{
-								_index = _repair_array[b + 2]
+						for(_pos = 0; _pos < array_length(_repair_array); _pos += REPAIR_SIZE)
+							if _repair_array[_pos] = dron.move_a and _repair_array[_pos + 1] = dron.move_b{
+								_index = _repair_array[_pos + 2]
 								if tag_edificio_construible[_index]{
 									_comprable = true
 									if not cheat
-										_comprable = check_reconstruible(i, j, _index, false, _jugador)._comprable
-									if _comprable{
-										edificio = construir(_index, _repair_array[b + 3], i, j,,, _jugador)
-										if tag_edificio_seteable[_index]
-											set_edificio(_repair_array[b + 4], _repair_array[b + 5], edificio)
-									}
+										_comprable = check_reconstruible(dron.move_a, dron.move_b, _index, false, _jugador)._comprable
+									if _comprable
+										reconstruir(_repair_array, _pos, false, _jugador)
 								}
 								break
 							}
-						}
 						dron.modo = DRON_IDLE
 					}
 				}

@@ -33,8 +33,12 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 				}
 			}
 		}
-		if aliados[# _jugador, jugador] and mision_actual >= 0 and mision.objetivo = idm_destruir_edificio and mision.target_id = index and ++mision_counter >= mision.target_num
-			pasar_mision()
+		if destruccion and mision_actual >= 0 and mision.objetivo = idm_destruir_edificio and mision.target_id = index
+			for(var _equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++)
+				if aliados[# _jugador, _equipo] and ++mision_counter[_equipo] >= mision.target_num{
+					pasar_mision(_equipo)
+					break
+				}
 		array_disorder_remove(edificios_jugador[_jugador], edificio, ptre_jugador)
 		array_disorder_remove(edificios_jugador_index[_jugador, index], edificio, ptre_jugador_index)
 		array_disorder_remove(chunk_edificios[# chunk_x, chunk_y], edificio, ptre_chunk)
@@ -53,7 +57,7 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		array_disorder_remove(edificios_totales, edificio, ptre_total)
 		ds_grid_destroy(edificio.coordenadas_dis)
 		if destruccion{
-			array_push(repair_array[_jugador], aa, bb, index, edificio.dir, edificio.mode, edificio.select)
+			array_push(repair_array[_jugador], aa, bb, index, edificio.dir, edificio.mode, edificio.select, tag_edificio_tuberia[index] ? edificio.flujo.liquido : -1)
 			if aliados[# _jugador, jugador]
 				edificios_destruidos++
 			else

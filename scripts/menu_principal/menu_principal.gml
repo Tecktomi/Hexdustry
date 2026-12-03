@@ -31,7 +31,8 @@ function menu_principal(){
 		if _hay_guardado{
 			if draw_boton(xpos, ypos, L.continuar, ui_verde){
 				var buffer = buffer_load("last_save.save")
-				load_game_buffer(buffer)
+				if not load_game_buffer(buffer)
+					show_message(L.archivo_obsoleto)
 				buffer_delete(buffer)
 			}
 			ypos += text_y * 1.2
@@ -102,8 +103,8 @@ function menu_principal(){
 					tecnologia = true
 					mapa_editado = true
 					GRABANDO = false
-					load_escenario_buffer("Scenarios/" + save_files[a])
-					game_start()
+					if load_escenario_buffer("Scenarios/" + save_files[a]) != ""
+						game_start()
 				}
 				if draw_boton_volver(120, 120, L.cancelar, 1){
 					get_file = 2
@@ -181,8 +182,10 @@ function menu_principal(){
 					server_buscar_lan()
 				ypos += text_y * 1.2
 				if server_ip != "" and draw_boton(room_width / 2, ypos, $"{L.conectarse_a} {server_ip}", ui_verde,,,, 1){
+					network_destroy(socket)
+					socket = network_create_socket(network_socket_tcp)
 					server = network_connect(socket, server_ip, 6500)
-					if server != -1
+					if server >= 0
 						server_hello()
 				}
 				ypos += text_y * 2
@@ -215,7 +218,7 @@ function menu_principal(){
 					}
 					if draw_sprite_boton(spr_basura,, xpos + text_x, ypos,,, 1){
 						file_delete($"Grabaciones/{grabaciones[a]}")
-						array_delete(grabaciones, a, 1)
+						array_delete(grabaciones, a--, 1)
 						continue
 					}
 					ypos += text_y * 1.2

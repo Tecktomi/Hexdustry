@@ -36,9 +36,9 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 			}
 			categorias_disponibles()
 			oleadas = bool(buffer_read(buffer, buffer_bool))
-			oleadas_tiempo = real(buffer_read(buffer, buffer_u8))
-			oleadas_tiempo_primera = real(buffer_read(buffer, buffer_u8))
-			multiplicador_vida_enemigos = real(buffer_read(buffer, buffer_u8))
+			oleadas_tiempo = real(buffer_read(buffer, buffer_u16))
+			oleadas_tiempo_primera = real(buffer_read(buffer, buffer_u16))
+			multiplicador_vida_enemigos = real(buffer_read(buffer, buffer_u16))
 			load_mision(buffer)
 		}
 		else
@@ -82,8 +82,9 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 			camx = clamp(edificios_jugador_index[jugador, id_nucleo][0].a * 48 - room_width / 2, 0, xsize * 48 * zoom - room_width)
 			camy = clamp(edificios_jugador_index[jugador, id_nucleo][0].b * 14 - room_height / 2, 0, ysize * 14 * zoom - room_height)
 		}
-		if file_exists($"{string_delete(filename, string_pos(".txt", filename), string_width(filename))}.lang"){
-			ini_open($"{string_delete(filename, string_pos(".txt", filename), string_width(filename))}.lang")
+		var _lang = string_copy(filename, 1, string_last_pos(".", filename) - 1) + ".lang"
+		if file_exists(_lang){
+			ini_open(_lang)
 			for(c = 0; c < IDIOMAS; c++){
 				if ini_key_exists(IDIOMA_NAME[c], "Victoria")
 					mision_texto_victoria_idioma[c] = ini_read_string(IDIOMA_NAME[c], "Victoria", "")

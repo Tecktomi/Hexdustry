@@ -6,9 +6,9 @@ var a, b, c, flag
 #endregion
 #region MACROS
 	#region VERSION
-		#macro FILE_VERSION 2026_11_26
+		#macro FILE_VERSION 2026_12_03
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_12_01
+		#macro GRABACION_VERSION 2026_12_03
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -99,6 +99,9 @@ var a, b, c, flag
 		#macro net_heartbeat 18
 		#macro net_mensaje 19
 		#macro net_set_instrucciones 20
+		#macro net_mision_movimiento 21
+		#macro net_mision_continuar 22
+		#macro net_accion 23
 	#endregion
 	#region NET_ERROR
 		#macro net_error_nombre_usado 0
@@ -111,6 +114,16 @@ var a, b, c, flag
 		#macro cambio_instrucciones 6
 		#macro cambio_eliminar_jugador 7
 		#macro cambio_jugador_unido 8
+		#macro cambio_mision 9
+		#macro cambio_accion 10
+	#endregion
+	#region ACCION
+		#macro accion_oleada 0
+		#macro accion_clima 1
+		#macro accion_misil 2
+		#macro accion_mision 3
+		#macro accion_oleadas_alternar 4
+		#macro accion_max 5
 	#endregion
 	#region EDIFICIO_INSTRUCCION
 		//Instrucciones
@@ -391,7 +404,7 @@ if BROWSER{
 }
 else
 	default_maps_image = [spr_preset_maps_pradera, spr_preset_maps_cuevas, spr_preset_maps_desierto, spr_preset_maps_nieve, spr_preset_maps_islas]
-save_codes = BROWSER ? scan_files("*.code", fa_none) : []
+save_codes = []
 L = {}
 #region Campaña
 	#macro WORLD_WIDTH 10
@@ -527,6 +540,8 @@ L = {}
 	multiplicador_vida_enemigos = 75
 	permitir_nuclear = true
 	save_file = ""
+	codigo_file = ""
+	caracteres_invalidos = ["\\", "/", ":", "*", "?", "\"", "<", ">", "|"]
 	editor_seed = random_get_seed()
 	editor_instrucciones = array_create(0, array_create(4, 0))
 	draw_boton_text_counter = 0
@@ -609,6 +624,7 @@ L = {}
 		fuegos_color[a] = make_color_hsv(a, 127, 255)
 	null_surface = -1
 	fondo_pool = array_create(0, null_surface)
+	#macro REPAIR_SIZE 7
 	repair_array = array_create(EQUIPOS)
 	for(a = 0; a < EQUIPOS; a++)
 		repair_array[a] = array_create(0, 0)
@@ -623,7 +639,9 @@ L = {}
 	mision_texto_victoria = "Todos los objetivos cumplidos"
 	mision_texto_victoria_idioma = array_create(IDIOMAS, "")
 	mision_actual = -1
-	mision_counter = 0
+	mision_counter = array_create(EQUIPOS, 0)
+	mision_continuar = -1
+	accion_activa = array_create(accion_max, false)
 	mision_current_tiempo = 0
 	mision_choosing_coord = false
 	mision_choosing_coord_tipo = 0

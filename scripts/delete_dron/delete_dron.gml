@@ -9,8 +9,12 @@ function delete_dron(dron = control.null_dron){
 		//Dron enemigo
 		if _jugador = JUGADOR_IA{
 			enemigos_eliminados++
-			if mision_actual >= 0 and mision.objetivo = idm_sobrevivir_oleadas and array_length(drones_jugador[_jugador]) = 0 and mision_counter >= mision.target_num
-				pasar_mision()
+			if mision_actual >= 0 and mision.objetivo = idm_sobrevivir_oleadas and array_length(drones_jugador[_jugador]) = 0
+				for(var _equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++)
+					if aliados[# _jugador, _equipo] and mision_counter[_equipo] >= mision.target_num{
+						pasar_mision()
+						break
+					}
 		}
 		//Dron aliado
 		else{

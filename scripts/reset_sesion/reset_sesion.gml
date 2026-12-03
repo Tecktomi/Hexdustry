@@ -3,7 +3,7 @@ function reset_sesion(){
 		var a, b, c, flag
 		tutorial = 0
 		mision_actual = -1
-		mision_counter = 0
+		mision_counter = array_create(EQUIPOS, 0)
 		modo_misiones = false
 		game_mode = GAMEMODE_OLEADAS
 		misiones = array_create(0, null_mision)

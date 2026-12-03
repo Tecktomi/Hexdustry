@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"accion_local",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"accion_local",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

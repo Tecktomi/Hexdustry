@@ -15,14 +15,14 @@ function save_escenario_buffer(filename){
 		for(a = 0; a < edificio_max; a++)
 			buffer_write(buffer, buffer_u8, (not mision_edificios[a]) ? 0 : (edificio_tecnologia[jugador, a] ? 2 : 1))
 		buffer_write(buffer, buffer_bool, oleadas)
-		buffer_write(buffer, buffer_u8, oleadas_tiempo)
-		buffer_write(buffer, buffer_u8, oleadas_tiempo_primera)
-		buffer_write(buffer, buffer_u8, multiplicador_vida_enemigos)
+		buffer_write(buffer, buffer_u16, oleadas_tiempo)
+		buffer_write(buffer, buffer_u16, oleadas_tiempo_primera)
+		buffer_write(buffer, buffer_u16, multiplicador_vida_enemigos)
 		//Misiones
 		save_mision(buffer)
 		var seek_config_end = buffer_tell(buffer)
 		buffer_seek(buffer, buffer_seek_start, seek_config)
-		buffer_write(buffer, buffer_u16, seek_config_end)
+		buffer_write(buffer, buffer_u32, seek_config_end)
 		buffer_seek(buffer, buffer_seek_start, seek_config_end)
 		//Terreno
 		for(a = 0; a < xsize; a++)
@@ -48,16 +48,22 @@ function save_escenario_buffer(filename){
 				buffer_write(buffer, buffer_f64, edificio.select)
 			}
 		}
-		buffer_write(buffer, buffer_u16, seek_config)
 		buffer_save(buffer, filename)
 		buffer_delete(buffer)
 		//Minimapa
-		b = array_get_index(save_files, filename)
 		filename = file_format(filename)
+		b = array_get_index(save_files, $"{filename}.txt")
 		var temp_sprite = minimapa()
 		sprite_save(temp_sprite, 0, $"Scenarios/{filename}.png")
-		if b = -1
+		if b = -1{
+			array_push(save_files, $"{filename}.txt")
 			array_push(save_files_png, temp_sprite)
+		}
+		else{
+			if save_files_png[b] != spr_null_image
+				sprite_delete(save_files_png[b])
+			save_files_png[b] = temp_sprite
+		}
 		file_delete($"Scenarios/{filename}.lang")
 		ini_open($"Scenarios/{filename}.lang")
 		for(c = 0; c < IDIOMAS; c++){
