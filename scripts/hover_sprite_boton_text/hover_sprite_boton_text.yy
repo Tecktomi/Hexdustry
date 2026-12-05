@@ -6,7 +6,7 @@
   "name":"hover_sprite_boton_text",
   "parent":{
     "name":"HOVER",
-    "path":"folders/SCRIPTS/CORE/HOVER.yy",
+    "path":"folders/SCRIPTS/UI/HOVER.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

@@ -77,7 +77,7 @@ function menu_editor(){
 				xpos = draw_text_xpos(xpos, ypos, $"{L.editor_objetivo}: ")
 				//Objetivo
 				var prev_objetivo = mision.objetivo
-				mision.objetivo = draw_boton_text_list(xpos, ypos, mision.objetivo, objetivos_nombre)
+				mision.objetivo = scroll_list_begin(xpos, ypos, mision.objetivo, objetivos_nombre)
 				if mision.objetivo != prev_objetivo{
 					mision.target_id = 0
 					mision.target_num = 0
@@ -92,12 +92,12 @@ function menu_editor(){
 				//Conseguir recurso / Tener almacenado
 				if in(mision.objetivo, idm_conseguir, idm_tener_acumulado){
 					xpos = draw_text_xpos(xpos, ypos, $" {L.editor_de} ")
-					mision.target_id = draw_boton_text_list(xpos, ypos, mision.target_id, recurso_nombre,, 10)
+					mision.target_id = scroll_list_begin(xpos, ypos, mision.target_id, recurso_nombre,, 10)
 				}
 				//Construir / Tener construido
 				else if in(mision.objetivo, idm_construir, idm_tener_construido, idm_cargar_edificio, idm_destruir_edificio){
 					xpos = draw_text_xpos(xpos, ypos, " ")
-					mision.target_id = draw_boton_text_list(xpos, ypos, mision.target_id, edificio_nombre,, 10)
+					mision.target_id = scroll_list_begin(xpos, ypos, mision.target_id, edificio_nombre,, 10)
 				}
 				//Sobrevivir oleadas
 				else if mision.objetivo = idm_sobrevivir_oleadas
@@ -262,7 +262,7 @@ function menu_editor(){
 						}
 					}
 			}
-			draw_boton_text_list_end()
+			scroll_list_end()
 			update_cursor()
 			exit
 		}
@@ -294,7 +294,7 @@ function menu_editor(){
 			xpos = 120
 			ypos += 20 * min(18, size)
 			xpos = draw_text_xpos(xpos, ypos, $"{L.editor_add} ")
-			a = draw_boton_text_list(xpos, ypos, 0, ["...", L.editor_aplanar, L.editor_manchas, L.editor_borde, L.editor_ruido, L.editor_menas, "PERLIN", L.editor_del_islas, L.editor_contorno, L.editor_automata, L.editor_borrar_menas])
+			a = scroll_list_begin(xpos, ypos, 0, ["...", L.editor_aplanar, L.editor_manchas, L.editor_borde, L.editor_ruido, L.editor_menas, "PERLIN", L.editor_del_islas, L.editor_contorno, L.editor_automata, L.editor_borrar_menas])
 			if a > 0{
 				var temp_array_array = [
 					[a - 1, idt_pasto, 0, 0],
@@ -340,7 +340,7 @@ function menu_editor(){
 				ysize = editor_prev_ysize
 				set_grid_size()
 			}
-			draw_boton_text_list_end()
+			scroll_list_end()
 			update_cursor()
 			exit
 		}
@@ -606,7 +606,7 @@ function menu_editor(){
 		ypos += 20
 		var xpos = 10
 		xpos = draw_text_xpos(xpos, ypos, $"{L.editor_ignorar} ")
-		a = draw_boton_text_list(xpos, ypos, 0, array_concat(["..."], terreno_nombre),,, 0)
+		a = scroll_list_begin(xpos, ypos, 0, array_concat(["..."], terreno_nombre),,, 0)
 		ypos += text_y
 		if a > 0{
 			build_ignore[a - 1] = not build_ignore[a - 1]
@@ -681,7 +681,7 @@ function menu_editor(){
 			build_index = -1
 		}
 		control_camara(-200)
-		draw_boton_text_list_end()
+		scroll_list_end()
 		update_cursor()
 		if keyboard_check_pressed(ord("V"))
 			clear_olas()

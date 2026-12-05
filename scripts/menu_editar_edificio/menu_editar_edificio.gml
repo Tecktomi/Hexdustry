@@ -21,7 +21,7 @@ function menu_editar_edificio(){
 			scroll(110, ypos, size, DEVISE ? 25 : 12, DEVISE ? 20 : 40, scroll_procesador, {xpos : 150, ypos : ypos, edificio : edificio, size : size, b : 0})
 			if procesador_link_handle != -1 and mouse_check_button_released(mb_left)
 				procesador_link_handle = -1
-			draw_boton_text_list_end()
+			scroll_list_end()
 			xpos = 150
 			ypos += min(size, 25) * 20
 			if draw_boton(xpos, ypos, L.procesador_add, ui_azul,,, false) or keyboard_check_pressed(vk_enter){
@@ -272,7 +272,7 @@ function menu_editar_edificio(){
 				for(a = 0; a < array_length(edificio.instruccion); a++){
 					xpos = aa - width
 					xpos = draw_text_xpos(xpos, ypos, "Llevar ")
-					b = draw_boton_text_list(xpos, ypos, edificio.instruccion[a, 0], recurso_nombre,, 10)
+					b = scroll_list_begin(xpos, ypos, edificio.instruccion[a, 0], recurso_nombre,, 10)
 					if edificio.instruccion[a, 0] != b
 						set_edificio_instruccion(edificio, cambio_instrucciones_cambio_recurso, {rss : b, instruccion : a}, true)
 					xpos += text_x
@@ -302,7 +302,7 @@ function menu_editar_edificio(){
 				}
 				if draw_boton(aa - width, ypos, L.procesador_add,,,, false)
 					set_edificio_instruccion(edificio, cambio_instrucciones_add_comando,, true)
-				draw_boton_text_list_end()
+				scroll_list_end()
 			}
 			if mouse_x > aa - 80 * zoom and mouse_y > bb + 20 * zoom and mouse_x < aa + 80 * zoom{
 				if in(index, id_selector, id_overflow){

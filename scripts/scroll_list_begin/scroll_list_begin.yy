@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"draw_boton_text_list_end",
+  "%Name":"scroll_list_begin",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"draw_boton_text_list_end",
+  "name":"scroll_list_begin",
   "parent":{
-    "name":"DRAW",
-    "path":"folders/SCRIPTS/DRAW.yy",
+    "name":"UI",
+    "path":"folders/SCRIPTS/UI.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

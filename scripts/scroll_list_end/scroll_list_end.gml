@@ -1,4 +1,4 @@
-function draw_boton_text_list_end(){
+function scroll_list_end(){
 	with control{
 		if not editor_list
 			exit

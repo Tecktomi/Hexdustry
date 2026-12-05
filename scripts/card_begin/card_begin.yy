@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"card_begin",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"card_begin",
+  "parent":{
+    "name":"UI",
+    "path":"folders/SCRIPTS/UI.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

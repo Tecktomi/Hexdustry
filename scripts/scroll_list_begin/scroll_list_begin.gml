@@ -1,4 +1,4 @@
-function draw_boton_text_list(xpos, ypos, variable = 0, array_name = array_create(0, ""), array = array_create(0, 0), max_height = DEVISE ? 25 : 15, _input_layer = input_layer){
+function scroll_list_begin(xpos, ypos, variable = 0, array_name = array_create(0, ""), array = array_create(0, 0), max_height = DEVISE ? 25 : 15, _input_layer = input_layer){
 	with control{
 		variable = clamp(variable, 0, array_length(array_name) - 1)
 		if draw_boton(xpos, ypos, array_name[variable],,,, false, _input_layer){

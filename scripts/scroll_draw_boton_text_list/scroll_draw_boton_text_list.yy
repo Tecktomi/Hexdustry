@@ -6,7 +6,7 @@
   "name":"scroll_draw_boton_text_list",
   "parent":{
     "name":"SCROLL",
-    "path":"folders/SCRIPTS/CORE/SCROLL.yy",
+    "path":"folders/SCRIPTS/UI/SCROLL.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

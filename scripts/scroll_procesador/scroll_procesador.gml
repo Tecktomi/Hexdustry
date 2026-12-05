@@ -3,6 +3,9 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 		var xpos = param.xpos, ypos = param.ypos, edificio = param.edificio, size = param.size
 		var pc = edificio.instruccion[a], pc0 = pc[0], signs, temp_val
 		xpos = 150
+		draw_set_color(c_green)
+		card_begin(xpos, ypos)
+		draw_set_color(ui_texto)
 		draw_set_halign(fa_right)
 		draw_text_xpos(xpos, ypos, ((edificio.select + 1) mod size = a ? ">" : "") + $"{a}|")
 		draw_set_halign(fa_left)
@@ -16,7 +19,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 		xpos += 20
 		if draw_sprite_boton(spr_flecha,, xpos, ypos, 20, 20,, hover_sprite_boton_text, {a : L.procesador_subir})
 			procesador_move = a
-		xpos += 20
+		xpos += 30
 		if procesador_move >= 0 and mouse_y > ypos and mouse_y < ypos + text_y{
 			draw_set_alpha(0.3)
 			draw_rectangle(150, ypos, xpos, ypos + text_y, false)
@@ -29,7 +32,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 		}
 		//Continue
 		if pc0 = 0
-			draw_text(xpos, ypos, L.procesador_continue)
+			xpos = draw_text_xpos(xpos, ypos, L.procesador_continue)
 		//Set {A} to [VAR]{B}
 		else if pc0 = 1{
 			xpos = draw_text_xpos(xpos, ypos, $"{L.procesador_set} VAR_")
@@ -38,6 +41,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 1, valor : temp_val}, true)
 			xpos = draw_text_xpos(xpos + text_x, ypos, " to ")
 			procesador_valor(edificio, a, xpos, ypos, pc, 2, 3, false)
+			xpos += text_x
 		}
 		//Set {A} to [sin, cos, tan, random, floor, round, ceil, sqr, sqrt, pi] [VAR]{B}
 		else if pc0 = 2{
@@ -47,12 +51,13 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			if pc[1] != temp_val
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 1, valor : temp_val}, true)
 			xpos = draw_text_xpos(xpos + text_x, ypos, $" {L.procesador_to} ")
-			temp_val = draw_boton_text_list(xpos, ypos, pc[2], signs,, 10)
+			temp_val = scroll_list_begin(xpos, ypos, pc[2], signs,, 10)
 			if pc[2] != temp_val
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 2, valor : temp_val}, true)
 			if signs[pc[2]] != "pi"{
 				xpos = draw_text_xpos(xpos + text_x, ypos, $" ")
 				procesador_valor(edificio, a, xpos, ypos, pc, 3, 4)
+				xpos += text_x
 			}
 		}
 		//Set {A} to [VAR]{B} [+, -, *, /, div, mod, or, and, xor, <<, >>, power] [VAR]{C}
@@ -65,10 +70,12 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			xpos = draw_text_xpos(xpos + text_x, ypos, $" {L.procesador_to} ")
 			procesador_valor(edificio, a, xpos, ypos, pc, 2, 3)
 			xpos += text_x
-			temp_val = draw_boton_text_list(xpos, ypos, pc[4], signs,, 10)
+			temp_val = scroll_list_begin(xpos, ypos, pc[4], signs,, 10)
 			if pc[4] != temp_val
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 4, valor : temp_val}, true)
-			procesador_valor(edificio, a, xpos + text_x, ypos, pc, 5, 6)
+			xpos += text_x
+			procesador_valor(edificio, a, xpos, ypos, pc, 5, 6)
+			xpos += text_x
 		}
 		//If [VAR]{A} [<, <=, =, >=, >, !=] [VAR]{B}, jump to [VAR]{C}
 		else if pc0 = 4{
@@ -76,7 +83,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			xpos = draw_text_xpos(xpos, ypos, $"{L.procesador_if} ")
 			procesador_valor(edificio, a, xpos, ypos, pc, 1, 2, false)
 			xpos += text_x
-			temp_val = draw_boton_text_list(xpos, ypos, pc[3], signs,, 10)
+			temp_val = scroll_list_begin(xpos, ypos, pc[3], signs,, 10)
 			if pc[3] != temp_val
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 3, valor : temp_val}, true)
 			xpos += text_x
@@ -120,7 +127,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			if pc[1] != temp_val
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 1, valor : temp_val}, true)
 			xpos = draw_text_xpos(xpos + text_x, ypos, $" {L.procesador_to} ")
-			temp_val = draw_boton_text_list(xpos, ypos, pc[2], signs,, 10)
+			temp_val = scroll_list_begin(xpos, ypos, pc[2], signs,, 10)
 			if pc[2] != temp_val
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 2, valor : temp_val}, true)
 			xpos += text_x
@@ -131,6 +138,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			}
 			xpos = draw_text_xpos(xpos, ypos, $" {L.procesador_from} LINK_")
 			procesador_valor(edificio, a, xpos, ypos, pc, 5, 6, true)
+			xpos += text_x
 		}
 		//Control LINK[VAR]{A} to set [Eneable, Mode, Select] to [VAR]{B}
 		else if pc0 = 6{
@@ -138,11 +146,12 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			xpos = draw_text_xpos(xpos, ypos, $"{L.procesador_control} LINK_")
 			procesador_valor(edificio, a, xpos, ypos, pc, 1, 2, true)
 			xpos = draw_text_xpos(xpos + text_x, ypos, $" {L.procesador_to_set} ")
-			temp_val = draw_boton_text_list(xpos, ypos, pc[3], signs,, 10)
+			temp_val = scroll_list_begin(xpos, ypos, pc[3], signs,, 10)
 			if pc[3] != temp_val
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 3, valor : temp_val}, true)
 			xpos = draw_text_xpos(xpos + text_x, ypos, $" {L.procesador_to} ")
 			procesador_valor(edificio, a, xpos, ypos, pc, 4, 5, false)
+			xpos += text_x
 		}
 		//Set VAR_{A} to value of cell [VAR]{B} of LINK[VAR]{C}
 		else if pc0 = 7{
@@ -154,6 +163,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			procesador_valor(edificio, a, xpos, ypos, pc, 2, 3, true)
 			xpos = draw_text_xpos(xpos + text_x, ypos, $" {L.procesador_from} LINK_")
 			procesador_valor(edificio, a, xpos, ypos, pc, 4, 5, true)
+			xpos += text_x
 		}
 		//Write [VAR]{A} into value of cell [VAR]{B} of LINK[VAR]{c}
 		else if pc0 = 8{
@@ -163,6 +173,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			procesador_valor(edificio, a, xpos, ypos, pc, 3, 4, true)
 			xpos = draw_text_xpos(xpos + text_x, ypos, $" {L.procesador_of} LINK_")
 			procesador_valor(edificio, a, xpos, ypos, pc, 5, 6, true)
+			xpos += text_x
 		}
 		//Draw to LINK[VAR]{A} [clear(), color(r, g, b), color(h, s, v), rectangle(x, y, w, h), line(x1, y1, x2, y2), triangle(x1, y1, x2, y2, x3, y3), circle(x, y, radio), text(x, y, str), draw_flush()]
 		else if pc0 = 9{
@@ -171,7 +182,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			procesador_valor(edificio, a, xpos, ypos, pc, 1, 2, true)
 			xpos += text_x
 			xpos = draw_text_xpos(xpos, ypos, " ")
-			temp_val = draw_boton_text_list(xpos, ypos, pc[3], signs,, 10)
+			temp_val = scroll_list_begin(xpos, ypos, pc[3], signs,, 10)
 			if pc[3] != temp_val
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 3, valor : temp_val}, true)
 			if pc[3] = 0
@@ -259,6 +270,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 				xpos = draw_text_xpos(xpos + text_x, ypos, ")")
 			}
 		}
+		card_end(xpos, ypos + text_y)
 		if procesador_link_handle != -1 and mouse_y > ypos and mouse_y < ypos + text_y and edificio.instruccion[procesador_link_handle, 0] = 4{
 			draw_set_alpha(0.5)
 			draw_rectangle(150, ypos, xpos, ypos + text_y, false)

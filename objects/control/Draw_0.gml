@@ -19,6 +19,7 @@
 		save_setting("", "fullscreen", window_get_fullscreen())
 	}
 	prev_get_keyboard_string = get_keyboard_string
+	card_count = 0
 #endregion
 var a, b, c, temp_text, temp_complex, aa = 0, bb = 0, xpos, ypos, temp_array_real, flag, buffer, i, j
 var _parpadeo = abs(sin(image_index / 20)), len

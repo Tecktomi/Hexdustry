@@ -6,7 +6,7 @@
   "name":"null_function_scroll",
   "parent":{
     "name":"SCROLL",
-    "path":"folders/SCRIPTS/CORE/SCROLL.yy",
+    "path":"folders/SCRIPTS/UI/SCROLL.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

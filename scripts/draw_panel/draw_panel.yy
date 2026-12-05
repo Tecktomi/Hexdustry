@@ -6,7 +6,7 @@
   "name":"draw_panel",
   "parent":{
     "name":"PANEL",
-    "path":"folders/SCRIPTS/CORE/PANEL.yy",
+    "path":"folders/SCRIPTS/UI/PANEL.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

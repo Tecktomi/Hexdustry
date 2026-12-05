@@ -778,6 +778,8 @@ L = {}
 	#macro ui_color_nuclear #F0BA32
 	#macro ui_color_procesador #BD8CBF
 	#macro ui_height string_height("A")
+	card_array = array_create(256, 0)
+	card_count = 0
 #endregion
 #region Blueprint
 	blueprint_mod2 = false
