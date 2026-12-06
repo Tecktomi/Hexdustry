@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_draw_horno_electrico",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_draw_horno_electrico",
+  "parent":{
+    "name":"DRAW",
+    "path":"folders/SCRIPTS/EDIFICIOS/DRAW.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

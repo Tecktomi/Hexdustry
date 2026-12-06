@@ -600,7 +600,7 @@ L = {}
 	chat_input = false
 	temp_mx = 0
 	temp_my = 0
-	flow_max = 8
+	flow_max = 9
 	liquido_choose = 0
 	liquido_choose_array = array_create(0, 0)
 	comprable = true
@@ -948,6 +948,7 @@ null_explosion_mark = {
 	usable_grid_real = ds_grid_create(xsize, ysize)
 	grid_water_distance = ds_grid_create(xsize, ysize)
 	beta_grid = ds_grid_create(xsize, ysize)
+	pared_sombra = ds_grid_create(xsize, ysize)
 	tile_animado_chunk = ds_grid_create(chunk_xsize, chunk_ysize)
 	background = ds_grid_create(chunk_xsize, chunk_ysize)
 	chunk_dron = ds_grid_create(chunk_xsize, chunk_ysize)
@@ -1363,12 +1364,13 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 	id_mina = def_edificio("Mina", 1, spr_mina, spr_mina_naval,,,, scr_draw_mina, false,, [idr_hierro, idr_explosivo], [5, 2]); def_edificio_2(,,,,,, true, -2)
 	id_fabrica_de_lubricante = def_edificio("Fábrica de Lubricante", 3, spr_fabrica_de_lubricante,, 200, 30, scr_fabrica_de_lubricante, scr_draw_bomba_impar, false,, [idr_acero, idr_vidrio, idr_bronce], [20, 20, 30]); def_edificio_2(50, 10, 30, [idl_petroleo, idl_lubricante],,,,, -30)
 	id_antena = def_edificio("Antena", 1, spr_antena,, 80,,,,,, [idr_cobre, idr_hierro, idr_electronicos], [20, 10, 5]); def_edificio_2()
+	id_horno_electrico = def_edificio("Horno eléctrico", 3, spr_horno_electrico, spr_horno_electrico_encendido, 500, 90, scr_horno_electrico, scr_draw_horno_electrico, false,, [idr_acero, idr_concreto, idr_electronicos], [40, 30, 20], 50, true, false, [idr_cobre, idr_hierro, idr_arena], [10, 10, 10], true, false, [idr_bronce, idr_acero, idr_vidrio]); def_edificio_2(80,,,,,,, 1)
 #endregion
 #region Categorias
 	categoria_edificios = [
 		[id_cinta_transportadora, id_cinta_rapida, id_cruce, id_enrutador, id_selector, id_overflow, id_tunel, id_almacen],
 		[id_taladro, id_taladro_electrico, id_taladro_de_explosion, id_perforadora_de_petroleo, id_extractor_atmosferico],
-		[id_horno, id_triturador, id_fabrica_de_concreto, id_ensambladora, id_planta_quimica, id_refineria_de_petroleo, id_refineria_de_metales, id_horno_de_lava, id_planta_de_enriquecimiento, id_fabrica_de_lubricante],
+		[id_horno, id_triturador, id_fabrica_de_concreto, id_ensambladora, id_planta_quimica, id_refineria_de_petroleo, id_refineria_de_metales, id_horno_de_lava, id_planta_de_enriquecimiento, id_fabrica_de_lubricante, id_horno_electrico],
 		[id_cable, id_torre_de_alta_tension, id_bateria, id_generador, id_turbina, id_panel_solar, id_generador_geotermico, id_planta_nuclear],
 		[id_tuberia, id_tuberia_subterranea, id_bomba_de_evaporacion, id_bomba_hidraulica, id_deposito, id_planta_desalinizadora],
 		[id_torre_basica, id_rifle, id_lanzallamas, id_laser, id_mortero, id_onda_de_choque, id_torre_reparadora, id_muro, id_muro_reforzado, id_silo_de_misiles, id_mina],
@@ -1932,6 +1934,7 @@ sort_drones()
 	tec_modulo = def_tecnologia(id_modulo, id_procesador)
 	tec_fabrica_de_lubricante = def_tecnologia(id_fabrica_de_lubricante, id_planta_quimica, id_refineria_de_petroleo)
 	tec_antena = def_tecnologia(id_antena, id_procesador)
+	tec_horno_electrico = def_tecnologia(id_horno_electrico, id_horno, id_ensambladora)
 	array_set(tecnologia_precio_id, id_modulo, [idr_electronicos, idr_plastico,  idr_bateria])
 	array_set(tecnologia_precio_num, id_modulo, [20, 20, 20])
 	tec_fabrica_de_drones_grande = def_tecnologia(id_fabrica_de_drones_grande, id_fabrica_de_drones, id_procesador)

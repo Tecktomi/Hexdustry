@@ -104,6 +104,13 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 		}
 		_xpos = xpos + 10
 		ypos = draw_text_ypos(_xpos, ypos, L.dificultad)
+		if draw_boton(_xpos, ypos, L.menu_claves, (dificultad = -1 and cheat) ? ui_azul : ui_gris,,,, 1){
+			_change_size = true
+			dificultad = -1
+			cheat = true
+			oleadas = false
+		}
+		_xpos += text_x + 20
 		if draw_boton(_xpos, ypos, L.facil, dificultad = 0 ? ui_azul : ui_gris,,,, 1){
 			_change_size = true
 			dificultad = 0
@@ -209,12 +216,6 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 			_xpos += max(string_width($"{misiles_nombre[2]}: {L.activado}"), string_width($"{misiles_nombre[2]}: {L.desactivado}"))
 			permitir_nuclear = draw_toggle(_xpos + 10, ypos - 5, permitir_nuclear, 1)
 			ypos += text_y * 1.2
-			//Modo creativo
-			_xpos = xpos + 40
-			draw_text_xpos(_xpos, ypos, $"{L.menu_claves}: {cheat ? L.activado : L.desactivado}")
-			_xpos += max(string_width($"{L.menu_claves}: {L.activado}"), string_width($"{L.menu_claves}: {L.desactivado}"))
-			cheat = draw_toggle(_xpos + 10, ypos - 5, cheat, 1)
-			oleadas = not cheat
 		}
 		ypos += text_y * 1.25
 		_xpos = xpos + 10

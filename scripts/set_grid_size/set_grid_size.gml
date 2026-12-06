@@ -59,6 +59,8 @@ function set_grid_size(limpiar = true){
 		ds_grid_clear(grid_water_distance, infinity)
 		ds_grid_resize(beta_grid, xsize, ysize)
 		ds_grid_clear(beta_grid, null_beta)
+		ds_grid_resize(pared_sombra, xsize, ysize)
+		ds_grid_clear(pared_sombra, 0)
 		ds_grid_resize(background, chunk_xsize, chunk_ysize)
 		ds_grid_clear(background, null_surface)
 		ds_grid_resize(chunk_edificios_background, chunk_xsize, chunk_ysize)

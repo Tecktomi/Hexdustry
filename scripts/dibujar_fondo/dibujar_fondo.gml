@@ -23,8 +23,12 @@ function dibujar_fondo(){
 						for(d = b * CHUNK_HEIGHT; d < maxd; d++){
 							f = terreno[# c, d]
 							e = ore[# c, d]
-							if terreno_pared[f]
-								draw_sprite(terreno_sprite[f], terreno_pared_index[# c, d], pre_abtox[# cplus, d + 1] - des_a, pre_abtoy[# cplus, d + 1] - des_b)
+							if terreno_pared[f]{
+								if pared_sombra[# c, d] < 64{
+									draw_sprite(terreno_sprite[f], terreno_pared_index[# c, d], pre_abtox[# cplus, d + 1] - des_a, pre_abtoy[# cplus, d + 1] - des_b)
+									draw_sprite(spr_sombra, pared_sombra[# c, d], pre_abtox[# cplus, d + 1] - des_a, pre_abtoy[# cplus, d + 1] - des_b)
+								}
+							}
 							else{
 								draw_sprite(terreno_sprite[f], 0, pre_abtox[# cplus, d + 1] - des_a, pre_abtoy[# cplus, d + 1] - des_b)
 								if e >= 0

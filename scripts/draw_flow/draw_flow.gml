@@ -112,6 +112,17 @@ function draw_flow(){
 				draw_sprite_off(edificio_sprite[temp_complex[0]], 0, temp_complex_2[0], temp_complex_2[1],,,,, 0.5)
 			}
 		}
+		else if flow = 8{
+			draw_set_halign(fa_left)
+			draw_set_valign(fa_top)
+			draw_text(0, 0, "pared_sombra")
+			draw_set_halign(fa_center)
+			draw_set_valign(fa_middle)
+			for(a = mina; a < maxa; a++) for(b = minb; b < maxb; b++) if terreno_pared[terreno[# a, b]]{
+				temp_complex = abtoxy(a, b)
+				draw_text_off(temp_complex[0], temp_complex[1], pared_sombra[# a, b])
+			}
+		}
 		draw_set_halign(h)
 		draw_set_valign(v)
 	}
