@@ -618,6 +618,11 @@ function menu_editor(){
 					build_ignore[a] = false
 				ypos += text_y
 			}
+		ypos += 20
+		var xpos = 10
+		xpos = draw_text_xpos(xpos, ypos, "Bioma ")
+		bioma = scroll_list_begin(xpos, ypos, bioma, bioma_list,,, 0)
+		ypos += text_y
 		if BROWSER and draw_boton(10, room_height - 100, L.editor_guardar, ui_azul) or (keyboard_check(vk_lcontrol) and keyboard_check_pressed(ord("S"))){
 			get_file = 2
 			input_layer = 1

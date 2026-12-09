@@ -12,6 +12,8 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 			set_grid_size()
 		spawn_x = real(buffer_read(buffer, buffer_u16))
 		spawn_y = real(buffer_read(buffer, buffer_u16))
+		bioma = real(buffer_read(buffer, buffer_u8))
+		//Config
 		var seek_config = real(buffer_read(buffer, buffer_u32)), a, b, c
 		if _misiones{
 			for(a = 0; a < rss_max; a++)

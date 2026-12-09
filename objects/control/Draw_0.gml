@@ -279,7 +279,7 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 	else if clima_step > clima
 		clima_step -= 0.01
 	if clima_step > 0{
-		if clima_tipo = clima_arena{
+		if bioma = bioma_desierto{
 			draw_set_color(#C2B280)
 			draw_set_alpha(0.06 * clima_step)
 			a = 2 * irandom(99)
@@ -292,7 +292,7 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 			}
 			draw_set_alpha(0.6 * clima_step)
 		}
-		if clima_tipo = clima_nieve{
+		if bioma = bioma_nieve{
 			draw_set_color(c_white)
 			draw_set_alpha(0.5 * clima_step)
 			repeat(100){
@@ -312,7 +312,7 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 			}
 			draw_set_alpha(0.3 * clima_step)
 		}
-		else if clima_tipo = clima_lluvia{
+		else if bioma = bioma_pradera{
 			draw_set_color(c_blue)
 			draw_set_alpha(1)
 			a = 2 * irandom(49)
@@ -1625,16 +1625,8 @@ if menu = MENU_JUEGO{
 			}
 			//Victoria
 			if (win mod 10) = 1{
-				if win_step = 26{
-					if tutorial = 1
-						descubrir_zona(4, 8, tutorial)
-					else if tutorial = 2
-						descubrir_zona(4, 3, tutorial)
-					else if tutorial = 3
-						descubrir_zona(3, 7, tutorial)
-					else if tutorial = 4
-						descubrir_zona(4, 2, tutorial)
-				}
+				if win_step = 26 and in(tutorial, 1, 2, 3, 4)
+					descubrir_zona(array_get_index(world_tutorial, tutorial + 1), tutorial)
 				if in(tutorial, 1, 2, 3, 4) and draw_boton(room_width / 2, room_height - 250, L.win_siguiente_mision, ui_verde){
 					var file = load_escenario_buffer($"mision_{tutorial + 1}.txt")
 					if file != ""

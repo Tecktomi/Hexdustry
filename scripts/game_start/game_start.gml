@@ -12,7 +12,7 @@ function game_start(_nucleo = true, mision_cumplida = false){
 			    load_escenario_buffer($"{DEFAULT_MAPS[mapa]}.txt", false)
 			else{
 				if not REPRODUCIENDO{
-				    biome_seed = irandom(2)
+				    biome_seed = irandom(3)
 				    seed = random_get_seed()
 				}
 			    while not generar_bioma(biome_seed){}
@@ -33,13 +33,9 @@ function game_start(_nucleo = true, mision_cumplida = false){
 			buffer_write(buffer_grabacion, buffer_bool, tecnologia)
 			buffer_write(buffer_grabacion, buffer_u64, clima_change)
 		}
-		if mapa > 0 and DEFAULT_MAPS[mapa] = "Desierto"
-			clima_tipo = 1
-		else if mapa > 0 and DEFAULT_MAPS[mapa] = "Nieve"
-			clima_tipo = 2
-		else
-			clima_tipo = 0
 		clima_vision = 1
+		if bioma = bioma_cueva
+			energia_solar = 0
 		redo_pathfind()
 		if mision_cumplida
 			oleadas = false

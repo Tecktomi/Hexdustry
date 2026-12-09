@@ -318,7 +318,8 @@ function step(){
 			}
 			draw_set_halign(fa_left)
 		}
-		energia_solar = clamp(2 * sin((timer + 900) / 1800) - 0.3 * clima, 0, 1)
+		if bioma != bioma_cueva
+			energia_solar = clamp(2 * sin((timer + 900) / 1800) - 0.3 * clima, 0, 1)
 		//Ciclo de redes
 		for(a = array_length(redes) - 1; a >= 0; a--){
 			red = redes[a]
@@ -379,15 +380,15 @@ function step(){
 		//IA
 		if IA and timer mod 20 = 0
 			ia_step()
-		if timer >= clima_change or accion_activa[accion_clima]{
+		if bioma != bioma_cueva and timer >= clima_change or accion_activa[accion_clima]{
 			accion_activa[accion_clima] = false
 			clima_step = clima
 			clima = 1 - clima
 			clima_change += irandom_range(6_000, 12_000)
-			if clima_tipo = clima_arena
+			if bioma = bioma_desierto
 				clima_vision = 1 - 0.5 * clima
 			if clima and sonido
-				audio_play_sound(clima_tipo = clima_lluvia ? snd_rain : snd_wind, 0, true)
+				audio_play_sound(bioma = bioma_pradera ? snd_rain : snd_wind, 0, true)
 		}
 		sim_random(0x7FFFFFFF, 0)
 		random_set_seed(_seed_vista)

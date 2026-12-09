@@ -7,6 +7,7 @@ function save_escenario_buffer(filename){
 		buffer_write(buffer, buffer_u16, ysize)
 		buffer_write(buffer, buffer_u16, spawn_x)
 		buffer_write(buffer, buffer_u16, spawn_y)
+		buffer_write(buffer, buffer_u8, bioma)
 		//Config
 		var seek_config = buffer_tell(buffer), a, b, c
 		buffer_write(buffer, buffer_u32, 0) //Placeholder

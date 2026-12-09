@@ -40,7 +40,7 @@ function load_game_buffer(buffer){
 		modo_misiones = buffer_read(buffer, buffer_bool)
 		clima = buffer_read(buffer, buffer_u8)
 		clima_change = buffer_read(buffer, buffer_u64)
-		clima_vision = (clima_tipo = 1) ? 1 - 0.5 * clima : 1
+		clima_vision = (bioma = 1) ? 1 - 0.5 * clima : 1
 		oleadas = bool(buffer_read(buffer, buffer_bool))
 		game_mode = real(buffer_read(buffer, buffer_u8))
 		EQUIPO_LIMIT = real(buffer_read(buffer, buffer_u8))

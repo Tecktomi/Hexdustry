@@ -1,4 +1,4 @@
-function generar_bioma(bioma){
+function generar_bioma(_bioma){
 	with control{
 		var multiplicador = xsize * ysize / 10000
 		ds_grid_clear(ore, -1)
@@ -6,19 +6,22 @@ function generar_bioma(bioma){
 		ds_grid_clear(terreno_pared_index, 0)
 		var temp_peso_data, borde_agua = idt_arena, i
 		random_set_seed(seed)
-		//Pradera
-		if bioma = 0{
+		bioma = _bioma
+		if bioma = bioma_pradera{
 			ds_grid_clear(terreno, idt_pasto)
 			temp_peso_data = [[idt_piedra, 8, 60], [idt_agua, 3, 30], [idt_petroleo, 1, 20], [idt_pared_de_piedra, 4, 80], [idt_pared_de_pasto, 2, 80], [idt_lava, 1, 25], [idt_agua_salada, 1, 30], [idt_bauxita, 2, 60]]
 		}
-		//Desierto
-		else if bioma = 1{
+		else if bioma = bioma_desierto{
 			ds_grid_clear(terreno, idt_arena)
 			temp_peso_data = [[idt_piedra, 5, 60], [idt_agua, 2, 30], [idt_petroleo, 2, 15], [idt_pared_de_piedra, 4, 80], [idt_pared_de_arena, 3, 80], [idt_lava, 1, 25], [idt_salar, 1, 30], [idt_bauxita, 2, 60]]
 			borde_agua = idt_pasto
 		}
-		//Cuevas
-		else if bioma = 2{
+		else if bioma = bioma_nieve{
+			ds_grid_clear(terreno, idt_nieve)
+			temp_peso_data = [[idt_piedra_cuprica, 3, 30], [idt_piedra_ferrica, 3, 30], [idt_hielo, 2, 30], [idt_petroleo, 2, 20], [idt_pared_de_nieve, 6, 150], [idt_pared_de_piedra, 3, 25], [idt_bauxita, 2, 60]]
+			borde_agua = idt_piedra
+		}
+		else if bioma = bioma_cueva{
 			ds_grid_clear(terreno, idt_piedra)
 			temp_peso_data = [[idt_piedra_cuprica, 3, 30], [idt_piedra_ferrica, 3, 30], [idt_agua, 2, 30], [idt_petroleo, 2, 20], [idt_pared_de_piedra, 6, 150], [idt_lava, 3, 25], [idt_bauxita, 2, 60]]
 			borde_agua = idt_piedra_cuprica
@@ -175,11 +178,13 @@ function generar_bioma(bioma){
 		array_set(jugador_recursos[jugador], idr_cobre, 100)
 		array_copy(carga_inicial, 0, jugador_recursos[jugador], 0, rss_max)
 		//Menas de recursos
-		if bioma = 0
+		if bioma = bioma_pradera
 			temp_peso_data = [[4, 30], [4, 30], [4, 25], [2, 30]]
-		else if bioma = 1
+		else if bioma = bioma_desierto
 			temp_peso_data = [[4, 25], [4, 25], [4, 35], [2, 30]]
-		else if bioma = 2
+		else if bioma = bioma_nieve
+			temp_peso_data = [[6, 20], [6, 20], [3, 30], [3, 25]]
+		else if bioma = bioma_desierto
 			temp_peso_data = [[6, 20], [6, 20], [3, 30], [3, 25]]
 		var d
 		for(i = 0; i < ore_max; i++){

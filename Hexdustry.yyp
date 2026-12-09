@@ -167,6 +167,7 @@
     {"id":{"name":"draw_enciclopedia","path":"scripts/draw_enciclopedia/draw_enciclopedia.yy",},},
     {"id":{"name":"draw_flow","path":"scripts/draw_flow/draw_flow.yy",},},
     {"id":{"name":"draw_graph","path":"scripts/draw_graph/draw_graph.yy",},},
+    {"id":{"name":"draw_icosaedro","path":"scripts/draw_icosaedro/draw_icosaedro.yy",},},
     {"id":{"name":"draw_line_off","path":"scripts/draw_line_off/draw_line_off.yy",},},
     {"id":{"name":"draw_lista_archivos","path":"scripts/draw_lista_archivos/draw_lista_archivos.yy",},},
     {"id":{"name":"draw_mision_texto","path":"scripts/draw_mision_texto/draw_mision_texto.yy",},},
