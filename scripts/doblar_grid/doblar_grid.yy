@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"generar_bioma",
+  "%Name":"doblar_grid",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"generar_bioma",
+  "name":"doblar_grid",
   "parent":{
     "name":"SCRIPTS",
     "path":"folders/SCRIPTS.yy",

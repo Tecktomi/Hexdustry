@@ -1,17 +1,17 @@
 function small_connected_components_removal(target = idt_agua_salada_profunda, set = idt_pasto, size = 25){
 	with control{
-		var visitado = usable_grid_bool, b, bmod, a, xx, yy, j, aa, bb, c, aaa, bbb
+		var visitado = usable_grid_bool, cola = array_create(2 * xsize * ysize, 0), b, bmod, a, j, fin, aa, bb, c, aaa, bbb
 		ds_grid_clear(visitado, false)
 		for(b = 0; b < ysize; b++){
-			bmod = b & 1
 			for(a = 0; a < xsize; a++){
 				if not visitado[# a, b] and terreno[# a, b] = target{
 					visitado[# a, b] = true
-					xx = array_create(1, a)
-					yy = array_create(1, b)
-					for(j = 0; j < array_length(xx); j++){
-						aa = xx[j]
-						bb = yy[j]
+					cola[0] = a
+					cola[1] = b
+					fin = 2
+					for(j = 0; j < fin; j += 2){
+						aa = cola[j]
+						bb = cola[j + 1]
 						bmod = bb & 1
 						for(c = 0; c < 6; c++){
 							aaa = aa + DESFACE_A[bmod, c]
@@ -21,14 +21,15 @@ function small_connected_components_removal(target = idt_agua_salada_profunda, s
 							if not visitado[# aaa, bbb]{
 								visitado[# aaa, bbb] = true
 								if terreno[# aaa, bbb] = target{
-									array_push(xx, aaa)
-									array_push(yy, bbb)
+									cola[fin++] = aaa
+									cola[fin++] = bbb
 								}
 							}
 						}
 					}
-					if array_length(xx) < size for(j = 0; j < array_length(xx); j++)
-						terreno[# xx[j], yy[j]] = set
+					if fin < 2 * size
+						for(j = 0; j < fin; j += 2)
+							terreno[# cola[j], cola[j + 1]] = set
 				}
 				visitado[# a, b] = true
 			}

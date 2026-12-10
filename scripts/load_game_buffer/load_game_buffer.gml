@@ -14,7 +14,8 @@ function load_game_buffer(buffer){
 				ysize = _ysize
 				set_grid_size()
 			}
-			while not generar_bioma(biome_seed){}
+			while not generar_mapa(seed, bioma_receta[biome_seed]){}
+			bioma = biome_seed
 			clear_edificios()
 		}
 		else if mapa < -1{

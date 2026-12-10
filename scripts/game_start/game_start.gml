@@ -12,10 +12,11 @@ function game_start(_nucleo = true, mision_cumplida = false){
 			    load_escenario_buffer($"{DEFAULT_MAPS[mapa]}.txt", false)
 			else{
 				if not REPRODUCIENDO{
-				    biome_seed = irandom(3)
+				    biome_seed = irandom(array_length(bioma_receta) - 1)
 				    seed = random_get_seed()
 				}
-			    while not generar_bioma(biome_seed){}
+			    while not generar_mapa(seed, bioma_receta[biome_seed]){}
+			    bioma = biome_seed
 			}
 		}
 		clima_change = irandom_range(6_000, 12_000)

@@ -45,7 +45,8 @@ function menu_campanna(){
 				}
 				biome_seed = world_bioma[a]
 				seed = world_semilla[a]
-				while not generar_bioma(biome_seed){}
+				while not generar_mapa(seed, bioma_receta[biome_seed]){}
+				bioma = biome_seed
 				if seed != world_semilla[a]{
 					world_semilla[a] = seed
 					ini_open("settings.ini")

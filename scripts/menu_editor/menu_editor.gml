@@ -290,23 +290,25 @@ function menu_editor(){
 			var ore_names = [], size = array_length(editor_instrucciones)
 			for(var j = 0; j < ore_max; j++)
 				array_push(ore_names, recurso_nombre[ore_recurso[j]])
-			scroll(110, ypos, size, DEVISE ? 18 : 9, DEVISE ? 20 : 40, scroll_editor_instrucciones, {xpos : xpos, ypos : ypos, ore_names : ore_names})
+			scroll(110, ypos, size, DEVISE ? 18 : 9, DEVISE ? 20 : 40, scroll_editor_instrucciones, {xpos : xpos, ypos : ypos, ore_names : ore_names, terreno_filtro : array_concat([L.editor_cualquiera], terreno_nombre)})
 			xpos = 120
 			ypos += 20 * min(18, size)
 			xpos = draw_text_xpos(xpos, ypos, $"{L.editor_add} ")
-			a = scroll_list_begin(xpos, ypos, 0, ["...", L.editor_aplanar, L.editor_manchas, L.editor_borde, L.editor_ruido, L.editor_menas, "PERLIN", L.editor_del_islas, L.editor_contorno, L.editor_automata, L.editor_borrar_menas])
+			a = scroll_list_begin(xpos, ypos, 0, ["...", L.editor_aplanar, L.editor_manchas, L.editor_borde, L.editor_ruido, L.editor_menas, "PERLIN", L.editor_del_islas, L.editor_contorno, L.editor_automata, L.editor_borrar_menas, L.editor_rellenar, L.editor_nucleo])
 			if a > 0{
 				var temp_array_array = [
-					[a - 1, idt_pasto, 0, 0],
-					[a - 1, idt_piedra, 50, 5],
-					[a - 1, idt_agua_profunda, idt_piedra, idt_agua],
-					[a - 1, idt_piedra, idt_piedra_cuprica, 3],
-					[a - 1, ido_cobre, 10, 3],
-					[a - 1, idt_agua_profunda, idt_pasto, 30],
-					[a - 1, idt_agua_profunda, idt_pasto, 25],
-					[a - 1, idt_agua_profunda, idt_pasto, 25],
-					[a - 1, idt_pared_de_piedra, 3, 5],
-					[a - 1, 0, 0, 0]]
+					[a - 1, idt_pasto, 0, 0, -1, 0],
+					[a - 1, idt_piedra, 50, 5, -1, 0],
+					[a - 1, idt_agua_profunda, 0, idt_agua, idt_piedra, 0],
+					[a - 1, 0, idt_piedra_cuprica, 3, idt_piedra, 0],
+					[a - 1, ido_cobre, 10, 3, -1, true],
+					[a - 1, idt_agua_profunda, 0, 30, idt_pasto, 0],
+					[a - 1, idt_agua_profunda, idt_pasto, 25, -1, 0],
+					[a - 1, idt_agua_profunda, 0, 25, idt_pasto, 0],
+					[a - 1, idt_pared_de_piedra, 3, 5, -1, 0],
+					[a - 1, 0, 0, 0, -1, 0],
+					[a - 1, idt_agua, idt_agua_profunda, 0, -1, 0],
+					[a - 1, 15, 5, 10, -1, 0]]
 				array_push(editor_instrucciones, temp_array_array[a - 1])
 				a = 0
 			}

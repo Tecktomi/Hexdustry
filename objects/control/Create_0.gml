@@ -6,9 +6,9 @@ var a, b, c, flag
 #endregion
 #region MACROS
 	#region VERSION
-		#macro FILE_VERSION 2026_12_03
+		#macro FILE_VERSION 2026_12_10
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_12_03
+		#macro GRABACION_VERSION 2026_12_10
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -44,6 +44,8 @@ var a, b, c, flag
 		#macro EDITOR_INSTRUCCION_CONTORNO 7
 		#macro EDITOR_INSTRUCCION_AUTOMATA 8
 		#macro EDITOR_INSTRUCCION_CLEAR_RSS 9
+		#macro EDITOR_INSTRUCCION_RELLENAR 10
+		#macro EDITOR_INSTRUCCION_NUCLEO 11
 	#endregion
 	#region IDIOMAS
 		#macro IDIOMA_INGLES 0
@@ -514,7 +516,7 @@ L = {}
 	codigo_file = ""
 	caracteres_invalidos = ["\\", "/", ":", "*", "?", "\"", "<", ">", "|"]
 	editor_seed = random_get_seed()
-	editor_instrucciones = array_create(0, array_create(4, 0))
+	editor_instrucciones = array_create(0, array_create(6, 0))
 	draw_boton_text_counter = 0
 	editor_xpos = 0
 	editor_ypos = 0
@@ -1273,6 +1275,158 @@ ore_max = array_length(ore_sprite)
 ia_ores = array_create(ore_max)
 for(a = 0; a < ore_max; a++)
 	ia_ores[a] = array_create(0, [0, 0])
+#region Pincel
+	pincel = array_create(2)
+	pincel_inverso = array_create(2)
+	pincel_x = [0, 0]
+	pincel_y = [0, 0]
+	pincel_w = [0, 0]
+	pincel_h = [0, 0]
+	for(a = 0; a < 2; a++){
+		var pincel_src = GET_SIZE[a, 0][2], pincel_minx = 0, pincel_maxx = 0, pincel_miny = 0, pincel_maxy = 0
+		for(b = 0; b < array_length(pincel_src); b += 2){
+			pincel_minx = min(pincel_minx, pincel_src[b])
+			pincel_maxx = max(pincel_maxx, pincel_src[b])
+			pincel_miny = min(pincel_miny, pincel_src[b + 1])
+			pincel_maxy = max(pincel_maxy, pincel_src[b + 1])
+		}
+		pincel_x[a] = pincel_minx
+		pincel_y[a] = pincel_miny
+		pincel_w[a] = pincel_maxx - pincel_minx + 1
+		pincel_h[a] = pincel_maxy - pincel_miny + 1
+		pincel[a] = ds_grid_create(pincel_w[a], pincel_h[a])
+		ds_grid_clear(pincel[a], 0)
+		pincel_inverso[a] = ds_grid_create(pincel_w[a], pincel_h[a])
+		ds_grid_clear(pincel_inverso[a], 1)
+		var pincel_g = pincel[a], pincel_gi = pincel_inverso[a]
+		for(b = 0; b < array_length(pincel_src); b += 2){
+			pincel_g[# pincel_src[b] - pincel_minx, pincel_src[b + 1] - pincel_miny] = 1
+			pincel_gi[# pincel_src[b] - pincel_minx, pincel_src[b + 1] - pincel_miny] = 0
+		}
+	}
+	terreno_paredes = []
+	for(a = 0; a < terreno_max; a++)
+		if terreno_pared[a]
+			array_push(terreno_paredes, a)
+#endregion
+#region Terreno despejado
+	terreno_despejado = array_create(terreno_max, idt_pasto)
+	terreno_despejado[idt_pared_de_arena] = idt_arena
+	terreno_despejado[idt_agua] = idt_arena
+	terreno_despejado[idt_agua_salada] = idt_arena
+	terreno_despejado[idt_pared_de_piedra] = idt_piedra
+	terreno_despejado[idt_agua_profunda] = idt_piedra
+	terreno_despejado[idt_agua_salada_profunda] = idt_piedra
+	terreno_despejado[idt_petroleo] = idt_piedra
+	terreno_despejado[idt_pared_de_nieve] = idt_nieve
+	terreno_despejado[idt_hielo] = idt_nieve
+	terreno_despejado[idt_pared_de_pasto] = idt_pasto
+	terreno_despejado[idt_lava] = idt_basalto
+#endregion
+#region Recetas de terreno
+	bioma_receta = array_create(array_length(bioma_list))
+	bioma_receta[bioma_pradera] = [
+		[EDITOR_INSTRUCCION_CLEAR, idt_pasto, 0, 0, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra, 60, 8, -1, 0],
+		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_cuprica, 10, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_ferrica, 11, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 20, 1, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 80, 4, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_pasto, 80, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_lava, 25, 1, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_agua_salada, 30, 1, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_agua, 30, 3, -1, 0],
+		[EDITOR_INSTRUCCION_RELLENAR, idt_agua, idt_agua_profunda, 0, -1, 0],
+		[EDITOR_INSTRUCCION_RELLENAR, idt_agua_salada, idt_agua_salada_profunda, 0, -1, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_agua, 0, idt_arena, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_agua_salada, 0, idt_arena, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_petroleo, 0, idt_piedra, -1, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_lava, 0, idt_basalto, -1, 0],
+		[EDITOR_INSTRUCCION_RUIDO, 0, idt_basalto_sulfatado, 10, idt_basalto, 0],
+		[EDITOR_INSTRUCCION_MENAS, ido_cobre, 30, 4, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_carbon, 30, 4, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_hierro, 25, 4, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_uranio, 30, 2, -1, true],
+		[EDITOR_INSTRUCCION_NUCLEO, 15, 5, 10, -1, 0]]
+	bioma_receta[bioma_desierto] = [
+		[EDITOR_INSTRUCCION_CLEAR, idt_arena, 0, 0, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra, 60, 5, -1, 0],
+		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_cuprica, 10, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_ferrica, 11, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 15, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 80, 4, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_arena, 80, 3, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_lava, 25, 1, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_salar, 30, 1, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_agua, 30, 2, -1, 0],
+		[EDITOR_INSTRUCCION_RELLENAR, idt_agua, idt_agua_profunda, 0, -1, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_agua, 0, idt_pasto, idt_arena, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_petroleo, 0, idt_piedra, -1, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_lava, 0, idt_basalto, -1, 0],
+		[EDITOR_INSTRUCCION_RUIDO, 0, idt_basalto_sulfatado, 10, idt_basalto, 0],
+		[EDITOR_INSTRUCCION_MENAS, ido_cobre, 25, 4, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_carbon, 25, 4, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_hierro, 35, 4, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_uranio, 30, 2, -1, true],
+		[EDITOR_INSTRUCCION_NUCLEO, 15, 5, 10, -1, 0]]
+	bioma_receta[bioma_nieve] = [
+		[EDITOR_INSTRUCCION_CLEAR, idt_nieve, 0, 0, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_cuprica, 30, 3, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_ferrica, 30, 3, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_hielo, 30, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 20, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_nieve, 150, 6, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 25, 3, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, -1, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_petroleo, 0, idt_piedra, -1, 0],
+		[EDITOR_INSTRUCCION_MENAS, ido_cobre, 20, 6, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_carbon, 20, 6, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_hierro, 30, 3, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_uranio, 25, 3, -1, true],
+		[EDITOR_INSTRUCCION_NUCLEO, 15, 5, 10, -1, 0]]
+	bioma_receta[bioma_cueva] = [
+		[EDITOR_INSTRUCCION_CLEAR, idt_piedra, 0, 0, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_cuprica, 30, 3, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_ferrica, 30, 3, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 20, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 150, 6, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_lava, 25, 3, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_agua, 30, 2, -1, 0],
+		[EDITOR_INSTRUCCION_RELLENAR, idt_agua, idt_agua_profunda, 0, -1, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_agua, 0, idt_piedra_cuprica, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_petroleo, 0, idt_piedra, -1, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_lava, 0, idt_basalto, -1, 0],
+		[EDITOR_INSTRUCCION_RUIDO, 0, idt_basalto_sulfatado, 10, idt_basalto, 0],
+		[EDITOR_INSTRUCCION_MENAS, ido_cobre, 20, 6, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_carbon, 20, 6, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_hierro, 30, 3, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_uranio, 25, 3, -1, true],
+		[EDITOR_INSTRUCCION_NUCLEO, 15, 5, 10, -1, 0]]
+	bioma_receta[bioma_costa] = [
+		[EDITOR_INSTRUCCION_CLEAR, idt_pasto, 0, 0, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra, 60, 6, -1, 0],
+		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_cuprica, 10, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_ferrica, 11, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 20, 1, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 80, 3, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_pasto, 80, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_agua_salada, 250, 3, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_agua, 30, 2, -1, 0],
+		[EDITOR_INSTRUCCION_RELLENAR, idt_agua, idt_agua_profunda, 0, -1, 0],
+		[EDITOR_INSTRUCCION_RELLENAR, idt_agua_salada, idt_agua_salada_profunda, 0, -1, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_agua, 0, idt_arena, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_agua_salada, 0, idt_arena, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_petroleo, 0, idt_piedra, -1, 0],
+		[EDITOR_INSTRUCCION_MENAS, ido_cobre, 30, 4, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_carbon, 30, 4, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_hierro, 25, 4, -1, true],
+		[EDITOR_INSTRUCCION_MENAS, ido_uranio, 30, 2, -1, true],
+		[EDITOR_INSTRUCCION_NUCLEO, 15, 5, 10, -1, 0]]
+#endregion
 //Drones
 #region Arreglos
 	dron_nombre = array_create(0, "")
@@ -2231,4 +2385,5 @@ for(a = 0; a < array_length(consejos_texto); a++)
 #endregion
 biome_seed = bioma_pradera
 seed = random_get_seed()
-while not generar_bioma(biome_seed){}
+while not generar_mapa(seed, bioma_receta[biome_seed]){}
+bioma = biome_seed

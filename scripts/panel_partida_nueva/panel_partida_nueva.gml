@@ -10,9 +10,10 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 			draw_rectangle(_xpos - 2, ypos - 2, _xpos + 97, ypos + 97, false)
 		}
 		if draw_sprite_boton(spr_random_map,, _xpos, ypos, 96, 96, 1){
-			biome_seed = irandom(3)
+			biome_seed = irandom(array_length(bioma_receta) - 1)
 			seed = random_get_seed()
-			while not generar_bioma(biome_seed){}
+			while not generar_mapa(seed, bioma_receta[biome_seed]){}
+			bioma = biome_seed
 			randomize()
 			mapa = -1
 		}
@@ -66,9 +67,10 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 		}
 		if _change_size{
 			set_grid_size()
-			biome_seed = irandom(3)
+			biome_seed = irandom(array_length(bioma_receta) - 1)
 			seed = random_get_seed()
-			while not generar_bioma(biome_seed){}
+			while not generar_mapa(seed, bioma_receta[biome_seed]){}
+			bioma = biome_seed
 			randomize()
 		}
 		_change_size = false
