@@ -30,7 +30,8 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 					}
 					temp_edificio.dir = dir
 					calcular_edificios_adyascentes(temp_edificio)
-					mover(temp_edificio)
+					if temp_edificio.waiting
+						mover(temp_edificio)
 					a = temp_edificio.dir * pi / 3 + pi / 6
 					temp_edificio.array_real[0] = cos(a)
 					temp_edificio.array_real[1] = -sin(a)

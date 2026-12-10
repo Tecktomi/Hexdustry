@@ -1,6 +1,6 @@
 function mover_light(edificio = control.null_edificio){
 	with control{
-		if array_length(edificio.outputs) = 0
+		if array_length(edificio.outputs) = 0 or edificio.carga_total <= 0
 			return false
 		var temp_edificio = edificio.outputs[0], out = edificio.carga_id
 		if mover_check_light(out, temp_edificio){
