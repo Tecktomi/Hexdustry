@@ -155,8 +155,9 @@ var a, b, c, flag
 		#macro bioma_desierto 1
 		#macro bioma_nieve 2
 		#macro bioma_cueva 3
+		#macro bioma_costa 4
 		bioma = bioma_pradera
-		bioma_list = ["Pradera", "Desierto", "Nieve", "Cueva"]
+		bioma_list = ["Pradera", "Desierto", "Nieve", "Cueva", "Costa"]
 	#endregion
 	#macro TILE_WIDTH 32
 	#macro TILE_HEIGHT 28
@@ -826,6 +827,12 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 		[phi, 0, 1],
 		[-phi, 0, -1],
 		[-phi, 0, 1]]
+	var giro_cos = dcos(darctan(1 / phi)), giro_sin = dsin(darctan(1 / phi))
+	for(a = 0; a < 12; a++){
+		var giro_x = ico[a, 0]
+		ico[a][0] = giro_x * giro_cos + ico[a, 1] * giro_sin
+		ico[a][1] = ico[a, 1] * giro_cos - giro_x * giro_sin
+	}
 	var punto = array_create(12)
 	for(a = 0; a < 12; a++)
 		punto[a] = array_create(12, -1)
@@ -890,7 +897,7 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 	for(a = 0; a < len; a++)
 		for(b = a + 1; b < len; b++){
 			var comunes = 0
-			for(c = len - 1; c >= 0; c--)
+			for(c = array_length(icosaedro_cara[a]) - 1; c >= 0; c--)
 				if array_contains(icosaedro_cara[b], icosaedro_cara[a][c])
 					comunes++
 			if comunes = 2{
@@ -909,34 +916,88 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 	icosaedro_mouse_y = 0
 	icosaedro_objetivo = -1
 	icosaedro_hover = -1
+	icosaedro_textura = array_create(len, -1)
+	icosaedro_atlas = -1
+	icosaedro_atlas_sprites = []
+	icosaedro_z = array_create(len, 0)
+	icosaedro_cx = array_create(len, 0)
+	icosaedro_cy = array_create(len, 0)
+	icosaedro_uv_x = array_create(len)
+	icosaedro_uv_y = array_create(len)
+	for(a = 0; a < len; a++){
+		b = array_length(icosaedro_cara[a])
+		icosaedro_uv_x[a] = array_create(b, 0)
+		icosaedro_uv_y[a] = array_create(b, 0)
+		for(c = 0; c < b; c++){
+			icosaedro_uv_x[a][c] = b = 6 ? dcos(60 * c) : dsin(60) * dcos(90 + 72 * c)
+			icosaedro_uv_y[a][c] = b = 6 ? -dsin(60 * c) / dsin(60) : -dsin(90 + 72 * c)
+		}
+	}
 #endregion
 #region Campaña
-	world_visible = array_create(array_length(icosaedro_cara), 0)
-	world_escenario = array_create(array_length(icosaedro_cara), "")
-	world_tutorial = array_create(array_length(icosaedro_cara), 0)
-	world_sprite = array_create(array_length(icosaedro_cara), spr_hexagono)
-	world_bioma = array_create(array_length(icosaedro_cara), 0)
-	world_color_oculto = make_color_rgb(50, 50, 60)
-	world_color_terreno = make_color_rgb(70, 130, 90)
-	world_color_mision = make_color_rgb(210, 160, 60)
+	world_visible = array_create(len, 0)
+	world_escenario = array_create(len, "")
+	world_tutorial = array_create(len, 0)
+	world_bioma = array_create(len, bioma_pradera)
+	world_semilla = array_create(len, 0)
+	world_nivel_territorio = array_create(len, 0)
+	world_nivel = 1
+	world_xsize = 72
+	world_ysize = 144
+	world_bioma_sprite = [spr_minimap_1, spr_minimap_3, spr_minimap_4, spr_minimap_2, spr_minimap_5]
+	icosaedro_atlas_sprites = world_bioma_sprite
+	world_franja = [
+		[bioma_nieve, bioma_cueva, bioma_nieve, bioma_nieve, bioma_cueva],
+		[bioma_pradera, bioma_pradera, bioma_costa, bioma_pradera, bioma_cueva],
+		[bioma_desierto, bioma_costa, bioma_desierto, bioma_desierto, bioma_costa]]
+	world_color_oculto = c_black
+	world_color_bloqueado = make_color_rgb(110, 110, 120)
+	world_color_disponible = make_color_rgb(230, 140, 40)
+	world_color_capturado = make_color_rgb(70, 170, 80)
+	territorio_actual = -1
 	tutorial_nombre = array_create(0, "")
-	function set_world(territorio, escenario = "", tutorial = 1, sprite = spr_hexagono, _bioma = 0){
+	function set_world(territorio, escenario, tutorial){
 		world_escenario[territorio] = escenario
 		world_tutorial[territorio] = tutorial
-		world_sprite[territorio] = sprite
-		world_bioma[territorio] = _bioma
 		array_push(tutorial_nombre, escenario)
 	}
-	set_world(5, "mision_1.txt", 1, spr_minimap_1)
-	set_world(9, "mision_2.txt", 2, spr_minimap_2)
-	set_world(4, "mision_3.txt", 3, spr_minimap_3)
-	set_world(11, "mision_4.txt", 4, spr_minimap_4)
-	set_world(0, "mision_5.txt", 5, spr_minimap_5)
+	set_world(5, "mision_1.txt", 1)
+	set_world(11, "mision_2.txt", 2)
+	set_world(23, "mision_3.txt", 3)
+	set_world(26, "mision_4.txt", 4)
+	set_world(7, "mision_5.txt", 5)
+	for(a = 0; a < len; a++){
+		var latitud = abs(darctan2(icosaedro_normal[a][1], point_distance(0, 0, icosaedro_normal[a][0], icosaedro_normal[a][2]))), longitud = floor(((darctan2(icosaedro_normal[a][0], icosaedro_normal[a][2]) + 360) mod 360) / 72)
+		world_bioma[a] = latitud > 70 ? bioma_nieve : world_franja[latitud > 40 ? 0 : (latitud > 20 ? 1 : 2)][longitud]
+	}
+	var cola = []
+	for(a = 1; a <= array_length(tutorial_nombre); a++){
+		b = array_get_index(world_tutorial, a)
+		world_nivel_territorio[b] = a
+		array_push(cola, b)
+	}
+	for(a = 0; a < array_length(cola); a++)
+		for(b = array_length(icosaedro_vecino[cola[a]]) - 1; b >= 0; b--){
+			c = icosaedro_vecino[cola[a]][b]
+			if world_nivel_territorio[c] = 0{
+				world_nivel_territorio[c] = world_nivel_territorio[cola[a]]
+				array_push(cola, c)
+			}
+		}
 	ini_open("settings.ini")
-	for(a = 0; a < array_length(world_visible); a++)
-		world_visible[a] = ini_read_real("World visible", string(a), 0)
+	for(a = 0; a < len; a++){
+		world_visible[a] = ini_read_real("World estado", string(a), 0)
+		world_semilla[a] = ini_read_real("World semilla", string(a), -1)
+		if world_semilla[a] = -1{
+			world_semilla[a] = irandom(0x7FFFFFFF)
+			ini_write_real("World semilla", string(a), world_semilla[a])
+		}
+		if world_visible[a] = 2 and world_tutorial[a] > 0
+			world_nivel = max(world_nivel, world_tutorial[a] + 1)
+	}
 	ini_close()
-	descubrir_zona(array_get_index(world_tutorial, 1))
+	b = array_get_index(world_tutorial, 1)
+	world_visible[b] = max(world_visible[b], 1)
 #endregion
 null_edificio = add_edificio(-1, 0, 0, 0, -1, true)
 #region PUNTEROS

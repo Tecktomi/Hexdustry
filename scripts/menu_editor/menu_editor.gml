@@ -619,7 +619,7 @@ function menu_editor(){
 				ypos += text_y
 			}
 		ypos += 20
-		var xpos = 10
+		xpos = 10
 		xpos = draw_text_xpos(xpos, ypos, "Bioma ")
 		bioma = scroll_list_begin(xpos, ypos, bioma, bioma_list,,, 0)
 		ypos += text_y

@@ -1625,13 +1625,14 @@ if menu = MENU_JUEGO{
 			}
 			//Victoria
 			if (win mod 10) = 1{
-				if win_step = 26 and in(tutorial, 1, 2, 3, 4)
-					descubrir_zona(array_get_index(world_tutorial, tutorial + 1), tutorial)
-				if in(tutorial, 1, 2, 3, 4) and draw_boton(room_width / 2, room_height - 250, L.win_siguiente_mision, ui_verde){
+				if win_step = 26 and territorio_actual != -1
+					descubrir_zona(territorio_actual)
+				if territorio_actual != -1 and in(tutorial, 1, 2, 3, 4) and draw_boton(room_width / 2, room_height - 250, L.win_siguiente_mision, ui_verde){
 					var file = load_escenario_buffer($"mision_{tutorial + 1}.txt")
 					if file != ""
 						game_start()
 					tutorial++
+					territorio_actual = array_get_index(world_tutorial, tutorial)
 				}
 				if draw_boton(room_width / 2, room_height - 200, L.win_seguir_jugando){
 					mision_actual = -1

@@ -61,8 +61,10 @@ function menu_principal(){
 				mapa = -1
 		}
 		ypos += text_y * 1.2
-		if draw_boton(xpos, ypos, L.menu_tutorial, ui_azul)
+		if draw_boton(xpos, ypos, L.menu_tutorial, ui_azul){
 			menu = MENU_CAMPANNA
+			icosaedro_objetivo = array_get_index(world_tutorial, min(world_nivel, array_length(tutorial_nombre)))
+		}
 		ypos += text_y * 1.2
 		//Configuración online
 		if BROWSER{

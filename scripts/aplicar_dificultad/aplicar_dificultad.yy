@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"aplicar_dificultad",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"aplicar_dificultad",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

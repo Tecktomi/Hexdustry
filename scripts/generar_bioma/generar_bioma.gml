@@ -26,6 +26,10 @@ function generar_bioma(_bioma){
 			temp_peso_data = [[idt_piedra_cuprica, 3, 30], [idt_piedra_ferrica, 3, 30], [idt_agua, 2, 30], [idt_petroleo, 2, 20], [idt_pared_de_piedra, 6, 150], [idt_lava, 3, 25], [idt_bauxita, 2, 60]]
 			borde_agua = idt_piedra_cuprica
 		}
+		else if bioma = bioma_costa{
+			ds_grid_clear(terreno, idt_pasto)
+			temp_peso_data = [[idt_piedra, 6, 60], [idt_agua, 2, 30], [idt_petroleo, 1, 20], [idt_pared_de_piedra, 3, 80], [idt_pared_de_pasto, 2, 80], [idt_bauxita, 2, 60], [idt_agua_salada, 3, 250]]
+		}
 		var size = array_length(temp_peso_data), temp_terreno, cantidad, magnitud, temp_j, j, a, b, temp_list, k, aa, bb, c, len
 		for(i = 0; i < size; i++){
 			temp_terreno = temp_peso_data[i, 0]
@@ -186,6 +190,8 @@ function generar_bioma(_bioma){
 			temp_peso_data = [[6, 20], [6, 20], [3, 30], [3, 25]]
 		else if bioma = bioma_desierto
 			temp_peso_data = [[6, 20], [6, 20], [3, 30], [3, 25]]
+		else if bioma = bioma_costa
+			temp_peso_data = [[4, 30], [4, 30], [4, 25], [2, 30]]
 		var d
 		for(i = 0; i < ore_max; i++){
 			cantidad = temp_peso_data[i, 0] * multiplicador

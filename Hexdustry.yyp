@@ -108,6 +108,7 @@
     {"id":{"name":"add_mision","path":"scripts/add_mision/add_mision.yy",},},
     {"id":{"name":"add_modulo","path":"scripts/add_modulo/add_modulo.yy",},},
     {"id":{"name":"add_municion","path":"scripts/add_municion/add_municion.yy",},},
+    {"id":{"name":"aplicar_dificultad","path":"scripts/aplicar_dificultad/aplicar_dificultad.yy",},},
     {"id":{"name":"aplicar_efecto","path":"scripts/aplicar_efecto/aplicar_efecto.yy",},},
     {"id":{"name":"array_choose","path":"scripts/array_choose/array_choose.yy",},},
     {"id":{"name":"array_disorder_push","path":"scripts/array_disorder_push/array_disorder_push.yy",},},

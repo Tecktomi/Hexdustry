@@ -3,7 +3,9 @@ function save(file = false){
 		guardado = true
 		var buffer = buffer_create(1024, buffer_grow, 1)
 		save_game_buffer(buffer)
-		if tutorial = 0
+		if territorio_actual != -1
+			buffer_save(buffer, $"Tutorial/territorio{territorio_actual}.save")
+		else if tutorial = 0
 			buffer_save(buffer, "last_save.save")
 		else
 			buffer_save(buffer, $"Tutorial/mision{tutorial}.save")

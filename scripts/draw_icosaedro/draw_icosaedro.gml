@@ -1,6 +1,6 @@
 function draw_icosaedro(_x, _y, _radio, _input_layer = 0){
 	with control{
-		var i, j, n, v, z1, z2, cara, total, color, cx, cy, dentro, p, q, resultado = -1
+		var i, j, n, v, z1, z2, cara, total, color, cx, cy, dentro, p, q, tex, ancho, ru, rv, uc, resultado = -1
 		if _input_layer = input_layer and mouse_check_button_pressed(mb_left) and point_distance(mouse_x, mouse_y, _x, _y) < _radio{
 			icosaedro_arrastre = true
 			icosaedro_arrastre_dist = 0
@@ -32,6 +32,7 @@ function draw_icosaedro(_x, _y, _radio, _input_layer = 0){
 		for(i = array_length(icosaedro_cara) - 1; i >= 0; i--){
 			n = icosaedro_normal[i]
 			z2 = n[1] * sin_x + (n[2] * cos_y - n[0] * sin_y) * cos_x
+			icosaedro_z[i] = z2
 			if z2 <= 0
 				continue
 			cara = icosaedro_cara[i]
@@ -47,6 +48,8 @@ function draw_icosaedro(_x, _y, _radio, _input_layer = 0){
 				if (icosaedro_pantalla_x[q] - icosaedro_pantalla_x[p]) * (mouse_y - icosaedro_pantalla_y[p]) > (icosaedro_pantalla_y[q] - icosaedro_pantalla_y[p]) * (mouse_x - icosaedro_pantalla_x[p])
 					dentro = false
 			}
+			icosaedro_cx[i] = cx
+			icosaedro_cy[i] = cy
 			if dentro
 				icosaedro_hover = i
 			color = merge_color(c_black, dentro ? merge_color(icosaedro_color[i], c_white, 0.3) : icosaedro_color[i], 0.35 + 0.65 * z2)
@@ -54,6 +57,35 @@ function draw_icosaedro(_x, _y, _radio, _input_layer = 0){
 				draw_vertex_color(cx + 0.92 * (icosaedro_pantalla_x[cara[0]] - cx), cy + 0.92 * (icosaedro_pantalla_y[cara[0]] - cy), color, 1)
 				draw_vertex_color(cx + 0.92 * (icosaedro_pantalla_x[cara[j]] - cx), cy + 0.92 * (icosaedro_pantalla_y[cara[j]] - cy), color, 1)
 				draw_vertex_color(cx + 0.92 * (icosaedro_pantalla_x[cara[j + 1]] - cx), cy + 0.92 * (icosaedro_pantalla_y[cara[j + 1]] - cy), color, 1)
+			}
+		}
+		draw_primitive_end()
+		ancho = sprite_get_width(icosaedro_atlas_sprites[0]) + 2
+		if not surface_exists(icosaedro_atlas){
+			icosaedro_atlas = surface_create(ancho * array_length(icosaedro_atlas_sprites), sprite_get_height(icosaedro_atlas_sprites[0]))
+			surface_set_target(icosaedro_atlas)
+			draw_clear_alpha(c_black, 0)
+			for(i = array_length(icosaedro_atlas_sprites) - 1; i >= 0; i--)
+				draw_sprite(icosaedro_atlas_sprites[i], 0, ancho * i + 1 + sprite_get_xoffset(icosaedro_atlas_sprites[i]), sprite_get_yoffset(icosaedro_atlas_sprites[i]))
+			surface_reset_target()
+		}
+		tex = surface_get_texture(icosaedro_atlas)
+		ru = texture_get_width(tex) * (ancho - 2) / (2 * surface_get_width(icosaedro_atlas))
+		rv = texture_get_height(tex) / 2
+		draw_primitive_begin_texture(pr_trianglelist, tex)
+		for(i = array_length(icosaedro_cara) - 1; i >= 0; i--){
+			if icosaedro_z[i] <= 0 or icosaedro_textura[i] = -1
+				continue
+			cara = icosaedro_cara[i]
+			total = array_length(cara)
+			cx = icosaedro_cx[i]
+			cy = icosaedro_cy[i]
+			uc = texture_get_width(tex) * (ancho * icosaedro_textura[i] + 1) / surface_get_width(icosaedro_atlas) + ru
+			color = merge_color(c_black, c_white, 0.35 + 0.65 * icosaedro_z[i])
+			for(j = 1; j < total - 1; j++){
+				draw_vertex_texture_color(cx + 0.78 * (icosaedro_pantalla_x[cara[0]] - cx), cy + 0.78 * (icosaedro_pantalla_y[cara[0]] - cy), uc + ru * icosaedro_uv_x[i][0], rv + rv * icosaedro_uv_y[i][0], color, 1)
+				draw_vertex_texture_color(cx + 0.78 * (icosaedro_pantalla_x[cara[j]] - cx), cy + 0.78 * (icosaedro_pantalla_y[cara[j]] - cy), uc + ru * icosaedro_uv_x[i][j], rv + rv * icosaedro_uv_y[i][j], color, 1)
+				draw_vertex_texture_color(cx + 0.78 * (icosaedro_pantalla_x[cara[j + 1]] - cx), cy + 0.78 * (icosaedro_pantalla_y[cara[j + 1]] - cy), uc + ru * icosaedro_uv_x[i][j + 1], rv + rv * icosaedro_uv_y[i][j + 1], color, 1)
 			}
 		}
 		draw_primitive_end()

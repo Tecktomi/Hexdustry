@@ -2,6 +2,7 @@ function reset_sesion(){
 	with control{
 		var a, b, c, flag
 		tutorial = 0
+		territorio_actual = -1
 		mision_actual = -1
 		mision_counter = array_create(EQUIPOS, 0)
 		modo_misiones = false
