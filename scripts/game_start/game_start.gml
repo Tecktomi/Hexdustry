@@ -47,6 +47,8 @@ function game_start(_nucleo = true, mision_cumplida = false){
 		}
 		pausa = 0
 		guardado = false
+		herramienta = HERRAMIENTA_CERRADA
+		array_resize(demoler_marcados, 0)
 		input_layer = 0
 		get_file = 0
 		win_step = 0

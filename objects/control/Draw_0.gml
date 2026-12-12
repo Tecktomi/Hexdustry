@@ -236,7 +236,7 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 			draw_vida(dron.x * zoom - camx, dron.y * zoom - camy, dron.vida, dron.vida_max)
 	}
 	//Reconstruir
-	if keyboard_check(CONTROL_REPARAR){
+	if reparando{
 		var _repair_array = repair_array[jugador]
 		for(a = 0; a < array_length(_repair_array); a += REPAIR_SIZE){
 			aa = _repair_array[a]
@@ -406,7 +406,7 @@ if mx != prev_x or my != prev_y{
 }
 var edificio = edificio_id[# mx, my]
 //Blueprint
-if keyboard_check(CONTROL_BLUEPRINT){
+if planeando{
 	if keyboard_check_pressed(CONTROL_BLUEPRINT){
 		ds_grid_clear(blueprint_grid, false)
 		array_resize(blueprint, 0)
@@ -434,7 +434,7 @@ if keyboard_check(CONTROL_BLUEPRINT){
 		for(b = temp_minb; b < temp_maxb; b++)
 			if blueprint_grid[# a, b]
 				draw_sprite_off(spr_hexagono, 0, pre_abtox[# a + 1, b + 1], pre_abtoy[# a + 1, b + 1],,,, ui_boton_azul, 0.5)
-	if mouse_check_button_released(mb_left){
+	if mouse_check_button_released(mb_left) and blueprint_mina <= blueprint_maxa{
 		blueprint_safe = false
 		blueprint_mod2 = (blueprint_minb & 1)
 		blueprint = array_create(0, null_blueprint)
@@ -478,6 +478,13 @@ if keyboard_check(CONTROL_BLUEPRINT){
 				}
 		if array_length(blueprint) > 0
 			build_index = -1
+		if not DEVISE{
+			ds_grid_clear(blueprint_grid, false)
+			blueprint_mina = infinity
+			blueprint_maxa = 0
+			blueprint_minb = infinity
+			blueprint_maxb = 0
+		}
 	}
 }
 if pausa != 1 and get_file = 3{
@@ -574,7 +581,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 		}
 		else{
 			//Blueprint
-			if keyboard_check(CONTROL_BLUEPRINT) and mouse_check_button(mb_left){
+			if planeando and mouse_check_button(mb_left){
 				if mouse_check_button_pressed(mb_left){
 					blueprint_mina = infinity
 					blueprint_maxa = 0
@@ -603,7 +610,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					set_edificio_instruccion(edificio, cambio_activar,, true)
 			}
 			//Seleccionar edificios
-			if mouse_check_button_pressed(mb_left) and build_index = -1 and build_menu = 0 and input_layer = 0{
+			if build_index = -1 and build_menu = 0 and input_layer = 0 and herramienta <= HERRAMIENTA_BARRA and (DEVISE ? mouse_check_button_pressed(mb_left) : toque_tap()){
 				if puerto_carga_select > 0{
 					mouse_clear(mb_left)
 					if edificio != puerto_carga_link and point_distance(edificio.x, edificio.y, puerto_carga_link.x, puerto_carga_link.y) < PUERTO_CARGA_RANGE{
@@ -955,7 +962,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 		}
 	}
 	//Reconstruir edificios
-	else if keyboard_check(CONTROL_REPARAR) and input_layer = 0{
+	else if reparando and input_layer = 0{
 		var _repair_array = repair_array[jugador]
 		for(a = 0; a < array_length(_repair_array); a += REPAIR_SIZE)
 			if _repair_array[a] = mx and _repair_array[a + 1] = my{
@@ -980,7 +987,12 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 		my_clic = ymouse
 		clicked = true
 	}
-	if DEVISE and mouse_check_button(mb_left) and clicked and build_index = -1 and not keyboard_check(CONTROL_REPARAR) and input_layer = 0{
+	if herramienta = HERRAMIENTA_COMANDO and mouse_check_button_pressed(mb_left) and input_layer = 0{
+		mx_clic = xmouse
+		my_clic = ymouse
+		clicked = true
+	}
+	if (DEVISE or (toque_movido and not toque_ui and not android_zooming)) and mouse_check_button(mb_left) and clicked and build_index = -1 and not reparando and input_layer = 0{
 		draw_set_alpha(0.5)
 		draw_set_color(ui_fondo)
 		draw_rectangle_off(mx_clic, my_clic, xmouse, ymouse, false)
@@ -996,7 +1008,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 		}
 		draw_set_alpha(1)
 	}
-	if DEVISE and mouse_check_button_released(mb_left) and clicked and build_index = -1 and input_layer = 0{
+	if (DEVISE or (toque_movido and not toque_ui and not android_zooming)) and mouse_check_button_released(mb_left) and clicked and build_index = -1 and input_layer = 0{
 		deselect_drones()
 		var minx = min(mx_clic, xmouse), miny = min(my_clic, ymouse), maxx = max(mx_clic, xmouse), maxy = max(my_clic, ymouse)
 		for(a = array_length(drones_propios) - 1; a >= 0; a--){
@@ -1056,7 +1068,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 }
 //Comandar drones
 if array_length(selected_drones) > 0 and win = 0{
-	var right_clicked = mouse_check_button_pressed(mb_right)
+	var right_clicked = DEVISE ? mouse_check_button_pressed(mb_right) : (herramienta = HERRAMIENTA_COMANDO and input_layer = 0 and toque_tap())
 	for(a = array_length(selected_drones) - 1; a >= 0; a--){
 		var dron = selected_drones[a]
 		draw_set_color(EQUIPO_COLOR[dron.jugador])
@@ -1154,14 +1166,73 @@ if sonido
 		volumen[a] = 0
 #region Menú de edificios
 	//ANDROID
-	if not DEVISE and build_menu = 0 and build_index = -1 and draw_sprite_boton(spr_construir, 0, room_width - 80, room_height - 80, 68, 68){
-		build_menu = 1
-		menu_x = room_width / 2
-		menu_y = room_height / 2
-		android_building = false
+	if not DEVISE and build_menu = 0 and build_index = -1 and pausa != 1{
+		var _brillo = mision_actual >= 0 and in(mision.objetivo, idm_construir, idm_tener_construido), _color = draw_get_color()
+		if herramienta = HERRAMIENTA_CERRADA{
+			if _brillo{
+				draw_set_color(ui_boton_azul)
+				draw_set_alpha(_parpadeo)
+				draw_circle(room_width - 46, room_height - 46, 48, false)
+				draw_set_alpha(1)
+				draw_set_color(_color)
+			}
+			if draw_sprite_boton(spr_construir, 0, room_width - 80, room_height - 80, 68, 68){
+				herramienta = HERRAMIENTA_BARRA
+				mision_text_hide = true
+			}
+		}
+		else if herramienta = HERRAMIENTA_BARRA{
+			if _brillo{
+				draw_set_color(ui_boton_azul)
+				draw_set_alpha(_parpadeo)
+				draw_circle(room_width - 448, room_height - 52, 48, false)
+				draw_set_alpha(1)
+				draw_set_color(_color)
+			}
+			if draw_sprite_boton(spr_construir, 0, room_width - 480, room_height - 80, 64, 56){
+				build_menu = 1
+				menu_x = room_width / 2
+				menu_y = room_height / 2
+				android_building = false
+			}
+			if draw_sprite_boton(spr_basura, 0, room_width - 400, room_height - 80, 64, 56)
+				herramienta = HERRAMIENTA_DEMOLER
+			if draw_sprite_boton(spr_items, 7, room_width - 320, room_height - 80, 64, 56)
+				herramienta = HERRAMIENTA_COMANDO
+			if draw_sprite_boton(spr_demoler, 0, room_width - 240, room_height - 80, 64, 56)
+				herramienta = HERRAMIENTA_RECONSTRUIR
+			if draw_sprite_boton(spr_blueprint, 0, room_width - 160, room_height - 80, 64, 56){
+				herramienta = HERRAMIENTA_PLANOS
+				ds_grid_clear(blueprint_grid, false)
+				array_resize(blueprint, 0)
+				blueprint_mina = infinity
+				blueprint_maxa = 0
+				blueprint_minb = infinity
+				blueprint_maxb = 0
+			}
+			if draw_sprite_boton(spr_cancelar, 0, room_width - 80, room_height - 80, 64, 56){
+				herramienta = HERRAMIENTA_CERRADA
+				mision_text_hide = false
+			}
+		}
+		else{
+			if herramienta = HERRAMIENTA_DEMOLER and array_length(demoler_marcados) > 0 and draw_sprite_boton(spr_aceptar, 0, room_width - 160, room_height - 80, 64, 56){
+				for(a = array_length(demoler_marcados) - 1; a >= 0; a--)
+					if demoler_marcados[a].vida > 0
+						delete_edificio(demoler_marcados[a],, true)
+				array_resize(demoler_marcados, 0)
+			}
+			if draw_sprite_boton(spr_cancelar, 0, room_width - 80, room_height - 80, 64, 56){
+				herramienta = HERRAMIENTA_BARRA
+				array_resize(demoler_marcados, 0)
+				deselect_drones()
+				array_resize(blueprint, 0)
+				clicked = false
+			}
+		}
 	}
 	var just_pressed = false, _size = DEVISE ? 100 : 200, _size_sqr = DEVISE ? 100 : 200, _size_sqrx = DEVISE ? 32 : 64, _size_sqry = DEVISE ? TILE_WIDTH : 56
-	if DEVISE and mouse_check_button_pressed(mb_right) and build_index = -1 and not edificio_bool[# mx, my] and not keyboard_check(CONTROL_REPARAR) and pausa != 1{
+	if DEVISE and mouse_check_button_pressed(mb_right) and build_index = -1 and not edificio_bool[# mx, my] and not reparando and pausa != 1{
 		mouse_clear(mb_right)
 		if build_menu = 0{
 			build_menu = 1
@@ -1174,7 +1245,7 @@ if sonido
 			build_menu = 1
 	}
 	if build_menu = 1{
-		if not DEVISE and draw_sprite_boton(spr_construir, 1, room_width - 80, room_height - 80, 64, 56)
+		if not DEVISE and draw_sprite_boton(spr_cancelar, 0, room_width - 80, room_height - 80, 64, 56)
 			build_menu = 0
 		b = 2 * pi / array_length(categoria_nombre_disponible)
 		draw_set_color(ui_texto)
@@ -1202,19 +1273,27 @@ if sonido
 			draw_sprite_stretched(spr_items, categoria_index_disponible[a], menu_x - 15 + _size * cos(angle + b / 2), menu_y - 15 - _size * sin(angle + b / 2), _size_sqrx, _size_sqry)
 			draw_line(menu_x, menu_y, menu_x + _size * cos(angle), menu_y - _size * sin(angle))
 		}
-		if point_distance(mouse_x, mouse_y, menu_x, menu_y) < _size_sqr{
-			temp_text = ""
+		var _rueda_dis = point_distance(mouse_x, mouse_y, menu_x, menu_y)
+		if not DEVISE and _rueda_dis < _size_sqr and mouse_check_button_pressed(mb_left){
+			mouse_clear(mb_left)
+			toque_ui = true
+			rueda_toque = true
+		}
+		if _rueda_dis < _size_sqr and (DEVISE or (rueda_toque and _rueda_dis > RUEDA_CENTRO)){
 			a = floor((array_length(categoria_nombre_disponible) - arctan2(mouse_y - menu_y, mouse_x - menu_x) / b) mod array_length(categoria_nombre_disponible))
 			draw_set_alpha(0.5)
 			draw_arco(menu_x, menu_y, _size, a * b, (a + 1) * b)
 			draw_set_alpha(1)
 			draw_sprite_stretched(spr_items, categoria_index_disponible[a], menu_x - 15 + _size * cos((a + 0.5) * b), menu_y - 15 - _size * sin((a + 0.5) * b), _size_sqrx, _size_sqry)
-			if DEVISE{
-				temp_text = categoria_nombre[categoria_index_disponible[a]]
+			temp_text = categoria_nombre[categoria_index_disponible[a]]
+			if DEVISE
 				draw_text_background(min(room_width - string_width(temp_text), mouse_x + 20), min(room_height - string_height(temp_text), mouse_y), temp_text)
-			}
-			if mouse_check_button_pressed(mb_left){
+			else
+				draw_text_background(menu_x + _size + 20, menu_y - _size, temp_text)
+			if (DEVISE ? mouse_check_button_pressed(mb_left) : toque_soltado){
 				mouse_clear(mb_left)
+				toque_soltado = false
+				rueda_toque = false
 				build_menu = 2
 				menu_array = categoria_edificios_disponible[categoria_index_disponible[a]]
 			}
@@ -1223,13 +1302,25 @@ if sonido
 			mouse_clear(mb_left)
 			build_menu = 0
 		}
+		if toque_soltado
+			rueda_toque = false
 	}
 	else if build_menu = 2{
-		if not DEVISE and draw_sprite_boton(spr_construir, 1, room_width - 80, room_height - 80, 64, 56)
+		if not DEVISE and draw_sprite_boton(spr_cancelar, 0, room_width - 80, room_height - 80, 64, 56)
 			build_menu = 1
 		b = 2 * pi / array_length(menu_array)
 		draw_set_color(ui_texto)
 		draw_circle(menu_x, menu_y, _size, true)
+		if mision_actual >= 0 and in(mision.objetivo, idm_construir, idm_tener_construido){
+			a = array_get_index(menu_array, mision.target_id)
+			if a != -1{
+				draw_set_color(ui_boton_azul)
+				draw_set_alpha(0.5)
+				draw_arco(menu_x, menu_y, _size, a * b, (a + 1) * b)
+				draw_set_color(ui_texto)
+				draw_set_alpha(1)
+			}
+		}
 		for(a = 0; a < array_length(menu_array); a++){
 			var angle = a * b, _comprable = true, index = menu_array[a]
 			draw_line(menu_x, menu_y, menu_x + _size * cos(angle), menu_y - _size * sin(angle))
@@ -1248,26 +1339,35 @@ if sonido
 			draw_sprite_stretched(edificio_sprite[index], 0, menu_x - 15 + _size * cos(angle + b / 2), menu_y - 15 - _size * sin(angle + b / 2), _size_sqrx, _size_sqry)
 		}
 		draw_circle(menu_x, menu_y, 10, false)
-		if point_distance(mouse_x, mouse_y, menu_x, menu_y) < _size_sqr{
+		var _rueda_dis = point_distance(mouse_x, mouse_y, menu_x, menu_y)
+		if not DEVISE and _rueda_dis < _size_sqr and mouse_check_button_pressed(mb_left){
+			mouse_clear(mb_left)
+			toque_ui = true
+			rueda_toque = true
+		}
+		if _rueda_dis < _size_sqr and (DEVISE or (rueda_toque and _rueda_dis > RUEDA_CENTRO)){
 			a = floor((array_length(menu_array) - arctan2(mouse_y - menu_y, mouse_x - menu_x) / b) mod array_length(menu_array))
 			draw_set_alpha(0.5)
 			draw_arco(menu_x, menu_y, _size, a * b, (a + 1) * b)
 			draw_set_alpha(1)
 			draw_sprite_stretched(edificio_sprite[menu_array[a]], 0, menu_x - 15 + _size * cos((a + 0.5) * b), menu_y - 15 - _size * sin((a + 0.5) * b), _size_sqrx, _size_sqry)
 			a = menu_array[a]
-			if DEVISE{
-				temp_text = $"{edificio_nombre[a]} ({L.hotkey}: {edificio_key[a]})\n"
-				if not cheat{
-					if tecnologia and not edificio_tecnologia[jugador, a]
-						temp_text += $"  {L.falta_tecnologia}\n"
-					for(c = 0; c < array_length(edificio_precio_id[a]); c++)
-						temp_text += $"  {recurso_nombre[edificio_precio_id[a, c]]}: {edificio_precio_num[a, c]}\n"
-				}
-				temp_text += $"{edificio_descripcion[a]}\n"
-				draw_text_background(min(room_width - string_width(temp_text), mouse_x + 20), min(room_height - string_height(temp_text), mouse_y), temp_text)
+			temp_text = DEVISE ? $"{edificio_nombre[a]} ({L.hotkey}: {edificio_key[a]})\n" : $"{edificio_nombre[a]}\n"
+			if not cheat{
+				if tecnologia and not edificio_tecnologia[jugador, a]
+					temp_text += $"  {L.falta_tecnologia}\n"
+				for(c = 0; c < array_length(edificio_precio_id[a]); c++)
+					temp_text += $"  {recurso_nombre[edificio_precio_id[a, c]]}: {edificio_precio_num[a, c]}\n"
 			}
-			if mouse_check_button_pressed(mb_left){
+			temp_text += $"{edificio_descripcion[a]}\n"
+			if DEVISE
+				draw_text_background(min(room_width - string_width(temp_text), mouse_x + 20), min(room_height - string_height(temp_text), mouse_y), temp_text)
+			else
+				draw_text_background(menu_x + _size + 20, menu_y - _size, temp_text)
+			if (DEVISE ? mouse_check_button_pressed(mb_left) : toque_soltado){
 				mouse_clear(mb_left)
+				toque_soltado = false
+				rueda_toque = false
 				build_menu = 0
 				if tecnologia and not cheat and not edificio_tecnologia[jugador, a]{
 					enciclopedia_item = a
@@ -1279,7 +1379,7 @@ if sonido
 					just_pressed = true
 					prev_change = true
 					clicked = false
-					android_clic = false
+					android_clic = true
 				}
 			}
 		}
@@ -1287,6 +1387,8 @@ if sonido
 			mouse_clear(mb_left)
 			build_menu = 1
 		}
+		if toque_soltado
+			rueda_toque = false
 	}
 #endregion
 //Acceso directo
@@ -1318,6 +1420,10 @@ if DEVISE and (mouse_check_button_pressed(mb_right) or keyboard_check_pressed(vk
 	keyboard_clear(vk_escape)
 	clear_edit()
 }
+if not DEVISE and build_index >= 0 and win = 0 and input_layer = 0 and draw_sprite_boton(spr_cancelar, 0, room_width - 80, room_height - 80, 64, 56){
+	clear_edit()
+	clicked = false
+}
 //CONSTRUCCIÓN
 if build_index >= 0 and win = 0 and input_layer = 0
 	menu_construccion(mx, my, xmouse, ymouse, just_pressed, prev_change, outside)
@@ -1328,6 +1434,26 @@ else{
 	if ((mouse_check_button(mb_right) and prev_change) or mouse_check_button_pressed(mb_right)) and not outside and edificio_bool[# mx, my] and edificio.index != id_nucleo and edificio.jugador = jugador{
 		prev_change = true
 		delete_edificio(edificio,, true)
+	}
+	if herramienta = HERRAMIENTA_DEMOLER{
+		for(a = array_length(demoler_marcados) - 1; a >= 0; a--){
+			if demoler_marcados[a].vida <= 0
+				array_delete(demoler_marcados, a, 1)
+			else{
+				var _coordenadas = demoler_marcados[a].coordenadas
+				for(c = array_length(_coordenadas) - 1; c >= 1; c -= 2){
+					temp_complex = abtoxy(_coordenadas[c - 1], _coordenadas[c])
+					draw_sprite_off(spr_rojo, 0, temp_complex[0], temp_complex[1],,,,, 0.5)
+				}
+			}
+		}
+		if not outside and input_layer = 0 and edificio_bool[# mx, my] and edificio.index != id_nucleo and edificio.jugador = jugador and toque_tap(){
+			a = array_get_index(demoler_marcados, edificio)
+			if a = -1
+				array_push(demoler_marcados, edificio)
+			else
+				array_delete(demoler_marcados, a, 1)
+		}
 	}
 }
 var temp_text_right = ""
@@ -1396,12 +1522,16 @@ if menu = MENU_JUEGO{
 	if temp_text_right != ""{
 		temp_text_right = string_trim(temp_text_right)
 		draw_set_halign(fa_right)
-		draw_text_background(room_width, 0, temp_text_right)
+		draw_text_background(room_width, DEVISE ? 0 : 64, temp_text_right)
 		draw_set_halign(fa_left)
 	}
-	if not grafic_hideui and draw_sprite_boton(spr_manual,, room_width - 64, string_height(temp_text_right), 64, 64,, hover_sprite_boton_text, {a : $"{L.game_enciclopedia} (Y)"}){
+	if not grafic_hideui and draw_sprite_boton(spr_manual,, DEVISE ? room_width - 64 : room_width - 128, DEVISE ? string_height(temp_text_right) : 0, 64, 64,, hover_sprite_boton_text, {a : $"{L.game_enciclopedia} (Y)"}){
 		enciclopedia = 1
 		input_layer = 1
+	}
+	if not DEVISE and not grafic_hideui and win = 0 and pausa != 1 and draw_sprite_boton(spr_ajustes, 0, room_width - 64, 0, 64, 64){
+		pausa = 1
+		clear_edit()
 	}
 	//Input
 	if win = 0 and not show_menu and not chat_input{

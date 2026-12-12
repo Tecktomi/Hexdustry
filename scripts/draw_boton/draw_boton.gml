@@ -46,10 +46,14 @@ function draw_boton(x, y, texto, back_color = ui_gris, text_color = ui_texto, bo
 			cursor = cr_handpoint
 			if not box
 				draw_line(x - xx, y + height - 4, x - xx + width, y + height - 4)
-			if mouse_check_button_pressed(boton){
-				mouse_clear(boton)
-				return true
+			if DEVISE{
+				if mouse_check_button_pressed(boton){
+					mouse_clear(boton)
+					return true
+				}
 			}
+			else if toque_click(x - xx, y - yy, x + width + offset * box - xx, y + height + offset * box - yy)
+				return true
 		}
 		return false
 	}

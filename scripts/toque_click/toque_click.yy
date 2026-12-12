@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"toque_click",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"toque_click",
+  "parent":{
+    "name":"CORE",
+    "path":"folders/SCRIPTS/CORE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

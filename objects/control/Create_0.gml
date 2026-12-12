@@ -790,6 +790,27 @@ L = {}
 	android_zooming = false
 	android_building = false
 	android_clic = false
+	#macro TOQUE_UMBRAL 20
+	#macro RUEDA_CENTRO 50
+	#macro HERRAMIENTA_CERRADA -1
+	#macro HERRAMIENTA_BARRA 0
+	#macro HERRAMIENTA_DEMOLER 1
+	#macro HERRAMIENTA_COMANDO 2
+	#macro HERRAMIENTA_RECONSTRUIR 3
+	#macro HERRAMIENTA_PLANOS 4
+	toque_x = 0
+	toque_y = 0
+	toque_presionado = false
+	toque_soltado = false
+	toque_activo = false
+	toque_movido = false
+	toque_ui = false
+	herramienta = HERRAMIENTA_CERRADA
+	demoler_marcados = []
+	rueda_toque = false
+	scroll_inicio = 0
+	reparando = false
+	planeando = false
 #endregion
 #region IA
 	IA = false

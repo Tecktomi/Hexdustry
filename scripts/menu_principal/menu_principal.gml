@@ -236,7 +236,7 @@ function menu_principal(){
 		draw_set_valign(fa_bottom)
 		draw_text(10, room_height - 10, "Tomás Ramdohr")
 		draw_set_valign(fa_top)
-		if draw_sprite_boton(spr_manual, 1, room_width - 64, 0, 64, 64){
+		if draw_sprite_boton(spr_ajustes, 0, room_width - 64, 0, 64, 64){
 			input_layer = 1
 			get_file = 5
 		}	

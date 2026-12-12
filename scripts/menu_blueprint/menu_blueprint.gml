@@ -169,7 +169,7 @@ function menu_blueprint(mx, my){
 			}
 		}
 		//Construir
-		if mouse_check_button_pressed(mb_left){
+		if (DEVISE ? mouse_check_button_pressed(mb_left) : toque_tap()){
 			mouse_clear(mb_left)
 			for(a = 0; a < len; a++){
 				temp_blueprint = blueprint[a]

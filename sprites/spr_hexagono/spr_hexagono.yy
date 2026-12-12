@@ -25,8 +25,8 @@
   "nineSlice":null,
   "origin":4,
   "parent":{
-    "name":"SPRITES",
-    "path":"folders/SPRITES.yy",
+    "name":"Hexagono",
+    "path":"folders/SPRITES/Hexagono.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

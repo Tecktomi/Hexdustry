@@ -10,10 +10,14 @@ function draw_sprite_boton(sprite, subindex = 0, x, y, width = -1, height = -1, 
 		if input_layer = this_input_layer and mouse_x > x and mouse_y > y and mouse_x < x + width and mouse_y < y + height{
 			hover_function(param)
 			cursor = cr_handpoint
-			if mouse_check_button_pressed(mb_any){
-				mouse_clear(mb_any)
-				return true
+			if DEVISE{
+				if mouse_check_button_pressed(mb_any){
+					mouse_clear(mb_any)
+					return true
+				}
 			}
+			else if toque_click(x, y, x + width, y + height)
+				return true
 		}
 		return false
 	}

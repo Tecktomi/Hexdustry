@@ -16,16 +16,11 @@ function scroll(xpos, ypos, variable, cantidad_elementos, altura, funcion = null
 				break
 		}
 		//Android
-		if not DEVISE and mouse_x > xpos and mouse_y > ypos and mouse_y < ypos + cantidad_elementos * altura and variable > cantidad_elementos{
-			if mouse_check_button_pressed(mb_left){
-				android_mouse_y = mouse_y
-				android_camy = real(deslizante[_deslizante])
-				android_hovering = true
-			}
-			if mouse_check_button(mb_left) and android_hovering
-				deslizante[_deslizante] = clamp(floor(android_camy + (android_mouse_y - mouse_y) / altura), 0, variable - cantidad_elementos)
-			if mouse_check_button_released(mb_left)
-				android_hovering = false
+		if not DEVISE and toque_activo and toque_x > xpos and toque_y > ypos and toque_y < ypos + cantidad_elementos * altura and variable > cantidad_elementos{
+			if toque_presionado
+				scroll_inicio = real(deslizante[_deslizante])
+			if toque_movido
+				deslizante[_deslizante] = clamp(floor(scroll_inicio + (toque_y - mouse_y) / altura), 0, variable - cantidad_elementos)
 		}
 		if out != -1
 			return out

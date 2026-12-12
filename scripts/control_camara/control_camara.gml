@@ -23,7 +23,7 @@ function control_camara(min_camx = 0){
 				camy = max(camy - cam_vel * (1 + 1.5 * keyboard_check(vk_lshift)), 0)
 		}
 		//ANDROID
-		else{
+		else if not (pausa = 1 or enciclopedia > 0 or input_layer != 0 or (show_menu and show_menu_build.index = id_procesador)){
 			//ZOOM
 			if (device_mouse_check_button(0, mb_left) and device_mouse_check_button(1, mb_left)){
 				if (device_mouse_check_button(0, mb_left) and device_mouse_check_button_pressed(1, mb_left)){
@@ -43,7 +43,7 @@ function control_camara(min_camx = 0){
 					android_hovering = false
 			}
 			//Movimiento
-			else if not android_zooming{
+			else if not android_zooming and herramienta != HERRAMIENTA_COMANDO and not planeando{
 				if mouse_check_button_pressed(mb_left){
 					android_mouse_x = mouse_x
 					android_mouse_y = mouse_y

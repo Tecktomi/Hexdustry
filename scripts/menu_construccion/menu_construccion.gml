@@ -35,20 +35,15 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 		}
 		//ANDROID
 		else{
-			var xpos = room_width - 80
-			if draw_sprite_boton(spr_construir, 1, xpos, room_height - 80, 64, 56){
-				build_index = -1
-				clicked = false
-			}
-			xpos -= 80
-			if draw_sprite_boton(spr_construir, 2, xpos, room_height - 80, 64, 56){
+			var xpos = room_width - 160
+			if clicked and (edificio_camino[build_index] or in(build_index, id_tuberia, id_muro)) and draw_sprite_boton(spr_aceptar, 0, xpos, room_height - 80, 64, 56){
 				construir(build_index, build_dir, mx_clic, my_clic, true)
 				clicked = false
-				android_clic = false
+				android_clic = true
 			}
 			xpos -= 80
 			if (edificio_rotable[build_index] or edificio_size[build_index] & 1 = 0){
-				if draw_sprite_boton(spr_construir, 3, xpos, room_height - 80, 64, 56){
+				if draw_sprite_boton(spr_rotar_antihorario, 0, xpos, room_height - 80, 64, 56){
 					if edificio_size[build_index] & 1
 						build_dir = (build_dir + 1) mod 6
 					else
@@ -58,7 +53,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 				xpos -= 80
 			}
 			if edificio_rotable[build_index]{
-				if draw_sprite_boton(spr_construir, 4, xpos, room_height - 80, 64, 56){
+				if draw_sprite_boton(spr_rotar_horario, 0, xpos, room_height - 80, 64, 56){
 					if edificio_size[build_index] & 1
 						build_dir = (build_dir + 5) mod 6
 					else
@@ -182,7 +177,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								}
 							if not flag_2
 								temp_text += $"{L.construir_recursos_insuficientes}\n"
-							else if (DEVISE and mouse_check_button_pressed(mb_left)) or (not DEVISE and mouse_check_button_released(mb_left)){
+							else if (DEVISE and mouse_check_button_pressed(mb_left)) or (not DEVISE and toque_tap()){
 								add_modulo(temp_edificio, true)
 								mouse_clear(mb_left)
 							}
@@ -620,7 +615,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						else{
 							//Confirmar
 							if clicked{
-								if mouse_check_button_released(mb_left) and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10{
+								if mouse_check_button_released(mb_left) and not toque_ui and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10{
 									for(i = array_length(pre_build_list) - 1; i >= 0; i--){
 										temp_complex_2 = pre_build_list[i]
 										if mx = temp_complex_2[0] and my = temp_complex_2[1]{
@@ -655,7 +650,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								draw_edificio(temp_complex3[0], temp_complex3[1], build_index, build_dir, 0.5)
 							}
 							//Iniciar
-							else if mouse_check_button_released(mb_left) and android_clic and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10{
+							else if mouse_check_button_released(mb_left) and android_clic and not toque_ui and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10{
 								mx_clic = mx
 								my_clic = my
 								clicked = true
@@ -958,7 +953,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								build_rueda_flujos(_change)
 						}
 						//Construir
-						if ((DEVISE and mouse_check_button_pressed(mb_left)) or (not DEVISE and mouse_check_button_released(mb_left) and android_building and construible and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10)) and flag_camino and _comprable and (not edificio_bool[# temp_mx, temp_my] or (build_index = id_cruce and edificio_camino[edificio_id[# temp_mx, temp_my].index])){
+						if ((DEVISE and mouse_check_button_pressed(mb_left)) or (not DEVISE and mouse_check_button_released(mb_left) and android_building and construible and not toque_ui and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10)) and flag_camino and _comprable and (not edificio_bool[# temp_mx, temp_my] or (build_index = id_cruce and edificio_camino[edificio_id[# temp_mx, temp_my].index])){
 							android_building = false
 							construir(build_index, build_dir, temp_mx, temp_my, true)
 						}
