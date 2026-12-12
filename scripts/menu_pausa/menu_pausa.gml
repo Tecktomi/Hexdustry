@@ -30,17 +30,17 @@ function menu_pausa(_juego = true, _input_layer = 0){
 				}
 				ypos += text_y * 1.5
 				//Guardar
+				if guardado{
+					draw_boton(xpos, ypos, L.guardado, ui_verde,,,, _input_layer,, _max_width)
+					ypos += text_y * 1.2
+				}
+				else if not mapa_editado{
+					if draw_boton(xpos, ypos, L.guardar, ui_azul,,,, _input_layer,, _max_width)
+						save(true)
+					ypos += text_y * 1.2
+				}
+				//Online
 				if BROWSER{
-					if guardado{
-						draw_boton(xpos, ypos, L.guardado, ui_verde,,,, _input_layer,, _max_width)
-						ypos += text_y * 1.2
-					}
-					else if not mapa_editado{
-						if draw_boton(xpos, ypos, L.guardar, ui_azul,,,, _input_layer,, _max_width)
-							save(true)
-						ypos += text_y * 1.2
-					}
-					//Online
 					if server = -1 and menu = MENU_JUEGO{
 						if draw_boton(xpos, ypos, L.abrir_en_LAN, ui_azul,,,, _input_layer,, _max_width)
 							pausa_setting = pausa_online
@@ -114,28 +114,27 @@ function menu_pausa(_juego = true, _input_layer = 0){
 			draw_text(xpos, ypos, L.pausa_graficos)
 			ypos += 40
 			draw_text(xpos, ypos, L.pausa_animacion)
-			grafic_tile_animation = draw_toggle(room_width / 2 - 40 - 48, ypos, grafic_tile_animation)
+			draw_toggle_setting(room_width / 2 - 40 - 48, ypos, "grafic_tile_animation")
 			ypos += 40
 			draw_text(xpos, ypos, L.pausa_iluminacion)
-			grafic_luz = draw_toggle(room_width / 2 - 40 - 48, ypos, grafic_luz)
+			draw_toggle_setting(room_width / 2 - 40 - 48, ypos, "grafic_luz")
 			ypos += 40
 			draw_text(xpos, ypos, L.pausa_humo)
-			grafic_humo = draw_toggle(room_width / 2 - 40 - 48, ypos, grafic_humo)
+			draw_toggle_setting(room_width / 2 - 40 - 48, ypos, "grafic_humo")
 			ypos += 40
 			draw_text(xpos, ypos, L.pausa_red_electrica)
-			grafic_energia = draw_toggle(room_width / 2 - 40 - 48, ypos, grafic_energia)
+			draw_toggle_setting(room_width / 2 - 40 - 48, ypos, "grafic_energia")
 			ypos += 80
 			draw_text(xpos, ypos, L.pausa_interfaz)
 			ypos += 40
 			draw_text(xpos, ypos, L.pausa_info)
-			info = draw_toggle(room_width / 2 - 40 - 48, ypos, info)
+			draw_toggle_setting(room_width / 2 - 40 - 48, ypos, "info")
 			ypos += 40
 			draw_text(xpos, ypos, L.pausa_UI)
 			grafic_hideui = draw_toggle(room_width / 2 - 40 - 48, ypos, grafic_hideui)
 			ypos += 80
-			if draw_boton_volver(xpos, ypos, L.volver, _input_layer, CONTROL_MENU){
+			if draw_boton_volver(xpos, ypos, L.volver, _input_layer, CONTROL_MENU)
 				pausa_setting = pausa_general
-			}
 			xpos = room_width / 2 + 40
 			ypos = 200
 			draw_text(xpos, ypos, L.pausa_audio)
@@ -156,7 +155,7 @@ function menu_pausa(_juego = true, _input_layer = 0){
 			draw_text(xpos, ypos, L.pausa_partida)
 			ypos += 40
 			draw_text(xpos, ypos, L.autoguardado)
-			auto_guardado = draw_toggle(room_width - 140 - 48, ypos, auto_guardado)
+			draw_toggle_setting(room_width - 140 - 48, ypos, "auto_guardado")
 		}
 		//Controles
 		else{

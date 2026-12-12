@@ -46,6 +46,7 @@ function game_start(_nucleo = true, mision_cumplida = false){
 			pasar_mision()
 		}
 		pausa = 0
+		guardado = false
 		input_layer = 0
 		get_file = 0
 		win_step = 0

@@ -211,7 +211,7 @@ var a, b, c, flag
 	grabacion_pos = 0
 	grabacion_size = 0
 #endregion
-DEVISE = (os_type = os_windows)
+DEVISE = in(os_type, os_windows, os_macosx, os_linux)
 #region GET_SIZE
 	GET_SIZE = [
 		[//bmod = 0
@@ -330,6 +330,12 @@ DEVISE = (os_type = os_windows)
 	]]
 #endregion
 BROWSER = (os_browser = browser_not_a_browser)
+#macro PANTALLA_ASPECTO_MIN 1.25
+#macro PANTALLA_ASPECTO_MAX 2.4
+pantalla_ancho_base = room_width
+pantalla_alto_base = room_height
+pantalla_browser_ancho = 0
+pantalla_browser_alto = 0
 if DEVISE{
 	font_normal = ft_letra
 	font_titulo = ft_titulo
@@ -454,7 +460,6 @@ L = {}
 	clicked = false
 	menu_array = []
 	cheat = false
-	info = false
 	zoom = 1
 	zooming = 1
 	camx = (xsize * 48 - room_width) / 2
@@ -567,6 +572,7 @@ L = {}
 	partidas_png = array_create(0, "")
 	grabaciones = array_create(0, "")
 	guardado = false
+	hay_guardado = file_exists("last_save.save")
 	chat = array_create(0, "")
 	chat_time = array_create(0, 0)
 	chat_text = ""

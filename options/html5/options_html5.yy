@@ -16,7 +16,7 @@
   "option_html5_icon":"${base_options_dir}/html5/fav.ico",
   "option_html5_index":"",
   "option_html5_interpolate_pixels":true,
-  "option_html5_jsprepend":"",
+  "option_html5_jsprepend":"(function(){var c=document.getElementById('canvas');var s=document.createElement('style');s.textContent='body{overflow:hidden}#canvas{position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:0!important;margin:auto!important}';document.head.appendChild(s);function f(){var e=Math.min(window.innerWidth/c.width,window.innerHeight/c.height);c.style['setProperty']('width',c.width*e+'px','important');c.style['setProperty']('height',c.height*e+'px','important');}var o={};o['attributes']=true;o['attributeFilter']=['width','height'];new window['MutationObserver'](f).observe(c,o);window.addEventListener('resize',f);f();c.addEventListener('webglcontextlost',function(){if(window['performance']['now']()>10000)window['location']['reload']();});if(window['navigator']['maxTouchPoints']>0){var h=window['history'],p=false;var t=function(k){var i={};i['key']='Backspace';i['code']='Backspace';i['keyCode']=8;i['which']=8;i['bubbles']=true;document['dispatchEvent'](new window['KeyboardEvent'](k,i));};window.addEventListener('pointerdown',function(){if(!p){p=true;h['pushState']({},'');}},true);window.addEventListener('popstate',function(){h['pushState']({},'');t('keydown');window['setTimeout'](function(){t('keyup');},300);});}})();",
   "option_html5_loadingbar":"",
   "option_html5_localrunalert":true,
   "option_html5_outputdebugtoconsole":true,

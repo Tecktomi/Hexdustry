@@ -99,7 +99,7 @@ function step(){
 				energia_consumida_time = 0
 				array_push(energia_perdida, energia_perdida_time)
 				energia_perdida_time = 0
-				if auto_guardado and BROWSER and not mapa_editado
+				if auto_guardado and not mapa_editado
 					save()
 			}
 			if online and servidor and ((timer mod LAG) = 0 or (timer mod LAG) = LAG / 2)

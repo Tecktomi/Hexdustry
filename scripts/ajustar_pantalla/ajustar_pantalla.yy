@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ajustar_pantalla",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ajustar_pantalla",
+  "parent":{
+    "name":"CORE",
+    "path":"folders/SCRIPTS/CORE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

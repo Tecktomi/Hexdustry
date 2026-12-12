@@ -1765,7 +1765,7 @@ if keyboard_check(CONTROL_TAB) and online{
 }
 if enciclopedia > 0
 	draw_enciclopedia(, 1)
-draw_sprite(spr_vineta, 0, 0, 0)
+draw_sprite_stretched(spr_vineta, 0, 0, 0, room_width, room_height)
 if debug_frame_time{
 	draw_set_halign(fa_right)
 	draw_set_valign(fa_bottom)

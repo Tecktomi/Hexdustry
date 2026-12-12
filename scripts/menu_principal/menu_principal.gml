@@ -27,8 +27,7 @@ function menu_principal(){
 		}
 		else
 			ypos += 2 * text_y
-		var _hay_guardado = (BROWSER and DEVISE and file_exists("last_save.save"))
-		if _hay_guardado{
+		if hay_guardado{
 			if draw_boton(xpos, ypos, L.continuar, ui_verde){
 				var buffer = buffer_load("last_save.save")
 				if not load_game_buffer(buffer)
@@ -37,7 +36,7 @@ function menu_principal(){
 			}
 			ypos += text_y * 1.2
 		}
-		if draw_boton(xpos, ypos, L.menu_juego_rapido, _hay_guardado ? ui_azul : ui_verde){
+		if draw_boton(xpos, ypos, L.menu_juego_rapido, hay_guardado ? ui_azul : ui_verde){
 			input_layer = 1
 			get_file = 2
 			if array_length(misiones) = 0{
@@ -230,7 +229,7 @@ function menu_principal(){
 				}
 			}
 		}
-		else if not DEVISE and keyboard_check_pressed(vk_backspace){
+		else if BROWSER and not DEVISE and keyboard_check_pressed(vk_backspace){
 			game_terminar(fin_cerrar_juego, MENU_PRINCIPAL)
 			game_end()
 		}
@@ -246,7 +245,7 @@ function menu_principal(){
 			enciclopedia = 1
 		}
 		update_cursor()
-		if keyboard_check_pressed(vk_escape)
+		if BROWSER and keyboard_check_pressed(vk_escape)
 			game_end()
 		for(a = 0; a < IDIOMAS; a++)
 			if draw_sprite_boton(spr_bandera, a, 20 + 80 * a, 20, 64, 48,, function(data){draw_text_background(0, 80, IDIOMA_NAME[data.a])}, {a : a}){

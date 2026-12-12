@@ -35,9 +35,9 @@ function control_camara(min_camx = 0){
 				if android_hovering{
 					camx -= xsize * 48 * zoom / 2
 					camy -= ysize * 14 * zoom / 2
-					zoom = clamp(android_zoom + 0.01 * (point_distance(device_mouse_x(0), device_mouse_y(0), device_mouse_x(1), device_mouse_y(1)) - android_mouse_dis), 0.5, 4)
+					zoom = clamp(android_zoom + 0.01 * (point_distance(device_mouse_x(0), device_mouse_y(0), device_mouse_x(1), device_mouse_y(1)) - android_mouse_dis), 1, 4)
 					camx = clamp(camx + xsize * 48 * zoom / 2, min_camx, xsize * 48 * zoom - room_width)
-					camy = clamp(camy + ysize * 14 * zoom / 2, min_camx, ysize * 14 * zoom - room_height)
+					camy = clamp(camy + ysize * 14 * zoom / 2, 0, ysize * 14 * zoom - room_height)
 				}
 				if device_mouse_check_button(0, mb_left) and device_mouse_check_button_released(1, mb_left)
 					android_hovering = false

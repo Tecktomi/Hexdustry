@@ -3,7 +3,7 @@ function menu_editor(){
 		dibujar_fondo()
 		dibujar_edificios()
 		draw_set_halign(fa_left)
-		draw_sprite(spr_vineta, 0, 0, 0)
+		draw_sprite_stretched(spr_vineta, 0, 0, 0, room_width, room_height)
 		draw_boton_text_counter = 0
 		if deslizante_id != -1 and not mouse_check_button(mb_left)
 			deslizante_id = -1

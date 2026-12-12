@@ -5,11 +5,13 @@ function save(file = false){
 		save_game_buffer(buffer)
 		if territorio_actual != -1
 			buffer_save(buffer, $"Tutorial/territorio{territorio_actual}.save")
-		else if tutorial = 0
+		else if tutorial = 0{
 			buffer_save(buffer, "last_save.save")
+			hay_guardado = true
+		}
 		else
 			buffer_save(buffer, $"Tutorial/mision{tutorial}.save")
-		if file{
+		if file and BROWSER{
 			var _text = day_format()
 			buffer_save(buffer, $"Saves/{_text}.save")
 			var _sprite = minimapa()
