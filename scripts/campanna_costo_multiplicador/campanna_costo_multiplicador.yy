@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"campanna_costo_multiplicador",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"campanna_costo_multiplicador",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"guardar_campanna",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"guardar_campanna",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -15,6 +15,7 @@ function grabacion_read(){
 		if mapa < 0{
 			seed = buffer_read(buffer_grabacion, buffer_u32)
 			biome_seed = buffer_read(buffer_grabacion, buffer_s8)
+			mapa_recursos = buffer_read(buffer_grabacion, buffer_u16)
 		}
 		tutorial = buffer_read(buffer_grabacion, buffer_u8)
 		oleadas = buffer_read(buffer_grabacion, buffer_u8)

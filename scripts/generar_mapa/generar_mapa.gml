@@ -2,7 +2,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 	with control{
 		seed = _seed
 		random_set_seed(seed)
-		var size = array_length(instrucciones), multiplicador = xsize * ysize / 10000, resultado = true, i, instruccion, tipo, dat1, dat2, dat3, filtro, extra, a, b, j, k, aa, bb, na, nb, pa, pb, c, bmod, src, len, random1, temp_bool, temp_real, temp_list, previo, cola, lado, exito, encontrado, intento, idx, valores, x1, x2, y1, y2, sx, sy, area, limite
+		var size = array_length(instrucciones), multiplicador = xsize * ysize / 10000, resultado = true, i, instruccion, tipo, dat1, dat2, dat3, filtro, extra, a, b, j, k, aa, bb, pa, pb, c, bmod, src, len, random1, temp_bool, temp_real, temp_list, previo, lado, exito, encontrado, intento, valores, x1, x2, y1, y2, sx, sy, area, limite, requeridos, islas, validas, isla, cuenta
 		for(i = 0; i < size; i++){
 			instruccion = instrucciones[i]
 			tipo = instruccion[0]
@@ -215,8 +215,20 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 			else if tipo = EDITOR_INSTRUCCION_NUCLEO{
 				exito = false
 				temp_bool = usable_grid_bool
-				cola = ds_priority_create()
+				temp_real = usable_grid_real
 				limite = 2 * max(200, floor(xsize * ysize / 50))
+				if extra > 0{
+					requeridos = []
+					for(j = 0; j < size; j++)
+						if instrucciones[j][0] = EDITOR_INSTRUCCION_MENAS and array_contains(nucleo_ores, instrucciones[j][1]) and not array_contains(requeridos, instrucciones[j][1])
+							array_push(requeridos, instrucciones[j][1])
+					islas = indexar_islas(temp_real)
+					validas = array_create(array_length(islas), true)
+					for(j = 0; j < array_length(islas); j++)
+						for(k = 0; k < array_length(requeridos); k++)
+							if islas[j][requeridos[k]] < extra
+								validas[j] = false
+				}
 				repeat(dat3){
 					lado = irandom(3)
 					if lado < 2{
@@ -235,6 +247,27 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 						y1 = round((lado = 2 ? 90 - dat2 : dat2) * (ysize - 1) / 100)
 						y2 = round((lado = 2 ? 100 - dat2 : dat2 + 10) * (ysize - 1) / 100)
 					}
+					if extra > 0{
+						temp_list = []
+						if lado < 2{
+							for(bb = round(ysize / 5); bb <= round(4 * ysize / 5); bb++)
+								if temp_real[# a, bb] >= 0 and validas[temp_real[# a, bb]]
+									array_push(temp_list, bb)
+						}
+						else
+							for(aa = round(xsize / 5); aa <= round(4 * xsize / 5); aa++)
+								if temp_real[# aa, b] >= 0 and validas[temp_real[# aa, b]]
+									array_push(temp_list, aa)
+						if array_length(temp_list) = 0
+							continue
+						if lado < 2
+							b = temp_list[irandom(array_length(temp_list) - 1)]
+						else
+							a = temp_list[irandom(array_length(temp_list) - 1)]
+						isla = temp_real[# a, b]
+						cuenta = array_create(ore_max, 0)
+						array_copy(cuenta, 0, islas[isla], 0, ore_max)
+					}
 					area = get_size(a, b, 0, 7)
 					len = array_length(area)
 					previo = array_create(len / 2, -1)
@@ -244,73 +277,68 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 						if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
 							continue
 						previo[j / 2] = terreno[# aa, bb]
+						if extra > 0 and temp_real[# aa, bb] = isla and ore[# aa, bb] >= 0
+							cuenta[ore[# aa, bb]]--
 						if not terreno_caminable[terreno[# aa, bb]]
 							terreno[# aa, bb] = terreno_despejado[terreno[# aa, bb]]
 					}
-					encontrado = false
-					sx = -1
-					sy = -1
-					for(intento = 0; intento < 20 and sx = -1; intento++){
-						aa = irandom_range(x1, x2)
-						bb = irandom_range(y1, y2)
-						if not terreno_caminable[terreno[# aa, bb]]
-							continue
-						ds_grid_clear(temp_bool, false)
-						temp_bool[# aa, bb] = true
-						temp_list = [aa, bb]
-						for(k = 0; k < array_length(temp_list) and array_length(temp_list) < limite; k += 2){
-							bmod = temp_list[k + 1] & 1
-							for(j = 0; j < 6; j++){
-								pa = temp_list[k] + DESFACE_A[bmod, j]
-								pb = temp_list[k + 1] + DESFACE_B[bmod, j]
-								if pa < 0 or pb < 0 or pa >= xsize or pb >= ysize or temp_bool[# pa, pb] or not terreno_caminable[terreno[# pa, pb]]
-									continue
-								temp_bool[# pa, pb] = true
-								array_push(temp_list, pa, pb)
+					if extra > 0{
+						encontrado = true
+						for(j = 0; j < array_length(requeridos); j++)
+							if cuenta[requeridos[j]] < extra
+								encontrado = false
+						if encontrado
+							for(intento = 0; intento < 20; intento++){
+								spawn_x = irandom_range(x1, x2)
+								spawn_y = irandom_range(y1, y2)
+								if tag_agua[terreno[# spawn_x, spawn_y]]
+									break
 							}
-						}
-						if array_length(temp_list) >= limite{
-							sx = aa
-							sy = bb
-						}
-					}
-					ds_grid_clear(temp_bool, false)
-					ds_priority_clear(cola)
-					temp_bool[# a, b] = true
-					ds_priority_add(cola, a + b * xsize, 0)
-					while not ds_priority_empty(cola){
-						idx = ds_priority_delete_min(cola)
-						na = idx mod xsize
-						nb = idx div xsize
-						if na = sx and nb = sy{
-							encontrado = true
-							break
-						}
-						bmod = nb & 1
-						for(j = 0; j < 6; j++){
-							pa = na + DESFACE_A[bmod, j]
-							pb = nb + DESFACE_B[bmod, j]
-							if pa < 0 or pb < 0 or pa >= xsize or pb >= ysize or temp_bool[# pa, pb] or not terreno_caminable[terreno[# pa, pb]]
-								continue
-							temp_bool[# pa, pb] = true
-							ds_priority_add(cola, pa + pb * xsize, sx = -1 ? 0 : sqr(48 * (pa - sx) + 24 * ((pb & 1) - (sy & 1))) + sqr(14 * (pb - sy)))
-						}
-					}
-					if encontrado{
-						spawn_x = sx
-						spawn_y = sy
 					}
 					else{
-						temp_list = []
-						for(bb = y1; bb <= y2; bb++)
-							for(aa = x1; aa <= x2; aa++)
-								if temp_bool[# aa, bb]
-									array_push(temp_list, aa, bb)
-						if array_length(temp_list) > 0{
-							k = 2 * irandom(array_length(temp_list) / 2 - 1)
-							spawn_x = temp_list[k]
-							spawn_y = temp_list[k + 1]
-							encontrado = true
+						sx = -1
+						sy = -1
+						for(intento = 0; intento < 20 and sx = -1; intento++){
+							aa = irandom_range(x1, x2)
+							bb = irandom_range(y1, y2)
+							if not terreno_caminable[terreno[# aa, bb]]
+								continue
+							ds_grid_clear(temp_bool, false)
+							temp_bool[# aa, bb] = true
+							temp_list = [aa, bb]
+							for(k = 0; k < array_length(temp_list) and array_length(temp_list) < limite; k += 2){
+								bmod = temp_list[k + 1] & 1
+								for(j = 0; j < 6; j++){
+									pa = temp_list[k] + DESFACE_A[bmod, j]
+									pb = temp_list[k + 1] + DESFACE_B[bmod, j]
+									if pa < 0 or pb < 0 or pa >= xsize or pb >= ysize or temp_bool[# pa, pb] or not terreno_caminable[terreno[# pa, pb]]
+										continue
+									temp_bool[# pa, pb] = true
+									array_push(temp_list, pa, pb)
+								}
+							}
+							if array_length(temp_list) >= limite{
+								sx = aa
+								sy = bb
+							}
+						}
+						encontrado = camino_existe(a, b, sx, sy, terreno_caminable, temp_bool)
+						if encontrado{
+							spawn_x = sx
+							spawn_y = sy
+						}
+						else{
+							temp_list = []
+							for(bb = y1; bb <= y2; bb++)
+								for(aa = x1; aa <= x2; aa++)
+									if temp_bool[# aa, bb]
+										array_push(temp_list, aa, bb)
+							if array_length(temp_list) > 0{
+								k = 2 * irandom(array_length(temp_list) / 2 - 1)
+								spawn_x = temp_list[k]
+								spawn_y = temp_list[k + 1]
+								encontrado = true
+							}
 						}
 					}
 					if encontrado{
@@ -322,7 +350,6 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 						if previo[j / 2] != -1
 							terreno[# area[j], area[j + 1]] = previo[j / 2]
 				}
-				ds_priority_destroy(cola)
 				if not exito{
 					seed = irandom(0x7FFFFFFF)
 					resultado = false

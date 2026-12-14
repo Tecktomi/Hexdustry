@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"panel_campanna_tecnologia",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"panel_campanna_tecnologia",
+  "parent":{
+    "name":"MENUS",
+    "path":"folders/SCRIPTS/MENUS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -6,7 +6,7 @@ function step(){
 		var _seed_vista = sim_random(0x7FFFFFFF)
 		random_set_seed(sim_seed[0])
 		var a, b, cambio, temp_array_real, buffer, edificio, municion, target, _jugador, _tipo, _dmg, temp_complex, muna, munb, len, humo, fuego, temp_time
-		var temp_complex_list, i, aa, bb, temp_text_right, file, red, flujo, temp_explosion, temp_script, _oleada_forzada, _continuar, _equipo
+		var temp_complex_list, i, aa, bb, temp_text_right, red, flujo, temp_explosion, temp_script, _oleada_forzada, _continuar, _equipo
 		//Input multijugador / grabación
 		if (online and not servidor) or REPRODUCIENDO{
 			//Carga perezosa grabación
@@ -307,16 +307,6 @@ function step(){
 						break
 					}
 			}
-		}
-		if mision_actual = -1 and in(tutorial, 1, 2, 3, 4) and win = 0{
-			draw_set_halign(fa_right)
-			if draw_once and draw_boton(room_width - 20, string_height(temp_text_right) + 64, L.win_siguiente_mision, ui_verde){
-				file = load_escenario_buffer($"mision_{tutorial + 1}.txt")
-				if file != ""
-					game_start()
-				tutorial++
-			}
-			draw_set_halign(fa_left)
 		}
 		if bioma != bioma_cueva
 			energia_solar = clamp(2 * sin((timer + 900) / 1800) - 0.3 * clima, 0, 1)

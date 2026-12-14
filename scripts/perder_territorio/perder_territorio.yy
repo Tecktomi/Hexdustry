@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"perder_territorio",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"perder_territorio",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

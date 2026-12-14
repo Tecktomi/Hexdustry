@@ -8,6 +8,12 @@ function game_terminar(motivo, destino = MENU_PRINCIPAL){
 		}
 		if motivo != fin_desconexion and win = 0 and not mapa_editado and not online
 			save()
+		if (win mod 10) = 2 and territorio_actual != -1{
+			if territorio_actual = campanna_en_curso
+				terminar_ataque()
+			else if territorio_actual = campanna_defensa
+				perder_territorio(territorio_actual)
+		}
 		if GRABANDO
 			grabacion_end($"Grabaciones/grabacion_{day_format()}.rec")
 		if motivo = fin_desconexion{
@@ -36,7 +42,7 @@ function game_terminar(motivo, destino = MENU_PRINCIPAL){
 			menu = destino
 			GRABANDO = false
 			REPRODUCIENDO = false
-			if destino = MENU_PRINCIPAL
+			if in(destino, MENU_PRINCIPAL, MENU_CAMPANNA)
 				reset_sesion()
 		}
 		if sonido{

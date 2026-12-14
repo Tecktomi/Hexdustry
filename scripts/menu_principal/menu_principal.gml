@@ -62,7 +62,9 @@ function menu_principal(){
 		ypos += text_y * 1.2
 		if draw_boton(xpos, ypos, L.menu_tutorial, ui_azul){
 			menu = MENU_CAMPANNA
-			icosaedro_objetivo = array_get_index(world_tutorial, min(world_nivel, array_length(tutorial_nombre)))
+			campanna_panel = false
+			campanna_seleccion = -1
+			icosaedro_objetivo = campanna_defensa != -1 ? campanna_defensa : (campanna_en_curso != -1 ? campanna_en_curso : array_get_index(world_tutorial, min(world_nivel, array_length(tutorial_nombre))))
 		}
 		ypos += text_y * 1.2
 		//Configuración online

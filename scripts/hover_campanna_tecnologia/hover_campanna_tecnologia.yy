@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"hover_campanna_tecnologia",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"hover_campanna_tecnologia",
+  "parent":{
+    "name":"HOVER",
+    "path":"folders/SCRIPTS/UI/HOVER.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

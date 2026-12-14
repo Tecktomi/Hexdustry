@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"indexar_islas",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"indexar_islas",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -7,6 +7,7 @@ function load_game_buffer(buffer){
 		if mapa = -1{
 			seed = buffer_read(buffer, buffer_u32)
 			biome_seed = buffer_read(buffer, buffer_u8)
+			mapa_recursos = buffer_read(buffer, buffer_u16)
 			var _xsize = real(buffer_read(buffer, buffer_u16))
 			var _ysize = real(buffer_read(buffer, buffer_u16))
 			if _xsize != xsize or _ysize != ysize{
@@ -14,7 +15,7 @@ function load_game_buffer(buffer){
 				ysize = _ysize
 				set_grid_size()
 			}
-			while not generar_mapa(seed, bioma_receta[biome_seed]){}
+			while not generar_mapa(seed, receta_recursos(bioma_receta[biome_seed], mapa_recursos)){}
 			bioma = biome_seed
 			clear_edificios()
 		}

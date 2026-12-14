@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"terminar_ataque",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"terminar_ataque",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

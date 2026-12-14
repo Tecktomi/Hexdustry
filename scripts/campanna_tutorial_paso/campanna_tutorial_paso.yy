@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"campanna_tutorial_paso",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"campanna_tutorial_paso",
+  "parent":{
+    "name":"Campaña",
+    "path":"folders/SCRIPTS/Campaña.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

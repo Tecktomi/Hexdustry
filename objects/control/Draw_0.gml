@@ -1644,7 +1644,7 @@ if menu = MENU_JUEGO{
 			draw_set_alpha(min((win_step - 25) / 100, 1))
 			draw_set_font(font_titulo)
 			draw_set_halign(fa_center)
-			draw_text(room_width / 2, 100, (win mod 10) = 1 ? L.win_victoria : L.win_derrota)
+			draw_text(room_width / 2, 100, (win mod 10) = 1 ? array_get([L.win_victoria, L.win_defensa_victoria, L.win_enemigo_victoria], campanna_partida) : array_get([L.win_derrota, L.win_defensa_derrota, L.win_enemigo_derrota], campanna_partida))
 			draw_set_font(font_normal)
 			xpos = room_width / 2
 			ypos = 200
@@ -1755,14 +1755,11 @@ if menu = MENU_JUEGO{
 			}
 			//Victoria
 			if (win mod 10) = 1{
-				if win_step = 26 and territorio_actual != -1
-					descubrir_zona(territorio_actual)
-				if territorio_actual != -1 and in(tutorial, 1, 2, 3, 4) and draw_boton(room_width / 2, room_height - 250, L.win_siguiente_mision, ui_verde){
-					var file = load_escenario_buffer($"mision_{tutorial + 1}.txt")
-					if file != ""
-						game_start()
-					tutorial++
-					territorio_actual = array_get_index(world_tutorial, tutorial)
+				if win_step = 26 and territorio_actual != -1{
+					if campanna_partida = PARTIDA_CAMPANNA_DEFENSA
+						ganar_defensa()
+					else
+						descubrir_zona(territorio_actual)
 				}
 				if draw_boton(room_width / 2, room_height - 200, L.win_seguir_jugando){
 					mision_actual = -1
@@ -1771,13 +1768,24 @@ if menu = MENU_JUEGO{
 				}
 			}
 			//Derrota
-			if (win mod 10) = 2 and tutorial > 0 and draw_boton(room_width / 2, room_height - 250, L.win_reintentar, ui_azul){
-				load_escenario_buffer($"mision_{tutorial}.txt")
-				game_start()
+			if (win mod 10) = 2{
+				if territorio_actual != -1{
+					b = territorio_actual
+					c = campanna_costo_multiplicador(b)
+					flag = (world_visible[b] = 2 or campanna_alcanza(world_costo_id[b], world_costo_num[b], c))
+					if campanna_partida != PARTIDA_CAMPANNA_DEFENSA and draw_boton(room_width / 2, room_height - 250, (world_visible[b] = 2 or array_length(world_costo_num[b]) = 0) ? L.win_reintentar : $"{L.win_reintentar}:" + campanna_texto_recursos(world_costo_id[b], world_costo_num[b],, true, c), flag ? ui_azul : ui_gris) and flag{
+						game_terminar(fin_salir, MENU_CAMPANNA)
+						entrar_territorio(b)
+					}
+				}
+				else if tutorial > 0 and draw_boton(room_width / 2, room_height - 250, L.win_reintentar, ui_azul){
+					load_escenario_buffer($"mision_{tutorial}.txt")
+					game_start()
+				}
 			}
 			if draw_boton(room_width / 2, room_height - 150, L.win_salir, ui_rojo) or keyboard_check_pressed(vk_escape){
 				keyboard_clear(vk_escape)
-				game_terminar(fin_salir, MENU_PRINCIPAL)
+				game_terminar(fin_salir, territorio_actual != -1 ? MENU_CAMPANNA : MENU_PRINCIPAL)
 			}
 		}
 		draw_set_alpha(1)

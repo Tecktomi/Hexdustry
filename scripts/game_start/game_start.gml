@@ -14,16 +14,20 @@ function game_start(_nucleo = true, mision_cumplida = false){
 				if not REPRODUCIENDO{
 				    biome_seed = irandom(array_length(bioma_receta) - 1)
 				    seed = random_get_seed()
+					mapa_recursos = RECURSOS_NORMAL
 				}
-			    while not generar_mapa(seed, bioma_receta[biome_seed]){}
+			    while not generar_mapa(seed, receta_recursos(bioma_receta[biome_seed], mapa_recursos)){}
 			    bioma = biome_seed
 			}
 		}
 		clima_change = irandom_range(6_000, 12_000)
+		if territorio_actual != -1
+			aplicar_tecnologia_campanna()
 		if GRABANDO{
 			if mapa < 0{
 				buffer_write(buffer_grabacion, buffer_u32, seed)
 				buffer_write(buffer_grabacion, buffer_s8, biome_seed)
+				buffer_write(buffer_grabacion, buffer_u16, mapa_recursos)
 			}
 			buffer_write(buffer_grabacion, buffer_u8, tutorial)
 			buffer_write(buffer_grabacion, buffer_u8, oleadas)
@@ -85,8 +89,10 @@ function game_start(_nucleo = true, mision_cumplida = false){
 			for(b = 0; b < EQUIPOS; b++)
 				array_set(jugador_recursos[b], a, carga_inicial[a])
 		for(a = 0; a < chunk_xsize; a++)
-			for(b = 0; b < chunk_ysize; b++)
+			for(b = 0; b < chunk_ysize; b++){
+				array_resize(chunk_explosion[# a, b], 0)
 				update_background(a * CHUNK_WIDTH, b * CHUNK_HEIGHT)
+			}
 		grafic_hideui = false
 		check_water_target()
 		detect_features()

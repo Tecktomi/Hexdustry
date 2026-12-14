@@ -3,6 +3,8 @@ function reset_sesion(){
 		var a, b, c, flag
 		tutorial = 0
 		territorio_actual = -1
+		mapa_recursos = RECURSOS_NORMAL
+		campanna_partida = PARTIDA_CAMPANNA_ATAQUE
 		mision_actual = -1
 		mision_counter = array_create(EQUIPOS, 0)
 		modo_misiones = false

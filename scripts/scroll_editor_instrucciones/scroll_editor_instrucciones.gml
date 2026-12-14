@@ -122,7 +122,10 @@ function scroll_editor_instrucciones(a, param = {xpos : 0, ypos : 0, ore_names :
 			xpos = draw_text_xpos(xpos, ypos, $"{L.editor_spawn_borde} ")
 			instruccion[3] = draw_boton_text(xpos, ypos, dat3, true)
 			xpos += text_x
-			xpos = draw_text_xpos(xpos, ypos, $" {L.editor_intentos}")
+			xpos = draw_text_xpos(xpos, ypos, $" {L.editor_intentos}, ")
+			instruccion[5] = draw_boton_text(xpos, ypos, instruccion[5], true)
+			xpos += text_x
+			xpos = draw_text_xpos(xpos, ypos, $" {L.editor_nucleo_recursos}")
 		}
 		if not in(tipo, EDITOR_INSTRUCCION_SCCR, EDITOR_INSTRUCCION_RELLENAR, EDITOR_INSTRUCCION_NUCLEO){
 			xpos = draw_text_xpos(xpos, ypos, $" {L.editor_sobre} ")

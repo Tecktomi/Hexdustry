@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"campanna_sumar",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"campanna_sumar",
+  "parent":{
+    "name":"Campaña",
+    "path":"folders/SCRIPTS/Campaña.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

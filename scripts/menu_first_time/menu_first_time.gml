@@ -10,11 +10,7 @@ function menu_first_time(){
 				idioma = a
 				save_setting("", "Idioma", idioma, true)
 				set_idioma()
-				load_escenario_buffer("mision_1.txt")
-				game_start()
-				tutorial = 1
-				tecnologia = true
-				cheat = false
+				entrar_territorio(array_get_index(world_tutorial, 1))
 			}
 			ypos += text_y * 1.2
 		}

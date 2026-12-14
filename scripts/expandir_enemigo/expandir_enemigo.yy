@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"expandir_enemigo",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"expandir_enemigo",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
