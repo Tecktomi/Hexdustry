@@ -136,7 +136,7 @@ function menu_principal(){
 					scan_files_partidas()
 				}
 				draw_set_halign(fa_center)
-				if BROWSER and draw_boton(room_width / 2, ypos, "Grabaciones", ui_azul,,,, 1){
+				if BROWSER and draw_boton(room_width / 2, ypos, L.menu_grabaciones, ui_azul,,,, 1){
 					if not nucleos[jugador].vivo
 						game_terminar(fin_cerrar_juego, MENU_PRINCIPAL)
 					get_file = 6
@@ -207,7 +207,7 @@ function menu_principal(){
 				ypos = 200
 				if array_length(grabaciones) = 0{
 					draw_set_halign(fa_center)
-					draw_text(room_width / 2, ypos, "Sin Grabaciones")
+					draw_text(room_width / 2, ypos, L.menu_sin_grabaciones)
 					draw_set_halign(fa_left)
 				}
 				else for(a = 0; a < array_length(grabaciones); a++){

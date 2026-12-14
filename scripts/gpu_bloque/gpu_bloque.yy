@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"gpu_bloque",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"gpu_bloque",
+  "parent":{
+    "name":"GPU",
+    "path":"folders/SCRIPTS/GPU.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

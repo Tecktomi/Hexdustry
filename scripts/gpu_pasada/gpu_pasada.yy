@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"gpu_pasada",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"gpu_pasada",
+  "parent":{
+    "name":"GPU",
+    "path":"folders/SCRIPTS/GPU.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

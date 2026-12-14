@@ -46,6 +46,21 @@ var a, b, c, flag
 		#macro EDITOR_INSTRUCCION_CLEAR_RSS 9
 		#macro EDITOR_INSTRUCCION_RELLENAR 10
 		#macro EDITOR_INSTRUCCION_NUCLEO 11
+		#macro EDITOR_INSTRUCCION_APERTURA 12
+		#macro EDITOR_INSTRUCCION_CIERRE 13
+	#endregion
+	#region GENERACION_GPU
+		#macro GPU_METODO_HEX 0
+		#macro GPU_METODO_BUCLE 1
+		#macro GPU_FORZAR_AUTO -1
+		#macro GPU_FORZAR_CPU 0
+		#macro GPU_FORZAR_GPU 1
+		#macro GPU_BITS_ANCHO 256
+		#macro GPU_OCTAVA_MAX 6
+		#macro GPU_UMBRAL_MAX 1000
+		#macro GPU_PRUEBA_XSIZE 41
+		#macro GPU_PRUEBA_YSIZE 63
+		#macro GPU_PRUEBA_SEMILLA 4242
 	#endregion
 	#region RECURSOS_TERRENO
 		#macro RECURSOS_BAUXITA 8
@@ -194,7 +209,6 @@ var a, b, c, flag
 	#macro TILE_WIDTH 32
 	#macro TILE_HEIGHT 28
 	#macro LOGIC_DT (1 / 60)
-	#macro U8_1 255
 	#macro U16_1 65535
 	#macro CHUNK_WIDTH 4
 	#macro CHUNK_HEIGHT 12
@@ -762,8 +776,6 @@ L = {}
 	#macro ui_borde #606060
 	#macro ui_sombra #141414
 	#macro ui_texto #E9E9E9
-	#macro ui_texto_secundario #B3B3B3
-	#macro ui_texto_inhabilitado #7F7F7F
 	#macro ui_boton_verde #448A20
 	#macro ui_boton_verde_hover #366E1A
 	#macro ui_boton_azul #A3620A
@@ -1321,16 +1333,19 @@ for(a = 0; a < ore_max; a++)
 	bioma_receta = array_create(array_length(bioma_list))
 	bioma_receta[bioma_pradera] = [
 		[EDITOR_INSTRUCCION_CLEAR, idt_pasto, 0, 0, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra, 60, 8, -1, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_piedra, 2, 35, -1, 0],
+		[EDITOR_INSTRUCCION_APERTURA, idt_piedra, idt_pasto, 1, -1, 0],
 		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_cuprica, 10, idt_piedra, 0],
 		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_ferrica, 11, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_pared_de_pasto, 3, 32, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_APERTURA, idt_pared_de_pasto, idt_pasto, 1, -1, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_agua, 3, 27, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_CIERRE, idt_agua, 0, 1, idt_pasto, 0],
 		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 20, 1, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 80, 4, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_pasto, 80, 2, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 60, 3, idt_piedra, 0],
 		[EDITOR_INSTRUCCION_MANCHAS, idt_lava, 25, 1, -1, 0],
 		[EDITOR_INSTRUCCION_MANCHAS, idt_agua_salada, 30, 1, -1, 0],
 		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_agua, 30, 3, -1, 0],
 		[EDITOR_INSTRUCCION_RELLENAR, idt_agua, idt_agua_profunda, 0, -1, 0],
 		[EDITOR_INSTRUCCION_RELLENAR, idt_agua_salada, idt_agua_salada_profunda, 0, -1, 0],
 		[EDITOR_INSTRUCCION_BORDES, idt_agua, 0, idt_arena, idt_pasto, 0],
@@ -1345,14 +1360,17 @@ for(a = 0; a < ore_max; a++)
 		[EDITOR_INSTRUCCION_NUCLEO, 15, 5, 10, -1, 0]]
 	bioma_receta[bioma_desierto] = [
 		[EDITOR_INSTRUCCION_CLEAR, idt_arena, 0, 0, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra, 60, 5, -1, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_piedra, 3, 38, -1, 0],
+		[EDITOR_INSTRUCCION_APERTURA, idt_piedra, idt_arena, 1, -1, 0],
 		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_cuprica, 10, idt_piedra, 0],
 		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_ferrica, 11, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_pared_de_piedra, 2, 40, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_pared_de_arena, 1, 28, idt_arena, 0],
+		[EDITOR_INSTRUCCION_APERTURA, idt_pared_de_arena, idt_arena, 1, -1, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_salar, 3, 27, idt_arena, 0],
+		[EDITOR_INSTRUCCION_CIERRE, idt_salar, 0, 1, idt_arena, 0],
 		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 15, 2, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 80, 4, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_arena, 80, 3, -1, 0],
 		[EDITOR_INSTRUCCION_MANCHAS, idt_lava, 25, 1, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_salar, 30, 1, -1, 0],
 		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, -1, 0],
 		[EDITOR_INSTRUCCION_MANCHAS, idt_agua, 30, 2, -1, 0],
 		[EDITOR_INSTRUCCION_RELLENAR, idt_agua, idt_agua_profunda, 0, -1, 0],
@@ -1367,13 +1385,15 @@ for(a = 0; a < ore_max; a++)
 		[EDITOR_INSTRUCCION_NUCLEO, 15, 5, 10, -1, 0]]
 	bioma_receta[bioma_nieve] = [
 		[EDITOR_INSTRUCCION_CLEAR, idt_nieve, 0, 0, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_cuprica, 30, 3, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_ferrica, 30, 3, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_hielo, 30, 2, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 20, 2, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_nieve, 150, 6, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 25, 3, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, -1, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_hielo, 3, 33, idt_nieve, 0],
+		[EDITOR_INSTRUCCION_CIERRE, idt_hielo, 0, 1, idt_nieve, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_pared_de_nieve, 2, 32, idt_nieve, 0],
+		[EDITOR_INSTRUCCION_APERTURA, idt_pared_de_nieve, idt_nieve, 1, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_cuprica, 30, 3, idt_nieve, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_ferrica, 30, 3, idt_nieve, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 20, 2, idt_nieve, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 25, 3, idt_nieve, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, idt_nieve, 0],
 		[EDITOR_INSTRUCCION_BORDES, idt_petroleo, 0, idt_piedra, -1, 0],
 		[EDITOR_INSTRUCCION_MENAS, ido_cobre, 20, 6, -1, true],
 		[EDITOR_INSTRUCCION_MENAS, ido_carbon, 20, 6, -1, true],
@@ -1381,14 +1401,16 @@ for(a = 0; a < ore_max; a++)
 		[EDITOR_INSTRUCCION_MENAS, ido_uranio, 25, 3, -1, true],
 		[EDITOR_INSTRUCCION_NUCLEO, 15, 5, 10, -1, 0]]
 	bioma_receta[bioma_cueva] = [
-		[EDITOR_INSTRUCCION_CLEAR, idt_piedra, 0, 0, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_cuprica, 30, 3, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_ferrica, 30, 3, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 20, 2, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_pared_de_piedra, 150, 6, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_lava, 25, 3, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, -1, 0],
-		[EDITOR_INSTRUCCION_MANCHAS, idt_agua, 30, 2, -1, 0],
+		[EDITOR_INSTRUCCION_CLEAR, idt_pared_de_piedra, 0, 0, -1, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_piedra, 1, 52, -1, 0],
+		[EDITOR_INSTRUCCION_CIERRE, idt_piedra, 0, 1, idt_pared_de_piedra, 0],
+		[EDITOR_INSTRUCCION_APERTURA, idt_pared_de_piedra, idt_piedra, 1, -1, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_cuprica, 30, 3, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra_ferrica, 30, 3, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 20, 2, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_lava, 3, 26, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_bauxita, 60, 2, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_agua, 30, 2, idt_piedra, 0],
 		[EDITOR_INSTRUCCION_RELLENAR, idt_agua, idt_agua_profunda, 0, -1, 0],
 		[EDITOR_INSTRUCCION_BORDES, idt_agua, 0, idt_piedra_cuprica, idt_piedra, 0],
 		[EDITOR_INSTRUCCION_BORDES, idt_petroleo, 0, idt_piedra, -1, 0],
@@ -1424,6 +1446,52 @@ for(a = 0; a < ore_max; a++)
 		[EDITOR_INSTRUCCION_MENAS, ido_hierro, 25, 7, -1, true],
 		[EDITOR_INSTRUCCION_MENAS, ido_uranio, 30, 3, -1, true],
 		[EDITOR_INSTRUCCION_NUCLEO, 15, 5, 40, -1, 20]]
+#endregion
+#region Generación GPU
+	gpu_gen_activa = false
+	gpu_gen_metodo = GPU_METODO_HEX
+	gpu_gen_forzar = GPU_FORZAR_AUTO
+	gpu_gen_superficies = {}
+	gpu_gen_buffers = {}
+	gpu_gen_t0 = -1
+	gpu_gen_t1 = -1
+	gpu_gen_shaders = [sh_gen_aplicar, sh_gen_automata, sh_gen_bits, sh_gen_bordes, sh_gen_codificar, sh_gen_decodificar, sh_gen_mascara, sh_gen_max, sh_gen_morfologia, sh_gen_olas, sh_gen_perlin_final, sh_gen_perlin_nivel, sh_gen_reemplazar, sh_gen_rellenar, sh_gen_umbral]
+	gpu_gen_subida = [1, 8]
+	gpu_gen_bajada = [2.5, 5]
+	gpu_gen_escala_cpu = os_browser = browser_not_a_browser ? 1 : 0.5
+	gpu_gen_valor = array_create(EDITOR_INSTRUCCION_CIERRE + 1, -1)
+	gpu_gen_valor[EDITOR_INSTRUCCION_CLEAR] = 0.3
+	gpu_gen_valor[EDITOR_INSTRUCCION_PERLIN] = 25
+	gpu_gen_valor[EDITOR_INSTRUCCION_CONTORNO] = 15
+	gpu_gen_valor[EDITOR_INSTRUCCION_BORDES] = 4
+	gpu_gen_valor[EDITOR_INSTRUCCION_RELLENAR] = 1.5
+	gpu_gen_valor[EDITOR_INSTRUCCION_AUTOMATA] = 5
+	gpu_gen_valor[EDITOR_INSTRUCCION_APERTURA] = 4
+	gpu_gen_valor[EDITOR_INSTRUCCION_CIERRE] = 4
+	gpu_gen_valor_morfologia = 11
+	gpu_gen_valor_iteracion = 4
+	gpu_gen_valor_filtro = 3
+	gpu_gen_valor_olas = terreno_max <= 24 ? 25 : -1
+	gpu_gen_mascara_liquido = 0
+	gpu_gen_mascara_pared = 0
+	for(a = 0; a < terreno_max; a++){
+		gpu_gen_mascara_liquido += terreno_liquido[a] * power(2, a)
+		gpu_gen_mascara_pared += terreno_pared[a] * power(2, a)
+	}
+	gpu_gen_prueba = [
+		[EDITOR_INSTRUCCION_CLEAR, idt_pasto, 0, 0, -1, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_agua_salada_profunda, 2, 45, -1, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_agua_salada_profunda, 0, idt_agua_salada, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra, 20, 3, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_PERLIN, idt_pared_de_piedra, 3, 40, idt_piedra, 0],
+		[EDITOR_INSTRUCCION_CONTORNO, idt_pared_de_nieve, 0, 25, -1, 0],
+		[EDITOR_INSTRUCCION_AUTOMATA, idt_lava, 4, 2, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_RELLENAR, idt_pared_de_nieve, idt_pared_de_pasto, 0, -1, 0],
+		[EDITOR_INSTRUCCION_BORDES, idt_lava, 0, idt_basalto, -1, 0],
+		[EDITOR_INSTRUCCION_CLEAR, idt_arena, 0, 0, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_APERTURA, idt_pared_de_nieve, idt_nieve, 2, -1, 0],
+		[EDITOR_INSTRUCCION_CIERRE, idt_agua_salada_profunda, 0, 1, idt_arena, 0],
+		[EDITOR_INSTRUCCION_RUIDO, 0, idt_piedra_cuprica, 10, idt_piedra, 0]]
 #endregion
 //Drones
 #region Arreglos
@@ -2196,66 +2264,65 @@ sort_drones()
 			array_push(tecnologia_prev[edificio], temp_edificio)
 			array_push(tecnologia_next[temp_edificio], edificio)
 		}
-		return edificio
 	}
-	tec_enrutador = def_tecnologia(id_enrutador, 0, id_cinta_transportadora)
-	tec_selector = def_tecnologia(id_selector, 1, id_enrutador)
-	tec_overflow = def_tecnologia(id_overflow, 1, id_enrutador)
-	tec_tunel = def_tecnologia(id_tunel, 1, id_enrutador, id_cruce)
-	tec_horno = def_tecnologia(id_horno, 1, id_taladro)
-	tec_generador = def_tecnologia(id_generador, 2, id_horno)
-	tec_taladro_electrico = def_tecnologia(id_taladro_electrico, 2, id_generador)
-	tec_triturador = def_tecnologia(id_triturador, 3, id_taladro_electrico)
-	tec_cable = def_tecnologia(id_cable, 2, id_generador)
-	tec_bateria = def_tecnologia(id_bateria, 4, id_planta_quimica)
-	tec_panel_solar = def_tecnologia(id_panel_solar, 4, id_generador, id_ensambladora)
-	tec_bomba_hidraulica = def_tecnologia(id_bomba_hidraulica, 3, id_bomba_de_evaporacion, id_generador)
-	tec_tuberia = def_tecnologia(id_tuberia, 3, id_bomba_de_evaporacion)
-	tec_cinta_rapida = def_tecnologia(id_cinta_rapida, 1, id_cinta_transportadora)
-	tec_rifle = def_tecnologia(id_rifle, 1, id_torre_basica)
-	tec_lanzallamas = def_tecnologia(id_lanzallamas, 2, id_rifle)
-	tec_planta_quimica = def_tecnologia(id_planta_quimica, 4, id_horno, id_bomba_hidraulica)
-	tec_laser = def_tecnologia(id_laser, 5, id_rifle, id_refineria_de_metales)
-	tec_deposito = def_tecnologia(id_deposito, 3, id_tuberia)
-	tec_turbina = def_tecnologia(id_turbina, 3, id_generador, id_bomba_hidraulica)
-	tec_refineria_de_metales = def_tecnologia(id_refineria_de_metales, 5, id_planta_quimica)
-	tec_fabrica_de_drones = def_tecnologia(id_fabrica_de_drones, 5, id_ensambladora)
-	tec_bomba_de_evaporacion = def_tecnologia(id_bomba_de_evaporacion, 3, id_horno)
-	tec_horno_de_lava = def_tecnologia(id_horno_de_lava, 5, id_horno, id_bomba_hidraulica, id_fabrica_de_concreto)
-	tec_generador_geotermico = def_tecnologia(id_generador_geotermico, 5, id_horno_de_lava, id_turbina)
-	tec_taladro_de_explosion = def_tecnologia(id_taladro_de_explosion, 5, id_taladro_electrico, id_planta_quimica)
-	tec_muro = def_tecnologia(id_muro, 3, id_rifle, id_fabrica_de_concreto)
-	tec_puerto_de_carga = def_tecnologia(id_puerto_de_carga, 5, id_fabrica_de_drones)
-	tec_ensambladora = def_tecnologia(id_ensambladora, 4, id_refineria_de_petroleo, id_planta_quimica)
-	tec_planta_nuclear = def_tecnologia(id_planta_nuclear, 5, id_horno_de_lava, id_taladro_de_explosion, id_refineria_de_metales)
-	tec_torre_de_alta_tension = def_tecnologia(id_torre_de_alta_tension, 5, id_cable, id_refineria_de_metales)
-	tec_perforadora_de_petroleo = def_tecnologia(id_perforadora_de_petroleo, 5, id_bomba_hidraulica, id_fabrica_de_concreto)
-	tec_mortero = def_tecnologia(id_mortero, 5, id_rifle, id_planta_quimica, id_fabrica_de_concreto)
-	tec_procesador = def_tecnologia(id_procesador, 5, id_refineria_de_petroleo, id_ensambladora, id_refineria_de_metales)
-	tec_mensaje = def_tecnologia(id_mensaje, 5, id_procesador)
-	tec_memoria = def_tecnologia(id_memoria, 5, id_procesador)
-	tec_torre_reparadora = def_tecnologia(id_torre_reparadora, 2, id_torre_basica, id_generador)
-	tec_tuberia_subterranea = def_tecnologia(id_tuberia_subterranea, 3, id_tuberia)
-	tec_onda_de_choque = def_tecnologia(id_onda_de_choque, 5, id_laser, id_bateria)
-	tec_muro_reforzado = def_tecnologia(id_muro_reforzado, 5, id_muro)
-	tec_silo_de_misiles = def_tecnologia(id_silo_de_misiles, 5, id_planta_nuclear, id_procesador, id_mortero, id_fabrica_de_drones)
-	tec_planta_de_enriquecimiento = def_tecnologia(id_planta_de_enriquecimiento, 5, id_planta_nuclear, id_planta_de_reciclaje)
-	tec_almacen = def_tecnologia(id_almacen, 1, id_cinta_rapida)
-	tec_fabrica_de_concreto = def_tecnologia(id_fabrica_de_concreto, 3, id_horno, id_bomba_hidraulica)
-	tec_pantalla = def_tecnologia(id_pantalla, 5, id_procesador)
-	tec_refineria_de_petroleo = def_tecnologia(id_refineria_de_petroleo, 4, id_fabrica_de_concreto)
-	tec_planta_de_reciclaje = def_tecnologia(id_planta_de_reciclaje, 5, id_refineria_de_metales, id_horno_de_lava)
-	tec_planta_desalinizadora = def_tecnologia(id_planta_desalinizadora, 5, id_bomba_hidraulica)
-	tec_extractor_atmosferico = def_tecnologia(id_extractor_atmosferico, 5, id_bomba_hidraulica, id_turbina, id_ensambladora)
-	tec_modulo = def_tecnologia(id_modulo, 5, id_procesador)
-	tec_fabrica_de_lubricante = def_tecnologia(id_fabrica_de_lubricante, 4, id_planta_quimica, id_refineria_de_petroleo)
-	tec_antena = def_tecnologia(id_antena, 5, id_procesador)
-	tec_horno_electrico = def_tecnologia(id_horno_electrico, 5, id_horno, id_ensambladora)
+	def_tecnologia(id_enrutador, 0, id_cinta_transportadora)
+	def_tecnologia(id_selector, 1, id_enrutador)
+	def_tecnologia(id_overflow, 1, id_enrutador)
+	def_tecnologia(id_tunel, 1, id_enrutador, id_cruce)
+	def_tecnologia(id_horno, 1, id_taladro)
+	def_tecnologia(id_generador, 2, id_horno)
+	def_tecnologia(id_taladro_electrico, 2, id_generador)
+	def_tecnologia(id_triturador, 3, id_taladro_electrico)
+	def_tecnologia(id_cable, 2, id_generador)
+	def_tecnologia(id_bateria, 4, id_planta_quimica)
+	def_tecnologia(id_panel_solar, 4, id_generador, id_ensambladora)
+	def_tecnologia(id_bomba_hidraulica, 3, id_bomba_de_evaporacion, id_generador)
+	def_tecnologia(id_tuberia, 3, id_bomba_de_evaporacion)
+	def_tecnologia(id_cinta_rapida, 1, id_cinta_transportadora)
+	def_tecnologia(id_rifle, 1, id_torre_basica)
+	def_tecnologia(id_lanzallamas, 2, id_rifle)
+	def_tecnologia(id_planta_quimica, 4, id_horno, id_bomba_hidraulica)
+	def_tecnologia(id_laser, 5, id_rifle, id_refineria_de_metales)
+	def_tecnologia(id_deposito, 3, id_tuberia)
+	def_tecnologia(id_turbina, 3, id_generador, id_bomba_hidraulica)
+	def_tecnologia(id_refineria_de_metales, 5, id_planta_quimica)
+	def_tecnologia(id_fabrica_de_drones, 5, id_ensambladora)
+	def_tecnologia(id_bomba_de_evaporacion, 3, id_horno)
+	def_tecnologia(id_horno_de_lava, 5, id_horno, id_bomba_hidraulica, id_fabrica_de_concreto)
+	def_tecnologia(id_generador_geotermico, 5, id_horno_de_lava, id_turbina)
+	def_tecnologia(id_taladro_de_explosion, 5, id_taladro_electrico, id_planta_quimica)
+	def_tecnologia(id_muro, 3, id_rifle, id_fabrica_de_concreto)
+	def_tecnologia(id_puerto_de_carga, 5, id_fabrica_de_drones)
+	def_tecnologia(id_ensambladora, 4, id_refineria_de_petroleo, id_planta_quimica)
+	def_tecnologia(id_planta_nuclear, 5, id_horno_de_lava, id_taladro_de_explosion, id_refineria_de_metales)
+	def_tecnologia(id_torre_de_alta_tension, 5, id_cable, id_refineria_de_metales)
+	def_tecnologia(id_perforadora_de_petroleo, 5, id_bomba_hidraulica, id_fabrica_de_concreto)
+	def_tecnologia(id_mortero, 5, id_rifle, id_planta_quimica, id_fabrica_de_concreto)
+	def_tecnologia(id_procesador, 5, id_refineria_de_petroleo, id_ensambladora, id_refineria_de_metales)
+	def_tecnologia(id_mensaje, 5, id_procesador)
+	def_tecnologia(id_memoria, 5, id_procesador)
+	def_tecnologia(id_torre_reparadora, 2, id_torre_basica, id_generador)
+	def_tecnologia(id_tuberia_subterranea, 3, id_tuberia)
+	def_tecnologia(id_onda_de_choque, 5, id_laser, id_bateria)
+	def_tecnologia(id_muro_reforzado, 5, id_muro)
+	def_tecnologia(id_silo_de_misiles, 5, id_planta_nuclear, id_procesador, id_mortero, id_fabrica_de_drones)
+	def_tecnologia(id_planta_de_enriquecimiento, 5, id_planta_nuclear, id_planta_de_reciclaje)
+	def_tecnologia(id_almacen, 1, id_cinta_rapida)
+	def_tecnologia(id_fabrica_de_concreto, 3, id_horno, id_bomba_hidraulica)
+	def_tecnologia(id_pantalla, 5, id_procesador)
+	def_tecnologia(id_refineria_de_petroleo, 4, id_fabrica_de_concreto)
+	def_tecnologia(id_planta_de_reciclaje, 5, id_refineria_de_metales, id_horno_de_lava)
+	def_tecnologia(id_planta_desalinizadora, 5, id_bomba_hidraulica)
+	def_tecnologia(id_extractor_atmosferico, 5, id_bomba_hidraulica, id_turbina, id_ensambladora)
+	def_tecnologia(id_modulo, 5, id_procesador)
+	def_tecnologia(id_fabrica_de_lubricante, 4, id_planta_quimica, id_refineria_de_petroleo)
+	def_tecnologia(id_antena, 5, id_procesador)
+	def_tecnologia(id_horno_electrico, 5, id_horno, id_ensambladora)
 	array_set(tecnologia_precio_id, id_modulo, [idr_electronicos, idr_plastico,  idr_bateria])
 	array_set(tecnologia_precio_num, id_modulo, [20, 20, 20])
-	tec_fabrica_de_drones_grande = def_tecnologia(id_fabrica_de_drones_grande, 5, id_fabrica_de_drones, id_procesador)
-	tec_cinta_grande = def_tecnologia(id_cinta_grande, 5, id_cinta_rapida, id_fabrica_de_drones)
-	tec_mina = def_tecnologia(id_mina, 5, id_rifle, id_planta_quimica)
+	def_tecnologia(id_fabrica_de_drones_grande, 5, id_fabrica_de_drones, id_procesador)
+	def_tecnologia(id_cinta_grande, 5, id_cinta_rapida, id_fabrica_de_drones)
+	def_tecnologia(id_mina, 5, id_rifle, id_planta_quimica)
 	edificio_tecnologia_nivel = array_create(edificio_max, -1)
 	tecnologia_nivel_edificios = [array_create(0, 0)]
 	//Crear nivel mínimo tecnológico
@@ -2531,5 +2598,6 @@ for(a = 0; a < array_length(consejos_texto); a++)
 #endregion
 biome_seed = bioma_pradera
 seed = random_get_seed()
+gpu_probar()
 while not generar_mapa(seed, bioma_receta[biome_seed]){}
 bioma = biome_seed

@@ -6,7 +6,7 @@ function receta_recursos(receta, recursos = RECURSOS_NORMAL){
 			nivel = 2
 			if instruccion[0] = EDITOR_INSTRUCCION_MENAS
 				nivel = (recursos >> (2 * instruccion[1])) & 3
-			else if instruccion[0] = EDITOR_INSTRUCCION_MANCHAS{
+			else if instruccion[0] = EDITOR_INSTRUCCION_MANCHAS or instruccion[0] = EDITOR_INSTRUCCION_PERLIN{
 				if instruccion[1] = idt_bauxita
 					nivel = (recursos >> RECURSOS_BAUXITA) & 3
 				else if instruccion[1] = idt_petroleo
@@ -22,7 +22,10 @@ function receta_recursos(receta, recursos = RECURSOS_NORMAL){
 				array_push(_receta, instruccion)
 			else if nivel > 0{
 				instruccion = array_concat([], instruccion)
-				instruccion[3] *= (nivel = 1) ? 0.5 : 2
+				if instruccion[0] = EDITOR_INSTRUCCION_PERLIN
+					instruccion[3] = floor(instruccion[3] * ((nivel = 1) ? 0.8 : 1.2))
+				else
+					instruccion[3] *= (nivel = 1) ? 0.5 : 2
 				array_push(_receta, instruccion)
 			}
 		}

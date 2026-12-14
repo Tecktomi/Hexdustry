@@ -127,7 +127,21 @@ function scroll_editor_instrucciones(a, param = {xpos : 0, ypos : 0, ore_names :
 			xpos += text_x
 			xpos = draw_text_xpos(xpos, ypos, $" {L.editor_nucleo_recursos}")
 		}
-		if not in(tipo, EDITOR_INSTRUCCION_SCCR, EDITOR_INSTRUCCION_RELLENAR, EDITOR_INSTRUCCION_NUCLEO){
+		else if tipo = EDITOR_INSTRUCCION_APERTURA or tipo = EDITOR_INSTRUCCION_CIERRE{
+			xpos = draw_text_xpos(xpos, ypos, $"{tipo = EDITOR_INSTRUCCION_APERTURA ? L.editor_apertura : L.editor_cierre} {L.editor_de} ")
+			instruccion[1] = scroll_list_begin(xpos, ypos, dat1, terreno_nombre,, 10)
+			xpos += text_x
+			if tipo = EDITOR_INSTRUCCION_APERTURA{
+				xpos = draw_text_xpos(xpos, ypos, $" {L.editor_reemplazar} {L.editor_con} ")
+				instruccion[2] = scroll_list_begin(xpos, ypos, dat2, terreno_nombre,, 10)
+				xpos += text_x
+			}
+			xpos = draw_text_xpos(xpos, ypos, ", ")
+			instruccion[3] = draw_boton_text(xpos, ypos, dat3, true)
+			xpos += text_x
+			xpos = draw_text_xpos(xpos, ypos, $" {L.editor_iteraciones}")
+		}
+		if not in(tipo, EDITOR_INSTRUCCION_SCCR, EDITOR_INSTRUCCION_RELLENAR, EDITOR_INSTRUCCION_NUCLEO, EDITOR_INSTRUCCION_APERTURA){
 			xpos = draw_text_xpos(xpos, ypos, $" {L.editor_sobre} ")
 			instruccion[4] = scroll_list_begin(xpos, ypos, instruccion[4] + 1, param.terreno_filtro,, 10) - 1
 		}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"gpu_morfologia",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"gpu_morfologia",
+  "parent":{
+    "name":"GPU",
+    "path":"folders/SCRIPTS/GPU.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

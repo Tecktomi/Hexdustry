@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"grillas_iguales",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"grillas_iguales",
+  "parent":{
+    "name":"GPU",
+    "path":"folders/SCRIPTS/GPU.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

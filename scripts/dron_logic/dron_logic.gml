@@ -1,6 +1,6 @@
 function dron_logic(){
 	with control{
-		var a, b, dron, dron_x, dron_y, index, vel, chunk_x, chunk_y, temp_complex, edificio, i, j
+		var a, b, dron, dron_x, dron_y, index, vel, chunk_x, chunk_y, temp_complex, edificio, i
 		var u, v, dis, min_dis, aa, bb, dir, c, _comprable, flag, temp_beta, temp_complex_2
 		var min_puerto, minu, minv, maxu, maxv, ataque, min_dis_eu, aaa, bbb, disi, _posibles, closest_dis, chunk, max_prioridad
 		var temp_chunk_dron, temp_dron_size, temp_array, temp_dis, temp_dron, _jugador, dron_a, dron_b, bmod, aereo, alcance, _repair_array, _index, _pos

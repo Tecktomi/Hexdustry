@@ -2,8 +2,13 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 	with control{
 		seed = _seed
 		random_set_seed(seed)
-		var size = array_length(instrucciones), multiplicador = xsize * ysize / 10000, resultado = true, i, instruccion, tipo, dat1, dat2, dat3, filtro, extra, a, b, j, k, aa, bb, pa, pb, c, bmod, src, len, random1, temp_bool, temp_real, temp_list, previo, lado, exito, encontrado, intento, valores, x1, x2, y1, y2, sx, sy, area, limite, requeridos, islas, validas, isla, cuenta
+		var size = array_length(instrucciones), multiplicador = xsize * ysize / 10000, resultado = true, i, instruccion, tipo, dat1, dat2, dat3, filtro, extra, a, b, j, k, aa, bb, pa, pb, c, bmod, src, len, random1, temp_bool, temp_real, temp_list, previo, lado, exito, encontrado, intento, valores, x1, x2, y1, y2, sx, sy, area, limite, requeridos, islas, validas, isla, cuenta, plan = gpu_planificar(instrucciones), olas = false, umbral, aux, dilatar
 		for(i = 0; i < size; i++){
+			if plan[i] >= 0{
+				olas = gpu_bloque(instrucciones, i, plan[i])
+				i = plan[i]
+				continue
+			}
 			instruccion = instrucciones[i]
 			tipo = instruccion[0]
 			dat1 = instruccion[1]
@@ -141,11 +146,10 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 			}
 			else if tipo = EDITOR_INSTRUCCION_PERLIN or tipo = EDITOR_INSTRUCCION_CONTORNO{
 				random1 = tipo = EDITOR_INSTRUCCION_PERLIN ? hex_perlin(xsize, ysize, dat2) : hex_perlin(xsize, ysize, 0, true)
-				ds_grid_multiply_region(random1, 0, 0, xsize - 1, ysize - 1, 1 / ds_grid_get_max(random1, 0, 0, xsize - 1, ysize - 1))
-				dat3 /= 100
+				umbral = ds_grid_get_max(random1, 0, 0, xsize - 1, ysize - 1) * dat3
 				for(a = 0; a < xsize; a++)
 					for(b = 0; b < ysize; b++)
-						if random1[# a, b] < dat3 and (filtro = -1 or terreno[# a, b] = filtro)
+						if random1[# a, b] * 100 < umbral and (filtro = -1 or terreno[# a, b] = filtro)
 							terreno[# a, b] = dat1
 				ds_grid_destroy(random1)
 			}
@@ -156,7 +160,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 				temp_real = usable_grid_real
 				for(a = 0; a < xsize; a++)
 					for(b = 0; b < ysize; b++)
-						temp_bool[# a, b] = brandom()
+						temp_bool[# a, b] = brandom() ? 1 : 0
 				repeat(dat3){
 					ds_grid_clear(temp_real, 0)
 					for(b = 0; b < ysize; b++){
@@ -171,7 +175,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 					}
 					for(a = 0; a < xsize; a++)
 						for(b = 0; b < ysize; b++)
-							temp_bool[# a, b] = (temp_real[# a, b] > dat2)
+							temp_bool[# a, b] = temp_real[# a, b] > dat2 ? 1 : 0
 				}
 				for(a = 0; a < xsize; a++)
 					for(b = 0; b < ysize; b++)
@@ -211,6 +215,53 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 				}
 				for(j = array_length(temp_list) - 2; j >= 0; j -= 2)
 					terreno[# temp_list[j], temp_list[j + 1]] = dat2
+			}
+			else if tipo = EDITOR_INSTRUCCION_APERTURA or tipo = EDITOR_INSTRUCCION_CIERRE{
+				temp_bool = usable_grid_bool
+				temp_real = usable_grid_real
+				aux = ds_grid_create(xsize, ysize)
+				ds_grid_clear(temp_bool, 0)
+				for(b = 0; b < ysize; b++){
+					a = 0
+					while a < xsize and ds_grid_value_exists(terreno, a, b, xsize - 1, b, dat1){
+						a = ds_grid_value_x(terreno, a, b, xsize - 1, b, dat1)
+						temp_bool[# a, b] = 1
+						a++
+					}
+				}
+				for(k = 0; k < 2 * dat3; k++){
+					dilatar = (k < dat3) = (tipo = EDITOR_INSTRUCCION_CIERRE)
+					ds_grid_copy(aux, temp_bool)
+					if not dilatar{
+						ds_grid_multiply_region(aux, 0, 0, xsize - 1, ysize - 1, -1)
+						ds_grid_add_region(aux, 0, 0, xsize - 1, ysize - 1, 1)
+					}
+					ds_grid_clear(temp_real, 0)
+					for(b = 0; b < ysize; b++){
+						bmod = b & 1
+						for(j = 0; j < 6; j++){
+							bb = b + DESFACE_B[bmod, j]
+							if bb < 0 or bb >= ysize
+								continue
+							c = DESFACE_A[bmod, j]
+							ds_grid_add_grid_region(temp_real, aux, max(0, -c), b, xsize - 1 - max(0, c), b, max(0, c), bb)
+						}
+					}
+					for(a = 0; a < xsize; a++)
+						for(b = 0; b < ysize; b++)
+							if temp_real[# a, b] > 0
+								temp_bool[# a, b] = dilatar ? 1 : 0
+				}
+				ds_grid_destroy(aux)
+				for(a = 0; a < xsize; a++)
+					for(b = 0; b < ysize; b++){
+						if tipo = EDITOR_INSTRUCCION_APERTURA{
+							if terreno[# a, b] = dat1 and temp_bool[# a, b] = 0
+								terreno[# a, b] = dat2
+						}
+						else if temp_bool[# a, b] = 1 and (filtro = -1 or terreno[# a, b] = filtro)
+							terreno[# a, b] = dat1
+					}
 			}
 			else if tipo = EDITOR_INSTRUCCION_NUCLEO{
 				exito = false
@@ -356,7 +407,10 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 				}
 			}
 		}
-		clear_olas()
+		if plan[size] = size
+			olas = gpu_bloque(instrucciones, size, size)
+		if not olas
+			clear_olas()
 		return resultado
 	}
 }

@@ -193,7 +193,7 @@ function menu_editar_edificio(){
 				for(a = array_length(edificio.instruccion) - 1; a >= 0; a--){
 					var text1 = edificio_bool[# edificio.instruccion[a, 1], edificio.instruccion[a, 2]] ? edificio_nombre[edificio_id[# edificio.instruccion[a, 1], edificio.instruccion[a, 2]].index] : "..."
 					var text2 = edificio_bool[# edificio.instruccion[a, 3], edificio.instruccion[a, 4]] ? edificio_nombre[edificio_id[# edificio.instruccion[a, 3], edificio.instruccion[a, 4]].index] : "..."
-					width = max(width, (string_width($"Llevar {recurso_nombre[edificio.instruccion[a, 0]]} de {text1} a {text2}") + 20) * zoom / 2)
+					width = max(width, (string_width($"{L.puerto_carga_llevar} {recurso_nombre[edificio.instruccion[a, 0]]} {L.puerto_carga_de} {text1} {L.puerto_carga_a} {text2}") + 20) * zoom / 2)
 				}
 				draw_rectangle(aa - width, bb + 40 * zoom, aa + width, bb + 20 * (3 + array_length(edificio.instruccion)) * zoom, false)
 			}
@@ -271,12 +271,12 @@ function menu_editar_edificio(){
 				ypos = bb + 40 * zoom
 				for(a = 0; a < array_length(edificio.instruccion); a++){
 					xpos = aa - width
-					xpos = draw_text_xpos(xpos, ypos, "Llevar ")
+					xpos = draw_text_xpos(xpos, ypos, $"{L.puerto_carga_llevar} ")
 					b = scroll_list_begin(xpos, ypos, edificio.instruccion[a, 0], recurso_nombre,, 10)
 					if edificio.instruccion[a, 0] != b
 						set_edificio_instruccion(edificio, cambio_instrucciones_cambio_recurso, {rss : b, instruccion : a}, true)
 					xpos += text_x
-					xpos = draw_text_xpos(xpos, ypos, " de ")
+					xpos = draw_text_xpos(xpos, ypos, $" {L.puerto_carga_de} ")
 					temp_text = edificio_bool[# edificio.instruccion[a, 1], edificio.instruccion[a, 2]] ? edificio_nombre[edificio_id[# edificio.instruccion[a, 1], edificio.instruccion[a, 2]].index] : "..."
 					if draw_boton(xpos, ypos, temp_text,,,, false){
 						puerto_carga_link = edificio
@@ -285,7 +285,7 @@ function menu_editar_edificio(){
 						puerto_carga_instruccion = a
 					}
 					xpos += text_x
-					xpos = draw_text_xpos(xpos, ypos, " a ")
+					xpos = draw_text_xpos(xpos, ypos, $" {L.puerto_carga_a} ")
 					temp_text = edificio_bool[# edificio.instruccion[a, 3], edificio.instruccion[a, 4]] ? edificio_nombre[edificio_id[# edificio.instruccion[a, 3], edificio.instruccion[a, 4]].index] : "..."
 					if draw_boton(xpos, ypos, temp_text,,,, false){
 						puerto_carga_link = edificio

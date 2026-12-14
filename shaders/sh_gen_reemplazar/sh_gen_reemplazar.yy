@@ -1,0 +1,12 @@
+{
+  "$GMShader":"",
+  "%Name":"sh_gen_reemplazar",
+  "name":"sh_gen_reemplazar",
+  "parent":{
+    "name":"SHADERS",
+    "path":"folders/SHADERS.yy",
+  },
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

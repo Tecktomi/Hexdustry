@@ -4,7 +4,7 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 		draw_boton_text_counter = 0
 		//Mapas
 		var _xpos = xpos + 10
-		ypos = draw_text_ypos(_xpos + 10, ypos, "MAPA")
+		ypos = draw_text_ypos(_xpos + 10, ypos, L.menu_mapa)
 		if mapa = -1{
 			draw_set_color(ui_boton_azul)
 			draw_rectangle(_xpos - 2, ypos - 2, _xpos + 97, ypos + 97, false)
@@ -168,7 +168,7 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 		}
 		ypos += text_y * 1.25
 		_xpos = xpos + 10
-		_xpos = draw_text_xpos(_xpos, ypos, "Grabar")
+		_xpos = draw_text_xpos(_xpos, ypos, L.menu_grabar)
 		GRABANDO = draw_toggle(_xpos + 20, ypos, GRABANDO, 1)
 		ypos += text_y * 1.2
 		return [xpos, ypos]

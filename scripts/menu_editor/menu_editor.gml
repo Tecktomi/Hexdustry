@@ -164,7 +164,7 @@ function menu_editor(){
 					mision.camera_y = draw_boton_text(xpos, ypos, mision.camera_y)
 				}
 				ypos += text_y * 1.2
-				if draw_boton(room_width / 2 + 40, ypos, "Marcar Tiles"){
+				if draw_boton(room_width / 2 + 40, ypos, L.editor_marcar_tiles){
 					mision_choosing_coord = true
 					mision_choosing_coord_i = i
 					mision_choosing_coord_tipo = 2
@@ -294,7 +294,7 @@ function menu_editor(){
 			xpos = 120
 			ypos += 20 * min(18, size)
 			xpos = draw_text_xpos(xpos, ypos, $"{L.editor_add} ")
-			a = scroll_list_begin(xpos, ypos, 0, ["...", L.editor_aplanar, L.editor_manchas, L.editor_borde, L.editor_ruido, L.editor_menas, "PERLIN", L.editor_del_islas, L.editor_contorno, L.editor_automata, L.editor_borrar_menas, L.editor_rellenar, L.editor_nucleo])
+			a = scroll_list_begin(xpos, ypos, 0, ["...", L.editor_aplanar, L.editor_manchas, L.editor_borde, L.editor_ruido, L.editor_menas, "PERLIN", L.editor_del_islas, L.editor_contorno, L.editor_automata, L.editor_borrar_menas, L.editor_rellenar, L.editor_nucleo, L.editor_apertura, L.editor_cierre])
 			if a > 0{
 				var temp_array_array = [
 					[a - 1, idt_pasto, 0, 0, -1, 0],
@@ -308,7 +308,9 @@ function menu_editor(){
 					[a - 1, idt_pared_de_piedra, 3, 5, -1, 0],
 					[a - 1, 0, 0, 0, -1, 0],
 					[a - 1, idt_agua, idt_agua_profunda, 0, -1, 0],
-					[a - 1, 15, 5, 10, -1, 0]]
+					[a - 1, 15, 5, 10, -1, 0],
+					[a - 1, idt_pasto, idt_agua_salada_profunda, 1, -1, 0],
+					[a - 1, idt_pasto, 0, 1, -1, 0]]
 				array_push(editor_instrucciones, temp_array_array[a - 1])
 				a = 0
 			}
@@ -622,7 +624,7 @@ function menu_editor(){
 			}
 		ypos += 20
 		xpos = 10
-		xpos = draw_text_xpos(xpos, ypos, "Bioma ")
+		xpos = draw_text_xpos(xpos, ypos, $"{L.editor_bioma} ")
 		bioma = scroll_list_begin(xpos, ypos, bioma, bioma_list,,, 0)
 		ypos += text_y
 		if BROWSER and draw_boton(10, room_height - 100, L.editor_guardar, ui_azul) or (keyboard_check(vk_lcontrol) and keyboard_check_pressed(ord("S"))){

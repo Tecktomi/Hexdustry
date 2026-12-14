@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"valid_number",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"valid_number",
+  "parent":{
+    "name":"ACCIONES",
+    "path":"folders/SCRIPTS/EDIFICIOS/ACCIONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

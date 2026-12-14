@@ -1,10 +1,12 @@
-function clear_olas(){
+function clear_olas(_indices = true){
 	with control{
 		var a, b, bmod, c, i, j, k, t, aa, bb, chunk_b, prev_back = ds_grid_create(xsize, ysize), paredes = []
-		ds_grid_clear(terreno_pared_index, 0)
+		if _indices{
+			ds_grid_clear(terreno_pared_index, 0)
+			ds_grid_clear(pared_sombra, 0)
+		}
 		ds_grid_clear(background_bool, false)
 		ds_grid_clear(tile_animado_chunk, 0)
-		ds_grid_clear(pared_sombra, 0)
 		ds_grid_clear(prev_back, true)
 		for(b = 0; b < ysize; b++){
 			bmod = b & 1
@@ -12,20 +14,22 @@ function clear_olas(){
 			a = 0
 			while a < xsize and ds_grid_value_exists(terreno, a, b, xsize - 1, b, idt_agua_salada){
 				a = ds_grid_value_x(terreno, a, b, xsize - 1, b, idt_agua_salada)
-				c = 0
-				for(i = 0; i < 6; i++){
-					aa = a + DESFACE_A[bmod, i]
-					bb = b + DESFACE_B[bmod, i]
-					if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
-						continue
-					if not terreno_liquido[terreno[# aa, bb]]
-						c += 1 << i
+				if _indices{
+					c = 0
+					for(i = 0; i < 6; i++){
+						aa = a + DESFACE_A[bmod, i]
+						bb = b + DESFACE_B[bmod, i]
+						if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
+							continue
+						if not terreno_liquido[terreno[# aa, bb]]
+							c += 1 << i
+					}
+					terreno_pared_index[# a, b] = c
 				}
-				terreno_pared_index[# a, b] = c
 				tile_animado_chunk[# floor(a / CHUNK_WIDTH), chunk_b]++
 				a++
 			}
-			for(k = array_length(terreno_paredes) - 1; k >= 0; k--){
+			for(k = _indices ? array_length(terreno_paredes) - 1 : -1; k >= 0; k--){
 				t = terreno_paredes[k]
 				a = 0
 				while a < xsize and ds_grid_value_exists(terreno, a, b, xsize - 1, b, t){

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"flujo_puntero",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"flujo_puntero",
+  "parent":{
+    "name":"GENERAL",
+    "path":"folders/SCRIPTS/CORE/GENERAL.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

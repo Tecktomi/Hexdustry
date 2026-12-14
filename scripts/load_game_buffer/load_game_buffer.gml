@@ -324,12 +324,6 @@ function load_game_buffer(buffer){
 					array_push(ia_tiles_nucleo, real(buffer_read(buffer, buffer_u16)))
 			}
 		#endregion
-		//Debug
-		var temp_text = ""
-		for(a = 0; a < edificio_max; a++)
-			if array_length(edificios_index[a]) > 0
-				temp_text += $"{edificio_nombre[a]}: {array_length(edificios_index[a])}, "
-		show_debug_message(temp_text)
 		return true
 	}
 }
