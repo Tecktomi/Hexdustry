@@ -29,6 +29,10 @@ function menu_editar_edificio(){
 				procesador_add = true
 				input_layer = 1
 			}
+			if not procesador_add and get_file = 0 and input_layer = 0 and procesador_link_handle = -1 and toque_fuera(100, 100, room_width - 100, room_height - 100){
+				mouse_clear(mb_left)
+				show_menu = false
+			}
 			if procesador_add{
 				var width = 0
 				for(a = 0; a < array_length(PROCESADOR_INSTRUCCIONES_LENGTH); a++)
@@ -46,9 +50,10 @@ function menu_editar_edificio(){
 						break
 					}
 				draw_set_halign(fa_left)
-				if mouse_check_button_pressed(mb_right) or keyboard_check_pressed(vk_enter){
+				if mouse_check_button_pressed(mb_right) or keyboard_check_pressed(vk_enter) or toque_fuera((room_width - width) / 2 - 4, 200 - 4, (room_width + width) / 2 + 4, 200 + 20 * array_length(PROCESADOR_INSTRUCCIONES_LENGTH) + 4){
 					keyboard_clear(vk_enter)
 					mouse_clear(mb_right)
+					mouse_clear(mb_left)
 					procesador_add = false
 					input_layer = 0
 				}
@@ -160,6 +165,10 @@ function menu_editar_edificio(){
 						set_edificio_instruccion(edificio,, {instruccion : a, valor : string(b)}, true)
 			}
 			draw_set_halign(fa_left)
+			if input_layer = 0 and toque_fuera((room_width - 840) / 2, 100, (room_width + 840) / 2, 480){
+				mouse_clear(mb_left)
+				show_menu = false
+			}
 		}
 		else{
 			temp_complex = abtoxy(edificio.a, edificio.b)
@@ -402,7 +411,7 @@ function menu_editar_edificio(){
 					}
 				}
 			}
-			else if mouse_check_button_pressed(mb_left)
+			else if mouse_check_button_pressed(mb_left) or toque_tap()
 				show_menu = false
 		}
 		if mouse_check_button_pressed(mb_right) or keyboard_check_pressed(vk_escape){

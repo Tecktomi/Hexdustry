@@ -67,7 +67,7 @@ function menu_pausa(_juego = true, _input_layer = 0){
 			}
 			ypos += text_y * 1.5
 			//Salir
-			if draw_boton(xpos, ypos, _juego ? L.salir : L.volver, ui_rojo,,,, _input_layer,, _max_width){
+			if draw_boton(xpos, ypos, _juego and menu = MENU_JUEGO ? L.salir : L.volver, ui_rojo,,,, _input_layer,, _max_width){
 				clear_edit()
 				pausa = 0
 				cheat = false

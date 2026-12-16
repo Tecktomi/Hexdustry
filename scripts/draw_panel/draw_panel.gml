@@ -14,6 +14,12 @@ function draw_panel(x, y, w, h, deslizante_x = 0, deslizante_y = 0, this_input_d
 				if mouse_wheel_down()
 					deslizante[deslizante_x] = min(ancho - w, deslizante[deslizante_x] + 20)
 			}
+			if not DEVISE and toque_activo and toque_x > x and toque_y > y and toque_x < x + w and toque_y < y + h{
+				if toque_presionado
+					panel_inicio_x = real(deslizante[deslizante_x])
+				if toque_movido
+					deslizante[deslizante_x] = clamp(panel_inicio_x + toque_x - mouse_x, 0, ancho - w)
+			}
 		}
 		if alto > h{
 			draw_rectangle(x, y, x + w, y + h, true)
@@ -23,6 +29,12 @@ function draw_panel(x, y, w, h, deslizante_x = 0, deslizante_y = 0, this_input_d
 					deslizante[deslizante_y] = max(0, deslizante[deslizante_y] - 20)
 				if mouse_wheel_down()
 					deslizante[deslizante_y] = min(alto - h, deslizante[deslizante_y] + 20)
+			}
+			if not DEVISE and toque_activo and toque_x > x and toque_y > y and toque_x < x + w and toque_y < y + h{
+				if toque_presionado
+					panel_inicio_y = real(deslizante[deslizante_y])
+				if toque_movido
+					deslizante[deslizante_y] = clamp(panel_inicio_y + toque_y - mouse_y, 0, alto - h)
 			}
 		}
 	}

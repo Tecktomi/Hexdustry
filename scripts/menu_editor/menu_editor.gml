@@ -349,10 +349,10 @@ function menu_editor(){
 			exit
 		}
 		//Click en mapa
-		if mouse_x > 200 and not outside{
+		if mouse_x > editor_panel_ancho and not outside{
 			if mision_choosing_coord{
 				draw_set_halign(fa_center)
-				draw_text((room_width + 200) / 2, 100, $"{L.editor_clic} {L.editor_mover_camara}")
+				draw_text((room_width + editor_panel_ancho) / 2, 100, $"{L.editor_clic} {L.editor_mover_camara}")
 				draw_set_halign(fa_left)
 				if mouse_check_button_pressed(mb_left){
 					var _mision = misiones[mision_choosing_coord_i]
@@ -517,7 +517,7 @@ function menu_editor(){
 					temp_text += $"\n{recurso_nombre[ore_recurso[ore[# mx, my]]]}: {ore_amount[# mx, my]}"
 				if edificio_bool[# mx, my]
 					temp_text += $"\n{edificio_nombre[edificio_id[# mx, my].index]}"
-				draw_text_background(200, 0, temp_text)
+				draw_text_background(editor_panel_ancho, 0, temp_text)
 			}
 			//Borrar edificio
 			if mouse_check_button_pressed(mb_right) and edificio_bool[# mx, my]{
@@ -538,39 +538,39 @@ function menu_editor(){
 		temp_complex = abtoxy(spawn_x, spawn_y)
 		draw_circle_off(temp_complex[0], temp_complex[1], 200, true)
 		draw_set_color(ui_fondo)
-		draw_rectangle(0, 0, 200, room_height, false)
+		draw_rectangle(0, 0, editor_panel_ancho, room_height, false)
 		draw_set_color(ui_texto)
 		var size = terreno_max + ore_max + 3, ypos = 10
 		sprite_boton_text = ""
-		if size > 40
-			deslizante[0] = 5 * floor(draw_deslizante_vertical(5, 10, 290, deslizante[0], 0, size - 40, 0) / 5)
-		deslizante[0] = clamp(deslizante[0], 0, max(0, size - 40))
-		for(a = deslizante[0]; a < min(deslizante[0] + 40, size); a++){
+		if size > 5 * editor_panel_filas
+			deslizante[0] = 5 * floor(draw_deslizante_vertical(5, 10, 10 + editor_panel_filas * editor_panel_celda - 8, deslizante[0], 0, size - 5 * editor_panel_filas, 0) / 5)
+		deslizante[0] = clamp(deslizante[0], 0, max(0, size - 5 * editor_panel_filas))
+		for(a = deslizante[0]; a < min(deslizante[0] + 5 * editor_panel_filas, size); a++){
 			b = 0
-			if a < terreno_max and draw_sprite_boton(terreno_sprite[a],, 10 + (a mod 5) * 36, ypos,,,, hover_sprite_boton_text, {a : terreno_nombre[a]}){
+			if a < terreno_max and draw_sprite_boton(terreno_sprite[a],, 10 + (a mod 5) * editor_panel_celda, ypos, editor_panel_celda - 4, editor_panel_celda - 4,, hover_sprite_boton_text, {a : terreno_nombre[a]}){
 				build_index = a
 				editor_herramienta = 0
 			}
 			b += terreno_max
-			if a >= b and a - b < ore_max and draw_sprite_boton(ore_sprite[a - b],, 10 + (a mod 5) * 36, ypos,,,, hover_sprite_boton_text, {a : recurso_nombre[ore_recurso[a - b]]}){
+			if a >= b and a - b < ore_max and draw_sprite_boton(ore_sprite[a - b],, 10 + (a mod 5) * editor_panel_celda, ypos, editor_panel_celda - 4, editor_panel_celda - 4,, hover_sprite_boton_text, {a : recurso_nombre[ore_recurso[a - b]]}){
 				build_index = a
 				editor_herramienta = 0
 			}
 			b += ore_max
-			if a = b++ and draw_sprite_boton(spr_equis,, 10 + (a mod 5) * 36, ypos,,,, hover_sprite_boton_text, {a : L.editor_borrar_menas}){
+			if a = b++ and draw_sprite_boton(spr_equis,, 10 + (a mod 5) * editor_panel_celda, ypos, editor_panel_celda - 4, editor_panel_celda - 4,, hover_sprite_boton_text, {a : L.editor_borrar_menas}){
 			    build_index = -1
 			    editor_herramienta = 3
 			}
-			if a = b++ and draw_sprite_boton(dron_sprite[idd_arana],, 10 + (a mod 5) * 36, ypos,,,, hover_sprite_boton_text, {a : L.editor_cambiar_zona})
+			if a = b++ and draw_sprite_boton(dron_sprite[idd_arana],, 10 + (a mod 5) * editor_panel_celda, ypos, editor_panel_celda - 4, editor_panel_celda - 4,, hover_sprite_boton_text, {a : L.editor_cambiar_zona})
 			    editor_herramienta = 1
-			if a = b++ and draw_sprite_boton(edificio_sprite[id_nucleo],, 10 + (a mod 5) * 36, ypos,,,, hover_sprite_boton_text, {a : L.editor_cambiar_base})
+			if a = b++ and draw_sprite_boton(edificio_sprite[id_nucleo],, 10 + (a mod 5) * editor_panel_celda, ypos, editor_panel_celda - 4, editor_panel_celda - 4,, hover_sprite_boton_text, {a : L.editor_cambiar_base})
 				editor_herramienta = 2
 			if (a mod 5) = 4
-				ypos += 36
+				ypos += editor_panel_celda
 		}
-		if deslizante[0] + 40 < size and mouse_wheel_down() and mouse_x < 200
+		if deslizante[0] + 5 * editor_panel_filas < size and mouse_wheel_down() and mouse_x < editor_panel_ancho
 			deslizante[0] += 5
-		if deslizante[0] > 4 and mouse_wheel_up() and mouse_x < 200
+		if deslizante[0] > 4 and mouse_wheel_up() and mouse_x < editor_panel_ancho
 			deslizante[0] -= 5
 		if sprite_boton_text != ""
 			draw_text_background(mouse_x + 20, mouse_y, sprite_boton_text)
@@ -582,7 +582,7 @@ function menu_editor(){
 			xpos = draw_text_xpos(xpos + 1.2 * text_x, ypos - 35, $"{mision_actual + 1}/{array_length(misiones)}")
 			if draw_boton(xpos + 0.2 * text_x, ypos - 40, L.editor_next) and mision_actual < array_length(misiones) - 1
 				mision = misiones[++mision_actual]
-			draw_mision_texto(200)
+			draw_mision_texto(editor_panel_ancho)
 		}
 		if draw_boton(10, ypos, L.editor_objetivos, ui_azul){
 			editor_menu = 1
@@ -682,14 +682,14 @@ function menu_editor(){
 				get_file = 0
 			}
 		}
-		if draw_boton_volver(10, room_height - 140, L.volver){
+		if draw_boton_volver(10, room_height - 140, L.salir){
 			menu = MENU_PRINCIPAL
 			camx = max(camx, 0)
 			jugador = 2
 			cheat = false
 			build_index = -1
 		}
-		control_camara(-200)
+		control_camara(-editor_panel_ancho)
 		scroll_list_end()
 		update_cursor()
 		if keyboard_check_pressed(ord("V"))

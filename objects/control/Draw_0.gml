@@ -368,11 +368,15 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 	clic_sound = false
 	if menu = MENU_EDITOR_JUEGO{
 		draw_set_halign(fa_right)
-		if jugador = JUGADOR_IA and draw_boton(room_width - 40, 20, L.enemigo, ui_rojo)
+		if jugador = JUGADOR_IA and draw_boton(room_width - (DEVISE ? 40 : 104), 20, L.enemigo, ui_rojo)
 			jugador = 2
-		else if jugador = 2 and draw_boton(room_width - 40, 20, L.aliado, ui_verde)
+		else if jugador = 2 and draw_boton(room_width - (DEVISE ? 40 : 104), 20, L.aliado, ui_verde)
 			jugador = JUGADOR_IA
 		draw_set_halign(fa_left)
+		if not DEVISE and not grafic_hideui and win = 0 and pausa != 1 and draw_sprite_boton(spr_ajustes, 0, room_width - 64, 0, 64, 64){
+			pausa = 1
+			clear_edit()
+		}
 	}
 }
 ////Pausa - Menú

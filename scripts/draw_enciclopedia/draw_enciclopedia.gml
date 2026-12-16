@@ -23,6 +23,16 @@ function draw_enciclopedia(_tecnologia = true, _this_input_layer = 0){
 		}
 		if draw_boton(width, ypos, L.enciclopedia_consejos,,,,, _this_input_layer)
 			enciclopedia_link(8, 0)
+		draw_set_halign(fa_right)
+		if draw_boton_volver(room_width - 140, ypos, L.volver, _this_input_layer, -1){
+			if in(enciclopedia, 3, 4, 6, 9)
+				enciclopedia_link(enciclopedia = 3 ? 1 : (enciclopedia = 4 ? 2 : (enciclopedia = 6 ? 5 : 8)), 0)
+			else{
+				input_layer = 0
+				enciclopedia = 0
+			}
+		}
+		draw_set_halign(fa_left)
 		ypos += text_y * 1.2
 		//Menú Recursos
 		if enciclopedia = 1

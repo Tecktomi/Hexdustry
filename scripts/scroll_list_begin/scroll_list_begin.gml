@@ -14,17 +14,17 @@ function scroll_list_begin(xpos, ypos, variable = 0, array_name = array_create(0
 				for(i = 0; i < array_length(array_name); i++)
 					array[i] = i
 			}
-			xpos = clamp(xpos, 0, room_width - max_width - 20)
-			ypos = clamp(ypos, 0, room_height - 20 * (min(max_height, size) + 1))
+			var color = draw_get_color(), item_height = DEVISE ? 20 : 40
+			for(i = 0; i < min(max_height, size); i++)
+				max_width = max(max_width, string_width(array_name[deslizante[des_index] + i]))
+			xpos = clamp(xpos, 0, room_width - max_width - item_height)
+			ypos = clamp(ypos, 0, room_height - item_height * (min(max_height, size) + 1))
 			editor_xpos = xpos
 			editor_ypos = ypos
 			editor_array = array
 			editor_array_name = array_name
 			editor_max_height = max_height
 			editor_list = true
-			for(i = 0; i < min(max_height, size); i++)
-				max_width = max(max_width, string_width(array_name[deslizante[des_index] + i]))
-			var color = draw_get_color(), item_height = DEVISE ? 20 : 40
 			draw_set_color(ui_fondo)
 			draw_rectangle(xpos, ypos + item_height, xpos + max_width + item_height, ypos + item_height * (min(max_height, size) + 1), false)
 			draw_set_color(ui_borde)

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"toque_fuera",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"toque_fuera",
+  "parent":{
+    "name":"CORE",
+    "path":"folders/SCRIPTS/CORE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

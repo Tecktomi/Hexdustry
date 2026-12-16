@@ -470,6 +470,7 @@
     {"id":{"name":"terminar_ataque","path":"scripts/terminar_ataque/terminar_ataque.yy",},},
     {"id":{"name":"text_wrap","path":"scripts/text_wrap/text_wrap.yy",},},
     {"id":{"name":"toque_click","path":"scripts/toque_click/toque_click.yy",},},
+    {"id":{"name":"toque_fuera","path":"scripts/toque_fuera/toque_fuera.yy",},},
     {"id":{"name":"toque_tap","path":"scripts/toque_tap/toque_tap.yy",},},
     {"id":{"name":"tuberia_arround","path":"scripts/tuberia_arround/tuberia_arround.yy",},},
     {"id":{"name":"turret_target","path":"scripts/turret_target/turret_target.yy",},},

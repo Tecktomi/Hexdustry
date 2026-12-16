@@ -18,7 +18,7 @@ function scroll_list_end(){
 			draw_rectangle(editor_xpos, editor_ypos + item_height, editor_xpos + max_width + item_height, editor_ypos + item_height * (min(editor_max_height, size) + 1), true)
 			draw_set_color(color)
 			editor_ypos += item_height
-			scroll(editor_xpos + 10, editor_ypos, size, editor_max_height, item_height, scroll_draw_boton_text_list_end, {xpos : editor_xpos + 20, ypos : editor_ypos}, get_keyboard_string)
+			scroll(editor_xpos + 10, editor_ypos, size, editor_max_height, item_height, scroll_draw_boton_text_list_end, {xpos : editor_xpos + item_height, ypos : editor_ypos}, get_keyboard_string)
 		}
 	}
 }
