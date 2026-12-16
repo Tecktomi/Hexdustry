@@ -11,7 +11,7 @@ function scroll_list_end(){
 			}
 			for(a = 0; a < min(editor_max_height, size); a++)
 				max_width = max(max_width, string_width(editor_array_name[deslizante[get_keyboard_string] + a]))
-			var color = draw_get_color(), item_height = DEVISE ? 20 : 40
+			var color = draw_get_color(), item_height = editor_item_size
 			draw_set_color(ui_fondo)
 			draw_rectangle(editor_xpos, editor_ypos + item_height, editor_xpos + max_width + item_height, editor_ypos + item_height * (min(editor_max_height, size) + 1), false)
 			draw_set_color(ui_borde)

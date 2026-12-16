@@ -16,7 +16,7 @@ function menu_pausa(_juego = true, _input_layer = 0){
 		}
 		draw_set_font(font_normal)
 		xpos = room_width / 2
-		ypos = 300
+		ypos = DEVISE ? 300 : 200
 		//Ajustes generales
 		if pausa_setting = pausa_general{
 			var _max_width = max(string_width(L.pausa_continuar), string_width(L.guardado), string_width(L.guardar), string_width(L.abrir_en_LAN),

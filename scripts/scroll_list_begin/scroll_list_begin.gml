@@ -1,5 +1,7 @@
-function scroll_list_begin(xpos, ypos, variable = 0, array_name = array_create(0, ""), array = array_create(0, 0), max_height = DEVISE ? 25 : 15, _input_layer = input_layer){
+function scroll_list_begin(xpos, ypos, variable = 0, array_name = array_create(0, ""), array = array_create(0, 0), max_height = -1, _input_layer = input_layer){
 	with control{
+		if max_height < 0
+			max_height = lista_filas
 		variable = clamp(variable, 0, array_length(array_name) - 1)
 		if draw_boton(xpos, ypos, array_name[variable],,,, false, _input_layer){
 			get_keyboard_string = draw_boton_text_counter
@@ -14,7 +16,7 @@ function scroll_list_begin(xpos, ypos, variable = 0, array_name = array_create(0
 				for(i = 0; i < array_length(array_name); i++)
 					array[i] = i
 			}
-			var color = draw_get_color(), item_height = DEVISE ? 20 : 40
+			var color = draw_get_color(), item_height = editor_item_size
 			for(i = 0; i < min(max_height, size); i++)
 				max_width = max(max_width, string_width(array_name[deslizante[des_index] + i]))
 			xpos = clamp(xpos, 0, room_width - max_width - item_height)

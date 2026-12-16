@@ -290,9 +290,9 @@ function menu_editor(){
 			var ore_names = [], size = array_length(editor_instrucciones)
 			for(var j = 0; j < ore_max; j++)
 				array_push(ore_names, recurso_nombre[ore_recurso[j]])
-			scroll(110, ypos, size, DEVISE ? 18 : 9, DEVISE ? 20 : 40, scroll_editor_instrucciones, {xpos : xpos, ypos : ypos, ore_names : ore_names, terreno_filtro : array_concat([L.editor_cualquiera], terreno_nombre)})
+			scroll(110, ypos, size, DEVISE ? 18 : 6, editor_item_size, scroll_editor_instrucciones, {xpos : xpos, ypos : ypos, ore_names : ore_names, terreno_filtro : array_concat([L.editor_cualquiera], terreno_nombre)})
 			xpos = 120
-			ypos += 20 * min(18, size)
+			ypos += editor_item_size * min(DEVISE ? 18 : 6, size)
 			xpos = draw_text_xpos(xpos, ypos, $"{L.editor_add} ")
 			a = scroll_list_begin(xpos, ypos, 0, ["...", L.editor_aplanar, L.editor_manchas, L.editor_borde, L.editor_ruido, L.editor_menas, "PERLIN", L.editor_del_islas, L.editor_contorno, L.editor_automata, L.editor_borrar_menas, L.editor_rellenar, L.editor_nucleo, L.editor_apertura, L.editor_cierre])
 			if a > 0{
@@ -540,12 +540,12 @@ function menu_editor(){
 		draw_set_color(ui_fondo)
 		draw_rectangle(0, 0, editor_panel_ancho, room_height, false)
 		draw_set_color(ui_texto)
-		var size = terreno_max + ore_max + 3, ypos = 10
+		var size = terreno_max + ore_max + 3, ypos = 10 - editor_panel_scroll * not DEVISE, _visibles = DEVISE ? 5 * editor_panel_filas : size, _paso = DEVISE ? 40 : 72, _yb
 		sprite_boton_text = ""
-		if size > 5 * editor_panel_filas
-			deslizante[0] = 5 * floor(draw_deslizante_vertical(5, 10, 10 + editor_panel_filas * editor_panel_celda - 8, deslizante[0], 0, size - 5 * editor_panel_filas, 0) / 5)
-		deslizante[0] = clamp(deslizante[0], 0, max(0, size - 5 * editor_panel_filas))
-		for(a = deslizante[0]; a < min(deslizante[0] + 5 * editor_panel_filas, size); a++){
+		if size > _visibles
+			deslizante[0] = 5 * floor(draw_deslizante_vertical(5, 10, 10 + editor_panel_filas * editor_panel_celda - 8, deslizante[0], 0, size - _visibles, 0) / 5)
+		deslizante[0] = clamp(deslizante[0], 0, max(0, size - _visibles))
+		for(a = deslizante[0]; a < min(deslizante[0] + _visibles, size); a++){
 			b = 0
 			if a < terreno_max and draw_sprite_boton(terreno_sprite[a],, 10 + (a mod 5) * editor_panel_celda, ypos, editor_panel_celda - 4, editor_panel_celda - 4,, hover_sprite_boton_text, {a : terreno_nombre[a]}){
 				build_index = a
@@ -568,13 +568,13 @@ function menu_editor(){
 			if (a mod 5) = 4
 				ypos += editor_panel_celda
 		}
-		if deslizante[0] + 5 * editor_panel_filas < size and mouse_wheel_down() and mouse_x < editor_panel_ancho
+		if deslizante[0] + _visibles < size and mouse_wheel_down() and mouse_x < editor_panel_ancho
 			deslizante[0] += 5
 		if deslizante[0] > 4 and mouse_wheel_up() and mouse_x < editor_panel_ancho
 			deslizante[0] -= 5
 		if sprite_boton_text != ""
 			draw_text_background(mouse_x + 20, mouse_y, sprite_boton_text)
-		ypos = room_height - 400
+		ypos = DEVISE ? room_height - 400 : 70 - editor_panel_scroll + ceil(size / 5) * editor_panel_celda
 		if array_length(misiones) > 0{
 			var xpos = 10
 			if draw_boton(xpos, ypos - 40, L.editor_prev) and mision_actual > 0
@@ -627,13 +627,14 @@ function menu_editor(){
 		xpos = draw_text_xpos(xpos, ypos, $"{L.editor_bioma} ")
 		bioma = scroll_list_begin(xpos, ypos, bioma, bioma_list,,, 0)
 		ypos += text_y
-		if BROWSER and draw_boton(10, room_height - 100, L.editor_guardar, ui_azul) or (keyboard_check(vk_lcontrol) and keyboard_check_pressed(ord("S"))){
+		_yb = DEVISE ? room_height - 140 : ypos + 20
+		if BROWSER and draw_boton(10, _yb + _paso, L.editor_guardar, ui_azul) or (keyboard_check(vk_lcontrol) and keyboard_check_pressed(ord("S"))){
 			get_file = 2
 			input_layer = 1
 			scan_files_save()
 			keyboard_clear(ord("S"))
 		}
-		if BROWSER and draw_boton(10, room_height - 60, L.editor_cargar, ui_azul) or (keyboard_check(vk_lcontrol) and keyboard_check_pressed(ord("A"))){
+		if BROWSER and draw_boton(10, _yb + 2 * _paso, L.editor_cargar, ui_azul) or (keyboard_check(vk_lcontrol) and keyboard_check_pressed(ord("A"))){
 			get_file = 1
 			input_layer = 1
 			scan_files_save()
@@ -682,14 +683,24 @@ function menu_editor(){
 				get_file = 0
 			}
 		}
-		if draw_boton_volver(10, room_height - 140, L.salir){
+		if draw_boton_volver(10, _yb, L.salir){
 			menu = MENU_PRINCIPAL
 			camx = max(camx, 0)
 			jugador = 2
 			cheat = false
 			build_index = -1
 		}
-		control_camara(-editor_panel_ancho)
+		if not DEVISE{
+			if toque_activo and toque_x < editor_panel_ancho{
+				if toque_presionado
+					panel_inicio_y = editor_panel_scroll
+				if toque_movido
+					editor_panel_scroll = panel_inicio_y + toque_y - mouse_y
+			}
+			editor_panel_scroll = clamp(editor_panel_scroll, 0, max(0, _yb + 3 * _paso + editor_panel_scroll - room_height))
+		}
+		if DEVISE or not toque_activo or toque_x > editor_panel_ancho
+			control_camara(-editor_panel_ancho)
 		scroll_list_end()
 		update_cursor()
 		if keyboard_check_pressed(ord("V"))

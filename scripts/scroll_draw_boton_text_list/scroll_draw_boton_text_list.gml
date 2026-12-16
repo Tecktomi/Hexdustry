@@ -7,7 +7,7 @@ function scroll_draw_boton_text_list(a, param = {xpos : 0, ypos : 0, array : [0]
 			draw_set_color(param.color)
 			return param.array[a]
 		}
-		param.ypos += text_y
+		param.ypos += editor_item_size
 	}
 	return -1
 }

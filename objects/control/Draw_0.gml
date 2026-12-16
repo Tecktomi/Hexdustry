@@ -344,7 +344,7 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 	draw_set_color(c_black)
 	draw_set_halign(fa_left)
 	draw_set_valign(fa_top)
-	if mision_actual >= 0 and win = 0
+	if mision_actual >= 0 and win = 0 and pausa != 1
 		draw_mision_texto()
 	draw_set_halign(fa_center)
 	temp_text = ""

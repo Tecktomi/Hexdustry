@@ -18,12 +18,12 @@ function menu_editar_edificio(){
 			ypos = 150
 			size = array_length(edificio.instruccion)
 			//SCROLL
-			scroll(110, ypos, size, DEVISE ? 25 : 12, DEVISE ? 20 : 40, scroll_procesador, {xpos : 150, ypos : ypos, edificio : edificio, size : size, b : 0})
+			scroll(110, ypos, size, lista_filas, editor_item_size, scroll_procesador, {xpos : 150, ypos : ypos, edificio : edificio, size : size, b : 0})
 			if procesador_link_handle != -1 and mouse_check_button_released(mb_left)
 				procesador_link_handle = -1
 			scroll_list_end()
 			xpos = 150
-			ypos += min(size, 25) * 20
+			ypos += min(size, lista_filas) * editor_item_size
 			if draw_boton(xpos, ypos, L.procesador_add, ui_azul,,, false) or keyboard_check_pressed(vk_enter){
 				keyboard_clear(vk_enter)
 				procesador_add = true
