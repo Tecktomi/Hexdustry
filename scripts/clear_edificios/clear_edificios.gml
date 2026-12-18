@@ -2,13 +2,10 @@ function clear_edificios(){
 	with control{
 		array_resize(edificios_pendientes, 0)
 		array_resize(edificios_fuego, 0)
-		var a, b, c, edificio
+		var a, b, c
 		for(a = 0; a < EQUIPOS; a++)
 			array_resize(repair_array[a], 0)
-		for(a = array_length(edificios_totales) - 1; a >= 0; a--){
-			edificio = edificios_totales[a]
-			ds_grid_destroy(edificio.coordenadas_dis)
-		}
+		campos_limpiar()
 		array_resize(edificios_totales, 0)
 		for(a = 0; a < EQUIPOS; a++){
 			array_resize(puerto_carga_array[a], 0)
@@ -23,6 +20,9 @@ function clear_edificios(){
 		array_resize(drones, 0)
 		array_resize(drones_aereos, 0)
 		array_resize(drones_no_aereos, 0)
+		for(a = ds_grid_width(celda_dron) - 1; a >= 0; a--)
+			for(b = ds_grid_height(celda_dron) - 1; b >= 0; b--)
+				array_resize(celda_dron[# a, b], 0)
 		for(a = 0; a < chunk_xsize; a++)
 			for(b = 0; b < chunk_ysize; b++){
 				array_resize(chunk_edificios[# a, b], 0)

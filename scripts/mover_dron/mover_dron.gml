@@ -5,7 +5,8 @@ function mover_dron(dron = control.null_dron, x, y, manual = false){
 			if online and not servidor
 				exit
 		}
-		var index = dron.index, temp_complex = xytoab(x, y), aa = temp_complex[0], bb = temp_complex[1]
+		var index = dron.index, aa = xytoa(x, y), bb = xytob(x, y), _orden = dron.orden
+		dron.orden = -1
 		if dron.index = idd_mula{
 			if edificio_bool[# aa, bb] and edificio_id[# aa, bb].index = id_puerto_de_carga{
 				dron.modo = DRON_BUSCAR_INSTRUCCION
@@ -35,6 +36,15 @@ function mover_dron(dron = control.null_dron, x, y, manual = false){
 					y = edificio.center_y
 					dron.temp_target = edificio
 					dron.modo = DRON_ATACAR
+					if tag_drones_terrestres[index] or tag_dron_marino[index]{
+						dron.move_a = aa
+						dron.move_b = bb
+						dron.move_dis = 0
+						dron.move_x = x
+						dron.move_y = y
+						dron.orden = campo_orden(dron.jugador, tag_dron_marino[index], aa, bb)
+					}
+					campo_soltar(_orden)
 					exit
 				}
 			}
@@ -47,9 +57,12 @@ function mover_dron(dron = control.null_dron, x, y, manual = false){
 		else if tag_drones_terrestres[index] or tag_dron_marino[index]{
 			dron.move_xmove = 0
 			dron.move_ymove = 0
-			dron.move_a = aa
-			dron.move_b = bb
-			dron.last_dir = -1
+			dron.move_a = clamp(aa, 0, xsize - 1)
+			dron.move_b = clamp(bb, 0, ysize - 1)
+			dron.orden = campo_orden(dron.jugador, tag_dron_marino[index], dron.move_a, dron.move_b)
+			campo_soltar(_orden)
+			_orden = -1
+			dron.move_dis = floor(sqrt(dron.orden.usos / ORDEN_DRONES_POR_CELDA))
 		}
 		else{
 			var dis = point_distance(dron.x, dron.y, x, y)
@@ -59,5 +72,6 @@ function mover_dron(dron = control.null_dron, x, y, manual = false){
 		}
 		dron.move_x = x
 		dron.move_y = y
+		campo_soltar(_orden)
 	}
 }

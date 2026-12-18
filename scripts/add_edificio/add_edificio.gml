@@ -46,7 +46,6 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false){
 			energia_consumo : 0,
 			energia_consumo_max : 0,
 			edificio_index : 0,
-			coordenadas_dis : def ? ds_grid_create(xsize, ysize) : ds_grid_create(0, 0),
 			vivo : not def,
 			emisor : false,
 			receptor : false,
@@ -146,7 +145,6 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false){
 		}
 		array_disorder_push(edificios_totales, edificio, ptre_total)
 		var center_x = edificio.center_x, center_y = edificio.center_y, dron
-		ds_grid_clear(edificio.coordenadas_dis, infinity)
 		if _jugador = jugador
 			edificios_construidos++
 		array_disorder_push(edificios_index[index], edificio, ptre_index)
@@ -172,10 +170,8 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false){
 		else if index = id_memoria
 			edificio.variables = array_create(128)
 		array_push(efectos, add_efecto(size_fx[edificio_size[index] - 1], 0, x, y, 3))
-		if index = id_nucleo{
-			ds_grid_resize(edificio.coordenadas_dis, xsize, ysize)
+		if index = id_nucleo
 			nucleos[_jugador] = edificio
-		}
 		else
 			clic_sound = true
 		set_camino_dir(edificio)
@@ -275,14 +271,7 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false){
 				}
 			}
 		#endregion
-		if index = id_nucleo and menu = MENU_JUEGO{
-			edificio_pathfind(edificio)
-			for(c = array_length(drones) - 1; c >= 0; c--){
-				dron = drones[c]
-				dron_target_nucleo(dron)
-			}
-		}
-		else if index = id_ensambladora{
+		if index = id_ensambladora{
 			edificio.mode = false
 			if (edificio_tecnologia[_jugador, id_modulo] or not tecnologia){
 				len = array_length(temp_list_arround)
@@ -344,9 +333,14 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false){
 			edificio_bool[# aa, bb] = true
 			edificio_id[# aa, bb] = edificio
 			repair_cancel(aa, bb, _repair_array)
-			if index = id_nucleo
-				edificio.coordenadas_dis[# aa, bb] = 0
 		}
+		campos_edificio(edificio, true)
+		if index = id_nucleo and (menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO)
+			for(c = array_length(drones) - 1; c >= 0; c--){
+				dron = drones[c]
+				if dron.jugador = JUGADOR_IA
+					dron_target_nucleo(dron)
+			}
 		calcular_edificios_adyascentes(edificio)
 		//Añadir a la red electrica
 		if edificio_energia[index]{

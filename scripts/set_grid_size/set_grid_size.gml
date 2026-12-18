@@ -55,8 +55,9 @@ function set_grid_size(limpiar = true){
 		ds_grid_clear(usable_grid_bool, false)
 		ds_grid_resize(usable_grid_real, xsize, ysize)
 		ds_grid_clear(usable_grid_real, 0)
-		ds_grid_resize(grid_water_distance, xsize, ysize)
-		ds_grid_clear(grid_water_distance, infinity)
+		ds_grid_resize(campo_marca, xsize, ysize)
+		ds_grid_clear(campo_marca, 0)
+		campo_stamp = 0
 		ds_grid_resize(beta_grid, xsize, ysize)
 		ds_grid_clear(beta_grid, null_beta)
 		ds_grid_resize(pared_sombra, xsize, ysize)
@@ -66,6 +67,10 @@ function set_grid_size(limpiar = true){
 		ds_grid_resize(chunk_edificios_background, chunk_xsize, chunk_ysize)
 		ds_grid_clear(chunk_edificios_background, null_surface)
 		ds_grid_resize(chunk_dron, chunk_xsize, chunk_ysize)
+		ds_grid_resize(celda_dron, xsize, ysize div 2 + 1)
+		for(a = 0; a < xsize; a++)
+			for(b = 0; b <= ysize div 2; b++)
+				celda_dron[# a, b] = array_create(0, null_dron)
 		ds_grid_resize(chunk_edificios, chunk_xsize, chunk_ysize)
 		for(c = 0; c < EQUIPOS; c++){
 			ds_grid_resize(chunk_edificios_jugador[c], chunk_xsize, chunk_ysize)

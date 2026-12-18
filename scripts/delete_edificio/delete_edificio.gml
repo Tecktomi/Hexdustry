@@ -55,7 +55,6 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 			}
 		edificios_counter[index]--
 		array_disorder_remove(edificios_totales, edificio, ptre_total)
-		ds_grid_destroy(edificio.coordenadas_dis)
 		if destruccion{
 			array_push(repair_array[_jugador], aa, bb, index, edificio.dir, edificio.mode, edificio.select, tag_edificio_tuberia[index] ? edificio.flujo.liquido : -1)
 			if aliados[# _jugador, jugador]
@@ -125,12 +124,13 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 			ds_grid_set(edificio_id, a, b, null_edificio)
 			ds_grid_set(edificio_draw, a, b, false)
 		}
+		campos_edificio(edificio, false)
 		if grafic_luz
 			encender_luz(false, edificio)
-		if menu = MENU_JUEGO and index = id_nucleo and array_length(edificios_index[id_nucleo]) > 0
+		if (menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO) and index = id_nucleo and array_length(edificios_index[id_nucleo]) > 0
 			for(i = array_length(drones) - 1; i >= 0; i--){
 				dron = drones[i]
-				if dron.target = edificio
+				if dron.target = edificio and dron.jugador = JUGADOR_IA
 					dron_target_nucleo(dron)
 			}
 		edificio.vivo = false

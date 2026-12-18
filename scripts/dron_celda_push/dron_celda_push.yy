@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"dron_celda_push",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"dron_celda_push",
+  "parent":{
+    "name":"DRONES",
+    "path":"folders/SCRIPTS/DRONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

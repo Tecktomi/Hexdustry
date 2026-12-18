@@ -602,6 +602,7 @@ function menu_editor(){
 			build_index = -1
 			clear_edit()
 			menu = MENU_EDITOR_JUEGO
+			campos_iniciar()
 			cheat = true
 			camx = max(camx, 0)
 		}

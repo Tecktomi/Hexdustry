@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"xytoa",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"xytoa",
+  "parent":{
+    "name":"CORE",
+    "path":"folders/SCRIPTS/CORE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

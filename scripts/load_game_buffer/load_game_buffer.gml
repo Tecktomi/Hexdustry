@@ -131,7 +131,7 @@ function load_game_buffer(buffer){
 			if index = id_procesador
 				load_procesador(buffer, edificio)
 		}
-		check_water_target()
+		campos_recalcular()
 		//Cargar estado
 		for(a = 0; a < len; a++)
 			temp_edificios_target[a] = load_edificio(buffer, edificios_totales[a])

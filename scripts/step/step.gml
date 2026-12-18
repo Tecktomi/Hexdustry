@@ -159,10 +159,10 @@ function step(){
 					municion.y += 0.2 * sign(municion.target_build.center_y - municion.y)
 				}
 			}
-			trazo = line_of_sight(municion.origen_x, municion.origen_y, municion.x, municion.y)
-			for(b = 1; b < array_length(trazo); b++){
-				muna = trazo[b, 0]
-				munb = trazo[b, 1]
+			trazo = line_of_sight(municion.origen_x, municion.origen_y, municion.x, municion.y, trazo_celdas)
+			for(b = 1; b < trazo; b++){
+				muna = trazo_celdas[2 * b]
+				munb = trazo_celdas[2 * b + 1]
 				if grafic_humo and municion.humo
 					array_push(humos, add_humo(municion.x, municion.y, muna, munb, sim_random_range(-1, 1), sim_random_range(-1, 1), sim_irandom_range(20, 30)))
 				//Colisión Edificio
@@ -190,9 +190,8 @@ function step(){
 					herir_hexagono(muna, munb, floor(_dmg / 2), false, municion.jugador)
 			}
 			if --municion.dis <= 0{
-				temp_complex = xytoab(municion.x, municion.y)
-				muna = temp_complex[0]
-				munb = temp_complex[1]
+				muna = xytoa(municion.x, municion.y)
+				munb = xytob(municion.x, municion.y)
 				municiones[a] = municiones[array_length(municiones) - 1]
 				array_pop(municiones)
 				//Daño unidad
@@ -231,7 +230,7 @@ function step(){
 					bb = clamp(temp_complex_list[i++], 0, ysize - 1)
 					i = i mod array_length(temp_complex_list)
 					//Generación marina
-					if grid_water_distance[# aa, bb] < infinity{
+					if campo_de_equipo(JUGADOR_IA, true).dis[# aa, bb] < infinity{
 						var _dron_order = [idd_destructor, idd_barco, idd_bombardero, idd_helicoptero, idd_kamikaze]
 						for(a = 0; a < array_length(_dron_order); a++)
 							if irandom(len) > _dron_count + dron_peso[_dron_order[a]] or dron_peso[_dron_order[a]] = 1{
@@ -242,12 +241,7 @@ function step(){
 					}
 					//Generación terrestre
 					else{
-						var max_dis = infinity
-						for(var j = array_length(edificios_index[id_nucleo]) - 1; j >= 0; j--){
-							edificio = edificios_index[id_nucleo, j]
-							if edificio.jugador != JUGADOR_IA
-								max_dis = min(max_dis, edificio.coordenadas_dis[# aa, bb])
-						}
+						var max_dis = campo_de_equipo(JUGADOR_IA, false).dis[# aa, bb]
 						if is_infinity(max_dis) or not terreno_caminable[terreno[# aa, bb]] or (tutorial = 0 and random(1) < 0.15)
 							var _dron_order = [idd_bombardero, idd_helicoptero, idd_kamikaze]
 						else

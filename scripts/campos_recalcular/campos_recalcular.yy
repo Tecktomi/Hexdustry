@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"redo_pathfind",
+  "%Name":"campos_recalcular",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"redo_pathfind",
+  "name":"campos_recalcular",
   "parent":{
-    "name":"SCRIPTS",
-    "path":"folders/SCRIPTS.yy",
+    "name":"DRONES",
+    "path":"folders/SCRIPTS/DRONES.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

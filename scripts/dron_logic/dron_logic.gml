@@ -4,6 +4,7 @@ function dron_logic(){
 		var u, v, dis, min_dis, aa, bb, dir, c, _comprable, flag, temp_beta, temp_complex_2
 		var min_puerto, minu, minv, maxu, maxv, ataque, min_dis_eu, aaa, bbb, disi, _posibles, closest_dis, chunk, max_prioridad
 		var temp_chunk_dron, temp_dron_size, temp_array, temp_dis, temp_dron, _jugador, dron_a, dron_b, bmod, aereo, alcance, _repair_array, _index, _pos
+		var _nx, _ny, _fuera, _campo, _terrenos_validos, _ra, _rb, _fx, _fy
 		for(a = array_length(drones) - 1; a >= 0; a--){
 			if a >= array_length(drones)
 				continue
@@ -11,9 +12,15 @@ function dron_logic(){
 			_jugador = dron.jugador
 			dron_x = dron.x
 			dron_y = dron.y
-			temp_complex = xytoab(dron_x, dron_y)
-			dron_a = clamp(temp_complex[0], 0, xsize - 1)
-			dron_b = clamp(temp_complex[1], 0, ysize - 1)
+			_fx = floor(dron_x / 48)
+			_fy = floor(dron_y / 28)
+			_ra = array_xytoa[dron_x - 48 * _fx, dron_y - 28 * _fy] + _fx
+			_rb = array_xytob[dron_x - 48 * _fx, dron_y - 28 * _fy] + 2 * _fy
+			dron_a = clamp(_ra, 0, xsize - 1)
+			dron_b = clamp(_rb, 0, ysize - 1)
+			_fuera = dron_a != _ra or dron_b != _rb
+			dron.mov_x = 0
+			dron.mov_y = 0
 			index = dron.index
 			vel = dron_vel[index]
 			chunk_x = dron.chunk_x
@@ -56,7 +63,7 @@ function dron_logic(){
 				dron.y--
 			if dron.target != null_edificio and dron.target.vida <= 0
 				dron.target = null_edificio
-			if _jugador = JUGADOR_IA and tag_drones_terrestres[index] and dron.target = null_edificio and array_length(edificios_jugador[_jugador]) < array_length(edificios_totales)
+			if _jugador = JUGADOR_IA and (tag_drones_terrestres[index] or tag_dron_marino[index]) and dron.target = null_edificio and array_length(edificios_jugador[_jugador]) < array_length(edificios_totales)
 				dron_target_nucleo(dron)
 			if not aereo{
 				if terreno[# dron.a, dron.b] = idt_hielo
@@ -221,8 +228,9 @@ function dron_logic(){
 			else if index = idd_minero{
 				//Minar
 				if dron.modo = DRON_MINAR{
-					temp_complex = xytoab(dron.move_x, dron.move_y)
-					if ore[# temp_complex[0], temp_complex[1]] != -1{
+					_ra = xytoa(dron.move_x, dron.move_y)
+					_rb = xytob(dron.move_x, dron.move_y)
+					if ore[# _ra, _rb] != -1{
 						dis = point_distance(dron.x, dron.y, dron.move_x, dron.move_y)
 						//Ir al recurso
 						if dis > alcance{
@@ -236,10 +244,10 @@ function dron_logic(){
 							if not flag and ++dron.step >= dron_step[index]{
 								dron.step = 0
 								dron.carga_total++
-								if ++dron.carga[ore_recurso[ore[# temp_complex[0], temp_complex[1]]]] >= 20
+								if ++dron.carga[ore_recurso[ore[# _ra, _rb]]] >= 20
 									flag = true
-								if minar(temp_complex[0], temp_complex[1]){
-									temp_beta = beta_grid[# temp_complex[0], temp_complex[1]]
+								if minar(_ra, _rb){
+									temp_beta = beta_grid[# _ra, _rb]
 									if array_length(temp_beta.terrenos) > 0{
 										b = 2 * irandom(array_length(temp_beta.terrenos) / 2 - 1)
 										temp_complex_2 = abtoxy(temp_beta.terrenos[b], temp_beta.terrenos[b + 1])
@@ -301,10 +309,18 @@ function dron_logic(){
 					dron.x += lengthdir_x(vel, dron.dir)
 					dron.y += lengthdir_y(vel, dron.dir)
 				}
-				else if tag_drones_terrestres[index]
-					dron_move(dron)
-				else if tag_dron_marino[index]
-					dron_move(dron, false)
+				else if tag_drones_terrestres[index] or tag_dron_marino[index]{
+					flag = dron_move(dron, dron_a, dron_b, tag_drones_terrestres[index])
+					if flag = 3{
+						if atacar_dron(dron, dron_bloqueo(dron, dron_a, dron_b))
+							continue
+					}
+					else if flag = 1{
+						dron.modo = DRON_IDLE
+						campo_soltar(dron.orden)
+						dron.orden = -1
+					}
+				}
 				else{
 					dron.dir += 0.05 * angle_difference(point_direction(dron_x, dron_y, dron.move_xmove, dron.move_ymove), dron.dir)
 					dron.x += vel * dron.move_xmove
@@ -325,71 +341,29 @@ function dron_logic(){
 				dis = point_distance(dron_x, dron_y, edificio.center_x, edificio.center_y)
 				if index != idd_bombardero and (aereo or dis < alcance)
 					dron.dir += 0.1 * angle_difference(point_direction(dron_x, dron_y, edificio.center_x, edificio.center_y), dron.dir)
-				//Seguir instrucciones
-				if dron.modo = DRON_MOVER{
-					if index = idd_bombardero{
-						if dron.step <= dron_step[index]{
-							dron.dir += 0.02 * angle_difference(point_direction(dron.x, dron.y, dron.move_xmove, dron.move_ymove) + random_range(-0.01, 0.01), dron.dir)
-							vel *= 0.9
-						}
-						else
-							vel *= 1.2
-						dron.x += lengthdir_x(vel, dron.dir)
-						dron.y += lengthdir_y(vel, dron.dir)
-					}
-					else if tag_drones_terrestres[index]
-						dron_move(dron)
-					else{
-						dron.dir += 0.05 * angle_difference(point_direction(dron_x, dron_y, dron.move_xmove, dron.move_ymove), dron.dir)
-						dron.x += vel * dron.move_xmove
-						dron.y += vel * dron.move_ymove
-						if --dron.move_dis <= 0
-							dron.modo = DRON_IDLE
-					}
-				}
 				//Moverse
-				else if dron.modo = DRON_TARGET{
-					if tag_drones_terrestres[index]{
-						if dron.target.coordenadas_dis[# dron_a, dron_b] > 1 and dis > alcance / 2{
-							if dron.change_pos{
-								min_dis = dron.target.coordenadas_dis[# dron_a, dron_b]
-								min_dis_eu =  infinity
-								bmod = dron_b & 1
-								for(i = 0; i < 6; i++){
-									aaa = dron_a + DESFACE_A[bmod, i]
-									bbb = dron_b + DESFACE_B[bmod, i]
-									if aaa < 0 or bbb < 0 or aaa >= xsize or bbb >= ysize
-										continue
-									if not terreno_caminable[terreno[# aaa, bbb]]{
-										dron.x -= vel * COS_ANGLE_DIR[i] / 2
-										dron.y += vel * SIN_ANGLE_DIR[i] / 2
-										continue
-									}
-									disi = dron.target.coordenadas_dis[# aaa, bbb]
-									if disi < min_dis{
-										min_dis = disi
-										dir = i
-										min_dis_eu = point_distance(pre_abtox[# aaa + 1, bbb + 1], pre_abtoy[# aaa + 1, bbb + 1], edificio.center_x, edificio.center_y)
-									}
-									else if disi = min_dis{
-										c = point_distance(pre_abtox[# aaa + 1, bbb + 1], pre_abtoy[# aaa + 1, bbb + 1], edificio.center_x, edificio.center_y)
-										if c < min_dis_eu{
-											min_dis = disi
-											dir = i
-											min_dis_eu = c
-										}
-									}
-								}
-								if dir = -1
+				if dron.modo = DRON_TARGET{
+					if tag_drones_terrestres[index] or tag_dron_marino[index]{
+						_campo = campo_de_equipo(_jugador, tag_dron_marino[index])
+						if dis > (tag_dron_marino[index] ? alcance * 0.9 : alcance / 2){
+							if _campo.dis[# dron_a, dron_b] > (tag_dron_marino[index] ? 0 : 1){
+								flag = dron_seguir_campo(dron, dron_a, dron_b, _campo, edificio.center_x, edificio.center_y, vel)
+								if flag = 1
 									dron.modo = DRON_IDLE
-								else
-									dron.move_dir = dir
+								else{
+									if flag = 3 and dis >= alcance{
+										ataque = true
+										if atacar_dron(dron, dron_bloqueo(dron, dron_a, dron_b))
+											continue
+									}
+									if index = idd_tanque
+										dron.dir_move += angle_difference(dron.dir_move, radtodeg(arctan2(SIN_ANGLE_DIR[dron.move_dir], COS_ANGLE_DIR[dron.move_dir]))) / 100
+								}
 							}
-							dron.dir += 0.05 * angle_difference(60 * dron.move_dir + 30, dron.dir)
-							dron.x += vel * COS_ANGLE_DIR[dron.move_dir]
-							dron.y -= vel * SIN_ANGLE_DIR[dron.move_dir]
-							if index = idd_tanque
-								dron.dir_move += angle_difference(dron.dir_move, radtodeg(arctan2(SIN_ANGLE_DIR[dron.move_dir], COS_ANGLE_DIR[dron.move_dir]))) / 100
+							else if tag_dron_marino[index]{
+								dron.x += vel * (edificio.center_x - dron.x) / dis
+								dron.y += vel * (edificio.center_y - dron.y) / dis
+							}
 						}
 					}
 					else if aereo{
@@ -410,45 +384,38 @@ function dron_logic(){
 							dron.y += vel * (edificio.center_y - dron.y) / dis
 						}
 					}
-					else if tag_dron_marino[index] and dis > alcance * 0.9{
-						if dron.change_pos{
-							min_dis = grid_water_distance[# dron_a, dron_b]
-							_posibles = array_create(0, 0)
-							bmod = dron_b & 1
-							for(i = 0; i < 6; i++){
-								aaa = dron_a + DESFACE_A[bmod, i]
-								bbb = dron_b + DESFACE_B[bmod, i]
-								if aaa < 0 or bbb < 0 or aaa >= xsize or bbb >= ysize
-									continue
-								disi = grid_water_distance[# aaa, bbb]
-								if disi = infinity{
-									dron.x -= vel * COS_ANGLE_DIR[i] / 2
-									dron.y += vel * SIN_ANGLE_DIR[i] / 2
+				}
+				else if dron.modo = DRON_ATACAR{
+					if dron.temp_target.vida <= 0{
+						dron.modo = DRON_IDLE
+						campo_soltar(dron.orden)
+						dron.orden = -1
+					}
+					else{
+						c = point_distance(dron_x, dron_y, dron.temp_target.center_x, dron.temp_target.center_y)
+						if c > alcance * 0.9{
+							if tag_drones_terrestres[index] or tag_dron_marino[index]{
+								flag = dron_move(dron, dron_a, dron_b, tag_drones_terrestres[index])
+								if flag = 1 or flag = 3{
+									ataque = true
+									if atacar_dron(dron, flag = 1 ? dron.temp_target : dron_bloqueo(dron, dron_a, dron_b))
+										continue
 								}
-								else if disi < min_dis{
-									_posibles = [i]
-									min_dis = disi
-								}
-								else if disi = min_dis
-									array_push(_posibles, i)
 							}
-							if array_length(_posibles) = 0
-								dron.modo = DRON_IDLE
-							else
-								dron.move_dir = array_choose(_posibles)
+							else{
+								dron.x += vel * (dron.temp_target.center_x - dron_x) / c
+								dron.y += vel * (dron.temp_target.center_y - dron_y) / c
+							}
 						}
-						dron.dir += 0.05 * angle_difference(60 * dron.move_dir + 30, dron.dir)
-						dron.x += vel * COS_ANGLE_DIR[dron.move_dir]
-						dron.y -= vel * SIN_ANGLE_DIR[dron.move_dir]
 					}
 				}
-				if dis < alcance{
+				if not ataque and edificio != null_edificio and dis < alcance{
 					ataque = true
 					if atacar_dron(dron, edificio)
 						continue
 				}
 				//Targetear unidades
-				else{
+				else if not ataque{
 					if dron.target_dron = null_dron{
 						if (timer mod 10) = (a mod 10){
 							closest_dis = alcance
@@ -512,8 +479,10 @@ function dron_logic(){
 							dis = point_distance(dron_x, dron_y, edificio.center_x, edificio.center_y)
 							if index != idd_bombardero
 								dron.dir += 0.05 * angle_difference(point_direction(dron_x, dron_y, edificio.center_x, edificio.center_y), dron.dir)
-							if dis > alcance
-								dron.temp_target = null_edificio
+							if dis > alcance{
+								if dron.modo != DRON_ATACAR
+									dron.temp_target = null_edificio
+							}
 							else{
 								ataque = true
 								if atacar_dron(dron, edificio)
@@ -523,23 +492,36 @@ function dron_logic(){
 					}
 				}
 			}
-			//Alejarse de los enemigos cercanos
-			temp_dron_size = dron_size[index]
-			temp_array = chunk_dron[# chunk_x, chunk_y]
-			for(b = dron.punteros[ptrd_chunk] - 1; b >= 0; b--){
-				temp_dron = temp_array[b]
-				if aereo = dron_aereo[temp_dron.index]{
-					dis = point_distance(dron_x, dron_y, temp_dron.x, temp_dron.y)
-					if dis < temp_dron_size{
-						aa = sign(dron_x - temp_dron.x)
-						bb = sign(dron_y - temp_dron.y)
-						dron.x += aa
-						dron.y += bb
-						temp_dron.x -= aa
-						temp_dron.y -= bb
+			if tag_drones_terrestres[index] or tag_dron_marino[index]{
+				_terrenos_validos = tag_dron_marino[index] ? tag_agua : terreno_caminable
+				if not _fuera and celda_libre(dron_a, dron_b, _terrenos_validos){
+					if not pos_libre(dron.x, dron.y, _terrenos_validos){
+						if pos_libre(dron.x, dron_y, _terrenos_validos)
+							dron.y = dron_y
+						else if pos_libre(dron_x, dron.y, _terrenos_validos)
+							dron.x = dron_x
+						else{
+							dron.x = dron_x
+							dron.y = dron_y
+						}
+					}
+				}
+				else{
+					dir = celda_escape(dron_a, dron_b, tag_dron_marino[index])
+					if dir >= 0{
+						bmod = dron_b & 1
+						aaa = dron_a + DESFACE_A[bmod, dir]
+						bbb = dron_b + DESFACE_B[bmod, dir]
+						_nx = pre_abtox[# aaa + 1, bbb + 1] - dron_x
+						_ny = pre_abtoy[# aaa + 1, bbb + 1] - dron_y
+						c = vel / max(vel, point_distance(0, 0, _nx, _ny))
+						dron.x = dron_x + c * _nx
+						dron.y = dron_y + c * _ny
 					}
 				}
 			}
+			dron.mov_x = dron.x - dron_x
+			dron.mov_y = dron.y - dron_y
 			dron_a = clamp(dron_a, 0, xsize - 1)
 			dron_b = clamp(dron_b, 0, ysize - 1)
 			dron.change_pos = false
@@ -548,7 +530,11 @@ function dron_logic(){
 				dron.a = dron_a
 				dron.b = dron_b
 				dron.change_pos = true
-				if not aereo and not tag_dron_marino[index] and terreno_caminable[terreno[# dron_a, dron_b]] and array_length(edificios_jugador[_jugador]) < array_length(edificios_totales)
+				if dron_a != dron.celda_u or (dron_b div 2) != dron.celda_v{
+					dron_celda_remove(dron)
+					dron_celda_push(dron)
+				}
+				if _jugador = JUGADOR_IA and not aereo and (tag_drones_terrestres[index] or tag_dron_marino[index]) and celda_libre(dron_a, dron_b, tag_dron_marino[index] ? tag_agua : terreno_caminable) and array_length(edificios_jugador[_jugador]) < array_length(edificios_totales)
 					dron_target_nucleo(dron)
 				chunk_x = clamp(floor(dron_a / CHUNK_WIDTH), 0, chunk_xsize - 1)
 				chunk_y = clamp(floor(dron_b / CHUNK_HEIGHT), 0, chunk_ysize - 1)
@@ -560,5 +546,6 @@ function dron_logic(){
 				}
 			}
 		}
+		dron_separacion()
 	}
 }

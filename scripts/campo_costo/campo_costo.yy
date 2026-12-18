@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"campo_costo",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"campo_costo",
+  "parent":{
+    "name":"DRONES",
+    "path":"folders/SCRIPTS/DRONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

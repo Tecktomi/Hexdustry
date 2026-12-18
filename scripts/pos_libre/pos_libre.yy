@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"pos_libre",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"pos_libre",
+  "parent":{
+    "name":"DRONES",
+    "path":"folders/SCRIPTS/DRONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

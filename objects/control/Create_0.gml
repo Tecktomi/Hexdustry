@@ -8,7 +8,7 @@ var a, b, c, flag
 	#region VERSION
 		#macro FILE_VERSION 2026_12_12
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_12_12
+		#macro GRABACION_VERSION 2026_12_17
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -214,6 +214,8 @@ var a, b, c, flag
 	#macro CHUNK_HEIGHT 12
 	DESFACE_A = [[0, 0, -1, -1, 0, 0], [1, 0, 0, 0, 0, 1]]
 	DESFACE_B = [[-1, -2, -1, 1, 2, 1], [-1, -2, -1, 1, 2, 1]]
+	CELDA_VECINA_U = [0, 1, -1, 0, 1]
+	CELDA_VECINA_V = [0, 0, 1, 1, 1]
 	DEFAULT_MAPS = ["Pradera", "Cuevas", "Desierto", "Nieve", "Islas"]
 	DEFAULT_MAPS_L = ["praderas", "cuevas", "desierto", "nieve", "islas"]
 	#macro IDIOMAS 3
@@ -1039,7 +1041,6 @@ null_edificio.link = null_edificio
 null_edificio.energia_link = array_create(0, null_edificio)
 null_edificio.flujo_link = array_create(0, null_edificio)
 null_edificio.flujo_2_link = array_create(0, null_edificio)
-ds_grid_clear(null_edificio.coordenadas_dis, 0)
 null_edificio.edificios_cercanos = array_create(0, null_edificio)
 null_edificio.edificios_cercanos_heridos = array_create(0, null_edificio)
 null_edificio.reparadores_cercanos = array_create(0, null_edificio)
@@ -1073,7 +1074,18 @@ null_dron = add_dron(0, 0, 0, 0, true)
 	#macro ptrd_jugador_index 3
 	#macro ptrd_chunk_jugador 4
 	#macro ptrd_aereo 5
-	#macro ptrd_MAX 6
+	#macro ptrd_celda 6
+	#macro ptrd_MAX 7
+	#macro FUENTE_SIZE 3
+	#macro BORDE_SIZE 4
+	#macro ESCAPE_SIZE 3
+	#macro ESCAPE_MAX 256
+	#macro CAMPO_RADIO_AGUA 14
+	#macro CAMPO_VIDA_POR_PASO 50
+	#macro ORDEN_DRONES_POR_CELDA 4
+	#macro SEPARACION_FRENO_MAX 0.5
+	#macro SEPARACION_PERIODO 2
+	#macro CAMPO_REPARAR_MAX 0.25
 #endregion
 null_edificio.target = null_dron
 null_dron.target_dron = null_dron
@@ -1123,12 +1135,19 @@ null_explosion_mark = {
 	usable_grid_bool = ds_grid_create(xsize, ysize)
 	usable_grid_real = ds_grid_create(xsize, ysize)
 	camino_cola = ds_priority_create()
-	grid_water_distance = ds_grid_create(xsize, ysize)
+	campo_marca = ds_grid_create(xsize, ysize)
+	campo_stamp = 0
+	campos = []
+	campo_equipo = array_create(EQUIPOS, -1)
+	campo_equipo_agua = array_create(EQUIPOS, -1)
+	trazo_celdas = array_create(32, 0)
+	escape_grillas = [-1, -1]
 	beta_grid = ds_grid_create(xsize, ysize)
 	pared_sombra = ds_grid_create(xsize, ysize)
 	tile_animado_chunk = ds_grid_create(chunk_xsize, chunk_ysize)
 	background = ds_grid_create(chunk_xsize, chunk_ysize)
 	chunk_dron = ds_grid_create(chunk_xsize, chunk_ysize)
+	celda_dron = ds_grid_create(xsize, ysize div 2 + 1)
 	chunk_edificios = ds_grid_create(chunk_xsize, chunk_ysize)
 	chunk_dron_jugador = array_create(EQUIPOS)
 	chunk_edificios_jugador = array_create(EQUIPOS)
@@ -2039,6 +2058,21 @@ edificio_key[id_recurso_infinito] = "1z"
 		tag_edificio_tunel = array_create(edificio_max, false)
 		tag_edificio_tunel[id_tunel] = true
 		tag_edificio_tunel[id_tunel_salida] = true
+	#endregion
+	#region edificio_solido
+		tag_edificio_solido = array_create(edificio_max, true)
+		tag_edificio_solido[id_cinta_transportadora] = false
+		tag_edificio_solido[id_cinta_rapida] = false
+		tag_edificio_solido[id_cinta_grande] = false
+		tag_edificio_solido[id_cable] = false
+		tag_edificio_solido[id_tuberia] = false
+		tag_edificio_solido[id_tuberia_subterranea] = false
+		tag_edificio_solido[id_tunel] = false
+		tag_edificio_solido[id_tunel_salida] = false
+		tag_edificio_solido[id_mina] = false
+		edificio_costo_paso = array_create(edificio_max, 1)
+		for(a = 0; a < edificio_max; a++)
+			edificio_costo_paso[a] = 1 + ceil(edificio_vida[a] / CAMPO_VIDA_POR_PASO)
 	#endregion
 	#region edificio_fabrica_drones
 		tag_edificio_fabrica_drones = array_create(edificio_max, false)

@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"edificio_pathfind",
+  "%Name":"dron_celda_remove",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"edificio_pathfind",
+  "name":"dron_celda_remove",
   "parent":{
-    "name":"EDIFICIOS",
-    "path":"folders/SCRIPTS/EDIFICIOS.yy",
+    "name":"DRONES",
+    "path":"folders/SCRIPTS/DRONES.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

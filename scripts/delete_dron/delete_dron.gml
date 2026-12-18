@@ -3,6 +3,8 @@ function delete_dron(dron = control.null_dron){
 		var _jugador = dron.jugador, a, edificio, temp_dron, index = dron.index
 		array_disorder_remove(drones, dron, ptrd_total)
 		dron_chunk_remove(dron)
+		dron_celda_remove(dron)
+		campo_soltar(dron.orden)
 		array_disorder_remove(drones_jugador[_jugador], dron, ptrd_jugador)
 		array_disorder_remove(drones_jugador_index[_jugador, index], dron, ptrd_jugador_index)
 		array_disorder_remove(dron_aereo[index] ? drones_aereos : drones_no_aereos, dron, ptrd_aereo)

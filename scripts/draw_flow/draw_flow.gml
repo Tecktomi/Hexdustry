@@ -66,12 +66,12 @@ function draw_flow(){
 		else if flow = 5{
 			draw_set_halign(fa_left)
 			draw_set_valign(fa_top)
-			draw_text(0, 0, "grid_water_distance")
+			draw_text(0, 0, "campo_equipo_agua")
 			draw_set_halign(fa_center)
 			draw_set_valign(fa_middle)
 			for(a = mina; a < maxa; a++) for(b = minb; b < maxb; b++) if tag_agua[terreno[# a, b]]{
 				temp_complex = abtoxy(a, b)
-				draw_text_off(temp_complex[0], temp_complex[1], grid_water_distance[# a, b])
+				draw_text_off(temp_complex[0], temp_complex[1], campo_de_equipo(JUGADOR_IA, true).dis[# a, b])
 			}
 		}
 		else if flow = 6{

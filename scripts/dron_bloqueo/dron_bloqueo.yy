@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"check_water_target",
+  "%Name":"dron_bloqueo",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"check_water_target",
+  "name":"dron_bloqueo",
   "parent":{
-    "name":"SCRIPTS",
-    "path":"folders/SCRIPTS.yy",
+    "name":"DRONES",
+    "path":"folders/SCRIPTS/DRONES.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

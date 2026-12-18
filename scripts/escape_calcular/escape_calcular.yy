@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"escape_calcular",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"escape_calcular",
+  "parent":{
+    "name":"DRONES",
+    "path":"folders/SCRIPTS/DRONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -30,7 +30,6 @@ function add_dron(a, b, index, _jugador = jugador, def = false){
 			move_b : 0,
 			target_a : 0,
 			target_b : 0,
-			last_dir : -1,
 			oleada : 0,
 			random_int : 0,
 			selected : false,
@@ -39,7 +38,14 @@ function add_dron(a, b, index, _jugador = jugador, def = false){
 			move_dir : 0,
 			punteros : array_create(ptrd_MAX, -1),
 			instruccion : array_create(0, 0),
-			dron_counter : 0
+			dron_counter : 0,
+			emp_x : 0,
+			emp_y : 0,
+			celda_u : 0,
+			celda_v : 0,
+			orden : -1,
+			mov_x : 0,
+			mov_y : 0
 		}
 		if def
 			return dron
@@ -70,6 +76,7 @@ function add_dron(a, b, index, _jugador = jugador, def = false){
 		array_disorder_push(drones, dron, ptrd_total)
 		array_disorder_push(drones_jugador_index[_jugador, index], dron, ptrd_jugador_index)
 		dron_chunk_push(dron)
+		dron_celda_push(dron)
 		array_disorder_push(dron_aereo[index] ? drones_aereos : drones_no_aereos, dron, ptrd_aereo)
 		return dron
 	}

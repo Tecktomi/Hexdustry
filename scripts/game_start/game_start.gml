@@ -41,7 +41,7 @@ function game_start(_nucleo = true, mision_cumplida = false){
 		clima_vision = 1
 		if bioma = bioma_cueva
 			energia_solar = 0
-		redo_pathfind()
+		campos_iniciar()
 		if mision_cumplida
 			oleadas = false
 		else
@@ -94,7 +94,6 @@ function game_start(_nucleo = true, mision_cumplida = false){
 				update_background(a * CHUNK_WIDTH, b * CHUNK_HEIGHT)
 			}
 		grafic_hideui = false
-		check_water_target()
 		detect_features()
 		EQUIPO_LIMIT = 3
 		ia_spawn_preparado = false
