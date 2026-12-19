@@ -4,8 +4,6 @@ function ia_step(){
 			IA = false
 			exit
 		}
-		array_set(jugador_recursos[JUGADOR_IA], idr_cobre, 100)
-		array_set(jugador_recursos[JUGADOR_IA], idr_hierro, 100)
 		var a = 0, b = 0, c = 0, aa = 0, bb = 0, i = 0, j = 0, temp_complex = array_create(0, 0), bmod = 0, dis = 0, dir = 0
 		if array_length(ia_build_queue) = 0{
 			var instruction = ia_queue[ia_queue_count]
@@ -92,8 +90,8 @@ function ia_step(){
 				ia_cancelar_proyecto()
 				exit
 			}
-			if is_comprable(edificio_precio_id[index], edificio_precio_num[index], JUGADOR_IA){
-				var edificio = construir(index, temp_complex[1], a, b,,, JUGADOR_IA)
+			if is_comprable(edificio_precio_id[index], edificio_precio_num[index], JUGADOR_IA, false){
+				var edificio = construir(index, temp_complex[1], a, b,, false, JUGADOR_IA)
 				if edificio != null_edificio{
 					ia_red_version++
 					if index = id_cinta_transportadora

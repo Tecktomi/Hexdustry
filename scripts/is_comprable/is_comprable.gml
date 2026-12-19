@@ -1,6 +1,6 @@
-function is_comprable(precio_id, precio_num, _jugador = jugador){
+function is_comprable(precio_id, precio_num, _jugador = jugador, _cheat = cheat){
 	with control{
-		if cheat
+		if _cheat
 			return true
 		var len = array_length(precio_id), a
 		for(a = 0; a < len; a++)

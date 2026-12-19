@@ -42,6 +42,11 @@ if menu = MENU_CAMPANNA{
 //Dibujo
 if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 	dibujar_fondo()
+	if mision_actual >= 0 and win = 0 and pausa != 1
+		for(a = array_length(mision.tiles) - 1; a >= 1; a -= 2){
+			temp_complex = abtoxy(mision.tiles[a - 1], mision.tiles[a])
+			draw_sprite_off(spr_hexagono, 0, temp_complex[0], temp_complex[1],,,,, abs(sin(image_index / 20)))
+		}
 	for(a = min_chunka; a < max_chunka; a++)
 		for(b = min_chunkb; b < max_chunkb; b++)
 			for(c = array_length(chunk_explosion[# a, b]) - 1; c >= 0; c--)

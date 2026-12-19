@@ -1,10 +1,5 @@
 function draw_mision_texto(minx = 0){
 	with control{
-		var temp_complex
-		for(var a = array_length(mision.tiles) - 1; a >= 1; a -= 2){
-			temp_complex = abtoxy(mision.tiles[a - 1], mision.tiles[a])
-			draw_sprite_off(spr_hexagono, 0, temp_complex[0], temp_complex[1],,,,, abs(sin(image_index / 20)))
-		}
 		if array_length(mision.texto) > 0{
 			mision_text = min(mision_text, array_length(mision.texto) - 1)
 			var _derecha = (not DEVISE and (herramienta != HERRAMIENTA_CERRADA or build_index >= 0 or build_menu > 0)) ? room_width - 500 : room_width - 80

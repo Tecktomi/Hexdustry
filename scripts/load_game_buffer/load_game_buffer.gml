@@ -119,7 +119,7 @@ function load_game_buffer(buffer){
 		//Construir edificios
 		CARGANDO = true
 		len = real(buffer_read(buffer, buffer_u16))
-		var temp_edificios_target = array_create(len, U16_1)
+		var temp_edificios_target = array_create(len, U16_1), edificio
 		for(var i = 0; i < len; i++){
 			var index = real(buffer_read(buffer, buffer_u8))
 			var dir = real(buffer_read(buffer, buffer_u8))
@@ -131,7 +131,7 @@ function load_game_buffer(buffer){
 				liquido_choose = 0
 			}
 			if index = id_nucleo
-				var edificio = add_edificio(index, dir, a, b, _jugador)
+				edificio = add_edificio(index, dir, a, b, _jugador)
 			else
 				edificio = construir(index, dir, a, b,, true, _jugador)
 			if index = id_procesador
@@ -254,7 +254,8 @@ function load_game_buffer(buffer){
 		len = array_length(temp_edificios_target)
 		for(a = 0; a < len; a++)
 			if temp_edificios_target[a] != U16_1{
-				var edificio = edificios_totales[a], dron = drones[temp_edificios_target[a]]
+				edificio = edificios_totales[a]
+				var dron = drones[temp_edificios_target[a]]
 				array_disorder_push(dron.torres, edificio, ptre_torre_dron)
 				edificio.target = dron
 			}
