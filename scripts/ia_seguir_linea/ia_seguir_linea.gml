@@ -32,7 +32,7 @@ function ia_seguir_linea(a, b, _enrutadores){
 			}
 			if not tag_edificio_cinta[_e.index]
 				return []
-			array_push(_camino, _e)
+			array_push(_camino, a, b)
 			_d = _e.dir
 			do{
 				_aa = a + DESFACE_A[b & 1, _d]

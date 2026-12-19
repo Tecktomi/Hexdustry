@@ -5,6 +5,8 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 			exit
 		}
 		var index = edificio.index, pre_vida = edificio.vida, aa = edificio.a, bb = edificio.b, _jugador = edificio.jugador
+		if _jugador = JUGADOR_IA
+			ia_red_version++
 		if (online or GRABANDO) and manual and not destruccion{
 			server_set_instrucciones(edificio, cambio_edificio_eliminar, {cheat : _cheat})
 			if online and not servidor

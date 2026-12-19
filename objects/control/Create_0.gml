@@ -914,6 +914,12 @@ L = {}
 	#macro IA_ENRUTADORES_MAX 4
 	#macro IA_TEMPORIZADOR 180
 	ia_temporizador = 0
+	ia_red_version = 0
+	ia_version_cruzables = -1
+	ia_version_destinos = -1
+	ia_version_hornos = -1
+	ia_red_salidas = []
+	ia_mejorar_camino = []
 	#macro IA_RSS_MIXTO 127
 	ia_mezclable = ds_grid_create(xsize, ysize)
 	ia_atob_fin_a = -1
@@ -925,6 +931,7 @@ L = {}
 	#macro IA_MENAS_DIS_MIN 5
 	#macro IA_MENAS_DIS_MAX 15
 	#macro IA_BFS_MAX 2000
+	#macro IA_REFERENCIA_MARGEN 2
 #endregion
 null_sound = sound_play(snd_explosion, 0, 0, 0)
 #region Icosaedro

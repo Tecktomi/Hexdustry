@@ -112,6 +112,7 @@ function save_game_buffer(buffer){
 			if not edificio.vivo or edificio.vida <= 0
 				delete_edificio(edificio)
 		}
+		procesar_pendientes()
 		len = array_length(edificios_totales)
 		buffer_write(buffer, buffer_u16, real(len))
 		//Guardar Edificios
@@ -303,6 +304,9 @@ function save_game_buffer(buffer){
 			buffer_write(buffer, buffer_u16, real(ia_queue_count))
 			buffer_write(buffer, buffer_s16, real(ia_build_rss))
 			buffer_write(buffer, buffer_u16, real(ia_temporizador))
+			buffer_write(buffer, buffer_u16, array_length(ia_mejorar_camino))
+			for(a = 0; a < array_length(ia_mejorar_camino); a++)
+				buffer_write(buffer, buffer_u16, ia_mejorar_camino[a])
 			len = array_length(ia_build_queue)
 			buffer_write(buffer, buffer_u16, len)
 			var temp_array

@@ -1,13 +1,16 @@
 function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terreno_cinta, _max_expandidos = infinity){
 	with control{
 		var _cola = camino_cola, distancia = ds_grid_create(xsize, ysize), _cerrado = ds_grid_create(xsize, ysize), _len = array_length(origen) div 2, _celdas = xsize * ysize, _expandidos = 0
-		var _cc = 0, _cf = 0, _radio = 0, _dc, _df, i, k, a, b, aa, bb, g, j, bmod, _idx, _cruces, _ca, _cb
+		var _cc = 0, _cf = 0, _radio = 0, _dc, _df, i, k, a, b, aa, bb, g, j, bmod, _idx, _cruces, _ca, _cb, _rmin = infinity, _rmax = -infinity, _r, _h
 		ds_grid_clear(distancia, infinity)
 		ds_priority_clear(_cola)
-		ia_marcar_cruzables()
+		ia_red_cruzables()
 		for(i = 0; i < _len; i++){
 			_cc += 2 * origen[2 * i] + (origen[2 * i + 1] & 1)
 			_cf += origen[2 * i + 1]
+			_r = ia_grid_real[# origen[2 * i], origen[2 * i + 1]]
+			_rmin = min(_rmin, _r)
+			_rmax = max(_rmax, _r)
 		}
 		for(i = 0; i < _len; i++){
 			_dc = abs(_len * (2 * origen[2 * i] + (origen[2 * i + 1] & 1)) - _cc)
@@ -20,7 +23,11 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 			distancia[# aa, bb] = 0
 			_dc = abs(_len * (2 * aa + (bb & 1)) - _cc)
 			_df = abs(_len * bb - _cf)
-			ds_priority_add(_cola, aa + bb * xsize, max(0, max(2 * _dc, _dc + _df) - _radio) * 4096 * _celdas + aa + bb * xsize)
+			_h = max(0, max(2 * _dc, _dc + _df) - _radio)
+			_r = ia_grid_real[# aa, bb]
+			if not is_infinity(_r) and not is_infinity(_rmax)
+				_h = max(_h, 2 * _len * (max(_rmin - _r, _r - _rmax) - IA_REFERENCIA_MARGEN))
+			ds_priority_add(_cola, aa + bb * xsize, _h * 4096 * _celdas + aa + bb * xsize)
 		}
 		while not ds_priority_empty(_cola){
 			_idx = ds_priority_delete_min(_cola)
@@ -46,7 +53,11 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 				distancia[# aa, bb] = g
 				_dc = abs(_len * (2 * aa + (bb & 1)) - _cc)
 				_df = abs(_len * bb - _cf)
-				ds_priority_add(_cola, aa + bb * xsize, ((2 * _len * g + max(0, max(2 * _dc, _dc + _df) - _radio)) * 4096 - g) * _celdas + aa + bb * xsize)
+				_h = max(0, max(2 * _dc, _dc + _df) - _radio)
+				_r = ia_grid_real[# aa, bb]
+				if not is_infinity(_r) and not is_infinity(_rmax)
+					_h = max(_h, 2 * _len * (max(_rmin - _r, _r - _rmax) - IA_REFERENCIA_MARGEN))
+				ds_priority_add(_cola, aa + bb * xsize, ((2 * _len * g + _h) * 4096 - g) * _celdas + aa + bb * xsize)
 			}
 			for(j = 0; j < 6; j++){
 				aa = a
@@ -70,7 +81,11 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 				distancia[# _ca, _cb] = g + _cruces
 				_dc = abs(_len * (2 * _ca + (_cb & 1)) - _cc)
 				_df = abs(_len * _cb - _cf)
-				ds_priority_add(_cola, _ca + _cb * xsize, ((2 * _len * (g + _cruces) + max(0, max(2 * _dc, _dc + _df) - _radio)) * 4096 - g - _cruces) * _celdas + _ca + _cb * xsize)
+				_h = max(0, max(2 * _dc, _dc + _df) - _radio)
+				_r = ia_grid_real[# _ca, _cb]
+				if not is_infinity(_r) and not is_infinity(_rmax)
+					_h = max(_h, 2 * _len * (max(_rmin - _r, _r - _rmax) - IA_REFERENCIA_MARGEN))
+				ds_priority_add(_cola, _ca + _cb * xsize, ((2 * _len * (g + _cruces) + _h) * 4096 - g - _cruces) * _celdas + _ca + _cb * xsize)
 			}
 		}
 		ds_grid_destroy(_cerrado)

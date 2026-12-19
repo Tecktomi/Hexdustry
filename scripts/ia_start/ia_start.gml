@@ -7,6 +7,8 @@ function ia_start(){
 			ia_queue_count = 0
 			ia_build_rss = 0
 			ia_temporizador = 0
+			ia_red_version++
+			ia_mejorar_camino = []
 			ds_grid_clear(ia_chunk_construidos, false)
 			ds_grid_clear(ia_chunk_defendidos, false)
 			ds_grid_clear(ia_grid_camino, -1)

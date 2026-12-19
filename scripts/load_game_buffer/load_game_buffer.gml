@@ -304,6 +304,10 @@ function load_game_buffer(buffer){
 				ia_queue_count = real(buffer_read(buffer, buffer_u16))
 				ia_build_rss = real(buffer_read(buffer, buffer_s16))
 				ia_temporizador = real(buffer_read(buffer, buffer_u16))
+				ia_mejorar_camino = array_create(real(buffer_read(buffer, buffer_u16)), 0)
+				for(a = 0; a < array_length(ia_mejorar_camino); a++)
+					ia_mejorar_camino[a] = real(buffer_read(buffer, buffer_u16))
+				ia_red_version++
 				len = real(buffer_read(buffer, buffer_u16))
 				ia_build_queue = array_create(len, 0)
 				var len_2, temp_array

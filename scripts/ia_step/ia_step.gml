@@ -11,7 +11,7 @@ function ia_step(){
 			var instruction = ia_queue[ia_queue_count]
 			var _tiles_usados = usable_grid_bool
 			ds_grid_clear(_tiles_usados, false)
-			ia_marcar_hornos()
+			ia_red_hornos()
 			if instruction = ia_queue_cobre or instruction = ia_queue_hierro{
 				var _ore = (instruction = ia_queue_cobre ? ido_cobre : ido_hierro)
 				ia_build_rss = (instruction = ia_queue_cobre ? idr_cobre : idr_hierro)
@@ -95,6 +95,7 @@ function ia_step(){
 			if is_comprable(edificio_precio_id[index], edificio_precio_num[index], JUGADOR_IA){
 				var edificio = construir(index, temp_complex[1], a, b,,, JUGADOR_IA)
 				if edificio != null_edificio{
+					ia_red_version++
 					if index = id_cinta_transportadora
 						ia_grid_camino[# temp_complex[2], temp_complex[3]] = ia_build_rss
 					if ++ia_build_pos = array_length(ia_build_queue)
