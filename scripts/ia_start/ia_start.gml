@@ -6,12 +6,14 @@ function ia_start(){
 			ia_build_pos = 0
 			ia_queue_count = 0
 			ia_build_rss = 0
+			ia_temporizador = 0
 			ds_grid_clear(ia_chunk_construidos, false)
 			ds_grid_clear(ia_chunk_defendidos, false)
 			ds_grid_clear(ia_grid_camino, -1)
 			ds_grid_clear(ia_grid_real, infinity)
 			var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0], a, b, i
 			ia_chunk_construidos_array = [[floor(nucleo.a / CHUNK_WIDTH), floor(nucleo.b / CHUNK_HEIGHT)]]
+			ia_chunk_construidos[# floor(nucleo.a / CHUNK_WIDTH), floor(nucleo.b / CHUNK_HEIGHT)] = true
 			var len = array_length(nucleo.coordenadas)
 			array_resize(ia_tiles_nucleo, 0)
 			for(i = 0; i < len;){
@@ -46,7 +48,7 @@ function ia_start(){
 						continue
 					if not visitado[# aa, bb] and not edificio_bool[# aa, bb]{
 						visitado[# aa, bb] = true
-						if terreno_caminable[terreno[# aa, bb]]{
+						if terreno_cinta[terreno[# aa, bb]]{
 							ia_grid_real[# aa, bb] = dis
 							a = ore[# aa, bb]
 							if a >= 0

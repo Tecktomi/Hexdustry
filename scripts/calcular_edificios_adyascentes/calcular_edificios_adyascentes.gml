@@ -201,7 +201,7 @@ function calcular_edificios_adyascentes(edificio = control.null_edificio, set_re
 							break
 						}
 					if flag and temp_index != id_tunel and not array_contains(edificio.inputs, temp_edificio){
-						if tag_edificio_cinta[index] and complex_equal(aa, bb, par_dir)
+						if tag_edificio_cinta[index] and (complex_equal(aa, bb, par_dir) or next_to_build(par_dir, temp_edificio))
 							flag = false
 						if flag and tag_edificio_cinta[temp_index] and not next_to_build(par_dir_a, edificio)
 							flag = false

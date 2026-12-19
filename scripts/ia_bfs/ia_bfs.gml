@@ -1,9 +1,10 @@
-function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terreno_caminable){
+function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terreno_cinta, _max_expandidos = infinity){
 	with control{
-		var _cola = camino_cola, distancia = ds_grid_create(xsize, ysize), _cerrado = ds_grid_create(xsize, ysize), _len = array_length(origen) div 2, _celdas = xsize * ysize
-		var _cc = 0, _cf = 0, _radio = 0, _dc, _df, i, k, a, b, aa, bb, g, j, bmod, _idx
+		var _cola = camino_cola, distancia = ds_grid_create(xsize, ysize), _cerrado = ds_grid_create(xsize, ysize), _len = array_length(origen) div 2, _celdas = xsize * ysize, _expandidos = 0
+		var _cc = 0, _cf = 0, _radio = 0, _dc, _df, i, k, a, b, aa, bb, g, j, bmod, _idx, _cruces, _ca, _cb
 		ds_grid_clear(distancia, infinity)
 		ds_priority_clear(_cola)
+		ia_marcar_cruzables()
 		for(i = 0; i < _len; i++){
 			_cc += 2 * origen[2 * i] + (origen[2 * i + 1] & 1)
 			_cf += origen[2 * i + 1]
@@ -17,8 +18,6 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 			aa = destino[i]
 			bb = destino[i + 1]
 			distancia[# aa, bb] = 0
-			if _tiles_usados[# aa, bb] or edificio_bool[# aa, bb]
-				continue
 			_dc = abs(_len * (2 * aa + (bb & 1)) - _cc)
 			_df = abs(_len * bb - _cf)
 			ds_priority_add(_cola, aa + bb * xsize, max(0, max(2 * _dc, _dc + _df) - _radio) * 4096 * _celdas + aa + bb * xsize)
@@ -29,6 +28,8 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 			b = _idx div xsize
 			if _cerrado[# a, b]
 				continue
+			if ++_expandidos > _max_expandidos
+				break
 			_cerrado[# a, b] = true
 			for(k = 0; k < array_length(origen); k += 2)
 				if a = origen[k] and b = origen[k + 1]{
@@ -40,12 +41,36 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 			for(j = 0; j < 6; j++){
 				aa = a + DESFACE_A[bmod, j]
 				bb = b + DESFACE_B[bmod, j]
-				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or _cerrado[# aa, bb] or g >= distancia[# aa, bb] or _tiles_usados[# aa, bb] or edificio_bool[# aa, bb] or not _terrenos_validos[terreno[# aa, bb]]
+				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or _cerrado[# aa, bb] or g >= distancia[# aa, bb] or _tiles_usados[# aa, bb] or edificio_bool[# aa, bb] or ia_junto_horno[# aa, bb] or not _terrenos_validos[terreno[# aa, bb]]
 					continue
 				distancia[# aa, bb] = g
 				_dc = abs(_len * (2 * aa + (bb & 1)) - _cc)
 				_df = abs(_len * bb - _cf)
 				ds_priority_add(_cola, aa + bb * xsize, ((2 * _len * g + max(0, max(2 * _dc, _dc + _df) - _radio)) * 4096 - g) * _celdas + aa + bb * xsize)
+			}
+			for(j = 0; j < 6; j++){
+				aa = a
+				bb = b
+				_cruces = 0
+				repeat(IA_CRUCE_MAX){
+					_ca = aa + DESFACE_A[bb & 1, j]
+					_cb = bb + DESFACE_B[bb & 1, j]
+					if _ca < 0 or _cb < 0 or _ca >= xsize or _cb >= ysize or ia_eje_cruce[# _ca, _cb] < 0 or ia_eje_cruce[# _ca, _cb] = j mod 3 or _tiles_usados[# _ca, _cb]
+						break
+					aa = _ca
+					bb = _cb
+					_cruces++
+				}
+				if _cruces = 0
+					continue
+				_ca = aa + DESFACE_A[bb & 1, j]
+				_cb = bb + DESFACE_B[bb & 1, j]
+				if _ca < 0 or _cb < 0 or _ca >= xsize or _cb >= ysize or _cerrado[# _ca, _cb] or g + _cruces >= distancia[# _ca, _cb] or _tiles_usados[# _ca, _cb] or edificio_bool[# _ca, _cb] or ia_junto_horno[# _ca, _cb] or not _terrenos_validos[terreno[# _ca, _cb]]
+					continue
+				distancia[# _ca, _cb] = g + _cruces
+				_dc = abs(_len * (2 * _ca + (_cb & 1)) - _cc)
+				_df = abs(_len * _cb - _cf)
+				ds_priority_add(_cola, _ca + _cb * xsize, ((2 * _len * (g + _cruces) + max(0, max(2 * _dc, _dc + _df) - _radio)) * 4096 - g - _cruces) * _celdas + _ca + _cb * xsize)
 			}
 		}
 		ds_grid_destroy(_cerrado)

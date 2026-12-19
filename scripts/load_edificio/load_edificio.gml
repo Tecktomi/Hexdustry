@@ -21,7 +21,11 @@ function load_edificio(buffer, edificio = control.null_edificio){
 		if mask & (1 << c++) edificio.waiting = true
 		if mask & (1 << c++) edificio.idle = true
 		if mask & (1 << c++) edificio.link = edificios_totales[real(buffer_read(buffer, buffer_u16))]
-		if mask & (1 << c++) herir_edificio(edificio_vida[edificio.index] - real(buffer_read(buffer, buffer_f64)), edificio, false)
+		if mask & (1 << c++){
+			var _vida = real(buffer_read(buffer, buffer_f64))
+			herir_edificio(edificio_vida[edificio.index] - _vida, edificio, false)
+			edificio.vida = _vida
+		}
 		if mask & (1 << c++) temp_target_dron = real(buffer_read(buffer, buffer_u16))
 		if mask & (1 << c++) edificio.target_edificio = edificios_totales[real(buffer_read(buffer, buffer_u16))]
 		if mask & (1 << c++) change_flujo(real(buffer_read(buffer, buffer_f64)), edificio)

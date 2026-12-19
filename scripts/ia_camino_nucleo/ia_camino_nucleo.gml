@@ -1,52 +1,25 @@
-function ia_camino_nucleo(a, b, dis, rss, _tiles_usados){
+function ia_camino_nucleo(a, b, rss, _tiles_usados){
 	with control{
-		var c, aa, bb, i, j, bmod, temp_complex, angle, flag = true
-		var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0]
-		for(var pasos = xsize + ysize; dis > 0 and --pasos > 0;){
-			temp_complex = abtoxy(a, b)
-			angle = floor(point_direction(temp_complex[0], temp_complex[1], nucleo.center_x, nucleo.center_y) / 30)
-			bmod = b & 1
-			flag = true
-			//Detectar caminos al rededor
-			for(i = 0; i < 6; i++){
-				j = preset_dir[angle, i]
-				aa = a + DESFACE_A[bmod, j]
-				bb = b + DESFACE_B[bmod, j]
-				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
-					continue
-				if ia_grid_camino[# aa, bb] = rss{
-					array_push(ia_build_queue, [id_cinta_transportadora, j, a, b])
-					flag = false
-					dis = 0
-					break
-				}
-			}
-			//Detectar ruta más corta
-			if flag repeat(3){
-				for(i = 0; i < 6; i++){
-					j = preset_dir[angle, i]
-					aa = a + DESFACE_A[bmod, j]
-					bb = b + DESFACE_B[bmod, j]
-					if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
-						continue
-					c = ia_grid_real[# aa, bb]
-					if c < dis and (not edificio_bool[# aa, bb] or check_tile_usado(aa, bb, ia_tiles_nucleo)) and not _tiles_usados[# aa, bb]{
-						array_push(ia_build_queue, [id_cinta_transportadora, j, a, b])
-						_tiles_usados[# aa, bb] = true
-						a = aa
-						b = bb
-						dis = c
-						flag = false
-						break
-					}
-				}
-				if not flag
-					break
-				dis++
-			}
-			if flag
-				return false
+		var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0], _cintas = array_concat(edificios_jugador_index[JUGADOR_IA, id_cinta_transportadora], edificios_jugador_index[JUGADOR_IA, id_cinta_rapida]), _destino = [], i, aa, bb, edificio, _struct, _ok = false, _marca
+		array_copy(_destino, 0, ia_tiles_nucleo, 0, array_length(ia_tiles_nucleo))
+		if IA_CINTAS_MIXTAS
+			ia_marcar_mezclables()
+		for(i = array_length(_cintas) - 1; i >= 0; i--){
+			edificio = _cintas[i]
+			_marca = ia_grid_camino[# edificio.a, edificio.b]
+			if _marca != rss and not (IA_CINTAS_MIXTAS and _marca >= 0 and ia_mezclable[# edificio.a, edificio.b] = 1)
+				continue
+			aa = edificio.a + DESFACE_A[edificio.b & 1, edificio.dir]
+			bb = edificio.b + DESFACE_B[edificio.b & 1, edificio.dir]
+			if aa >= 0 and bb >= 0 and aa < xsize and bb < ysize and edificio_bool[# aa, bb]
+				array_push(_destino, edificio.a, edificio.b)
 		}
-		return true
+		_struct = ia_bfs([a, b], _destino, _tiles_usados, terreno_cinta, IA_BFS_MAX)
+		if _struct.done
+			_ok = ia_camino_atob(a, b, nucleo.a, nucleo.b, _struct.bfs, _tiles_usados)
+		ds_grid_destroy(_struct.bfs)
+		if _ok and IA_CINTAS_MIXTAS
+			ia_mezclar_linea(ia_atob_fin_a, ia_atob_fin_b, rss)
+		return _ok
 	}
 }

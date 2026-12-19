@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ordenar_lista",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ordenar_lista",
+  "parent":{
+    "name":"SAVE",
+    "path":"folders/SCRIPTS/FILE/SAVE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

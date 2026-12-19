@@ -253,6 +253,7 @@ var a, b, c, flag
 	REPRODUCIENDO = false
 	sim_seed = [irandom(100000), irandom(100000)]
 	GRABANDO = false
+	CARGANDO = false
 	buffer_grabacion = buffer_create(0, buffer_grow, 1)
 	grabacion_pos = 0
 	grabacion_size = 0
@@ -879,19 +880,51 @@ L = {}
 	#macro ia_queue_hierro 1
 	#macro ia_queue_defender 2
 	#macro ia_queue_bronce 3
-	ia_queue_nombre = ["Obtener cobre", "Obtener hierro", "Construir defensas", "Fabricar Bronce"]
+	#macro ia_queue_acero 4
+	#macro ia_queue_mejorar 5
+	ia_queue_nombre = ["Obtener cobre", "Obtener hierro", "Construir defensas", "Fabricar Bronce", "Fabricar Acero", "Mejorar cintas"]
 	ia_queue = [
 		ia_queue_cobre, ia_queue_cobre, ia_queue_cobre, ia_queue_cobre, ia_queue_cobre,
 		ia_queue_hierro, ia_queue_hierro, ia_queue_hierro, ia_queue_hierro, ia_queue_hierro,
 		ia_queue_defender, ia_queue_defender, ia_queue_defender,
+		ia_queue_bronce, ia_queue_acero,
 		ia_queue_cobre, ia_queue_cobre, ia_queue_cobre, ia_queue_cobre, ia_queue_cobre,
 		ia_queue_hierro, ia_queue_hierro, ia_queue_hierro, ia_queue_hierro, ia_queue_hierro,
-		ia_queue_defender, ia_queue_defender, ia_queue_defender,]
+		ia_queue_mejorar,
+		ia_queue_defender, ia_queue_defender, ia_queue_defender,
+		ia_queue_bronce, ia_queue_acero, ia_queue_mejorar,]
 	ia_queue_count = 0
 	ia_chunk_construidos = ds_grid_create(chunk_xsize, chunk_ysize)
 	ia_chunk_construidos_array = array_create(0, [0])
 	ia_chunk_defendidos = ds_grid_create(chunk_xsize, chunk_ysize)
 	ia_tiles_nucleo = array_create(0, 0)
+	ia_reservado = ds_grid_create(xsize, ysize)
+	ia_despeje_a = -1
+	ia_despeje_b = -1
+	#macro IA_RESERVA_ANCHO 3
+	#macro IA_CRUCE_MAX 3
+	ia_eje_cruce = ds_grid_create(xsize, ysize)
+	ia_junto_horno = ds_grid_create(xsize, ysize)
+	#macro IA_HORNO_DISTANCIA 30
+	#macro IA_HORNO_BUSQUEDA 150
+	#macro IA_HORNO_RUTA_MAX 500
+	#macro IA_CINTAS_MIXTAS true
+	#macro IA_SATURACION 0.7
+	#macro IA_SATURACION_MIN 4
+	#macro IA_ENRUTADORES_MAX 4
+	#macro IA_TEMPORIZADOR 180
+	ia_temporizador = 0
+	#macro IA_RSS_MIXTO 127
+	ia_mezclable = ds_grid_create(xsize, ysize)
+	ia_atob_fin_a = -1
+	ia_atob_fin_b = -1
+	#macro IA_ESPACIO_MIN 200
+	#macro IA_ESPACIO_DIVISOR 50
+	#macro IA_MENAS_MIN 12
+	#macro IA_MENAS_DISTANCIA 25
+	#macro IA_MENAS_DIS_MIN 5
+	#macro IA_MENAS_DIS_MAX 15
+	#macro IA_BFS_MAX 2000
 #endregion
 null_sound = sound_play(snd_explosion, 0, 0, 0)
 #region Icosaedro
@@ -1037,6 +1070,8 @@ null_edificio = add_edificio(-1, 0, 0, 0, -1, true)
 	#macro ptre_chunk_jugador 14
 	#macro ptre_MAX 15
 #endregion
+orden_punteros = [ptre_index, ptre_activo, ptre_jugador, ptre_jugador_index, ptre_chunk, ptre_chunk_jugador]
+escala_exacta = power(2, 1000)
 null_edificio.link = null_edificio
 null_edificio.energia_link = array_create(0, null_edificio)
 null_edificio.flujo_link = array_create(0, null_edificio)
@@ -1358,6 +1393,9 @@ for(a = 0; a < ore_max; a++)
 	terreno_despejado[idt_hielo] = idt_nieve
 	terreno_despejado[idt_pared_de_pasto] = idt_pasto
 	terreno_despejado[idt_lava] = idt_basalto
+	terreno_cinta = array_create(terreno_max, false)
+	for(a = 0; a < terreno_max; a++)
+		terreno_cinta[a] = terreno_caminable[a] and not terreno_pared[a]
 #endregion
 #region Recetas de terreno
 	bioma_receta = array_create(array_length(bioma_list))
@@ -2069,6 +2107,10 @@ edificio_key[id_recurso_infinito] = "1z"
 		tag_edificio_solido[id_tuberia_subterranea] = false
 		tag_edificio_solido[id_tunel] = false
 		tag_edificio_solido[id_tunel_salida] = false
+		tag_edificio_solido[id_enrutador] = false
+		tag_edificio_solido[id_selector] = false
+		tag_edificio_solido[id_overflow] = false
+		tag_edificio_solido[id_cruce] = false
 		tag_edificio_solido[id_mina] = false
 		edificio_costo_paso = array_create(edificio_max, 1)
 		for(a = 0; a < edificio_max; a++)

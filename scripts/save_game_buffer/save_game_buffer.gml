@@ -33,6 +33,10 @@ function save_game_buffer(buffer){
 		buffer_write(buffer, buffer_u8, game_mode)
 		buffer_write(buffer, buffer_u8, EQUIPO_LIMIT)
 		buffer_write(buffer, buffer_bool, ia_spawn_preparado)
+		if ia_spawn_preparado{
+			buffer_write(buffer, buffer_u16, ia_despeje_a)
+			buffer_write(buffer, buffer_u16, ia_despeje_b)
+		}
 		var len, a, b, c, len_2, edificio, dron, red, flujo, i, municion, mask, _repair_array
 		#region Menas
 			for(a = 0; a < xsize; a++)
@@ -129,6 +133,19 @@ function save_game_buffer(buffer){
 		for(a = 0; a < len; a++)
 			buffer_write(buffer, buffer_u32, real(edificios_totales[a].edificio_index))
 		buffer_write(buffer, buffer_u32, real(edificio_count))
+		for(a = 0; a < len; a++){
+			edificio = edificios_totales[a]
+			for(b = 0; b < array_length(orden_punteros); b++)
+				buffer_write(buffer, buffer_s32, real(edificio.punteros[orden_punteros[b]]))
+			len_2 = array_length(edificio.inputs)
+			buffer_write(buffer, buffer_u8, len_2)
+			for(b = 0; b < len_2; b++)
+				buffer_write(buffer, buffer_u16, real(edificio.inputs[b].punteros[ptre_total]))
+			len_2 = array_length(edificio.outputs)
+			buffer_write(buffer, buffer_u8, len_2)
+			for(b = 0; b < len_2; b++)
+				buffer_write(buffer, buffer_u16, real(edificio.outputs[b].punteros[ptre_total]))
+		}
 		//Redes
 		len = array_length(redes)
 		buffer_write(buffer, buffer_u16, len)
@@ -170,24 +187,24 @@ function save_game_buffer(buffer){
 			buffer_write(buffer, buffer_u32, dron.dron_counter)
 			mask = 0
 			c = 0
-			mask += (dron.vida_max != dron_vida_max[dron.index]) << c++
-			mask += (dron.vida != dron.vida_max) << c++
+			mask += distinto_exacto(dron.vida_max, dron_vida_max[dron.index]) << c++
+			mask += distinto_exacto(dron.vida, dron.vida_max) << c++
 			mask += (dron.target != null_edificio) << c++
 			mask += (dron.temp_target != null_edificio) << c++
 			mask += (dron.target_dron != null_dron) << c++
 			for(i = 0; i < rss_max; i++)
-				mask += (dron.carga[i] != 0) << c++
+				mask += distinto_exacto(dron.carga[i]) << c++
 			mask += (dron.modo != DRON_IDLE) << c++
-			mask += (dron.dir != 0) << c++
-			mask += (dron.dir_move != 0) << c++
+			mask += distinto_exacto(dron.dir) << c++
+			mask += distinto_exacto(dron.dir_move) << c++
 			mask += (dron.step != 0) << c++
 			for(i = 0; i < efectos_max; i++)
-				mask += (dron.efecto[i] != 0) << c++
-			mask += (dron.move_xmove != 0) << c++
-			mask += (dron.move_ymove != 0) << c++
-			mask += (dron.move_dis != 0) << c++
-			mask += (dron.move_x != 0) << c++
-			mask += (dron.move_y != 0) << c++
+				mask += distinto_exacto(dron.efecto[i]) << c++
+			mask += distinto_exacto(dron.move_xmove) << c++
+			mask += distinto_exacto(dron.move_ymove) << c++
+			mask += distinto_exacto(dron.move_dis) << c++
+			mask += distinto_exacto(dron.move_x) << c++
+			mask += distinto_exacto(dron.move_y) << c++
 			mask += (dron.move_a != 0) << c++
 			mask += (dron.move_b != 0) << c++
 			mask += (dron.oleada != 0) << c++
@@ -285,6 +302,7 @@ function save_game_buffer(buffer){
 			buffer_write(buffer, buffer_u16, real(ia_build_pos))
 			buffer_write(buffer, buffer_u16, real(ia_queue_count))
 			buffer_write(buffer, buffer_s16, real(ia_build_rss))
+			buffer_write(buffer, buffer_u16, real(ia_temporizador))
 			len = array_length(ia_build_queue)
 			buffer_write(buffer, buffer_u16, len)
 			var temp_array
@@ -324,6 +342,18 @@ function save_game_buffer(buffer){
 			buffer_write(buffer, buffer_u16, len)
 			for(a = 0; a < len; a++)
 				buffer_write(buffer, buffer_u16, ia_tiles_nucleo[a])
+			len = 0
+			for(a = 0; a < xsize; a++)
+				for(b = 0; b < ysize; b++)
+					if ia_reservado[# a, b]
+						len++
+			buffer_write(buffer, buffer_u32, len)
+			for(a = 0; a < xsize; a++)
+				for(b = 0; b < ysize; b++)
+					if ia_reservado[# a, b]{
+						buffer_write(buffer, buffer_u16, a)
+						buffer_write(buffer, buffer_u16, b)
+					}
 		#endregion
 	}
 }

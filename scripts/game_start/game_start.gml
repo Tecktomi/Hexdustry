@@ -97,14 +97,18 @@ function game_start(_nucleo = true, mision_cumplida = false){
 		detect_features()
 		EQUIPO_LIMIT = 3
 		ia_spawn_preparado = false
+		ds_grid_clear(ia_reservado, false)
 		pvp_rivales = false
 		array_resize(equipos_derrotados, 0)
 		if game_mode = GAMEMODE_IA and _nucleo{
+			ia_reservar()
 			if array_length(edificios_jugador_index[JUGADOR_IA, id_nucleo]) = 0{
-				ia_preparar_spawn()
-				add_edificio(id_nucleo, 0, spawn_x, spawn_y, JUGADOR_IA)
+				var _ia_pos = ia_preparar_spawn()
+				add_edificio(id_nucleo, 0, _ia_pos[0], _ia_pos[1], JUGADOR_IA)
 			}
 			ia_start()
+			if ia_generar_menas()
+				ia_start()
 		}
 		if _nucleo{
 			edificio_count = array_length(edificios_totales)

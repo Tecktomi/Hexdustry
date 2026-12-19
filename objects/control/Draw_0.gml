@@ -134,8 +134,9 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 					draw_circle_off(aa, bb + 8, 4, false)
 				}
 				if cheat and IA and index = id_nucleo and edificio.jugador = JUGADOR_IA{
-					temp_text = $"{ia_queue_nombre[ia_queue[ia_queue_count]]}: {ia_queue_count}/{array_length(ia_queue)}\n"+
-						$"construyendo: {edificio_nombre[ia_build_queue[ia_build_pos, 0]]}: {ia_build_pos}/{array_length(ia_build_queue)}\n"
+					temp_text = $"{ia_queue_nombre[ia_queue[ia_queue_count]]}: {ia_queue_count}/{array_length(ia_queue)}\n"
+					if array_length(ia_build_queue) > ia_build_pos and ia_build_queue[ia_build_pos, 0] >= 0
+						temp_text += $"construyendo: {edificio_nombre[ia_build_queue[ia_build_pos, 0]]}: {ia_build_pos}/{array_length(ia_build_queue)}\n"
 					for(i = 0; i < rss_max; i++)
 						if jugador_recursos[JUGADOR_IA, i] > 0
 							temp_text += $"{recurso_nombre[i]}: {jugador_recursos[JUGADOR_IA, i]}, "

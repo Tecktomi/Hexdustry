@@ -106,7 +106,7 @@ function draw_flow(){
 				temp_complex = abtoxy(a, b)
 				draw_text_off(temp_complex[0], temp_complex[1], ia_grid_real[# a, b])
 			}
-			if IA and array_length(ia_build_queue) > ia_build_pos{
+			if IA and array_length(ia_build_queue) > ia_build_pos and ia_build_queue[ia_build_pos, 0] >= 0{
 				temp_complex = ia_build_queue[ia_build_pos]
 				var temp_complex_2 = abtoxy(temp_complex[2], temp_complex[3])
 				draw_sprite_off(edificio_sprite[temp_complex[0]], 0, temp_complex_2[0], temp_complex_2[1],,,,, 0.5)

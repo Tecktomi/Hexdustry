@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"despejar_nucleo",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"despejar_nucleo",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

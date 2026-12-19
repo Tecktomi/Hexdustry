@@ -46,8 +46,13 @@ function load_game_buffer(buffer){
 		oleadas = bool(buffer_read(buffer, buffer_bool))
 		game_mode = real(buffer_read(buffer, buffer_u8))
 		EQUIPO_LIMIT = real(buffer_read(buffer, buffer_u8))
-		if buffer_read(buffer, buffer_bool)
-			ia_preparar_spawn()
+		if buffer_read(buffer, buffer_bool){
+			ia_despeje_a = real(buffer_read(buffer, buffer_u16))
+			ia_despeje_b = real(buffer_read(buffer, buffer_u16))
+			ia_despejar_spawn()
+			despejar_nucleo(ia_despeje_a, ia_despeje_b, true)
+			ia_spawn_preparado = true
+		}
 		var a, b, c, d, e, len
 		#region Menas
 			for(a = 0; a < xsize; a++)
@@ -112,6 +117,7 @@ function load_game_buffer(buffer){
 			}
 		}
 		//Construir edificios
+		CARGANDO = true
 		len = real(buffer_read(buffer, buffer_u16))
 		var temp_edificios_target = array_create(len, U16_1)
 		for(var i = 0; i < len; i++){
@@ -131,6 +137,7 @@ function load_game_buffer(buffer){
 			if index = id_procesador
 				load_procesador(buffer, edificio)
 		}
+		CARGANDO = false
 		campos_recalcular()
 		//Cargar estado
 		for(a = 0; a < len; a++)
@@ -139,6 +146,20 @@ function load_game_buffer(buffer){
 		for(a = 0; a < len; a++)
 			edificios_totales[a].edificio_index = real(buffer_read(buffer, buffer_u32))
 		edificio_count = real(buffer_read(buffer, buffer_u32))
+		for(a = 0; a < len; a++){
+			edificio = edificios_totales[a]
+			for(b = 0; b < array_length(orden_punteros); b++)
+				edificio.punteros[orden_punteros[b]] = real(buffer_read(buffer, buffer_s32))
+			c = real(buffer_read(buffer, buffer_u8))
+			edificio.inputs = array_create(c, null_edificio)
+			for(b = 0; b < c; b++)
+				edificio.inputs[b] = edificios_totales[real(buffer_read(buffer, buffer_u16))]
+			c = real(buffer_read(buffer, buffer_u8))
+			edificio.outputs = array_create(c, null_edificio)
+			for(b = 0; b < c; b++)
+				edificio.outputs[b] = edificios_totales[real(buffer_read(buffer, buffer_u16))]
+		}
+		ordenar_edificios()
 		mision_actual = _mision_actual
 		mision_counter = _mision_counter
 		if mision_actual >= 0 and mision_actual < array_length(misiones)
@@ -282,6 +303,7 @@ function load_game_buffer(buffer){
 				ia_build_pos = real(buffer_read(buffer, buffer_u16))
 				ia_queue_count = real(buffer_read(buffer, buffer_u16))
 				ia_build_rss = real(buffer_read(buffer, buffer_s16))
+				ia_temporizador = real(buffer_read(buffer, buffer_u16))
 				len = real(buffer_read(buffer, buffer_u16))
 				ia_build_queue = array_create(len, 0)
 				var len_2, temp_array
@@ -322,6 +344,12 @@ function load_game_buffer(buffer){
 				len = real(buffer_read(buffer, buffer_u16))
 				for(a = 0; a < len; a++)
 					array_push(ia_tiles_nucleo, real(buffer_read(buffer, buffer_u16)))
+				ds_grid_clear(ia_reservado, false)
+				len = real(buffer_read(buffer, buffer_u32))
+				for(a = 0; a < len; a++){
+					b = real(buffer_read(buffer, buffer_u16))
+					ia_reservado[# b, real(buffer_read(buffer, buffer_u16))] = true
+				}
 			}
 		#endregion
 		return true

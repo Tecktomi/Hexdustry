@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"distinto_exacto",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"distinto_exacto",
+  "parent":{
+    "name":"SAVE",
+    "path":"folders/SCRIPTS/FILE/SAVE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
