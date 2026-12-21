@@ -913,7 +913,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					if red.bateria_max > 0
 						temp_text += $"  {L.red_bateria}: {round(red.bateria)}/{round(red.bateria_max)}\n"
 					if info
-						temp_text += red_text(red)
+						temp_text += edificios_text(red.edificios)
 					draw_set_color(ui_color_energia)
 					for(a = array_length(edificio.energia_link) - 1; a >= 0; a--){
 						var edificio_2 = edificio.energia_link[a]
@@ -934,7 +934,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 							temp_text += $"  {L.flujo_almacenado}: {round(flujo.almacen)}/{round(flujo.almacen_max)}\n"
 					}
 					if info
-						temp_text += flujo_text(flujo)
+						temp_text += edificios_text(flujo.edificios)
 					if array_length(edificio_flujo_liquido[index]) > 1{
 						flujo = edificio.flujo_2
 						if flujo.liquido = -1
@@ -1592,7 +1592,7 @@ if menu = MENU_JUEGO{
 					temp_text += $"  {L.red_consumo}: {red.consumo}\n"
 					temp_text += $"  {L.red_generacion}: {red.generacion}\n"
 					temp_text += $"  {L.red_bateria}: {floor(red.bateria)}/{red.bateria_max}\n"
-					temp_text += red_text(red)
+					temp_text += edificios_text(red.edificios)
 					draw_set_color(make_color_hsv(255 * a / array_length(redes), 255, 255))
 					for(b = array_length(red.edificios) - 1; b >= 0; b--){
 						edificio = red.edificios[b]
@@ -1620,7 +1620,7 @@ if menu = MENU_JUEGO{
 					temp_text += $"  {L.flujo_generacion}: {flujo.generacion}\n"
 					temp_text += $"  {L.flujo_consumo}: {flujo.consumo}\n"
 					temp_text += $"  {L.flujo_almacenado}: {floor(flujo.almacen)}/{flujo.almacen_max}\n"
-					temp_text += flujo_text(flujo)
+					temp_text += edificios_text(flujo.edificios)
 					draw_set_color(make_color_hsv(255 * a / array_length(flujos), 255, 255))
 					for(b = array_length(flujo.edificios) - 1; b >= 0; b--){
 						edificio = flujo.edificios[b]

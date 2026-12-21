@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"edificios_text",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"edificios_text",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

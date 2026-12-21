@@ -80,10 +80,7 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 		for(a = 0; a < chunk_xsize; a++)
 			for(b = 0; b < chunk_ysize; b++)
 				update_background(CHUNK_WIDTH * a, CHUNK_HEIGHT * b)
-		if array_length(edificios_jugador_index[jugador, id_nucleo]) > 0{
-			camx = clamp(edificios_jugador_index[jugador, id_nucleo][0].a * 48 - room_width / 2, 0, xsize * 48 * zoom - room_width)
-			camy = clamp(edificios_jugador_index[jugador, id_nucleo][0].b * 14 - room_height / 2, 0, ysize * 14 * zoom - room_height)
-		}
+		centrar_camara()
 		var _lang = string_copy(filename, 1, string_last_pos(".", filename) - 1) + ".lang"
 		if file_exists(_lang){
 			ini_open(_lang)

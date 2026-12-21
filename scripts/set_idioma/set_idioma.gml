@@ -11,7 +11,7 @@ function set_idioma(){
 			categoria_nombre[6] = "Logic"
 			categoria_nombre[7] = "Drons"
 			#region Consejos
-				consejos_nombre = ["Camera Controls", "Construction", "Power Networks", "Pipelines", "Processors"]
+				consejos_nombre = ["Camera Controls", "Construction", "Power Networks", "Pipelines", "Processors", "Uranium"]
 				consejos_texto = [[
 					"Camera controls can be modified in the controls menu",
 					$"Access the menu by pressing Escape -> Controls",
@@ -47,6 +47,20 @@ function set_idioma(){
 					"allow writing to an output message from the",
 					"allows storing up to 64 values",
 					"allows drawing based on instructions given by processors",
+				],[
+					"",
+					" is extracted directly using a ",
+					"It is useful for building",
+					"And it is used in",
+					"It can then be processed in ",
+					"to separate the ",
+					"from the",
+					"These variants can be used as a replacement for",
+					"Additionally,",
+					"is used to",
+					"Produce power in ",
+					"Produce Nuclear Weapons in ",
+					"Enrich Uranium in "
 				]]
 			#endregion
 			#region Drones
@@ -686,7 +700,7 @@ function set_idioma(){
 			categoria_nombre[6] = "Lógica"
 			categoria_nombre[7] = "Drones"
 			#region Consejos
-				consejos_nombre = ["Control de Cámara", "Construcción", "Redes Eléctricas", "Tuberías", "Procesadores"]
+				consejos_nombre = ["Control de Cámara", "Construcción", "Redes Eléctricas", "Tuberías", "Procesadores", "Uranio"]
 				consejos_texto = [[
 					"Los controles de cámara se puede modificar en el menú de controles",
 					$"Accede al menú presionando Escape -> Controles",
@@ -722,6 +736,20 @@ function set_idioma(){
 					"permiten escribir en un mensaje de salida del",
 					"permite almacenar hasta 64 valores",
 					"permite dibujar basado en las instrucciones dadas por los procesadores",
+				],[
+					"El ",
+					" se extrae directamente usando un ",
+					"Este es útil para construir",
+					"Y como utilizado en",
+					"Luego se puede procesar en ",
+					"para separar el ",
+					"del",
+					"Estas variantes se pueden usar como reemplazo del ",
+					"Además el ",
+					" sirve para",
+					"Producir energía en ",
+					"Producir Armas Nucleares en ",
+					"Enriquecer Uranio en "
 				]]
 			#endregion
 			#region Drones
@@ -1361,7 +1389,7 @@ function set_idioma(){
 			categoria_nombre[6] = "Логика"
 			categoria_nombre[7] = "Дронов"
 			#region Consejos
-				consejos_nombre = ["Управление камерой", "Строительство", "Электросети", "Трубопроводы", "Процессоры"]
+				consejos_nombre = ["Управление камерой", "Строительство", "Электросети", "Трубопроводы", "Процессоры", "Уран"]
 				consejos_texto = [[
 					"Управление камерой можно изменить в меню управления",
 					$"Откройте меню, нажав Escape -> Элементы управления",
@@ -1397,6 +1425,20 @@ function set_idioma(){
 					"позволяют выводить сообщения из",
 					"позволяет хранить до 64 значений",
 					"позволяет рисовать на основе инструкций, заданных процессорами",
+				],[
+					"",
+					" добывается напрямую с помощью ",
+					"Он полезен для строительства",
+					"А также используется в",
+					"Затем его можно переработать в ",
+					"чтобы отделить ",
+					"от",
+					"Эти варианты можно использовать вместо",
+					"Кроме того,",
+					"используется для",
+					"Производства энергии в ",
+					"Производства ядерного оружия в ",
+					"Обогащения урана в "
 				]]
 			#endregion
 			#region DRON
@@ -2025,14 +2067,18 @@ function set_idioma(){
 			variable_struct_set(L, "win_tiempo", "Время")
 			variable_struct_set(L, "win_victoria", "Победа")
 		}
-		sort_edificios()
-		sort_recursos()
-		sort_drones()
+		edi_sort = ordenar_nombres(edificio_nombre, edificio_max)
+		rss_sort = ordenar_nombres(recurso_nombre, rss_max)
+		dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		for(var a = 0; a < rss_max; a++)
 			recurso_descripcion[a] = string_trim(text_wrap(recurso_descripcion[a], 400))
 		for(var a = 0; a < dron_max; a++)
 			dron_descripcion[a] = string_trim(text_wrap(dron_descripcion[a], 400))
 		for(var a = 0; a < edificio_max; a++)
 			edificio_descripcion[a] = string_trim(text_wrap(edificio_descripcion[a], 400))
+		for(var a = 0; a < array_length(consejos_texto); a++)
+			for(var b = 0; b < array_length(consejos_texto[a]); b++)
+				array_set(consejos_texto[a], b, text_wrap(consejos_texto[a, b], 600))
+		ds_map_clear(texto_cache)
 	}
 }

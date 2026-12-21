@@ -133,36 +133,30 @@ function panel_enciclopedia_consejo(xpos = 0, ypos = 0, param = {_this_input_lay
 		}
 		//Uranio
 		else if ei = 5{
-			var instrucciones = [
-				_consejos_texto[0],
-				recurso_sprite[idr_uranio_bruto], {a : 3, b : idr_uranio_bruto}, enciclopedia_link, recurso_nombre[idr_uranio_bruto],
-				_consejos_texto[1],
-				edificio_sprite[id_taladro_de_explosion], {a : 4, b : id_taladro_de_explosion}, enciclopedia_link, edificio_nombre[id_taladro_de_explosion],
-				$"\n{_consejos_texto[2]}",
-			]
+			var c = array_create(array_length(_consejos_texto)), f = enciclopedia_link
+			for(var a = 0; a < array_length(c); a++)
+				c[a] = string_replace_all(_consejos_texto[a], "\n", "")
+			var t = $"{c[0]} {texto_enlace(recurso_sprite[idr_uranio_bruto], recurso_nombre[idr_uranio_bruto])} {c[1]} {texto_enlace(edificio_sprite[id_taladro_de_explosion], edificio_nombre[id_taladro_de_explosion])}\n{c[2]}"
+			var acciones = [f, {a : 3, b : idr_uranio_bruto}, f, {a : 4, b : id_taladro_de_explosion}]
 			for(var a = 0; a < edificio_max; a++)
-				for(var b = 0; b < array_length(edificio_precio_id[a]); b++)
-					if edificio_precio_id[a, b] = idr_uranio_bruto{
-						array_push(instrucciones, "\n-", edificio_sprite[a], {a : 4, b : a}, enciclopedia_link, edificio_nombre[a])
-						break
-					}
-			array_push(instrucciones, $"\n{_consejos_texto[3]}")
+				if array_contains(edificio_precio_id[a], idr_uranio_bruto){
+					t += $"\n- {texto_enlace(edificio_sprite[a], edificio_nombre[a])}"
+					array_push(acciones, f, {a : 4, b : a})
+				}
+			t += $"\n{c[3]}"
 			for(var a = 0; a < edificio_max; a++)
-				for(var b = 0; b < array_length(edificio_input_id[a]); b++)
-					if edificio_input_id[a, b] = idr_uranio_bruto{
-						array_push(instrucciones, "\n-", edificio_sprite[a], {a : 4, b : a}, enciclopedia_link, edificio_nombre[a])
-						break
-					}
-			array_push(instrucciones, $"\n{_consejos_texto[4]}",
-				edificio_sprite[id_refineria_de_metales], {a : 4, b : id_refineria_de_metales}, enciclopedia_link, edificio_nombre[id_refineria_de_metales],
-				_consejos_texto[5], recurso_sprite[idr_uranio_empobrecido], {a : 3, b : idr_uranio_empobrecido}, enciclopedia_link, recurso_nombre[idr_uranio_empobrecido],
-				_consejos_texto[6], recurso_sprite[idr_uranio_enriquecido], {a : 3, b : idr_uranio_enriquecido}, enciclopedia_link, recurso_nombre[idr_uranio_enriquecido],
-				$".\n{_consejos_texto[7]} {recurso_nombre[idr_uranio_bruto]}",
-				$"\n{_consejos_texto[8]} {recurso_nombre[idr_uranio_enriquecido]} {_consejos_texto[9]}",
-				$"\n-{_consejos_texto[10]}", edificio_sprite[id_planta_nuclear], {a : 4, b : id_planta_nuclear}, enciclopedia_link, edificio_nombre[id_planta_nuclear],
-				$"\n-{_consejos_texto[11]}", edificio_sprite[id_silo_de_misiles], {a : 4, b : id_silo_de_misiles}, enciclopedia_link, edificio_nombre[id_silo_de_misiles],
-				$"\n-{_consejos_texto[12]}", edificio_sprite[id_planta_de_enriquecimiento], {a : 4, b : id_planta_de_enriquecimiento}, enciclopedia_link, edificio_nombre[id_planta_de_enriquecimiento])
-			return draw_text_rich(xpos, ypos, room_width - xpos - 120, instrucciones)
+				if array_contains(edificio_input_id[a], idr_uranio_bruto){
+					t += $"\n- {texto_enlace(edificio_sprite[a], edificio_nombre[a])}"
+					array_push(acciones, f, {a : 4, b : a})
+				}
+			t += $"\n{c[4]} {texto_enlace(edificio_sprite[id_refineria_de_metales], edificio_nombre[id_refineria_de_metales])} {c[5]} {texto_enlace(recurso_sprite[idr_uranio_empobrecido], recurso_nombre[idr_uranio_empobrecido])} {c[6]} {texto_enlace(recurso_sprite[idr_uranio_enriquecido], recurso_nombre[idr_uranio_enriquecido])}."
+			t += $"\n{c[7]} {recurso_nombre[idr_uranio_bruto]}\n{c[8]} {recurso_nombre[idr_uranio_enriquecido]} {c[9]}"
+			t += $"\n- {c[10]} {texto_enlace(edificio_sprite[id_planta_nuclear], edificio_nombre[id_planta_nuclear])}"
+			t += $"\n- {c[11]} {texto_enlace(edificio_sprite[id_silo_de_misiles], edificio_nombre[id_silo_de_misiles])}"
+			t += $"\n- {c[12]} {texto_enlace(edificio_sprite[id_planta_de_enriquecimiento], edificio_nombre[id_planta_de_enriquecimiento])}"
+			array_push(acciones, f, {a : 4, b : id_refineria_de_metales}, f, {a : 3, b : idr_uranio_empobrecido}, f, {a : 3, b : idr_uranio_enriquecido}, f, {a : 4, b : id_planta_nuclear}, f, {a : 4, b : id_silo_de_misiles}, f, {a : 4, b : id_planta_de_enriquecimiento})
+			ypos = draw_texto(xpos, ypos, room_width - xpos - 120, string_trim_start(t), _input_layer, acciones)
+			return [xpos + text_x, ypos]
 		}
 		return [xpos, ypos]
 	}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"centrar_camara",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"centrar_camara",
+  "parent":{
+    "name":"CORE",
+    "path":"folders/SCRIPTS/CORE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

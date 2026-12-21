@@ -1,8 +1,8 @@
 function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _tiles_usados){
 	with control{
 		var temp_complex = abtoxy(destino_a, destino_b), a = origen_a, b = origen_b, dis = _distances[# a, b]
-		var temp_complex_2, angle, pasos = xsize + ysize, flag, bmod, i, j, aa, bb, c, _cruces, _ca, _cb
-		while dis > 0 and --pasos > 0{
+		var temp_complex_2, angle, pasos = xsize + ysize, flag, bmod, i, j, aa, bb, c, _cruces, _ca, _cb, fin = (dis = 0)
+		while not fin and --pasos > 0{
 			temp_complex_2 = abtoxy(a, b)
 			angle = floor(point_direction(temp_complex_2[0], temp_complex_2[1], temp_complex[0], temp_complex[1]) / 30)
 			flag = true
@@ -14,7 +14,7 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
 					continue
 				c = _distances[# aa, bb]
-				if (aa = destino_a and bb = destino_b) or c = 0 or (c < dis and not edificio_bool[# aa, bb] and not _tiles_usados[# aa, bb]){
+				if (aa = destino_a and bb = destino_b) or c = 0 or (c < dis and (edificio_bool[# aa, bb] or not _tiles_usados[# aa, bb])){
 					if not edificio_bool[# a, b]{
 						array_push(ia_build_queue, [id_cinta_transportadora, j, a, b])
 						_tiles_usados[# a, b] = true
@@ -23,6 +23,7 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 					a = aa
 					b = bb
 					dis = c
+					fin = (c = 0 or edificio_bool[# a, b])
 					flag = false
 					break
 				}
@@ -48,7 +49,7 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 				if _ca < 0 or _cb < 0 or _ca >= xsize or _cb >= ysize
 					continue
 				c = _distances[# _ca, _cb]
-				if (_ca = destino_a and _cb = destino_b) or c = 0 or (c < dis and not edificio_bool[# _ca, _cb] and not _tiles_usados[# _ca, _cb]){
+				if (_ca = destino_a and _cb = destino_b) or c = 0 or (c < dis and (edificio_bool[# _ca, _cb] or not _tiles_usados[# _ca, _cb])){
 					aa = a
 					bb = b
 					repeat(_cruces){
@@ -66,6 +67,7 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 					a = aa + DESFACE_A[bb & 1, j]
 					b = bb + DESFACE_B[bb & 1, j]
 					dis = c
+					fin = (c = 0 or edificio_bool[# a, b])
 					flag = false
 				}
 			}

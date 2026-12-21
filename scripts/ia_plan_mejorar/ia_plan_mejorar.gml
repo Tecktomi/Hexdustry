@@ -17,7 +17,7 @@ function ia_plan_mejorar(_tiles_usados){
 		}
 		_e = edificio_id[# ia_mejorar_camino[_eval[0]], ia_mejorar_camino[_eval[0] + 1]]
 		_version = ia_red_version
-		construir(id_cinta_rapida, _e.dir, _e.a, _e.b,,, JUGADOR_IA)
+		construir(id_cinta_rapida, _e.dir, _e.a, _e.b, false, false, JUGADOR_IA)
 		ia_red_version = _version
 		return true
 	}

@@ -804,6 +804,29 @@ L = {}
 	#macro ui_height string_height("A")
 	card_array = array_create(256, 0)
 	card_count = 0
+	#macro TEXTO_PAD 4
+	#macro TEXTO_CACHE_MAX 256
+	#macro TEXTO_PALABRA 0
+	#macro TEXTO_ESPACIO 1
+	#macro TEXTO_SALTO 2
+	#macro TEXTO_COLOR 3
+	#macro TEXTO_SPRITE 4
+	#macro TEXTO_BOTON 5
+	#macro TEXTO_FIN_BOTON 6
+	texto_cache = ds_map_create()
+	texto_sprites = ds_map_create()
+	var _sprites = asset_get_ids(asset_sprite)
+	for(a = 0; a < array_length(_sprites); a++)
+		texto_sprites[? sprite_get_name(_sprites[a])] = _sprites[a]
+	texto_colores = ds_map_create()
+	var _nombres = ["red", "white", "black", "gray", "ltgray", "dkgray", "silver", "yellow", "orange", "green", "lime", "olive", "blue", "navy", "aqua", "teal", "fuchsia", "purple", "maroon",
+		"ui_fondo", "ui_panel_secundario", "ui_borde", "ui_sombra", "ui_texto", "ui_boton_verde", "ui_boton_azul", "ui_boton_gris", "ui_boton_rojo",
+		"ui_color_energia", "ui_color_flujo", "ui_color_reciclaje", "ui_color_reparadora", "ui_color_lava", "ui_color_nuclear", "ui_color_procesador"]
+	var _valores = [c_red, c_white, c_black, c_gray, c_ltgray, c_dkgray, c_silver, c_yellow, c_orange, c_green, c_lime, c_olive, c_blue, c_navy, c_aqua, c_teal, c_fuchsia, c_purple, c_maroon,
+		ui_fondo, ui_panel_secundario, ui_borde, ui_sombra, ui_texto, ui_boton_verde, ui_boton_azul, ui_boton_gris, ui_boton_rojo,
+		ui_color_energia, ui_color_flujo, ui_color_reciclaje, ui_color_reparadora, ui_color_lava, ui_color_nuclear, ui_color_procesador]
+	for(a = 0; a < array_length(_nombres); a++)
+		texto_colores[? _nombres[a]] = _valores[a]
 #endregion
 #region Blueprint
 	blueprint_mod2 = false
@@ -904,7 +927,8 @@ L = {}
 	#macro IA_RESERVA_ANCHO 3
 	#macro IA_CRUCE_MAX 3
 	ia_eje_cruce = ds_grid_create(xsize, ysize)
-	ia_junto_horno = ds_grid_create(xsize, ysize)
+	ia_junto_emisor = ds_grid_create(xsize, ysize)
+	#macro IA_JUNTO_TODO 255
 	#macro IA_HORNO_DISTANCIA 30
 	#macro IA_HORNO_BUSQUEDA 150
 	#macro IA_HORNO_RUTA_MAX 500
@@ -917,7 +941,7 @@ L = {}
 	ia_red_version = 0
 	ia_version_cruzables = -1
 	ia_version_destinos = -1
-	ia_version_hornos = -1
+	ia_version_emisores = -1
 	ia_red_salidas = []
 	ia_mejorar_camino = []
 	#macro IA_RSS_MIXTO 127
@@ -932,6 +956,11 @@ L = {}
 	#macro IA_MENAS_DIS_MAX 15
 	#macro IA_BFS_MAX 2000
 	#macro IA_REFERENCIA_MARGEN 2
+	#macro IA_ATAQUE_ESPERA 900
+	#macro IA_COSTE_MEZCLA 3
+	#macro IA_COSTE_SATURADA 3
+	ia_ultimo_ataque = -IA_ATAQUE_ESPERA
+	ia_reparar_pos = 0
 #endregion
 null_sound = sound_play(snd_explosion, 0, 0, 0)
 #region Icosaedro
@@ -1259,7 +1288,7 @@ recurso_combustion[idr_carbon] = 300
 recurso_combustion[idr_compuesto_incendiario] = 900
 recurso_descripcion = array_create(rss_max, "")
 carga_inicial = array_create(rss_max, 0)
-sort_recursos()
+rss_sort = ordenar_nombres(recurso_nombre, rss_max)
 usable_rss_bool = array_create(rss_max, false)
 jugador_recursos = array_create(EQUIPOS, array_create(0, 0))
 for(a = 0; a < EQUIPOS; a++)
@@ -2203,11 +2232,10 @@ for(a = 0; a < EQUIPOS; a++){
 }
 edificios_counter = array_create(edificio_max, 0)
 edificios_salida_drones = array_create(0, null_edificio)
-edi_sort = array_create(edificio_max, 0)
 frecuencia_max = 101
 frecuencias = array_create(frecuencia_max, 0)
-sort_edificios()
-sort_drones()
+edi_sort = ordenar_nombres(edificio_nombre, edificio_max)
+dron_sort = ordenar_nombres(dron_nombre, dron_max)
 #region Caminos
 	#region Camino 0
 		camino_0 = array_create(64, spr_camino_diagonal)
@@ -2634,62 +2662,6 @@ null_explosion = {
 }
 explosion_queue = array_create(0, null_explosion)
 set_idioma()
-#region Consejos
-	consejos_nombre = ["Control de Cámara", "Construcción", "Redes Eléctricas", "Tuberías", "Procesadores", "Uranio"]
-	consejos_texto = [[
-		"Los controles de cámara se puede modificar en el menú de controles",
-		$"Accede al menú presionando Escape -> {L.controles}",
-		$"{chr(CONTROL_LEFT)}{chr(CONTROL_RIGHT)}{chr(CONTROL_UP)}{chr(CONTROL_DOWN)} para desplazar la cámara.",
-		$"{chr(CONTROL_LEFT)}{chr(CONTROL_RIGHT)}{chr(CONTROL_UP)}{chr(CONTROL_DOWN)} + Shift Izquierdo para desplazar rápido.",
-		$"Rueda del Mouse + Control Izquierdo para aplicar zoom.",
-		$"{chr(CONTROL_HIDEUI)} para ocultar/mostrar la interfaz."
-	],[
-		"Clic Derecho sobre un edificio para destruirlo.",
-		"Clic Derecho sobre terreno libre para abrir el menú de construcción.",
-		$"Rueda del Mouse o {chr(CONTROL_ROTAR)} para rotar el edificio.",
-		"Clic Izquierdo para construir.",
-		"Mantén Clic Izquierdo para arrastrar la construcción de Cintas Transportadoras, Tuberías, Nodos Eléctricos y Muros.",
-		"Algunos edificios requieren terreno especial para ser construidos.",
-		$"{chr(CONTROL_ROTAR)} para invertir la dirección de un "
-	],[
-		"Las redes eléctricas permiten Producir, Transportar, Almacenar y Consumir energía entre varios edificios.",
-		"Los edificios que Producen energía son:",
-		"Los edificios que Transportan energía son:",
-		"Los edificios que Almacenan energía son:",
-		"Los edificios que Consumen energía son:"
-	],[
-		"Las redes de tuberías permiten mover líquidos entre edificios.",
-		"Los líquidos se puede producir en algunos edificios o extraer con",
-		"Luego puede ser transportados mediante",
-		"También pueden ser almacenados en",
-		"Hay varios líquidos distintos y estos no deben mezclarse entre sí.",
-		"Los siguientes edificios usan "
-	],[
-		"permiten programar una secuencia de instrucciones que se ejecutan cuando hay energía",
-		"Además se pueden vincular a otros edificios para leer datos de ellos o controlarlos",
-		"Las instrucciones disponibles son",
-		"permiten escribir en un mensaje de salida del",
-		"permite almacenar hasta 64 valores",
-		"permite dibujar basado en las instrucciones dadas por los procesadores",
-	],[
-		"El ",
-		" se extrae directamente usando un ",
-		"Este es útil para construir",
-		"Y como utilizado en",
-		"Luego se puede procesar en ",
-		"para separar el ",
-		"del",
-		"Estas variantes se pueden usar como reemplazo del ",
-		"Además el ",
-		" sirve para",
-		"Producir energía en ",
-		"Producir Armas Nucleares en ",
-		"Enriquecer Uranio en "
-	]]
-for(a = 0; a < array_length(consejos_texto); a++)
-	for(b = 0; b < array_length(consejos_texto[a]); b++)
-		array_set(consejos_texto[a], b, text_wrap(consejos_texto[a, b], 600))
-#endregion
 biome_seed = bioma_pradera
 seed = random_get_seed()
 gpu_probar()

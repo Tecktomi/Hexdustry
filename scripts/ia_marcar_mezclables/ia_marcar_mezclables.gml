@@ -1,6 +1,6 @@
 function ia_marcar_mezclables(){
 	with control{
-		var _cintas = array_concat(edificios_jugador_index[JUGADOR_IA, id_cinta_transportadora], edificios_jugador_index[JUGADOR_IA, id_cinta_rapida]), _i, _k, _e, _camino, _a, _b, _aa, _d, _v, _estado
+		var _cintas = array_concat(edificios_jugador_index[JUGADOR_IA, id_cinta_transportadora], edificios_jugador_index[JUGADOR_IA, id_cinta_rapida]), _i, _k, _e, _camino, _a, _b, _v, _estado, _pos
 		ds_grid_clear(ia_mezclable, 0)
 		for(_i = array_length(_cintas) - 1; _i >= 0; _i--){
 			_e = _cintas[_i]
@@ -20,12 +20,9 @@ function ia_marcar_mezclables(){
 					break
 				ia_mezclable[# _a, _b] = 3
 				array_push(_camino, _a, _b)
-				_d = edificio_id[# _a, _b].dir
-				do{
-					_aa = _a + DESFACE_A[_b & 1, _d]
-					_b = _b + DESFACE_B[_b & 1, _d]
-					_a = _aa
-				} until _a < 0 or _b < 0 or _a >= xsize or _b >= ysize or not edificio_bool[# _a, _b] or edificio_id[# _a, _b].index != id_cruce
+				_pos = ia_saltar_cruces(_a, _b, edificio_id[# _a, _b].dir)
+				_a = _pos[0]
+				_b = _pos[1]
 				if _a < 0 or _b < 0 or _a >= xsize or _b >= ysize or not edificio_bool[# _a, _b]
 					break
 				_e = edificio_id[# _a, _b]

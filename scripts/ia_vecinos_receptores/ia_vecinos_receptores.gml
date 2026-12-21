@@ -1,0 +1,36 @@
+function ia_vecinos_receptores(_celdas, _rss){
+	with control{
+		var _res = 0, i, j, a, b, _aa, _bb, _pos, e
+		for(i = 0; i < array_length(_celdas); i += 2){
+			a = _celdas[i]
+			b = _celdas[i + 1]
+			for(j = 0; j < 6; j++){
+				if check_tile_usado(a + DESFACE_A[b & 1, j], b + DESFACE_B[b & 1, j], _celdas)
+					continue
+				_pos = ia_saltar_cruces(a, b, j)
+				_aa = _pos[0]
+				_bb = _pos[1]
+				if _aa < 0 or _bb < 0 or _aa >= xsize or _bb >= ysize or not edificio_bool[# _aa, _bb]
+					continue
+				e = edificio_id[# _aa, _bb]
+				if e.jugador != JUGADOR_IA
+					continue
+				if e.index = id_nucleo{
+					_res = 1
+					continue
+				}
+				if tag_edificio_cinta[e.index] or e.index = id_enrutador{
+					if tag_edificio_cinta[e.index] and e.dir = (j + 3) mod 6
+						continue
+					if _rss < 0 or ia_grid_camino[# e.a, e.b] != _rss
+						return -1
+					_res = 1
+					continue
+				}
+				if e.index = id_horno
+					return -1
+			}
+		}
+		return _res
+	}
+}

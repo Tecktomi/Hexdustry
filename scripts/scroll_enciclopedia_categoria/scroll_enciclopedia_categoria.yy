@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scroll_enciclopedia_categoria",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scroll_enciclopedia_categoria",
+  "parent":{
+    "name":"ENCICLOPEDIA",
+    "path":"folders/SCRIPTS/ENCICLOPEDIA.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

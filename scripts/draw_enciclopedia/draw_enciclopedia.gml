@@ -36,10 +36,10 @@ function draw_enciclopedia(_tecnologia = true, _this_input_layer = 0){
 		ypos += text_y * 1.2
 		//Menú Recursos
 		if enciclopedia = 1
-			scroll(120, ypos, rss_max, lista_filas, editor_item_size, scroll_enciclopedia_recursos, {xpos : 140, ypos : ypos, _this_input_layer : _this_input_layer}, 0)
+			scroll(120, ypos, rss_max, lista_filas, editor_item_size, scroll_enciclopedia_categoria, {xpos : 140, ypos : ypos, _this_input_layer : _this_input_layer, orden : rss_sort, nombres : recurso_nombre, sprites : recurso_sprite, link : 3, icono_y : 10}, 0)
 		//Menú Edificios
 		else if enciclopedia = 2
-			scroll(120, ypos, edificio_max, lista_filas, editor_item_size, scroll_enciclopedia_edificios, {xpos : 140, ypos : ypos, _this_input_layer : _this_input_layer})
+			scroll(120, ypos, edificio_max, lista_filas, editor_item_size, scroll_enciclopedia_categoria, {xpos : 140, ypos : ypos, _this_input_layer : _this_input_layer, orden : edi_sort, nombres : edificio_nombre, sprites : edificio_sprite, link : 4, icono_y : 0})
 		//Detalles Recurso
 		else if enciclopedia = 3
 			draw_panel(120, ypos, room_width - 240, room_height - 120 - ypos, 0, 1, 1, panel_enciclopedia_recurso, {_this_input_layer : _this_input_layer})
@@ -48,7 +48,7 @@ function draw_enciclopedia(_tecnologia = true, _this_input_layer = 0){
 			draw_panel(120, ypos, room_width - 240, room_height - 120 - ypos, 0, 1, 1, panel_enciclopedia_edificio, {_this_input_layer : _this_input_layer, _tecnologia : _tecnologia})
 		//Menú Unidades
 		else if enciclopedia = 5
-			scroll(120, ypos, dron_max, lista_filas, editor_item_size, scroll_enciclopedia_drones, {xpos : 140, ypos : ypos, _this_input_layer : _this_input_layer})
+			scroll(120, ypos, dron_max, lista_filas, editor_item_size, scroll_enciclopedia_categoria, {xpos : 140, ypos : ypos, _this_input_layer : _this_input_layer, orden : dron_sort, nombres : dron_nombre, sprites : dron_sprite, link : 6, icono_y : 0})
 		//Detalles Dron
 		else if enciclopedia = 6
 			draw_panel(120, ypos, room_width - 240, room_height - 120 - ypos, 0, 1, 1, panel_enciclopedia_dron, {_this_input_layer : _this_input_layer, _tecnologia : _tecnologia})
@@ -57,7 +57,7 @@ function draw_enciclopedia(_tecnologia = true, _this_input_layer = 0){
 			draw_panel(120, ypos, room_width - 240, room_height - 120 - ypos, 0, 1, 1, panel_enciclopedia_tecnologia, {_this_input_layer : _this_input_layer})
 		//Menú Consejos
 		else if enciclopedia = 8
-			scroll(120, ypos, array_length(consejos_nombre), lista_filas, editor_item_size, scroll_enciclopedia_consejos, {xpos : 140, ypos : ypos, _this_input_layer : _this_input_layer}, 0)
+			scroll(120, ypos, array_length(consejos_nombre), lista_filas, editor_item_size, scroll_enciclopedia_categoria, {xpos : 140, ypos : ypos, _this_input_layer : _this_input_layer, orden : undefined, nombres : consejos_nombre, sprites : undefined, link : 9, icono_y : 0}, 0)
 		//Detalle Consejo
 		else if enciclopedia = 9
 			draw_panel(120, ypos, room_width - 240, room_height - 120 - ypos, 0, 1, 1, panel_enciclopedia_consejo, {_this_input_layer : _this_input_layer})

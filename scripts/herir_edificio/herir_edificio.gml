@@ -12,6 +12,8 @@ function herir_edificio(dmg, edificio = control.null_edificio, estadistica = tru
 		else
 			dmg_recibido += min(edificio.vida, dmg)
 	}
+	if edificio.jugador = JUGADOR_IA and dmg > 0
+		control.ia_ultimo_ataque = control.timer
 	edificio.vida -= dmg
 	if edificio.vida <= 0{
 		delete_edificio(edificio, true)

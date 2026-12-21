@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ordenar_nombres",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ordenar_nombres",
+  "parent":{
+    "name":"CORE",
+    "path":"folders/SCRIPTS/CORE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

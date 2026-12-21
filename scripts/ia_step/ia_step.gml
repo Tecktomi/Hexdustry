@@ -4,12 +4,21 @@ function ia_step(){
 			IA = false
 			exit
 		}
+		if ia_reparar()
+			exit
 		var a = 0, b = 0, c = 0, aa = 0, bb = 0, i = 0, j = 0, temp_complex = array_create(0, 0), bmod = 0, dis = 0, dir = 0
 		if array_length(ia_build_queue) = 0{
 			var instruction = ia_queue[ia_queue_count]
 			var _tiles_usados = usable_grid_bool
 			ds_grid_clear(_tiles_usados, false)
-			ia_red_hornos()
+			var _rep = repair_array[JUGADOR_IA]
+			for(i = 0; i < array_length(_rep); i += REPAIR_SIZE){
+				temp_complex = get_size(_rep[i], _rep[i + 1], _rep[i + 3], edificio_size[_rep[i + 2]])
+				for(j = 0; j < array_length(temp_complex); j += 2)
+					if temp_complex[j] >= 0 and temp_complex[j + 1] >= 0 and temp_complex[j] < xsize and temp_complex[j + 1] < ysize
+						_tiles_usados[# temp_complex[j], temp_complex[j + 1]] = true
+			}
+			ia_red_emisores()
 			if instruction = ia_queue_cobre or instruction = ia_queue_hierro{
 				var _ore = (instruction = ia_queue_cobre ? ido_cobre : ido_hierro)
 				ia_build_rss = (instruction = ia_queue_cobre ? idr_cobre : idr_hierro)
@@ -18,8 +27,15 @@ function ia_step(){
 					ia_cancelar_proyecto()
 					exit
 				}
-				if _struct_find_rss.dis > 0 and not ia_camino_nucleo(_struct_find_rss.a, _struct_find_rss.b, ia_build_rss, _tiles_usados)
-					ia_cancelar_proyecto()
+				if _struct_find_rss.dis > 0{
+					array_push(ia_build_queue, [-2, ia_build_rss, _struct_find_rss.ta, _struct_find_rss.tb])
+					if not ia_camino_nucleo(_struct_find_rss.a, _struct_find_rss.b, ia_build_rss, _tiles_usados){
+						if _struct_find_rss.conectado
+							array_resize(ia_build_queue, 1)
+						else
+							ia_cancelar_proyecto()
+					}
+				}
 			}
 			else if instruction = ia_queue_defender{
 				ia_build_rss = -1
@@ -40,7 +56,7 @@ function ia_step(){
 					for(j = array_length(_celdas) - 1; j >= 0; j--){
 						aa = _celdas[j, 0]
 						bb = _celdas[j, 1]
-						if ia_grid_real[# aa, bb] < infinity and ia_permitido(id_torre_basica, 0, aa, bb) and check_colision(aa, bb, id_torre_basica, 0){
+						if ia_grid_real[# aa, bb] < infinity and not _tiles_usados[# aa, bb] and ia_permitido(id_torre_basica, 0, aa, bb) and check_colision(aa, bb, id_torre_basica, 0){
 							array_push(ia_build_queue, [id_torre_basica, 0, aa, bb])
 							_tiles_usados[# aa, bb] = true
 							flag = true
@@ -55,7 +71,7 @@ function ia_step(){
 				//Crear camino
 				var _distances = usable_grid_real
 				ds_grid_clear(_distances, infinity)
-				var temp_struct = ia_camino_recurso(aa, bb, [idr_cobre, idr_hierro], _distances)
+				var temp_struct = ia_camino_recurso(aa, bb, [idr_cobre, idr_hierro], _distances, infinity, _tiles_usados)
 				if not temp_struct.done{
 					ia_cancelar_proyecto()
 					exit
@@ -78,8 +94,17 @@ function ia_step(){
 		else{
 			temp_complex = ia_build_queue[ia_build_pos]
 			var index = temp_complex[0]
-			if index = -1{
-				ia_build_rss = temp_complex[1]
+			if index < 0{
+				if index = -1
+					ia_build_rss = temp_complex[1]
+				else if index = -2{
+					if ia_taladro_conectado(temp_complex[2], temp_complex[3], temp_complex[1]){
+						ia_cancelar_proyecto()
+						exit
+					}
+				}
+				else if index = -3
+					ia_mezclar_linea(temp_complex[2], temp_complex[3], temp_complex[1])
 				if ++ia_build_pos = array_length(ia_build_queue)
 					ia_cancelar_proyecto()
 				exit
@@ -96,6 +121,16 @@ function ia_step(){
 					ia_red_version++
 					if index = id_cinta_transportadora
 						ia_grid_camino[# temp_complex[2], temp_complex[3]] = ia_build_rss
+					if index = id_taladro{
+						var _pie = get_size(a, b, temp_complex[1], edificio_size[id_taladro]), o
+						for(i = 0; i < array_length(_pie); i += 2){
+							o = ore[# _pie[i], _pie[i + 1]]
+							if o >= 0
+								for(j = array_length(ia_ores[o]) - 1; j >= 0; j--)
+									if ia_ores[o][j][0] = _pie[i] and ia_ores[o][j][1] = _pie[i + 1]
+										array_delete(ia_ores[o], j, 1)
+						}
+					}
 					if ++ia_build_pos = array_length(ia_build_queue)
 						ia_cancelar_proyecto()
 					var chunk_a = floor(a / CHUNK_WIDTH), chunk_b = floor(b / CHUNK_HEIGHT)

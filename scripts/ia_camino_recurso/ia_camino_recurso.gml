@@ -1,4 +1,4 @@
-function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _max = infinity){
+function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _max = infinity, _tiles_usados = undefined){
 	with control{
 		var i, _tag_rss = array_create(rss_max + 1, false)
 		for(i = array_length(rss) - 1; i >= 0; i--)
@@ -24,7 +24,7 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 				if _distances[# aa, bb] = infinity and terreno_cinta[terreno[# aa, bb]]{
 					if edificio_bool[# aa, bb]{
 						edificio = edificio_id[# aa, bb]
-						if ia_grid_camino[# aa, bb] >= rss_max or not _tag_rss[ia_grid_camino[# aa, bb] + 1] or edificio.jugador != JUGADOR_IA or not tag_edificio_cinta[edificio.index] or j = edificio.dir or not ia_permitido(id_enrutador, 0, aa, bb)
+						if ia_grid_camino[# aa, bb] >= rss_max or not _tag_rss[ia_grid_camino[# aa, bb] + 1] or edificio.jugador != JUGADOR_IA or not tag_edificio_cinta[edificio.index] or j = edificio.dir or not ia_permitido(id_enrutador, 0, aa, bb) or ia_vecinos_receptores([aa, bb], ia_grid_camino[# aa, bb]) < 0
 							continue
 						_distances[# aa, bb] = dis
 						if j = (edificio.dir + 5) mod 6
@@ -36,7 +36,7 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 						array_push(ia_build_queue, [id_enrutador, j, aa, bb])
 						return{a : aa, b : bb, done : true, salida_a : a, salida_b : b}
 					}
-					if ia_junto_horno[# aa, bb]
+					if (ia_junto_emisor[# aa, bb] != 0 and (ia_junto_emisor[# aa, bb] = IA_JUNTO_TODO or not _tag_rss[ia_junto_emisor[# aa, bb]])) or (_tiles_usados != undefined and _tiles_usados[# aa, bb])
 						continue
 					_distances[# aa, bb] = dis
 					array_push(temp_queue, aa, bb, dis, j)

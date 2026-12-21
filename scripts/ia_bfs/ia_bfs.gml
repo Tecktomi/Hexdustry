@@ -1,4 +1,4 @@
-function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terreno_cinta, _max_expandidos = infinity){
+function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terreno_cinta, _max_expandidos = infinity, _rss = -1, _costes = undefined){
 	with control{
 		var _cola = camino_cola, distancia = ds_grid_create(xsize, ysize), _cerrado = ds_grid_create(xsize, ysize), _len = array_length(origen) div 2, _celdas = xsize * ysize, _expandidos = 0
 		var _cc = 0, _cf = 0, _radio = 0, _dc, _df, i, k, a, b, aa, bb, g, j, bmod, _idx, _cruces, _ca, _cb, _rmin = infinity, _rmax = -infinity, _r, _h
@@ -20,14 +20,17 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 		for(i = 0; i < array_length(destino); i += 2){
 			aa = destino[i]
 			bb = destino[i + 1]
-			distancia[# aa, bb] = 0
+			g = is_undefined(_costes) ? 0 : _costes[i div 2]
+			if g >= distancia[# aa, bb]
+				continue
+			distancia[# aa, bb] = g
 			_dc = abs(_len * (2 * aa + (bb & 1)) - _cc)
 			_df = abs(_len * bb - _cf)
 			_h = max(0, max(2 * _dc, _dc + _df) - _radio)
 			_r = ia_grid_real[# aa, bb]
 			if not is_infinity(_r) and not is_infinity(_rmax)
 				_h = max(_h, 2 * _len * (max(_rmin - _r, _r - _rmax) - IA_REFERENCIA_MARGEN))
-			ds_priority_add(_cola, aa + bb * xsize, _h * 4096 * _celdas + aa + bb * xsize)
+			ds_priority_add(_cola, aa + bb * xsize, ((2 * _len * g + _h) * 4096 - g) * _celdas + aa + bb * xsize)
 		}
 		while not ds_priority_empty(_cola){
 			_idx = ds_priority_delete_min(_cola)
@@ -48,7 +51,7 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 			for(j = 0; j < 6; j++){
 				aa = a + DESFACE_A[bmod, j]
 				bb = b + DESFACE_B[bmod, j]
-				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or _cerrado[# aa, bb] or g >= distancia[# aa, bb] or _tiles_usados[# aa, bb] or edificio_bool[# aa, bb] or ia_junto_horno[# aa, bb] or not _terrenos_validos[terreno[# aa, bb]]
+				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or _cerrado[# aa, bb] or g >= distancia[# aa, bb] or _tiles_usados[# aa, bb] or edificio_bool[# aa, bb] or (ia_junto_emisor[# aa, bb] != 0 and ia_junto_emisor[# aa, bb] != _rss + 1) or not _terrenos_validos[terreno[# aa, bb]]
 					continue
 				distancia[# aa, bb] = g
 				_dc = abs(_len * (2 * aa + (bb & 1)) - _cc)
@@ -76,7 +79,7 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 					continue
 				_ca = aa + DESFACE_A[bb & 1, j]
 				_cb = bb + DESFACE_B[bb & 1, j]
-				if _ca < 0 or _cb < 0 or _ca >= xsize or _cb >= ysize or _cerrado[# _ca, _cb] or g + _cruces >= distancia[# _ca, _cb] or _tiles_usados[# _ca, _cb] or edificio_bool[# _ca, _cb] or ia_junto_horno[# _ca, _cb] or not _terrenos_validos[terreno[# _ca, _cb]]
+				if _ca < 0 or _cb < 0 or _ca >= xsize or _cb >= ysize or _cerrado[# _ca, _cb] or g + _cruces >= distancia[# _ca, _cb] or _tiles_usados[# _ca, _cb] or edificio_bool[# _ca, _cb] or (ia_junto_emisor[# _ca, _cb] != 0 and ia_junto_emisor[# _ca, _cb] != _rss + 1) or not _terrenos_validos[terreno[# _ca, _cb]]
 					continue
 				distancia[# _ca, _cb] = g + _cruces
 				_dc = abs(_len * (2 * _ca + (_cb & 1)) - _cc)

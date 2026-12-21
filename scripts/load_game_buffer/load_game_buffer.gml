@@ -309,6 +309,8 @@ function load_game_buffer(buffer){
 				for(a = 0; a < array_length(ia_mejorar_camino); a++)
 					ia_mejorar_camino[a] = real(buffer_read(buffer, buffer_u16))
 				ia_red_version++
+				ia_ultimo_ataque = timer - IA_ATAQUE_ESPERA
+				ia_reparar_pos = 0
 				len = real(buffer_read(buffer, buffer_u16))
 				ia_build_queue = array_create(len, 0)
 				var len_2, temp_array
