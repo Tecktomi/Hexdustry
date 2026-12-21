@@ -14,7 +14,12 @@ function draw_mision_texto(minx = 0){
 				draw_set_color(ui_texto)
 				draw_set_alpha(1)
 				draw_rectangle(minx + 80, room_height - 100, _derecha, room_height - 10, true)
-				draw_text(minx + 135, room_height - 90, text_wrap(mision.texto[mision_text, idioma], _derecha - minx - 145))
+				var _sprite = mision_sprite(), _ancho = _derecha - minx - 145
+				if _sprite != -1{
+					draw_sprite_ajustado(_sprite, _derecha - 45, room_height - 55, 60)
+					_ancho -= 80
+				}
+				draw_texto(minx + 135, room_height - 90, _ancho, mision.texto[mision_text, idioma])
 				if draw_sprite_boton(spr_abajo, 0, minx + 85, room_height - 95, 40, 40)
 					mision_text_hide = true
 				if mouse_x > minx + 80 and mouse_y > room_height - 100 and mouse_x < _derecha and mouse_y < room_height - 10{

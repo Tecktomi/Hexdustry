@@ -1,78 +1,81 @@
 function texto_parsear(texto){
-	static etiquetas = ["sprite_boton", "fin_boton", "sprite", "color", "boton"]
+	static etiquetas = ["sprite{", "color{", "enlace", "fin_boton", "boton", "sprite_boton{"], largos = [7, 6, 6, 9, 5, 13]
 	with control{
-		var tokens = [], n = string_length(texto), i = 1, j, k, palabra = "", c, etiqueta, arg, cierre, botones = 0, abierto = false, v
-		while i <= n{
-			c = string_char_at(texto, i)
-			if c = "/"{
-				if string_char_at(texto, i + 1) = "/"{
-					palabra += "/"
-					i += 2
+		var tokens = [], n = string_length(texto), inicio = 1, pos = string_pos("/", texto), trozo = "", j, k, etiqueta, arg = "", cierre, botones = 0, abierto = false, v, lineas
+		while true{
+			if pos = 0
+				trozo += string_copy(texto, inicio, n - inicio + 1)
+			else{
+				trozo += string_copy(texto, inicio, pos - inicio)
+				if string_char_at(texto, pos + 1) = "/"{
+					trozo += "/"
+					inicio = pos + 2
+					pos = inicio > n ? 0 : string_pos_ext("/", texto, inicio)
 					continue
 				}
 				etiqueta = ""
-				for(k = 0; k < array_length(etiquetas); k++)
-					if string_copy(texto, i + 1, string_length(etiquetas[k])) = etiquetas[k]{
+				for(k = 0; k < 6; k++)
+					if string_copy(texto, pos + 1, largos[k]) = etiquetas[k]{
 						etiqueta = etiquetas[k]
+						j = pos + 1 + largos[k]
 						break
 					}
-				arg = ""
-				j = i + 1 + string_length(etiqueta)
-				if etiqueta = "sprite_boton" or etiqueta = "sprite" or etiqueta = "color"{
+				if etiqueta = "sprite{" or etiqueta = "color{" or etiqueta = "sprite_boton{"{
 					cierre = string_pos_ext("}", texto, j)
-					if string_char_at(texto, j) = "{" and cierre > j{
-						arg = string_copy(texto, j + 1, cierre - j - 1)
+					if cierre > 0{
+						arg = string_copy(texto, j, cierre - j)
 						j = cierre + 1
 					}
 					else
 						etiqueta = ""
 				}
-				if etiqueta != ""{
-					if palabra != ""{
-						array_push(tokens, TEXTO_PALABRA, palabra)
-						palabra = ""
-					}
-					if etiqueta = "color"{
-						v = texto_color(arg)
-						if is_undefined(v)
-							show_debug_message($"texto_parsear: color desconocido {arg}")
-						else
-							array_push(tokens, TEXTO_COLOR, v)
-					}
-					else if etiqueta = "sprite" or etiqueta = "sprite_boton"{
-						v = texto_sprites[? arg]
-						if is_undefined(v)
-							show_debug_message($"texto_parsear: sprite desconocido {arg}")
-						else if etiqueta = "sprite"
-							array_push(tokens, TEXTO_SPRITE, v)
-						else if not abierto
-							array_push(tokens, TEXTO_BOTON, botones++, TEXTO_SPRITE, v, TEXTO_FIN_BOTON, 0)
-					}
-					else if etiqueta = "boton" and not abierto{
-						abierto = true
-						array_push(tokens, TEXTO_BOTON, botones++)
-					}
-					else if etiqueta = "fin_boton" and abierto{
-						abierto = false
-						array_push(tokens, TEXTO_FIN_BOTON, 0)
-					}
-					i = j
+				if etiqueta = ""{
+					trozo += "/"
+					inicio = pos + 1
+					pos = inicio > n ? 0 : string_pos_ext("/", texto, inicio)
 					continue
 				}
 			}
-			if c = " " or c = "\n"{
-				if palabra != ""{
-					array_push(tokens, TEXTO_PALABRA, palabra)
-					palabra = ""
+			if trozo != ""{
+				lineas = string_split(trozo, "\n")
+				for(k = 0; k < array_length(lineas); k++){
+					if k > 0
+						array_push(tokens, TEXTO_SALTO, 0)
+					if lineas[k] != ""
+						array_push(tokens, TEXTO_PALABRA, lineas[k])
 				}
-				array_push(tokens, c = " " ? TEXTO_ESPACIO : TEXTO_SALTO, 0)
+				trozo = ""
 			}
-			else
-				palabra += c
-			i++
+			if pos = 0
+				break
+			if etiqueta = "color{"{
+				v = texto_color(arg)
+				if is_undefined(v)
+					show_debug_message($"texto_parsear: color desconocido {arg}")
+				else
+					array_push(tokens, TEXTO_COLOR, v)
+			}
+			else if etiqueta = "sprite{" or etiqueta = "sprite_boton{"{
+				v = texto_sprites[? arg]
+				if is_undefined(v)
+					show_debug_message($"texto_parsear: sprite desconocido {arg}")
+				else if etiqueta = "sprite{" or abierto
+					array_push(tokens, TEXTO_SPRITE, v)
+				else
+					array_push(tokens, TEXTO_BOTON, botones++, TEXTO_SPRITE, v, TEXTO_FIN_BOTON, 0)
+			}
+			else if etiqueta = "fin_boton"{
+				if abierto
+					array_push(tokens, TEXTO_FIN_BOTON, 0)
+				abierto = false
+			}
+			else if not abierto{
+				abierto = true
+				array_push(tokens, etiqueta = "boton" ? TEXTO_BOTON : TEXTO_ENLACE, botones++)
+			}
+			inicio = j
+			pos = inicio > n ? 0 : string_pos_ext("/", texto, inicio)
 		}
-		if palabra != ""
-			array_push(tokens, TEXTO_PALABRA, palabra)
 		if abierto
 			array_push(tokens, TEXTO_FIN_BOTON, 0)
 		return {tokens : tokens, botones : botones}

@@ -79,8 +79,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 				build_list_arround = get_size(temp_mx, temp_my, build_dir, edificio_size[build_index] + 2)
 			else if in(build_index, id_fabrica_de_drones, id_ensambladora, id_planta_de_reciclaje, id_fabrica_de_drones_grande, id_cinta_grande)
 				build_list_arround = get_arround(temp_mx, temp_my, build_dir, edificio_size[build_index])
-			else if build_index = id_cable
-				build_list_arround = get_size(temp_mx, temp_my, 0, 7)
 			show_menu = false
 			if tag_dron_encima[build_index]{
 				if build_index = id_planta_de_reciclaje
@@ -145,19 +143,19 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								temp_text = L.modulo_aturdir
 							//Más producción líquido
 							else if index = id_bomba_hidraulica
-								temp_text = $"{L.modulo_mas_liquido} {liquido_nombre[temp_edificio.fuel]}\n"
+								temp_text = $"{L.modulo_mas_liquido} {texto_liquido(temp_edificio.fuel)}\n"
 							//Menos consumo electricidad
 							else if in(index, id_ensambladora, id_perforadora_de_petroleo, id_refineria_de_petroleo)
 								temp_text = L.modulo_menos_electricidad
 							//Menos consumo líquido
 							else if in(index, id_fabrica_de_concreto, id_generador_geotermico, id_turbina)
-								temp_text = $"{L.modulo_menos_liquido} {liquido_nombre[0]}\n"
+								temp_text = $"{L.modulo_menos_liquido} {texto_liquido(0)}\n"
 							//Velocidad
 							else if in(index, id_fabrica_de_drones, id_fabrica_de_drones_grande, id_planta_de_reciclaje, id_planta_de_enriquecimiento, id_planta_quimica, id_refineria_de_metales, id_triturador)
 								temp_text = L.modulo_produccion
 							//Más producción de sal
 							else if index = id_planta_desalinizadora
-								temp_text = $"{L.modulo_sal} {recurso_nombre[idr_sal]}\n"
+								temp_text = $"{L.modulo_sal} {texto_recurso(idr_sal)}\n"
 							//Evitar desastres nucleares
 							else if index = id_planta_nuclear
 								temp_text = L.modulo_nuclear
@@ -171,12 +169,12 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						if flag_2{
 							if not cheat 
 								for(a = array_length(modulo_precio_id[temp_modulo_tier]) - 1; a >= 0; a--){
-									temp_text += $"  {recurso_nombre[modulo_precio_id[temp_modulo_tier, a]]}: {modulo_precio_num[temp_modulo_tier, a]}\n"
+									temp_text += $"  {texto_costo(modulo_precio_id[temp_modulo_tier, a], modulo_precio_num[temp_modulo_tier, a], jugador_recursos[jugador, modulo_precio_id[temp_modulo_tier, a]])}\n"
 									if flag_2 and jugador_recursos[jugador, modulo_precio_id[temp_modulo_tier, a]] < modulo_precio_num[temp_modulo_tier, a]
 										flag_2 = false
 								}
 							if not flag_2
-								temp_text += $"{L.construir_recursos_insuficientes}\n"
+								temp_text += $"{texto_colorear(L.construir_recursos_insuficientes, "red")}\n"
 							else if (DEVISE and mouse_check_button_pressed(mb_left)) or (not DEVISE and toque_tap()){
 								add_modulo(temp_edificio, true)
 								mouse_clear(mb_left)
@@ -186,7 +184,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 				}
 				else
 					temp_text = L.modulo_sin_edificio
-				draw_text_background(min(room_width - string_width(temp_text), mouse_x + 20), min(room_height - string_height(temp_text), mouse_y), temp_text)
+				draw_text_background(mouse_x + 20, mouse_y, temp_text)
 			}
 			//Edificios
 			else{
@@ -195,10 +193,10 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					for(a = array_length(edificio_precio_id[build_index]) - 1; a >= 0; a--)
 						if jugador_recursos[jugador, edificio_precio_id[build_index, a]] < edificio_precio_num[build_index, a]{
 							_comprable = false
-							temp_text += $"  {recurso_nombre[edificio_precio_id[build_index, a]]} {jugador_recursos[jugador, edificio_precio_id[build_index, a]]}/{edificio_precio_num[build_index, a]}\n"
+							temp_text += $"  {texto_recurso(edificio_precio_id[build_index, a])} {jugador_recursos[jugador, edificio_precio_id[build_index, a]]}/{edificio_precio_num[build_index, a]}\n"
 						}
 					if not _comprable
-						temp_text = $"{L.construir_recursos_insuficientes}\n{temp_text}"
+						temp_text = $"{texto_colorear(L.construir_recursos_insuficientes, "red")}\n{temp_text}"
 					draw_set_color(ui_boton_rojo)
 					var flag_3 = false
 					for(var c = 0; c < EQUIPOS; c++) if aliados[# jugador, c]
@@ -318,7 +316,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							comprable_texto += $"{L.construir_sobre_agua_lava}\n"
 						}
 						else
-							comprable_texto += $"{L.game_producira} {round(abs(edificio_flujo_consumo[build_index]) * count / 3)} {liquido_nombre[liquido]}/s\n"
+							comprable_texto += $"{L.game_producira} {round(abs(edificio_flujo_consumo[build_index]) * count / 3)} {texto_liquido(liquido)}/s\n"
 					}
 					else if build_index = id_generador_geotermico{
 						i = 0
@@ -332,7 +330,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							comprable_texto += $"{L.construir_sobre_lava}\n"
 						}
 						else
-							comprable_texto += $"{L.game_producira} {abs(edificio_energia_consumo[build_index]) * i / 3} {L.red_energia}/s"
+							comprable_texto += $"{L.game_producira} {abs(edificio_energia_consumo[build_index]) * i / 3} {texto_colorear(L.red_energia, "ui_color_energia")}/s"
 					}
 					else if build_index = id_bomba_de_evaporacion{
 						flag = false
@@ -367,7 +365,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							comprable_texto += $"{L.construir_sobre_salar}\n"
 						}
 						else
-							comprable_texto += $"{L.game_producira} {abs(edificio_flujo_consumo[build_index]) * i} {liquido_nombre[0]}/s"
+							comprable_texto += $"{L.game_producira} {abs(edificio_flujo_consumo[build_index]) * i} {texto_liquido(0)}/s"
 					}
 					else if in(build_index, id_taladro, id_taladro_electrico){
 						temp_array_real = array_create(rss_max, 0)
@@ -415,9 +413,9 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							comprable_texto += $"{u * 60 / edificio_proceso[build_index]}/s\n"
 							for(a = 0; a < rss_max; a++){
 								if temp_array_2[a] > 0
-									comprable_texto += $"{recurso_nombre[a]}: {temp_array_2[a]}({round(temp_array_real[a] * 100 / b)}%)\n"
+									comprable_texto += $"{texto_recurso(a)}: {temp_array_2[a]}({round(temp_array_real[a] * 100 / b)}%)\n"
 								else if temp_array_2[a] = -1
-									comprable_texto += $"{recurso_nombre[a]}({round(temp_array_real[a] * 100 / b)}%)\n"
+									comprable_texto += $"{texto_recurso(a)}({round(temp_array_real[a] * 100 / b)}%)\n"
 							}
 						}
 					}
@@ -448,9 +446,9 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						}
 						else for(a = 0; a < rss_max; a++){
 							if temp_array_2[a] > 0
-								comprable_texto += $"{recurso_nombre[a]}: {temp_array_2[a]} ({temp_array_real[a] / 5}/s)\n"
+								comprable_texto += $"{texto_recurso(a)}: {temp_array_2[a]} ({temp_array_real[a] / 5}/s)\n"
 							else if temp_array_2[a] = -1
-								comprable_texto += $"{recurso_nombre[a]} ({temp_array_real[a] / 5}/s)\n"
+								comprable_texto += $"{texto_recurso(a)} ({temp_array_real[a] / 5}/s)\n"
 						}
 					}
 					//Detectar que no haya otros edificios debajo
@@ -696,17 +694,9 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						aa = temp_complex_2[0]
 						bb = temp_complex_2[1]
 						draw_circle_off(aa, bb, CABLE_RANGE, true)
-						len = array_length(build_list_arround)
-						for(a = 0; a < len;){
-							var aaaa = build_list_arround[a++], bbbb = build_list_arround[a++]
-							if aaaa < 0 or bbbb < 0 or aaaa >= xsize or bbbb >= ysize
-								continue
-							if (aaaa != temp_mx or bbbb != temp_my) and edificio_bool[# aaaa, bbbb]{
-								var temp_edificio = edificio_id[# aaaa, bbbb]
-								if temp_edificio.jugador = jugador and edificio_energia[temp_edificio.index] and point_distance(aa, bb, temp_edificio.center_x, temp_edificio.center_y) <= CABLE_RANGE
-									draw_line_off(aa, bb, temp_edificio.center_x, temp_edificio.center_y)
-							}
-						}
+						var conexiones = conexiones_electricas(build_index, build_dir, temp_mx, temp_my)
+						for(a = array_length(conexiones) - 1; a >= 0; a--)
+							draw_line_off(aa, bb, conexiones[a].center_x, conexiones[a].center_y)
 						//Extender
 						if mouse_check_button(mb_left) and construible{
 							pre_build_list = [[mx_clic, my_clic]]
@@ -754,7 +744,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								}
 								if not (mxc = temp_mx and myc = temp_my)
 									array_push(pre_build_list, [temp_mx, temp_my])
-								draw_text(mouse_x, mouse_y + 20, temp_text)
+								draw_texto(mouse_x, mouse_y + 20, 0, temp_text)
 							}
 						}
 						//Construir
@@ -814,14 +804,8 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							//Torres de alta tensión
 							if build_index = id_torre_de_alta_tension{
 								draw_set_color(ui_color_energia)
-								draw_circle_off(temp_complex[0], temp_complex[1], TORRE_TENSION_RANGE, true)
-								for(var c = array_length(edificios_index[id_torre_de_alta_tension]) - 1; c >= 0; c--){
-									var temp_edificio = edificios_index[id_torre_de_alta_tension][c]
-									if temp_edificio.jugador = jugador and point_distance(temp_edificio.center_x, temp_edificio.center_y, temp_complex[0], temp_complex[1]) < TORRE_TENSION_RANGE{
-										draw_line_off(temp_edificio.center_x, temp_edificio.center_y, temp_complex[0],temp_complex[1])
-										draw_edificio_borde(temp_edificio, ui_color_energia, _parpadeo)
-									}
-								}
+								var centro = edificio_centro(build_index, build_dir, temp_mx, temp_my)
+								draw_circle_off(centro[0], centro[1], TORRE_TENSION_RANGE, true)
 							}
 							//Torre reparadora
 							else if build_index = id_torre_reparadora{
@@ -960,23 +944,18 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					}
 					//Arcos eléctricos
 					if build_index >= 0 and edificio_energia[build_index] and build_index != id_cable{
-						temp_complex_2 = abtoxy(temp_mx, temp_my)
-						temp_list_complex = get_size(temp_mx, temp_my, build_dir, 7)
-						len = array_length(temp_list_complex)
-						for(a = 0; a < len;){
-							aa = temp_list_complex[a++]
-							bb = temp_list_complex[a++]
-							if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
-								continue
-							if (aa != temp_mx or bb != temp_my) and edificio_draw[# aa, bb]{
-								var temp_edificio = edificio_id[# aa, bb]
-								if temp_edificio.jugador = jugador and temp_edificio.index = id_cable
-									draw_line_off(temp_complex_2[0], temp_complex_2[1], temp_edificio.center_x, temp_edificio.center_y)
-							}
+						temp_complex_2 = edificio_centro(build_index, build_dir, temp_mx, temp_my)
+						var conexiones = conexiones_electricas(build_index, build_dir, temp_mx, temp_my)
+						for(a = array_length(conexiones) - 1; a >= 0; a--){
+							draw_set_color(ui_color_energia)
+							draw_line_off(temp_complex_2[0], temp_complex_2[1], conexiones[a].center_x, conexiones[a].center_y)
+							if conexiones[a].index = id_torre_de_alta_tension
+								draw_edificio_borde(conexiones[a], ui_color_energia, _parpadeo)
 						}
+						draw_set_color(ui_texto)
 					}
 				}
-				draw_text_background(min(room_width - string_width(temp_text), mouse_x + 20), min(room_height - string_height(temp_text), mouse_y), temp_text)
+				draw_text_background(mouse_x + 20, mouse_y, temp_text)
 			}
 		}
 		last_mx = mx

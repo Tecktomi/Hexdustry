@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"texto_colorear",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"texto_colorear",
+  "parent":{
+    "name":"DRAW",
+    "path":"folders/SCRIPTS/DRAW.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

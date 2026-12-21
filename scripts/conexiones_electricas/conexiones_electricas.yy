@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"conexiones_electricas",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"conexiones_electricas",
+  "parent":{
+    "name":"EDIFICIOS",
+    "path":"folders/SCRIPTS/EDIFICIOS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

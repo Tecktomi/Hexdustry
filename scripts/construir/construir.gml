@@ -1,7 +1,7 @@
 function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _jugador = jugador){
 	with control{
 		var edificio = null_edificio, xx = pre_abtox[# mx + 1, my + 1], yy = pre_abtoy[# mx + 1, my + 1], flag = check_colision(mx, my, index, dir)
-		var temp_edificio, a, dron, b
+		var temp_edificio, a, dron, b, _carga = undefined
 		if flag and not _cheat
 			flag = is_comprable(edificio_precio_id[index], edificio_precio_num[index], _jugador)
 		//Detectar enemigos cerca
@@ -48,8 +48,11 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 						temp_edificio.draw_rot = (dir - 1) * 60
 					return temp_edificio
 				}
-				else
+				else{
+					if tag_camino_o_tunel[index] and tag_camino_o_tunel[temp_edificio.index] and temp_edificio.carga_total > 0
+						_carga = {recurso : temp_edificio.carga_id, avance : temp_edificio.waiting ? 1 : temp_edificio.proceso / edificio_proceso[temp_edificio.index]}
 					delete_edificio(temp_edificio)
+				}
 			}
 			else
 				flag = false
@@ -63,7 +66,7 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 			if online and not servidor
 				return null_edificio
 		}
-		edificio = add_edificio(index, dir, mx, my, _jugador)
+		edificio = add_edificio(index, dir, mx, my, _jugador,, _carga)
 		//Algoritmo link de tuneles
 		if tag_edificio_tunel[index]{
 			build_able = false

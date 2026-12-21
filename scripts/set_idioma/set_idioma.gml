@@ -239,7 +239,7 @@ function set_idioma(){
 			objetivos_nombre[idm_tener_acumulado] = "have stored"
 			objetivos_nombre[idm_construir] = "build"
 			objetivos_nombre[idm_tener_construido] = "have built"
-			objetivos_nombre[idm_sobrevivir_oleadas] = "survive waves"
+			objetivos_nombre[idm_sobrevivir_oleadas] = "survive"
 			objetivos_nombre[idm_sin_objetivo] = "no objective"
 			objetivos_nombre[idm_apretar_ADWS] = "press ADWS"
 			objetivos_nombre[idm_cargar_edificio] = "load building"
@@ -467,7 +467,6 @@ function set_idioma(){
 			variable_struct_set(L, "editor_editar_mapa", "Edit map")
 			variable_struct_set(L, "editor_el", "the")
 			variable_struct_set(L, "editor_eliminar_objetivo", "Delete objective")
-			variable_struct_set(L, "editor_enemigos", "enemies")
 			variable_struct_set(L, "editor_generar_terreno", "Generate terrain")
 			variable_struct_set(L, "editor_guardar", "Save map")
 			variable_struct_set(L, "editor_ignorar", "Ignore")
@@ -578,7 +577,7 @@ function set_idioma(){
 			variable_struct_set(L, "menu_size_huge", "Huge")
 			variable_struct_set(L, "menu_tutorial", "Campaign")
 			variable_struct_set(L, "misil_listo", "ready")
-			variable_struct_set(L, "mision_enemigos", "enemies")
+			variable_struct_set(L, "mision_enemigos", "waves of enemies")
 			variable_struct_set(L, "mision_tiempo", "Time remaining")
 			variable_struct_set(L, "modo_ia", "AI MODE")
 			variable_struct_set(L, "modulo_aturdir", "33% longer stun duration")
@@ -928,7 +927,7 @@ function set_idioma(){
 			objetivos_nombre[idm_tener_acumulado] = "tener almacenado"
 			objetivos_nombre[idm_construir] = "construir"
 			objetivos_nombre[idm_tener_construido] = "tener construido"
-			objetivos_nombre[idm_sobrevivir_oleadas] = "sobrevivir oleadas"
+			objetivos_nombre[idm_sobrevivir_oleadas] = "sobrevivir a"
 			objetivos_nombre[idm_sin_objetivo] = "sin objetivo"
 			objetivos_nombre[idm_apretar_ADWS] = "apretar ADWS"
 			objetivos_nombre[idm_cargar_edificio] = "cargar edificio"
@@ -1156,7 +1155,6 @@ function set_idioma(){
 			variable_struct_set(L, "editor_editar_mapa", "Editar mapa")
 			variable_struct_set(L, "editor_el", "el")
 			variable_struct_set(L, "editor_eliminar_objetivo", "Eliminar objetivo")
-			variable_struct_set(L, "editor_enemigos", "enemigos")
 			variable_struct_set(L, "editor_generar_terreno", "Generar terreno")
 			variable_struct_set(L, "editor_guardar", "Guardar escenario")
 			variable_struct_set(L, "editor_ignorar", "Ignorar")
@@ -1267,7 +1265,7 @@ function set_idioma(){
 			variable_struct_set(L, "menu_size_huge", "Enorme")
 			variable_struct_set(L, "menu_tutorial", "Campaña")
 			variable_struct_set(L, "misil_listo", "listo")
-			variable_struct_set(L, "mision_enemigos", "enemigos")
+			variable_struct_set(L, "mision_enemigos", "oleadas de enemigos")
 			variable_struct_set(L, "mision_tiempo", "Tiempo restante")
 			variable_struct_set(L, "modo_ia", "MODO IA")
 			variable_struct_set(L, "modulo_aturdir", "33% más duración de aturdimiento")
@@ -1617,7 +1615,7 @@ function set_idioma(){
 			objetivos_nombre[idm_tener_acumulado] = "иметь на складе"
 			objetivos_nombre[idm_construir] = "построить"
 			objetivos_nombre[idm_tener_construido] = "иметь построенным"
-			objetivos_nombre[idm_sobrevivir_oleadas] = "убить"
+			objetivos_nombre[idm_sobrevivir_oleadas] = "пережить"
 			objetivos_nombre[idm_sin_objetivo] = "без цели"
 			objetivos_nombre[idm_apretar_ADWS] = "нажать ADWS"
 			objetivos_nombre[idm_cargar_edificio] = "загрузить здание"
@@ -1845,7 +1843,6 @@ function set_idioma(){
 			variable_struct_set(L, "editor_editar_mapa", "Редактировать карту")
 			variable_struct_set(L, "editor_el", "")
 			variable_struct_set(L, "editor_eliminar_objetivo", "Удалить цель")
-			variable_struct_set(L, "editor_enemigos", "врагов")
 			variable_struct_set(L, "editor_generar_terreno", "Сгенерировать ландшафт")
 			variable_struct_set(L, "editor_guardar", "Сохранить карту")
 			variable_struct_set(L, "editor_ignorar", "Игнорировать")
@@ -1956,7 +1953,7 @@ function set_idioma(){
 			variable_struct_set(L, "menu_size_huge", "Huge")
 			variable_struct_set(L, "menu_tutorial", "Кампания")
 			variable_struct_set(L, "misil_listo", "готова")
-			variable_struct_set(L, "mision_enemigos", "врагов")
+			variable_struct_set(L, "mision_enemigos", "волн врагов")
 			variable_struct_set(L, "mision_tiempo", "Осталось времени")
 			variable_struct_set(L, "modo_ia", "РЕЖИМ ИИ")
 			variable_struct_set(L, "modulo_aturdir", "Длительность оглушения увеличена на 33")
@@ -2078,7 +2075,7 @@ function set_idioma(){
 			edificio_descripcion[a] = string_trim(text_wrap(edificio_descripcion[a], 400))
 		for(var a = 0; a < array_length(consejos_texto); a++)
 			for(var b = 0; b < array_length(consejos_texto[a]); b++)
-				array_set(consejos_texto[a], b, text_wrap(consejos_texto[a, b], 600))
-		ds_map_clear(texto_cache)
+				array_set(consejos_texto[a], b, string_trim(consejos_texto[a, b]))
+		texto_limpiar_cache()
 	}
 }

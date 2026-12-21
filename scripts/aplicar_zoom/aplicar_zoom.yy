@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"aplicar_zoom",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"aplicar_zoom",
+  "parent":{
+    "name":"CORE",
+    "path":"folders/SCRIPTS/CORE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

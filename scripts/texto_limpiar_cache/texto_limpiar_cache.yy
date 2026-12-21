@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"texto_limpiar_cache",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"texto_limpiar_cache",
+  "parent":{
+    "name":"DRAW",
+    "path":"folders/SCRIPTS/DRAW.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

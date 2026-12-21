@@ -8,7 +8,7 @@ var a, b, c, flag
 	#region VERSION
 		#macro FILE_VERSION 2026_12_12
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_12_17
+		#macro GRABACION_VERSION 2026_12_20
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -690,7 +690,7 @@ L = {}
 	objetivos_nombre[idm_construir] = "construir"
 	objetivos_nombre[idm_tener_construido] = "tener construido"
 	objetivos_nombre[idm_destruir_edificio] = "destruir edificio"
-	objetivos_nombre[idm_sobrevivir_oleadas] = "sobrevivir oleadas"
+	objetivos_nombre[idm_sobrevivir_oleadas] = "sobrevivir a"
 	objetivos_nombre[idm_apretar_ADWS] = "apretar ADWS"
 #endregion
 #region Procesador
@@ -805,15 +805,16 @@ L = {}
 	card_array = array_create(256, 0)
 	card_count = 0
 	#macro TEXTO_PAD 4
-	#macro TEXTO_CACHE_MAX 256
+	#macro TEXTO_CACHE_MAX 128
 	#macro TEXTO_PALABRA 0
-	#macro TEXTO_ESPACIO 1
 	#macro TEXTO_SALTO 2
 	#macro TEXTO_COLOR 3
 	#macro TEXTO_SPRITE 4
 	#macro TEXTO_BOTON 5
 	#macro TEXTO_FIN_BOTON 6
+	#macro TEXTO_ENLACE 7
 	texto_cache = ds_map_create()
+	texto_cache_previa = ds_map_create()
 	texto_sprites = ds_map_create()
 	var _sprites = asset_get_ids(asset_sprite)
 	for(a = 0; a < array_length(_sprites); a++)
@@ -1241,14 +1242,12 @@ null_explosion_mark = {
 	recurso_nombre = array_create(0, "")
 	recurso_color = array_create(0, c_black)
 	recurso_tier = array_create(0, 0)
-	recurso_keyword = array_create(0, "")
 #endregion
 function def_recurso(name, sprite = spr_item_hierro, color = c_black, tier = 0){
 	array_push(recurso_nombre, string(name))
 	array_push(recurso_sprite, sprite)
 	array_push(recurso_color, color)
 	array_push(recurso_tier, tier)
-	array_push(recurso_keyword, string(name))
 	return array_length(recurso_nombre) - 1
 }
 #region Definición
@@ -1293,12 +1292,6 @@ usable_rss_bool = array_create(rss_max, false)
 jugador_recursos = array_create(EQUIPOS, array_create(0, 0))
 for(a = 0; a < EQUIPOS; a++)
 	jugador_recursos[a] = array_create(rss_max, 0)
-recurso_keyword_orden = array_create(rss_max, 0)
-for(a = 0; a < rss_max; a++)
-    recurso_keyword_orden[a] = a
-array_sort(recurso_keyword_orden, function(i1, i2){
-    return string_length(recurso_keyword[i2]) - string_length(recurso_keyword[i1])
-})
 //Disparos
 null_municion = add_municion()
 municiones = array_create(0, null_municion)

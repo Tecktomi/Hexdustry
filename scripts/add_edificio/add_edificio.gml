@@ -1,4 +1,4 @@
-function add_edificio(index, dir, a, b, _jugador = jugador, def = false){
+function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga = undefined){
 	with control{
 		if not def and edificio_bool[# a, b]
 			exit
@@ -112,36 +112,16 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false){
 		edificio.chunk_x = chunk_x
 		edificio.chunk_y = chunk_y
 		edificio.prioridad = edificio_prioridad[index]
-		if edificio_size[index] = 2.5{
-			if dir = 0 or dir = 1
-				edificio.center_x += 12
-			else if dir = 3 or dir = 4
-				edificio.center_x -= 12
-			if dir = 0 or dir = 4
-				edificio.center_y += TILE_HEIGHT / 4
-			else if dir = 1 or dir = 3
-				edificio.center_y -= TILE_HEIGHT / 4
-			else if dir = 2
-				edificio.center_y -= TILE_HEIGHT / 2
-			else if dir = 5
-				edificio.center_y += TILE_HEIGHT / 2
-		}
-		else if edificio_size[index] mod 2 = 0{
-			if edificio_rotable[index]{
-				if dir mod 2 = 0
-					edificio.center_x += 8
-				else
-					edificio.center_x -= 8
-				edificio.center_y += TILE_HEIGHT / 2
-			}
-			else{
-				if edificio.dir = 0
-					edificio.center_x += 8
-				else
-					edificio.center_x -= 8
-				edificio.center_y += TILE_HEIGHT / 2
-				edificio.xscale = -1 + 2 * (dir = 0)
-			}
+		temp_complex = edificio_centro(index, edificio.dir, a, b)
+		edificio.center_x = temp_complex[0]
+		edificio.center_y = temp_complex[1]
+		if edificio_size[index] mod 2 = 0 and not edificio_rotable[index]
+			edificio.xscale = dir = 0 ? 1 : -1
+		if not is_undefined(_carga){
+			edificio.carga[_carga.recurso] = 1
+			edificio.carga_total = 1
+			edificio.carga_id = _carga.recurso
+			edificio.proceso = _carga.avance * edificio_proceso[index]
 		}
 		array_disorder_push(edificios_totales, edificio, ptre_total)
 		var center_x = edificio.center_x, center_y = edificio.center_y, dron
@@ -346,53 +326,16 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false){
 		if edificio_energia[index]{
 			if index = id_energia_infinita
 				edificio.energia_consumo = edificio_energia_consumo[index]
-			//Buscar edificios electricos colindantes
+			//Buscar conexiones
 			var temp_list_redes = array_create(0, null_red)
-			len = array_length(temp_list_arround)
-			for(c = 0; c < len;){
-				aa = temp_list_arround[c++]
-				bb = temp_list_arround[c++]
-				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
-					continue
-				if edificio_bool[# aa, bb]{
-					temp_edificio = edificio_id[# aa, bb]
-					if ((edificio_energia[temp_edificio.index] and tag_edificio_generador[index]) or (edificio_energia[index] and tag_edificio_generador[temp_edificio.index])) and temp_edificio.jugador = _jugador{
-						array_push(edificio.energia_link, temp_edificio)
-						array_push(temp_edificio.energia_link, edificio)
-						if not array_contains(temp_list_redes, temp_edificio.red)
-							array_push(temp_list_redes, temp_edificio.red)
-					}
-				}
-			}
-			//Buscar cables cerca
-			temp_list = get_size(a, b, dir, 7)
+			temp_list = conexiones_electricas(index, edificio.dir, a, b, _jugador)
 			len = array_length(temp_list)
-			for(c = 0; c < len;){
-				aa = temp_list[c++]
-				bb = temp_list[c++]
-				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
-					continue
-				if (aa != a or bb != b) and edificio_bool[# aa, bb]{
-					temp_edificio = edificio_id[# aa, bb]
-					if ((index = id_cable and edificio_energia[temp_edificio.index]) or temp_edificio.index = id_cable) and point_distance(center_x, center_y, temp_edificio.center_x, temp_edificio.center_y) <= CABLE_RANGE and not array_contains(edificio.energia_link, temp_edificio) and temp_edificio.jugador = _jugador{
-						array_push(edificio.energia_link, temp_edificio)
-						array_push(temp_edificio.energia_link, edificio)
-						if not array_contains(temp_list_redes, temp_edificio.red)
-							array_push(temp_list_redes, temp_edificio.red)
-					}
-				}
-			}
-			//Buscar otras torres de alta tensión
-			if index = id_torre_de_alta_tension{
-				for(c = array_length(edificios_index[id_torre_de_alta_tension]) - 1; c >= 0; c--){
-					temp_edificio = edificios_index[id_torre_de_alta_tension][c]
-					if temp_edificio != edificio and temp_edificio.jugador = _jugador and point_distance(temp_edificio.center_x, temp_edificio.center_y, center_x, center_y) < TORRE_TENSION_RANGE{
-						array_push(edificio.energia_link, temp_edificio)
-						array_push(temp_edificio.energia_link, edificio)
-						if not array_contains(temp_list_redes, temp_edificio.red)
-							array_push(temp_list_redes, temp_edificio.red)
-					}
-				}
+			for(c = 0; c < len; c++){
+				temp_edificio = temp_list[c]
+				array_push(edificio.energia_link, temp_edificio)
+				array_push(temp_edificio.energia_link, edificio)
+				if not array_contains(temp_list_redes, temp_edificio.red)
+					array_push(temp_list_redes, temp_edificio.red)
 			}
 			//Añadir red
 			var temp_red = def_red()

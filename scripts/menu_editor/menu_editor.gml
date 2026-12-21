@@ -101,7 +101,7 @@ function menu_editor(){
 				}
 				//Sobrevivir oleadas
 				else if mision.objetivo = idm_sobrevivir_oleadas
-					draw_text(xpos, ypos, $" {L.editor_enemigos}")
+					draw_text(xpos, ypos, $" {L.mision_enemigos}")
 				xpos = room_width / 2 + 40
 				ypos = 180
 				xpos = draw_text_xpos(xpos, ypos, L.editor_cronometro)
@@ -514,7 +514,7 @@ function menu_editor(){
 				}
 				var temp_text = terreno_nombre[terreno[# mx, my]]
 				if ore[# mx, my] >= 0
-					temp_text += $"\n{recurso_nombre[ore_recurso[ore[# mx, my]]]}: {ore_amount[# mx, my]}"
+					temp_text += $"\n{texto_recurso(ore_recurso[ore[# mx, my]])}: {ore_amount[# mx, my]}"
 				if edificio_bool[# mx, my]
 					temp_text += $"\n{edificio_nombre[edificio_id[# mx, my].index]}"
 				draw_text_background(editor_panel_ancho, 0, temp_text)

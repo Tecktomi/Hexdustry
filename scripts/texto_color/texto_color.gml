@@ -1,4 +1,6 @@
 function texto_color(nombre){
+	if nombre = ""
+		return -1
 	if string_length(nombre) = 7 and string_char_at(nombre, 1) = "#"{
 		var v = 0, d
 		for(var i = 2; i <= 7; i++){

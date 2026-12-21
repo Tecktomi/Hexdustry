@@ -109,7 +109,7 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 				//Mensajes
 				if index = id_mensaje{
 					draw_set_halign(fa_center)
-					draw_text_background(aaa, bbb + 20, edificio.variables[0])
+					draw_text_background(aaa, bbb + 20, texto_escapar(edificio.variables[0]))
 					draw_set_halign(fa_left)
 				}
 				//Planta de Reciclaje
@@ -359,10 +359,10 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 		if jugador_recursos[jugador, rss_sort[a]] != 0{
 			if ++b & 1
 				temp_text += "\n"
-			temp_text += $"/{recurso_keyword[rss_sort[a]]}{jugador_recursos[jugador, rss_sort[a]]} "
+			temp_text += $"{texto_sprite(recurso_sprite[rss_sort[a]])} {jugador_recursos[jugador, rss_sort[a]]} "
 		}
 	if temp_text != ""
-		draw_text_background(room_width / 2, 0, temp_text, true)
+		draw_text_background(room_width / 2, 0, temp_text)
 	draw_set_halign(fa_left)
 	if sonido and random(1) < 0.1{
 		a = irandom_range(mina, maxa - 1)
@@ -579,13 +579,13 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 	//Mostrar terreno
 	temp_text = $"{terreno_nombre[terreno[# mx, my]]}\n"
 	if ore[# mx, my] >= 0
-		temp_text += $"{recurso_nombre[ore_recurso[ore[# mx, my]]]}: {ore_amount[# mx, my]}\n"
+		temp_text += $"{texto_recurso(ore_recurso[ore[# mx, my]])}: {ore_amount[# mx, my]}\n"
 	if edificio_bool[# mx, my]{
 		var index = edificio.index
 		temp_text += $"{edificio_nombre[index]}\n"
 		if edificio.jugador != jugador and menu = MENU_JUEGO and not cheat{
 			if online and edificio.jugador > JUGADOR_IA
-				temp_text += server_jugadores_nombre[edificio.jugador - 2]
+				temp_text += texto_escapar(server_jugadores_nombre[edificio.jugador - 2])
 			else
 				temp_text += (edificio.jugador = JUGADOR_SALVAJE) ? "SALVAJE\n" : $"{L.enemigo}\n"
 		}
@@ -694,7 +694,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 							temp_text += $"{L.almacen_almacen}:\n"
 							flag = true
 						}
-						temp_text += $"  {recurso_nombre[a]}: {floor(edificio.carga[a] + temp_edificio.carga[a])}\n"
+						temp_text += $"  {texto_recurso(a)}: {floor(edificio.carga[a] + temp_edificio.carga[a])}\n"
 					}
 			}
 			else if edificio.carga_total > 0 and index != id_silo_de_misiles{
@@ -705,7 +705,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 							temp_text += $"{L.almacen_almacen}:\n"
 							flag = true
 						}
-						temp_text += $"  {recurso_nombre[a]}: {floor(edificio.carga[a])}\n"
+						temp_text += $"  {texto_recurso(a)}: {floor(edificio.carga[a])}\n"
 					}
 				if info and edificio.carga_total > 0
 					temp_text += $"    {L.almacen_total}: {floor(edificio.carga_total)}\n"
@@ -730,9 +730,9 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					}
 					for(a = 0; a < rss_max; a++)
 						if temp_array_real[a] > 0
-							temp_text_2 += $"  {recurso_nombre[a]}: {temp_array_real[a]}\n"
+							temp_text_2 += $"  {texto_recurso(a)}: {temp_array_real[a]}\n"
 						else if temp_array_real[a] = -1
-							temp_text_2 += $"  {recurso_nombre[a]}\n"
+							temp_text_2 += $"  {texto_recurso(a)}\n"
 					if temp_text_2 != ""
 						temp_text += $"{L.almacen_recursos_disponibles}:\n{temp_text_2}"
 				}
@@ -758,9 +758,9 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					}
 					for(a = 0; a < rss_max; a++)
 						if temp_array_real[a] > 0
-							temp_text_2 += $"  {recurso_nombre[a]}: {temp_array_real[a]}\n"
+							temp_text_2 += $"  {texto_recurso(a)}: {temp_array_real[a]}\n"
 						else if temp_array_real[a] = -1
-							temp_text_2 += $"  {recurso_nombre[a]}\n"
+							temp_text_2 += $"  {texto_recurso(a)}\n"
 					if temp_text_2 != ""
 						temp_text += $"{L.almacen_recursos_disponibles}:\n{temp_text_2}"
 				}
@@ -807,7 +807,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 				if tag_edificio_fabrica_drones[index] and edificio.select >= 0{
 					temp_text += $"{L.game_creando_dron} {dron_nombre[edificio.select]} ({array_length(drones_propios)}/{8 + 2 * nucleos[edificio.jugador].modulo})\n"
 					for(a = 0; a < array_length(dron_precio_id[edificio.select]); a++)
-						temp_text += $"  {recurso_nombre[dron_precio_id[edificio.select, a]]} {edificio.carga[dron_precio_id[edificio.select, a]]}/{dron_precio_num[edificio.select, a]}\n"
+						temp_text += $"  {texto_recurso(dron_precio_id[edificio.select, a])} {edificio.carga[dron_precio_id[edificio.select, a]]}/{dron_precio_num[edificio.select, a]}\n"
 					if edificio.proceso > 0
 						temp_text += $"  {L.game_creando_dron} {floor(100 * edificio.proceso / dron_time[edificio.select])}%\n"
 					else if array_length(drones_propios) = 8 + 2 * nucleos[edificio.jugador].modulo
@@ -835,7 +835,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 				}
 			}
 			else if index = id_mensaje
-				temp_text += $"{edificio.variables[0]}\n"
+				temp_text += $"{texto_escapar(edificio.variables[0])}\n"
 			else if index = id_tuberia_subterranea and edificio.link != null_edificio{
 				draw_set_color(ui_color_flujo)
 				draw_line_off(edificio.center_x, edificio.center_y, edificio.link.center_x, edificio.link.center_y)
@@ -854,7 +854,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					else
 						temp_text += $"{L.fabricando} {misiles_nombre[select]}\n"
 					for(a = 0; a < array_length(misiles_precio_id[select]); a++)
-						temp_text += $"  {recurso_nombre[misiles_precio_id[select, a]]}: {edificio.carga[misiles_precio_id[select, a]]}/{misiles_precio_num[select, a]}\n"
+						temp_text += $"  {texto_recurso(misiles_precio_id[select, a])}: {edificio.carga[misiles_precio_id[select, a]]}/{misiles_precio_num[select, a]}\n"
 					temp_text += $"  {terreno_nombre[idt_petroleo]}: {misiles_petroleo[select] - edificio.array_real[0]}/{misiles_petroleo[select]}\n"
 					if edificio.proceso > 0
 						temp_text += $"  {floor(100 * edificio.proceso / edificio.array_real[1])}%\n"
@@ -870,7 +870,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					var temp_text_2 = ""
 					for(a = 0; a < rss_max; a++)
 						if edificio.carga_input[a]
-							temp_text_2 += $"  {recurso_nombre[a]}: {edificio.carga_max[a]}\n"
+							temp_text_2 += $"  {texto_recurso(a)}: {edificio.carga_max[a]}\n"
 					if temp_text_2 != ""
 						temp_text += $"{L.almacen_acepta}:\n{temp_text_2}"
 				}
@@ -883,7 +883,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					var temp_text_2 = ""
 					for(a = 0; a < rss_max; a++)
 						if edificio.carga_output[a]
-							temp_text_2 += $"  {recurso_nombre[a]}\n"
+							temp_text_2 += $"  {texto_recurso(a)}\n"
 					if temp_text_2 != ""
 						temp_text += $"{L.almacen_entrega}:\n{temp_text_2}"
 				}
@@ -905,11 +905,11 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					var center_x = edificio.center_x, center_y = edificio.center_y
 					if edificio_energia_consumo[index] != 0{
 						if edificio_energia_consumo[index] > 0
-							temp_text += $"  {L.almacen_consumiendo} {edificio.energia_consumo} {L.red_energia}\n"
+							temp_text += $"  {L.almacen_consumiendo} {edificio.energia_consumo} {texto_colorear(L.red_energia, "ui_color_energia")}\n"
 						else
-							temp_text += $"  {L.almacen_produciendo} {abs(edificio.energia_consumo)} {L.red_energia}\n"
+							temp_text += $"  {L.almacen_produciendo} {abs(edificio.energia_consumo)} {texto_colorear(L.red_energia, "ui_color_energia")}\n"
 					}
-					temp_text += $"  {red.promedio > 0 ? L.almacen_produciendo : L.almacen_consumiendo} {round(abs(red.promedio))} {L.red_energia}\n"
+					temp_text += $"  {red.promedio > 0 ? L.almacen_produciendo : L.almacen_consumiendo} {round(abs(red.promedio))} {texto_colorear(L.red_energia, "ui_color_energia")}\n"
 					if red.bateria_max > 0
 						temp_text += $"  {L.red_bateria}: {round(red.bateria)}/{round(red.bateria_max)}\n"
 					if info
@@ -926,10 +926,10 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 						temp_text += $"{L.flujo_sin_liquido}!\n"
 					else{
 						if edificio_flujo_consumo[index] > 0
-							temp_text += $"  {L.almacen_consumiendo} {round(edificio.flujo_consumo)} {liquido_nombre[flujo.liquido]}\n"
+							temp_text += $"  {L.almacen_consumiendo} {round(edificio.flujo_consumo)} {texto_liquido(flujo.liquido)}\n"
 						else
-							temp_text += $"  {L.almacen_produciendo} {abs(round(edificio.flujo_consumo))} {liquido_nombre[flujo.liquido]}\n"
-						temp_text += $"  {flujo.promedio > 0 ? L.almacen_produciendo : L.almacen_consumiendo} {round(abs(flujo.promedio))} {liquido_nombre[flujo.liquido]}\n"
+							temp_text += $"  {L.almacen_produciendo} {abs(round(edificio.flujo_consumo))} {texto_liquido(flujo.liquido)}\n"
+						temp_text += $"  {flujo.promedio > 0 ? L.almacen_produciendo : L.almacen_consumiendo} {round(abs(flujo.promedio))} {texto_liquido(flujo.liquido)}\n"
 						if flujo.almacen_max > 0
 							temp_text += $"  {L.flujo_almacenado}: {round(flujo.almacen)}/{round(flujo.almacen_max)}\n"
 					}
@@ -941,10 +941,10 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 							temp_text += $"{L.flujo_sin_liquido}!\n"
 						else{
 							if edificio_flujo_consumo[index] > 0
-								temp_text += $"  {L.almacen_consumiendo} {round(edificio.flujo_consumo)} {liquido_nombre[flujo.liquido]}\n"
+								temp_text += $"  {L.almacen_consumiendo} {round(edificio.flujo_consumo)} {texto_liquido(flujo.liquido)}\n"
 							else
-								temp_text += $"  {L.almacen_produciendo} {abs(round(edificio.flujo_consumo))} {liquido_nombre[flujo.liquido]}\n"
-							temp_text += $"  {flujo.promedio > 0 ? L.almacen_produciendo : L.almacen_consumiendo} {round(abs(flujo.promedio))} {liquido_nombre[flujo.liquido]}\n"
+								temp_text += $"  {L.almacen_produciendo} {abs(round(edificio.flujo_consumo))} {texto_liquido(flujo.liquido)}\n"
+							temp_text += $"  {flujo.promedio > 0 ? L.almacen_produciendo : L.almacen_consumiendo} {round(abs(flujo.promedio))} {texto_liquido(flujo.liquido)}\n"
 							if flujo.almacen_max > 0
 								temp_text += $"  {L.flujo_almacenado}: {round(flujo.almacen)}/{round(flujo.almacen_max)}\n"
 						}
@@ -962,7 +962,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					temp_text += L.almacen
 					for(a = 0; a < rss_max; a++)
 						if edificio.carga[a] != 0
-							temp_text += $"  {recurso_nombre[a]}: {edificio.carga[a]}\n"
+							temp_text += $"  {texto_recurso(a)}: {edificio.carga[a]}\n"
 				}
 				if edificio_proceso[index] > 1
 					temp_text += $"{L.almacen_proceso}: {floor(edificio.proceso)}/{edificio_proceso[index]}\n"
@@ -977,8 +977,11 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 		for(a = 0; a < array_length(_repair_array); a += REPAIR_SIZE)
 			if _repair_array[a] = mx and _repair_array[a + 1] = my{
 				var temp_text_2 = "", _comprable = true, _index = _repair_array[a + 2]
-				if not cheat
-					_comprable = check_reconstruible(mx, my, _index,, jugador)._comprable
+				if not cheat{
+					var _reconstruible = check_reconstruible(mx, my, _index,, jugador)
+					_comprable = _reconstruible._comprable
+					temp_text_2 = _reconstruible.motivo
+				}
 				if not _comprable{
 					temp_complex = abtoxy(mx, my)
 					draw_sprite_off(spr_rojo, 0, temp_complex[0], temp_complex[1],,,,, 0.5)
@@ -1069,7 +1072,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 			temp_text += $"{L.carga}:\n"
 			for(a = 0; a < rss_max; a++)
 				if dron.carga[a] > 0
-					temp_text += $"  {recurso_nombre[a]}: {floor(dron.carga[a])}\n"
+					temp_text += $"  {texto_recurso(a)}: {floor(dron.carga[a])}\n"
 		}
 		temp_text += $"step: {dron.step}\n"
 	}
@@ -1297,7 +1300,7 @@ if sonido
 			draw_sprite_stretched(spr_items, categoria_index_disponible[a], menu_x - 15 + _size * cos((a + 0.5) * b), menu_y - 15 - _size * sin((a + 0.5) * b), _size_sqrx, _size_sqry)
 			temp_text = categoria_nombre[categoria_index_disponible[a]]
 			if DEVISE
-				draw_text_background(min(room_width - string_width(temp_text), mouse_x + 20), min(room_height - string_height(temp_text), mouse_y), temp_text)
+				draw_text_background(mouse_x + 20, mouse_y, temp_text)
 			else
 				draw_text_background(menu_x + _size + 20, menu_y - _size, temp_text)
 			if (DEVISE ? mouse_check_button_pressed(mb_left) : toque_soltado){
@@ -1365,13 +1368,13 @@ if sonido
 			temp_text = DEVISE ? $"{edificio_nombre[a]} ({L.hotkey}: {edificio_key[a]})\n" : $"{edificio_nombre[a]}\n"
 			if not cheat{
 				if tecnologia and not edificio_tecnologia[jugador, a]
-					temp_text += $"  {L.falta_tecnologia}\n"
+					temp_text += $"  {texto_colorear(L.falta_tecnologia, "red")}\n"
 				for(c = 0; c < array_length(edificio_precio_id[a]); c++)
-					temp_text += $"  {recurso_nombre[edificio_precio_id[a, c]]}: {edificio_precio_num[a, c]}\n"
+					temp_text += $"  {texto_costo(edificio_precio_id[a, c], edificio_precio_num[a, c], jugador_recursos[jugador, edificio_precio_id[a, c]])}\n"
 			}
 			temp_text += $"{edificio_descripcion[a]}\n"
 			if DEVISE
-				draw_text_background(min(room_width - string_width(temp_text), mouse_x + 20), min(room_height - string_height(temp_text), mouse_y), temp_text)
+				draw_text_background(mouse_x + 20, mouse_y, temp_text)
 			else
 				draw_text_background(menu_x + _size + 20, menu_y - _size, temp_text)
 			if (DEVISE ? mouse_check_button_pressed(mb_left) : toque_soltado){
@@ -1498,7 +1501,7 @@ if menu = MENU_JUEGO{
 		else if servidor
 			for(var _slot = 1; _slot < MAX_JUGADORES; _slot++)
 				if server_jugadores[_slot] != -1 and server_jugadores_timeout[_slot] >= TIMEOUT_AVISO
-					temp_text_right += $"{server_jugadores_nombre[_slot]}: {L.conexion_inestable}\n"
+					temp_text_right += $"{texto_escapar(server_jugadores_nombre[_slot])}: {L.conexion_inestable}\n"
 	}
 	if oleadas{
 		if oleadas_timer < 60 * oleadas_tiempo_primera{
@@ -1515,11 +1518,12 @@ if menu = MENU_JUEGO{
 	if mision_actual >= 0 and win = 0{
 		a = mision_actual
 		if not in(mision.objetivo, idm_sin_objetivo, idm_apretar_ADWS)
-			temp_text_right += $"\n\n{mision.nombre}\n{objetivos_nombre[mision.objetivo]} {mision.target_num} "
-		if in(mision.objetivo, idm_conseguir, idm_tener_acumulado)
-			temp_text_right += recurso_nombre[mision.target_id]
-		else if in(mision.objetivo, idm_construir, idm_tener_construido, idm_cargar_edificio, idm_destruir_edificio)
-			temp_text_right += edificio_nombre[mision.target_id]
+			temp_text_right += $"\n\n{mision.nombre}\n{objetivos_nombre[mision.objetivo]} "
+		if not in(mision.objetivo, idm_sin_objetivo, idm_apretar_ADWS, idm_cargar_edificio)
+			temp_text_right += $"{mision.target_num} "
+		var _sprite = mision_sprite()
+		if _sprite != -1
+			temp_text_right += $"{texto_sprite(_sprite)} {in(mision.objetivo, idm_conseguir, idm_tener_acumulado) ? recurso_nombre[mision.target_id] : edificio_nombre[mision.target_id]}"
 		else if mision.objetivo = idm_sobrevivir_oleadas
 			temp_text_right += L.mision_enemigos
 		if not in(mision.objetivo, idm_sin_objetivo, idm_cargar_edificio)
@@ -1783,7 +1787,7 @@ if menu = MENU_JUEGO{
 					b = territorio_actual
 					c = campanna_costo_multiplicador(b)
 					flag = (world_visible[b] = 2 or campanna_alcanza(world_costo_id[b], world_costo_num[b], c))
-					if campanna_partida != PARTIDA_CAMPANNA_DEFENSA and draw_boton(room_width / 2, room_height - 250, (world_visible[b] = 2 or array_length(world_costo_num[b]) = 0) ? L.win_reintentar : $"{L.win_reintentar}:" + campanna_texto_recursos(world_costo_id[b], world_costo_num[b],, true, c), flag ? ui_azul : ui_gris) and flag{
+					if campanna_partida != PARTIDA_CAMPANNA_DEFENSA and draw_boton(room_width / 2, room_height - 250, (world_visible[b] = 2 or array_length(world_costo_num[b]) = 0) ? L.win_reintentar : $"{L.win_reintentar}:" + campanna_texto_recursos(world_costo_id[b], world_costo_num[b],, true, c, false), flag ? ui_azul : ui_gris) and flag{
 						game_terminar(fin_salir, MENU_CAMPANNA)
 						entrar_territorio(b)
 					}

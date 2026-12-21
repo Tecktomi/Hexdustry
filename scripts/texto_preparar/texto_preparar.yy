@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"texto_preparar",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"texto_preparar",
+  "parent":{
+    "name":"DRAW",
+    "path":"folders/SCRIPTS/DRAW.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

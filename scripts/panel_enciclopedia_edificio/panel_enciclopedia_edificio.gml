@@ -1,7 +1,7 @@
 function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_layer : 0, _tecnologia : false}){
 	with control{
 		var ei = enciclopedia_item, _this_input_layer = param._this_input_layer, _tecnologia = param._tecnologia
-		var a, b
+		var a, b, t, acciones
 		draw_set_font(font_titulo)
 		ypos = draw_text_ypos(xpos + 10, ypos, edificio_nombre[ei])
 		draw_set_font(font_normal)
@@ -9,57 +9,40 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 		ypos = draw_text_ypos(xpos + 10, ypos, $"{L.enciclopedia_vida}: {edificio_vida[ei]}")
 		ypos = draw_text_ypos(xpos + 10, ypos, $"{L.enciclopedia_size}: {edificio_size[ei]}")
 		if array_length(edificio_precio_id[ei]) > 0{
-			ypos += 10
-			ypos = draw_text_ypos(xpos + 10, ypos, $"{L.enciclopedia_coste_construccion}:")
-			for(a = 0; a < array_length(edificio_precio_id[ei]); a++){
-				if draw_boton(xpos + 20, ypos, $"{edificio_precio_num[ei, a]} {recurso_nombre[edificio_precio_id[ei, a]]}",,,, false, _this_input_layer){
-					enciclopedia_link(3, edificio_precio_id[ei, a])
-					return [xpos, ypos]
-				}
-				ypos += 20
-			}
+			t = $"{L.enciclopedia_coste_construccion}:"
+			acciones = []
+			for(a = 0; a < array_length(edificio_precio_id[ei]); a++)
+				t += "\n " + texto_item(3, edificio_precio_id[ei, a], acciones, false, $"{edificio_precio_num[ei, a]} ")
+			ypos = draw_texto(xpos + 10, ypos + 10, 0, t, _this_input_layer, acciones)
 		}
 		if array_length(edificio_input_id[ei]) > 0{
-			ypos += 10
-			ypos = draw_text_ypos(xpos + 10, ypos, $"{L.enciclopedia_consume}:")
-			for(a = 0; a < array_length(edificio_input_id[ei]); a++){
-				if draw_boton(xpos + 20, ypos, recurso_nombre[edificio_input_id[ei, a]],,,, false, _this_input_layer){
-					enciclopedia_link(3, edificio_input_id[ei, a])
-					return [xpos, ypos]
-				}
-				ypos += 20
-			}
+			t = $"{L.enciclopedia_consume}:"
+			acciones = []
+			for(a = 0; a < array_length(edificio_input_id[ei]); a++)
+				t += "\n " + texto_item(3, edificio_input_id[ei, a], acciones, false)
+			ypos = draw_texto(xpos + 10, ypos + 10, 0, t, _this_input_layer, acciones)
 		}
-		if array_length(edificio_output_id[ei]) > 0{
-			ypos += 10
-			ypos = draw_text_ypos(xpos + 10, ypos, $"{L.enciclopedia_produce}:")
-			for(a = 0; a < array_length(edificio_output_id[ei]); a++){
-				if draw_boton(xpos + 20, ypos, recurso_nombre[edificio_output_id[ei, a]],,,, false, _this_input_layer){
-					enciclopedia_link(3, edificio_output_id[ei, a])
-					return [xpos, ypos]
-				}
-				ypos += 20
-			}
+		if array_length(edificio_output_id[ei]) > 0 and not (edificio_input_all[ei] and edificio_output_all[ei]){
+			t = $"{L.enciclopedia_produce}:"
+			acciones = []
+			for(a = 0; a < array_length(edificio_output_id[ei]); a++)
+				t += "\n " + texto_item(3, edificio_output_id[ei, a], acciones, false)
+			ypos = draw_texto(xpos + 10, ypos + 10, 0, t, _this_input_layer, acciones)
 		}
 		if edificio_energia[ei]{
 			ypos += 10
-			if edificio_energia_consumo[ei] > 0
-				ypos = draw_text_ypos(xpos + 10, ypos, $"{L.enciclopedia_consume} {edificio_energia_consumo[ei]} {L.red_energia}/s")
-			else if edificio_energia_consumo[ei] < 0
-				ypos = draw_text_ypos(xpos + 10, ypos, $"{L.enciclopedia_produce} {abs(edificio_energia_consumo[ei])} {L.red_energia}/s")
+			if edificio_energia_consumo[ei] != 0
+				ypos = draw_texto(xpos + 10, ypos, 0, $"{edificio_energia_consumo[ei] > 0 ? L.enciclopedia_consume : L.enciclopedia_produce} {abs(edificio_energia_consumo[ei])} {texto_colorear(L.red_energia, "ui_color_energia")}/s")
 		}
 		if edificio_flujo[ei]{
 			ypos += 10
-			var temp_text = ""
-			if array_length(edificio_flujo_liquido[ei]) = 0
-				temp_text = L.flujo_liquido
-			else
-				for(a = 0; a < array_length(edificio_flujo_liquido[ei]); a++)
-					temp_text += (temp_text = "" ? "" : " & ") + liquido_nombre[edificio_flujo_liquido[ei, a]]
-			if edificio_flujo_consumo[ei] > 0
-				ypos = draw_text_ypos(xpos + 10, ypos, $"{L.enciclopedia_consume} {edificio_flujo_consumo[ei]} {temp_text}/s")
-			else if edificio_flujo_consumo[ei] < 0
-				ypos = draw_text_ypos(xpos + 10, ypos, $"{L.enciclopedia_produce} {abs(edificio_flujo_consumo[ei])} {temp_text}/s")
+			t = ""
+			for(a = 0; a < array_length(edificio_flujo_liquido[ei]); a++)
+				t += (t = "" ? "" : " & ") + texto_liquido(edificio_flujo_liquido[ei, a])
+			if t = ""
+				t = L.flujo_liquido
+			if edificio_flujo_consumo[ei] != 0
+				ypos = draw_texto(xpos + 10, ypos, 0, $"{edificio_flujo_consumo[ei] > 0 ? L.enciclopedia_consume : L.enciclopedia_produce} {abs(edificio_flujo_consumo[ei])} {t}/s")
 		}
 		if ((_tecnologia and edificio_tecnologia[jugador, ei]) or cheat) and draw_boton(xpos + 10, ypos + 40, L.enciclopedia_construir, ui_verde,,,, _this_input_layer){
 			enciclopedia = 0

@@ -125,23 +125,22 @@ function menu_campanna(){
 						if array_length(world_requisitos[a]) > 0{
 							_texto += $"\n\n{L.campanna_requisitos}:"
 							for(b = 0; b < array_length(world_requisitos[a]); b++)
-								_texto += (b > 0 ? "," : "") + $" {edificio_nombre[world_requisitos[a, b]]}" + (campanna_tecnologia[world_requisitos[a, b]] ? "" : " !!")
+								_texto += $"\n  {texto_sprite(edificio_sprite[world_requisitos[a, b]])} {campanna_tecnologia[world_requisitos[a, b]] ? edificio_nombre[world_requisitos[a, b]] : texto_colorear(edificio_nombre[world_requisitos[a, b]], "red")}"
 						}
 					}
 					if array_length(world_botin_num[a]) > 0 and world_tutorial[a] >= world_nivel
 						_texto += $"\n\n{L.campanna_botin}:" + campanna_texto_recursos(world_botin_id[a], world_botin_num[a])
 				}
 				draw_set_color(c_black)
-				draw_text_ext(xpos, 270, _texto, -1, room_width - 120 - xpos)
+				ypos = draw_texto(xpos, 270, room_width - 120 - xpos, _texto) + 15
 				if a = campanna_seleccion{
-					ypos = 285 + string_height_ext(_texto, -1, room_width - 120 - xpos)
 					b = a = campanna_defensa or (campanna_defensa = -1 and campanna_en_curso = -1 and campanna_mensaje = CAMPANNA_MENSAJE_NINGUNO)
 					if draw_boton(xpos, ypos, a = campanna_defensa ? L.campanna_defender : L.campanna_entrar, b ? ui_verde : ui_gris) and b
 						_entrar = a
 					ypos += text_y + 10
 					if world_mejora[a] < CAMPANNA_MEJORA_MAX{
 						b = campanna_mejorable(a)
-						if draw_boton(xpos, ypos, $"{L.campanna_mejorar}:" + campanna_texto_recursos(world_produccion_id[a], campanna_mejora_costo(a),, true), b ? ui_azul : ui_gris) and b
+						if draw_boton(xpos, ypos, $"{L.campanna_mejorar}:" + campanna_texto_recursos(world_produccion_id[a], campanna_mejora_costo(a),, true,, false), b ? ui_azul : ui_gris) and b
 							mejorar_territorio(a)
 					}
 				}

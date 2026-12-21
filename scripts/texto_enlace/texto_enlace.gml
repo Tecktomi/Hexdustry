@@ -1,3 +1,3 @@
-function texto_enlace(sprite, nombre){
-	return "/boton/sprite{" + sprite_get_name(sprite) + "} " + nombre + "/fin_boton"
+function texto_enlace(sprite, nombre, fondo = true){
+	return (fondo ? "/boton" : "/enlace") + texto_sprite(sprite) + " " + nombre + "/fin_boton"
 }

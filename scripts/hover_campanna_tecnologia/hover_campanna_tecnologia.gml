@@ -11,6 +11,6 @@ function hover_campanna_tecnologia(param = {c : 0}){
 		for(d = 0; d < array_length(tecnologia_prev[c]); d++)
 			if not campanna_tecnologia[tecnologia_prev[c, d]]
 				sprite_boton_text += $"\n  {L.falta_tecnologia}: {edificio_nombre[tecnologia_prev[c, d]]}"
-		sprite_boton_text += "\n " + campanna_texto_recursos(edificio_precio_id[c], tecnologia_campanna_num[c],, true)
+		sprite_boton_text += campanna_texto_recursos(edificio_precio_id[c], tecnologia_campanna_num[c],, true)
 	}
 }

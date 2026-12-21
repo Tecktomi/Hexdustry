@@ -325,7 +325,7 @@ function menu_editar_edificio(){
 					if mouse_y < bb + (40 + TILE_WIDTH * ceil(rss_max / 5)) * zoom{
 						a = floor((mouse_x - (aa - 80 * zoom)) / (32 * zoom)) + 5 * floor((mouse_y - (bb + 40 * zoom)) / (TILE_WIDTH * zoom))
 						if a >= 0 and a < rss_max{
-							draw_text_background(mouse_x + 20, mouse_y, recurso_nombre[a])
+							draw_text_background(mouse_x + 20, mouse_y, texto_recurso(a))
 							cursor = cr_handpoint
 							if mouse_check_button_pressed(mb_left){
 								mouse_clear(mb_left)
@@ -365,7 +365,7 @@ function menu_editar_edificio(){
 						a = temp_array_real[floor((mouse_y - (bb + 40 * zoom)) / (20 * zoom))]
 						temp_text = $"{dron_descripcion[a]}\n"
 						for(b = array_length(dron_precio_id[a]) - 1; b >= 0; b--)
-							temp_text += $"  {recurso_nombre[dron_precio_id[a, b]]}: {dron_precio_num[a, b]}\n"
+							temp_text += $"  {texto_costo(dron_precio_id[a, b], dron_precio_num[a, b])}\n"
 						draw_text_background(mouse_x + 20, mouse_y, temp_text)
 						cursor = cr_handpoint
 						if mouse_check_button_pressed(mb_left){
@@ -387,7 +387,7 @@ function menu_editar_edificio(){
 						}
 						else{
 							draw_set_halign(fa_center)
-							draw_text_background(aa + 80 * zoom, bb + 80 * zoom, $"{L.no_se_puede_vaciar} {liquido_nombre[edificio.flujo.liquido]}")
+							draw_text_background(aa + 80 * zoom, bb + 80 * zoom, $"{L.no_se_puede_vaciar} {texto_liquido(edificio.flujo.liquido)}")
 							draw_set_halign(fa_left)
 							for(a = array_length(edificio.flujo.edificios) - 1; a >= 0; a--){
 								var temp_edificio = edificio.flujo.edificios[a]

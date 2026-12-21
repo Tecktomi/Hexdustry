@@ -5,10 +5,10 @@ function check_reconstruible(mx, my, index = 0, _dibujo = true, _jugador = jugad
 			if jugador_recursos[_jugador, edificio_precio_id[index, a]] < edificio_precio_num[index, a]{
 				_comprable = false
 				if _dibujo
-					temp_text += $"  {recurso_nombre[edificio_precio_id[index, a]]} {jugador_recursos[_jugador, edificio_precio_id[index, a]]}/{edificio_precio_num[index, a]}\n"
+					temp_text += $"  {texto_recurso(edificio_precio_id[index, a])} {jugador_recursos[_jugador, edificio_precio_id[index, a]]}/{edificio_precio_num[index, a]}\n"
 			}
 		if _dibujo and not _comprable
-			temp_text = $"{L.construir_recursos_insuficientes}\n" + temp_text
+			temp_text = $"{texto_colorear(L.construir_recursos_insuficientes, "red")}\n" + temp_text
 		draw_set_color(ui_boton_rojo)
 		flag_3 = false
 		for(a = array_length(drones) - 1; a >= 0; a--){

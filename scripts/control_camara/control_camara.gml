@@ -7,12 +7,8 @@ function control_camara(min_camx = 0){
 				zooming *= power(2, 0.2)
 			if keyboard_check(vk_lcontrol) and mouse_wheel_down() and zooming > 0.5
 				zooming *= power(2, -0.2)
-			if zoom != zooming{
-				var k = zoom < zooming ? power(2, 0.05) : power(2, -0.05)
-				zoom *= k
-			    camx = clamp((camx + room_width / 2) * k - room_width / 2, min_camx, xsize * 48 * zoom - room_width)
-			    camy = clamp((camy + room_height / 2) * k - room_height / 2, 0, ysize * 14 * zoom - room_height)
-			}
+			if zoom != zooming
+				aplicar_zoom(clamp(zooming, zoom * power(2, -0.05), zoom * power(2, 0.05)), min_camx, mouse_x, mouse_y)
 			if keyboard_check(CONTROL_RIGHT)
 				camx = min(camx + cam_vel * (1 + 1.5 * keyboard_check(vk_lshift)), xsize * 48 * zoom - room_width)
 			if keyboard_check(CONTROL_DOWN)
@@ -26,18 +22,19 @@ function control_camara(min_camx = 0){
 		else if not (pausa = 1 or enciclopedia > 0 or input_layer != 0 or (show_menu and show_menu_build.index = id_procesador)){
 			//ZOOM
 			if (device_mouse_check_button(0, mb_left) and device_mouse_check_button(1, mb_left)){
+				var centro_x = (device_mouse_x(0) + device_mouse_x(1)) / 2, centro_y = (device_mouse_y(0) + device_mouse_y(1)) / 2
 				if (device_mouse_check_button(0, mb_left) and device_mouse_check_button_pressed(1, mb_left)){
+					android_mouse_x = centro_x
+					android_mouse_y = centro_y
 					android_mouse_dis = point_distance(device_mouse_x(0), device_mouse_y(0), device_mouse_x(1), device_mouse_y(1))
 					android_zoom = zoom
 					android_hovering = true
 					android_zooming = true
 				}
 				if android_hovering{
-					camx -= xsize * 48 * zoom / 2
-					camy -= ysize * 14 * zoom / 2
-					zoom = clamp(android_zoom + 0.01 * (point_distance(device_mouse_x(0), device_mouse_y(0), device_mouse_x(1), device_mouse_y(1)) - android_mouse_dis), 1, 4)
-					camx = clamp(camx + xsize * 48 * zoom / 2, min_camx, xsize * 48 * zoom - room_width)
-					camy = clamp(camy + ysize * 14 * zoom / 2, 0, ysize * 14 * zoom - room_height)
+					aplicar_zoom(clamp(android_zoom + 0.01 * (point_distance(device_mouse_x(0), device_mouse_y(0), device_mouse_x(1), device_mouse_y(1)) - android_mouse_dis), 1, 4), min_camx, centro_x, centro_y, android_mouse_x, android_mouse_y)
+					android_mouse_x = centro_x
+					android_mouse_y = centro_y
 				}
 				if device_mouse_check_button(0, mb_left) and device_mouse_check_button_released(1, mb_left)
 					android_hovering = false
