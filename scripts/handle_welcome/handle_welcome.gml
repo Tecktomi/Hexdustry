@@ -6,8 +6,14 @@ function handle_welcome(buffer){
 		var slot = real(buffer_read(buffer, buffer_u8))
 		jugador = server_pvp ? slot + 2 : 2
 		GRABANDO = false
-		if not load_game_buffer(buffer)
+		if not load_game_buffer(buffer){
+			online = false
+			server_pvp = false
+			jugador = 2
+			network_destroy(socket)
 			show_message(L.archivo_obsoleto)
+			exit
+		}
 		pvp_rivales = server_pvp
 		drones_propios = drones_jugador[jugador]
 		//Asignar núcleo y recursos

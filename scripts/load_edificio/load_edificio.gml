@@ -48,6 +48,23 @@ function load_edificio(buffer, edificio = control.null_edificio){
 			array_disorder_push(edificios_fuego, edificio, ptre_fuego)
 			edificio.fuego = real(buffer_read(buffer, buffer_u16))
 		}
+		//Datos específicos
+		var _len = real(buffer_read(buffer, buffer_u8))
+		for(a = 0; a < _len; a++)
+			edificio.variables[a] = buffer_read(buffer, buffer_bool) ? real(buffer_read(buffer, buffer_f64)) : string(buffer_read(buffer, buffer_string))
+		if edificio.index = id_puerto_de_carga{
+			_len = real(buffer_read(buffer, buffer_u8))
+			for(a = 0; a < _len; a++){
+				edificio.instruccion[a] = array_create(5, 0)
+				for(c = 0; c < 5; c++)
+					array_set(edificio.instruccion[a], c, real(buffer_read(buffer, buffer_u16)))
+			}
+		}
+		if edificio.index = id_silo_de_misiles or tag_edificio_fabrica_drones[edificio.index]
+			for(a = 0; a < 4; a++)
+				edificio.array_real[a] = real(buffer_read(buffer, buffer_f64))
+		if edificio.index = id_silo_de_misiles
+			edificio.mode = (mask & 2) != 0
 		return temp_target_dron
 	}
 }

@@ -73,7 +73,7 @@ function scr_silo_misiles(edificio = control.null_edificio){
 				if edificio.fuel = 0{
 					audio_play_sound(snd_rocket, 0, false)
 					edificio.fuel = 450
-					win = 1
+					win = aliados[# edificio.jugador, jugador] ? 2 : 1
 					mision_camara_step = 60
 					mision_actual = 0
 					if array_length(misiones) = 0

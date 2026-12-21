@@ -1,6 +1,6 @@
 function menu_blueprint(mx, my){
 	with control{
-		var len, a, b, i, buffer, aa, bb, aaa, bbb, aaaa, temp_complex, temp_blueprint, len2, index, dir, sprite, surf, size, tempa, tempb, temp_array_real, temp_array_real_2, temp_dir
+		var len, a, b, i, buffer, aa, bb, aaa, bbb, aaaa, temp_complex, temp_complex_2, temp_blueprint, len2, index, dir, sprite, surf, size, tempa, tempb, temp_array_real, temp_array_real_2, temp_dir
 		len = array_length(blueprint)
 		var flip = (((blueprint_mod2 + my) mod 2) = 1), _rotar = false
 		//Guardar
@@ -138,7 +138,9 @@ function menu_blueprint(mx, my){
 					else
 						aaa++
 				}
-				blueprint[a].construible = check_colision(aaa, temp_blueprint.b + my, temp_blueprint.index, temp_blueprint.dir)
+				temp_complex = abtoxy(aaa, temp_blueprint.b + my)
+				temp_complex_2 = abtoxy(spawn_x, spawn_y)
+				blueprint[a].construible = check_colision(aaa, temp_blueprint.b + my, temp_blueprint.index, temp_blueprint.dir) and point_distance(temp_complex[0], temp_complex[1], temp_complex_2[0], temp_complex_2[1]) >= ENEMIGO_CERCA
 			}
 		}
 		//Dibujar Blueprint

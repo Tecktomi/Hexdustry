@@ -29,9 +29,9 @@ function ia_seguir_linea(a, b, _enrutadores, _visitado = {}){
 			}
 			if tag_edificio_cinta[_e.index]
 				array_push(_camino, a, b)
-			else if _e.index != id_selector
+			else if _e.index != id_selector and not tag_edificio_tunel[_e.index]
 				return []
-			_pos = ia_saltar_cruces(a, b, _e.dir)
+			_pos = ia_avanzar(_e)
 			a = _pos[0]
 			b = _pos[1]
 		}

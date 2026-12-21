@@ -141,6 +141,8 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 		calcular_inputs_outputs(edificio)
 		if not edificio_inerte[edificio.index]
 			array_disorder_push(edificios_activos[index], edificio, ptre_activo)
+		edificio.punteros[ptre_cargando] = -1
+		camino_despertar(edificio)
 		if index = id_procesador{
 			array_push(edificio.procesador_link, edificio)
 			edificio.variables = array_create(16)

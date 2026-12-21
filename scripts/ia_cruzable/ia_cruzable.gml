@@ -17,6 +17,6 @@ function ia_cruzable(a, b, j){
 			return false
 		_aa = a + DESFACE_A[b & 1, _d]
 		_bb = b + DESFACE_B[b & 1, _d]
-		return _aa >= 0 and _bb >= 0 and _aa < xsize and _bb < ysize and edificio_bool[# _aa, _bb]
+		return _aa >= 0 and _bb >= 0 and _aa < xsize and _bb < ysize and edificio_bool[# _aa, _bb] and not tag_edificio_tunel[edificio_id[# _aa, _bb].index]
 	}
 }

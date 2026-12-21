@@ -105,8 +105,15 @@ function step(){
 			if online and servidor and ((timer mod LAG) = 0 or (timer mod LAG) = LAG / 2)
 				server_sync_timer()
 		}
+		//Ciclo caminos
+		for(a = array_length(edificios_cargando) - 1; a >= 0; a--){
+			edificio = edificios_cargando[a]
+			if edificio.idle or edificio.vida <= 0
+				continue
+			scr_caminos(edificio)
+		}
 		//Ciclo edificios
-		for(a = 0; a < edificio_max; a++) if not edificio_inerte[a] and array_length(edificios_activos[a]) > 0{
+		for(a = 0; a < edificio_max; a++) if not edificio_inerte[a] and not tag_camino_o_tunel[a] and array_length(edificios_activos[a]) > 0{
 			temp_script = edificio_script[a]
 			for(b = array_length(edificios_activos[a]) - 1; b >= 0; b--){
 				edificio = edificios_activos[a, b]
@@ -360,6 +367,8 @@ function step(){
 			clima_change += irandom_range(6_000, 12_000)
 			if bioma = bioma_desierto
 				clima_vision = 1 - 0.5 * clima
+			audio_stop_sound(snd_rain)
+			audio_stop_sound(snd_wind)
 			if clima and sonido
 				audio_play_sound(bioma = bioma_pradera ? snd_rain : snd_wind, 0, true)
 		}

@@ -10,6 +10,7 @@ function ia_start(){
 			ia_ultimo_ataque = timer - IA_ATAQUE_ESPERA
 			ia_reparar_pos = 0
 			ia_red_version++
+			ia_fallos = []
 			ia_mejorar_camino = []
 			ds_grid_clear(ia_chunk_construidos, false)
 			ds_grid_clear(ia_chunk_defendidos, false)

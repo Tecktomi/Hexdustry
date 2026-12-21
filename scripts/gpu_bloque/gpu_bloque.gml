@@ -33,6 +33,9 @@ function gpu_bloque(_instrucciones, _desde, _hasta){
 				case EDITOR_INSTRUCCION_RELLENAR:
 					gpu_terreno_pasada(sh_gen_rellenar, {u_dat1 : _ins[1], u_dat2 : _ins[2]})
 					break
+				case EDITOR_INSTRUCCION_MANCHAS:
+					gpu_manchas(_ins, _i)
+					break
 				case EDITOR_INSTRUCCION_AUTOMATA:
 					gpu_automata(_ins, _i)
 					break

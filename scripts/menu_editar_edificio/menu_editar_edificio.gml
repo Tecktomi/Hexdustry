@@ -98,9 +98,16 @@ function menu_editar_edificio(){
 							input_layer = 0
 							get_file = 0
 							buffer = buffer_load("Codes/" + save_codes[a])
-							load_procesador(buffer, edificio)
+							temp_complex = {instruccion : []}
+							load_procesador(buffer, temp_complex)
 							buffer_delete(buffer)
-							edificio.select = 0
+							for(b = array_length(edificio.instruccion) - 1; b >= 0; b--)
+								set_edificio_instruccion(edificio, cambio_instrucciones_delete_comando, {instruccion : b}, true)
+							for(b = 0; b < array_length(temp_complex.instruccion); b++){
+								set_edificio_instruccion(edificio, cambio_instrucciones_add_comando, {instruccion : temp_complex.instruccion[b, 0]}, true)
+								for(c = 1; c < array_length(temp_complex.instruccion[b]); c++)
+									set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : b, pos : c, valor : temp_complex.instruccion[b, c]}, true)
+							}
 						}
 				}
 				//Guardar

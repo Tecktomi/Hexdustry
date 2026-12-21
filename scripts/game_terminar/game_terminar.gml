@@ -45,11 +45,11 @@ function game_terminar(motivo, destino = MENU_PRINCIPAL){
 			if in(destino, MENU_PRINCIPAL, MENU_CAMPANNA)
 				reset_sesion()
 		}
+		audio_stop_sound(snd_rain)
+		audio_stop_sound(snd_wind)
 		if sonido{
 			for(var a = 0; a < SONIDOS_MAX; a++)
 				audio_pause_sound(sonido_id[a])
-			if clima
-				audio_pause_sound(bioma = bioma_pradera ? snd_rain : snd_wind)
 		}
 		return true
 	}

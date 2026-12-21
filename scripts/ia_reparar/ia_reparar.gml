@@ -9,7 +9,7 @@ function ia_reparar(){
 		b = _lista[_pos + 1]
 		_index = _lista[_pos + 2]
 		_dir = _lista[_pos + 3]
-		if not tag_edificio_construible[_index] or not check_colision(a, b, _index, _dir) or not ia_permitido(_index, _dir, a, b) or (edificio_bool[# a, b] and edificio_id[# a, b].jugador != JUGADOR_IA){
+		if (not tag_edificio_construible[_index] and _index != id_tunel_salida) or not check_colision(a, b, _index, _dir) or not ia_permitido(_index, _dir, a, b) or (edificio_bool[# a, b] and edificio_id[# a, b].jugador != JUGADOR_IA){
 			array_delete(_lista, _pos, REPAIR_SIZE)
 			return true
 		}

@@ -24,23 +24,33 @@ function ia_step(){
 				ia_build_rss = (instruction = ia_queue_cobre ? idr_cobre : idr_hierro)
 				var _struct_find_rss = ia_find_rss(_ore, _tiles_usados)
 				if not _struct_find_rss.flag{
+					if _struct_find_rss.espera and jugador_recursos[JUGADOR_IA, idr_hierro] > 0 and ++ia_temporizador <= IA_TEMPORIZADOR
+						exit
+					ia_temporizador = 0
 					ia_cancelar_proyecto()
 					exit
 				}
 				if _struct_find_rss.dis > 0{
 					array_push(ia_build_queue, [-2, ia_build_rss, _struct_find_rss.ta, _struct_find_rss.tb])
 					if not ia_camino_nucleo(_struct_find_rss.a, _struct_find_rss.b, ia_build_rss, _tiles_usados){
+						if ia_puente_espera and not _struct_find_rss.conectado and ++ia_temporizador <= IA_TEMPORIZADOR{
+							array_resize(ia_build_queue, 0)
+							exit
+						}
 						if _struct_find_rss.conectado
 							array_resize(ia_build_queue, 1)
-						else
+						else{
+							array_push(ia_fallos, ia_build_rss, _struct_find_rss.ta, _struct_find_rss.tb, ia_isla_cerrada)
 							ia_cancelar_proyecto()
+						}
 					}
 				}
+				ia_temporizador = 0
 			}
 			else if instruction = ia_queue_defender{
 				ia_build_rss = -1
 				var len = array_length(ia_chunk_construidos_array), _celdas
-				var flag = false, temp_chunk_array = array_shuffle(ia_chunk_construidos_array)
+				var flag = false, temp_chunk_array = array_barajar(ia_chunk_construidos_array)
 				//Buscar chunks indefensos
 				for(i = 0; i < len and not flag; i++){
 					a = temp_chunk_array[i, 0]
@@ -52,11 +62,11 @@ function ia_step(){
 					for(aa = a * CHUNK_WIDTH; aa < min(xsize, (a + 1) * CHUNK_WIDTH); aa++)
 						for(bb = b * CHUNK_HEIGHT; bb < min(ysize, (b + 1) * CHUNK_HEIGHT); bb++)
 							array_push(_celdas, [aa, bb])
-					_celdas = array_shuffle(_celdas)
+					_celdas = array_barajar(_celdas)
 					for(j = array_length(_celdas) - 1; j >= 0; j--){
 						aa = _celdas[j, 0]
 						bb = _celdas[j, 1]
-						if ia_grid_real[# aa, bb] < infinity and not _tiles_usados[# aa, bb] and ia_permitido(id_torre_basica, 0, aa, bb) and check_colision(aa, bb, id_torre_basica, 0){
+						if ia_grid_real[# aa, bb] < IA_PUENTE_DISTANCIA and not _tiles_usados[# aa, bb] and ia_permitido(id_torre_basica, 0, aa, bb) and check_colision(aa, bb, id_torre_basica, 0){
 							array_push(ia_build_queue, [id_torre_basica, 0, aa, bb])
 							_tiles_usados[# aa, bb] = true
 							flag = true
@@ -123,7 +133,7 @@ function ia_step(){
 						set_edificio(true, temp_complex[4], edificio)
 					else if index = id_enrutador and array_length(temp_complex) > 4
 						ia_grid_camino[# a, b] = 1 << temp_complex[4]
-					else if index = id_cinta_transportadora and array_length(temp_complex) = 4
+					else if (index = id_cinta_transportadora or tag_edificio_tunel[index]) and array_length(temp_complex) = 4
 						ia_grid_camino[# a, b] = (ia_build_rss < 0) ? 0 : 1 << ia_build_rss
 					if index = id_taladro{
 						var _pie = get_size(a, b, temp_complex[1], edificio_size[id_taladro]), o

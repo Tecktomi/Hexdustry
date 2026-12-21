@@ -5,12 +5,15 @@ function scr_torre_reparadora(edificio = control.null_edificio){
 		if array_length(edificio.edificios_cercanos_heridos) = 0 or red_power = 0
 			continue
 		if edificio.link = null_edificio{
-			edificio.link = edificio.edificios_cercanos_heridos[0]
-			if edificio != edificio.link and edificio.link.vida >= edificio_vida[edificio.link.index] or point_distance(edificio.center_x, edificio.center_y, edificio.link.center_x, edificio.link.center_y) > edificio_alcance[index] * clima_vision{
-				array_shift(edificio.edificios_cercanos_heridos)
-				edificio.link = null_edificio
-				change_energia(0, edificio)
+			for(var a = 0; a < array_length(edificio.edificios_cercanos_heridos); a++){
+				var _herido = edificio.edificios_cercanos_heridos[a]
+				if point_distance(edificio.center_x, edificio.center_y, _herido.center_x, _herido.center_y) <= edificio_alcance[index] * clima_vision{
+					edificio.link = _herido
+					break
+				}
 			}
+			if edificio.link = null_edificio
+				change_energia(0, edificio)
 		}
 		else{
 			if edificio.link.vida <= 0 or edificio.link.vida >= edificio_vida[edificio.link.index]{

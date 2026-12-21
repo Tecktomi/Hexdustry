@@ -20,8 +20,14 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		edificio.vida = 0
 		array_disorder_remove(edificios_index[index], edificio, ptre_index)
 		if index = id_nucleo and menu = MENU_JUEGO{
-			if nucleos[_jugador] = edificio
+			if nucleos[_jugador] = edificio{
 				nucleos[_jugador] = null_edificio
+				for(a = array_length(edificios_index[id_nucleo]) - 1; a >= 0; a--)
+					if edificios_index[id_nucleo, a].jugador = _jugador{
+						nucleos[_jugador] = edificios_index[id_nucleo, a]
+						break
+					}
+			}
 			if _jugador = jugador{
 				flag = true
 				for(a = array_length(edificios_index[id_nucleo]) - 1; a >= 0; a--){
@@ -292,14 +298,19 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		if index != id_nucleo
 			for(a = array_length(drones) - 1; a >= 0; a--){
 				dron = drones[a]
-				dron_target_nucleo(dron)
+				if dron.jugador = JUGADOR_IA
+					dron_target_nucleo(dron)
 			}
 		//Explosión Nuclear
 		if destruccion and index = id_planta_nuclear and edificio.fuel > 0{
 			var xpos = edificio.center_x, ypos = edificio.center_y
 			//Daño edificios
-			for(i = array_length(edificios_totales) - 1; i >= 0; i--){
-				temp_edificio = edificios_totales[i]
+			var _edificios = array_create(0, null_edificio)
+			array_copy(_edificios, 0, edificios_totales, 0, array_length(edificios_totales))
+			for(i = array_length(_edificios) - 1; i >= 0; i--){
+				temp_edificio = _edificios[i]
+				if temp_edificio.vida <= 0
+					continue
 				dis = point_distance(xpos, ypos, temp_edificio.center_x, temp_edificio.center_y)
 				if dis < PLANTA_NUCLEAR_RANGE
 					herir_edificio(3000 / max(1, dis), temp_edificio)

@@ -40,15 +40,16 @@ function clear_edificios(){
 				}
 			}
 		array_resize(edificios, 0)
+		array_resize(edificios_cargando, 0)
 		array_resize(edificios_salida_drones, 0)
 		array_resize(municiones, 0)
 		array_resize(selected_drones, 0)
+		for(a = array_length(edificios_index[id_pantalla]) - 1; a >= 0; a--)
+			surface_free(edificios_index[id_pantalla, a].imagen)
 		for(a = 0; a < edificio_max; a++){
 			array_resize(edificios_index[a], 0)
 			array_resize(edificios_activos[a], 0)
 		}
-		for(a = array_length(edificios_index[id_pantalla]) - 1; a >= 0; a--)
-			surface_free(edificios_index[id_pantalla, a].imagen)
 		ds_grid_clear(edificio_bool, false)
 		ds_grid_clear(edificio_id, null_edificio)
 		array_resize(redes, 0)

@@ -144,6 +144,7 @@ function dron_logic(){
 							dron.carga_total -= i
 							dron.temp_target.carga[dron.move_dis] += i
 							dron.temp_target.carga_total += i
+							camino_despertar(dron.temp_target)
 							dron.temp_target = dron.target
 						}
 					}
@@ -259,21 +260,38 @@ function dron_logic(){
 							}
 							if flag{
 								dron.modo = DRON_DEJAR_RSS
-								min_dis = infinity
-								min_puerto = null_edificio
-								for(b = array_length(edificios_index[id_almacen]) - 1; b >= 0; b--){
-									edificio = edificios_index[id_almacen, b]
-									if edificio.jugador = _jugador and edificio.carga_total < edificio_carga_max[edificio.index]{
-										dis = point_distance(dron.x, dron.y, edificio.center_x, edificio.center_y)
-										if dis < min_dis{
-											min_dis = dis
-											min_puerto = edificio
-										}
-									}
-								}
-								dron.target = min_puerto
+								dron.target = null_edificio
 							}
 						}
+					}
+					else{
+						temp_beta = beta_grid[# _ra, _rb]
+						if array_length(temp_beta.terrenos) > 0{
+							b = 2 * irandom(array_length(temp_beta.terrenos) / 2 - 1)
+							temp_complex_2 = abtoxy(temp_beta.terrenos[b], temp_beta.terrenos[b + 1])
+							dron.move_x = temp_complex_2[0]
+							dron.move_y = temp_complex_2[1]
+						}
+						else
+							dron.modo = dron.carga_total > 0 ? DRON_DEJAR_RSS : DRON_IDLE
+					}
+				}
+				//Buscar almacén
+				else if dron.modo = DRON_DEJAR_RSS and dron.target = null_edificio{
+					if (timer mod 10) = (a mod 10){
+						min_dis = infinity
+						min_puerto = null_edificio
+						for(b = array_length(edificios_index[id_almacen]) - 1; b >= 0; b--){
+							edificio = edificios_index[id_almacen, b]
+							if edificio.jugador = _jugador and edificio.carga_total < edificio_carga_max[edificio.index]{
+								dis = point_distance(dron.x, dron.y, edificio.center_x, edificio.center_y)
+								if dis < min_dis{
+									min_dis = dis
+									min_puerto = edificio
+								}
+							}
+						}
+						dron.target = min_puerto
 					}
 				}
 				//Llevar recursos a un puerto

@@ -148,7 +148,7 @@ function menu_pausa(_juego = true, _input_layer = 0){
 				musica = not musica
 				if not musica
 					for(a = 0; a < MUSICA_MAX; a++)
-						audio_pause_sound(MUSICA[a])
+						audio_stop_sound(MUSICA[a])
 				save_setting("", "musica", musica)
 			}
 			ypos += 80

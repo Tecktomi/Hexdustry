@@ -11,6 +11,13 @@ function save_game_buffer(buffer){
 				buffer_write(buffer, buffer_u16, mapa_recursos)
 				buffer_write(buffer, buffer_u16, xsize)
 				buffer_write(buffer, buffer_u16, ysize)
+				var _bytes = buffer_get_size(mapa_buffer), _pos
+				buffer_write(buffer, buffer_u32, _bytes)
+				_pos = buffer_tell(buffer)
+				if buffer_get_size(buffer) < _pos + _bytes
+					buffer_resize(buffer, _pos + _bytes + 1024)
+				buffer_copy(mapa_buffer, 0, _bytes, buffer, _pos)
+				buffer_seek(buffer, buffer_seek_start, _pos + _bytes)
 			}
 		}
 		buffer_write(buffer, buffer_u32, sim_seed[0])
@@ -342,6 +349,10 @@ function save_game_buffer(buffer){
 					buffer_write(buffer, buffer_u16, ia_ores[a][b][1])
 				}
 			}
+			len = (ia_fallos_version = ia_red_version) ? array_length(ia_fallos) : 0
+			buffer_write(buffer, buffer_u16, len)
+			for(a = 0; a < len; a++)
+				buffer_write(buffer, buffer_u16, ia_fallos[a])
 			len = array_length(ia_tiles_nucleo)
 			buffer_write(buffer, buffer_u16, len)
 			for(a = 0; a < len; a++)

@@ -58,6 +58,7 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 				draw_sprite_ext(edificio_sprite_2[ei], 0, room_width - 200 + 24, 200 + 14, 2, 2, 0, c_white, 1)
 			else
 				draw_sprite_ext(edificio_sprite_2[ei], 0, room_width - 200, 200, 2, 2, 0, c_white, 1)
+		var _fin = ypos + (((_tecnologia and edificio_tecnologia[jugador, ei]) or cheat) ? 80 : 10)
 		if _tecnologia and tecnologia{
 			sprite_boton_text = ""
 			var size = array_length(tecnologia_prev[ei])
@@ -75,7 +76,7 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 				draw_circle(xpos + 50 * a - 25 * (size - 1), ypos, 25, false)
 				draw_set_color(ui_fondo)
 				draw_circle(xpos + 50 * a - 25 * (size - 1), ypos, 25, true)
-				if draw_sprite_boton(edificio_sprite[b],, xpos - 20 + 50 * a - 25 * (size - 1), ypos - 20, 40, 40,, hover_sprite_boton_text, {a : edificio_nombre[b]}){
+				if draw_sprite_boton(edificio_sprite[b],, xpos - 20 + 50 * a - 25 * (size - 1), ypos - 20, 40, 40, _this_input_layer, hover_sprite_boton_text, {a : edificio_nombre[b]}){
 					enciclopedia_link(4, b)
 					return [xpos, ypos]
 				}
@@ -94,7 +95,7 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 				draw_circle(xpos + 50 * a - 25 * (size - 1), ypos + 200, 25, false)
 				draw_set_color(ui_fondo)
 				draw_circle(xpos + 50 * a - 25 * (size - 1), ypos + 200, 25, true)
-				if draw_sprite_boton(edificio_sprite[b],, xpos - 20 + 50 * a - 25 * (size - 1), ypos + 180, 40, 40,, hover_sprite_boton_text, {a : edificio_nombre[b]}){
+				if draw_sprite_boton(edificio_sprite[b],, xpos - 20 + 50 * a - 25 * (size - 1), ypos + 180, 40, 40, _this_input_layer, hover_sprite_boton_text, {a : edificio_nombre[b]}){
 					enciclopedia_link(4, b)
 					return [xpos, ypos]
 				}
@@ -125,6 +126,6 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 			draw_circle(xpos, ypos + 100, 25, true)
 			draw_sprite_stretched(edificio_sprite[ei], 0, xpos - 20, ypos + 80, 40, 40)
 		}
-		return [xpos, ypos]
+		return [xpos, _fin]
 	}
 }

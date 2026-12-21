@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"mapa_desempaquetar",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"mapa_desempaquetar",
+  "parent":{
+    "name":"LOAD",
+    "path":"folders/SCRIPTS/FILE/LOAD.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

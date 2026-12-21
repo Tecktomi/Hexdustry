@@ -14,9 +14,9 @@ function ia_conversiones_linea(a, b, rss){
 				b = _conversion.sigue_b
 				continue
 			}
-			if not tag_edificio_cinta[e.index] and e.index != id_selector
+			if not tag_edificio_cinta[e.index] and e.index != id_selector and not tag_edificio_tunel[e.index]
 				break
-			_pos = ia_saltar_cruces(a, b, e.dir)
+			_pos = ia_avanzar(e)
 			a = _pos[0]
 			b = _pos[1]
 		}

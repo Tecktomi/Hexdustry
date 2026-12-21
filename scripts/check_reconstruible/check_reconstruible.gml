@@ -13,7 +13,7 @@ function check_reconstruible(mx, my, index = 0, _dibujo = true, _jugador = jugad
 		flag_3 = false
 		for(a = array_length(drones) - 1; a >= 0; a--){
 			dron = drones[a]
-			if dron.jugador = _jugador
+			if not aliados[# _jugador, dron.jugador]
 				continue
 			if _dibujo
 				draw_circle_off(dron.x, dron.y, 100, true)

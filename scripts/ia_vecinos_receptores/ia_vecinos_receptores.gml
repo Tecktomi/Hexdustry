@@ -27,7 +27,7 @@ function ia_vecinos_receptores(_celdas, _rss){
 					_res = 1
 					continue
 				}
-				if e.index = id_horno or e.index = id_selector
+				if e.index = id_horno or e.index = id_selector or e.index = id_tunel
 					return -1
 			}
 		}

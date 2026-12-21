@@ -9,6 +9,11 @@ function ordenar_edificios(){
 					array_delete(_lista, b, 1)
 			ordenar_lista(_lista, ptre_activo)
 		}
+		array_resize(edificios_cargando, 0)
+		for(a = 0; a < array_length(edificios_totales); a++)
+			if edificios_totales[a].punteros[ptre_cargando] >= 0
+				array_push(edificios_cargando, edificios_totales[a])
+		ordenar_lista(edificios_cargando, ptre_cargando)
 		for(c = 0; c < EQUIPOS; c++){
 			ordenar_lista(edificios_jugador[c], ptre_jugador)
 			for(a = 0; a < edificio_max; a++)

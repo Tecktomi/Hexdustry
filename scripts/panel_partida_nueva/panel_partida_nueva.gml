@@ -1,6 +1,6 @@
 function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 	with control{
-		var des_count = 0, a, b, file
+		var des_count = 2, a, b, file
 		draw_boton_text_counter = 0
 		//Mapas
 		var _xpos = xpos + 10
@@ -130,8 +130,11 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 		_xpos += text_x + 20
 		if draw_boton(_xpos, ypos, L.personalizado, dificultad = -1 ? ui_azul : ui_gris,,,, 1)
 			dificultad = -1
-		if _change_size
+		if _change_size{
+			if dificultad >= 0
+				oleadas = true
 			aplicar_dificultad()
+		}
 		//Personalizado
 		if dificultad = -1{
 			_xpos = 140

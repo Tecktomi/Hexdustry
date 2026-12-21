@@ -19,9 +19,8 @@ function scr_procesador(edificio = control.null_edificio){
 				if pc[2] = 0
 					edificio.variables[pc[1]] = edificio.variables[pc[3]]
 				else if pc[2] = 1{
-					val = real(string_digits_ext(string(pc[3])))
 					if valid_number(pc[3])
-						edificio.variables[pc[1]] = val
+						edificio.variables[pc[1]] = real(pc[3])
 				}
 				else
 					edificio.variables[pc[1]] = string(pc[3])
@@ -90,18 +89,18 @@ function scr_procesador(edificio = control.null_edificio){
 					val = val2 >> val3
 				else if pc[4] = 11 and not (type2 = "string" or type3 = "string")
 					val = power(val2, val3)
-				edificio.variables[pc[1]] = val
+				edificio.variables[pc[1]] = is_int64(val) ? real(val) : val
 			}
 			//If [VAR]{A} [yes, no][<, >, =] [VAR]{B}, jump to [VAR]{int}
 			else if pc0 = 4{
 				val = var_o_val(edificio, pc, 1)
 				if valid_number(val)
-					val = real(string_digits_ext(string(val)))
+					val = real(val)
 				else
 					val = string(val)
 				val2 = var_o_val(edificio, pc, 4)
 				if valid_number(val2)
-					val2 = real(string_digits_ext(string(val2)))
+					val2 = real(val2)
 				else
 					val2 = string(val2)
 				if typeof(val) != typeof(val2){

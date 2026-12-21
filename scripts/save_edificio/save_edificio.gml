@@ -68,5 +68,25 @@ function save_edificio(buffer, edificio = control.null_edificio){
 		c++
 		if mask & (1 << c++) buffer_write(buffer, buffer_u8, real(edificio.outputs_carga_index))
 		if mask & (1 << c++) buffer_write(buffer, buffer_u16, real(edificio.fuego))
+		//Datos específicos
+		len_2 = array_length(edificio.variables)
+		buffer_write(buffer, buffer_u8, len_2)
+		for(a = 0; a < len_2; a++){
+			buffer_write(buffer, buffer_bool, is_numeric(edificio.variables[a]))
+			if is_numeric(edificio.variables[a])
+				buffer_write(buffer, buffer_f64, real(edificio.variables[a]))
+			else
+				buffer_write(buffer, buffer_string, string(edificio.variables[a]))
+		}
+		if edificio.index = id_puerto_de_carga{
+			len_2 = array_length(edificio.instruccion)
+			buffer_write(buffer, buffer_u8, len_2)
+			for(a = 0; a < len_2; a++)
+				for(c = 0; c < 5; c++)
+					buffer_write(buffer, buffer_u16, real(edificio.instruccion[a, c]))
+		}
+		if edificio.index = id_silo_de_misiles or tag_edificio_fabrica_drones[edificio.index]
+			for(a = 0; a < 4; a++)
+				buffer_write(buffer, buffer_f64, a < array_length(edificio.array_real) ? real(edificio.array_real[a]) : 0)
 	}
 }

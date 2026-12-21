@@ -781,7 +781,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 				if index = id_mortero
 					draw_circle_off(edificio.center_x, edificio.center_y, 100, true)
 				if edificio.target != null_dron
-					draw_sprite_off(spr_target, 0, edificio.target.a, edificio.target.b)
+					draw_sprite_off(spr_target, 0, edificio.target.x, edificio.target.y)
 				if info{
 					draw_set_alpha(0.3)
 					for(a = array_length(edificio.target_chunks) - 1; a >= 0; a--){
@@ -1100,8 +1100,7 @@ if array_length(selected_drones) > 0 and win = 0{
 		}
 		if dron.index = idd_minero{
 			if dron.modo = DRON_MINAR{
-				temp_complex = xytoab(dron.move_x, dron.move_y)
-				draw_sprite_off(spr_target, 0, temp_complex[0], temp_complex[1])
+				draw_sprite_off(spr_target, 0, dron.move_x, dron.move_y)
 			}
 			else if dron.target != null_edificio
 				draw_sprite_off(spr_target, 0, dron.target.center_x, dron.target.center_y)
@@ -1859,14 +1858,14 @@ if musica and random(3600) < 1{
 }
 if array_length(chat) > 0{
 	var max_width = 0, pos = 0
-	if get_keyboard_string != 0
+	if get_keyboard_string != 1000
 		for(pos = 0; pos < array_length(chat); pos++)
 			if chat_time[pos] > image_index - 600
 				break
 	pos = max(pos, array_length(chat) - 10)
 	for(a = pos; a < array_length(chat); a++)
 		max_width = max(max_width, string_width(string(chat[a])))
-	if get_keyboard_string = 0{
+	if get_keyboard_string = 1000{
 		chat_input = true
 		max_width = max(max_width, string_width($"'{chat_text}'"))
 		if keyboard_check_pressed(vk_enter){
@@ -1882,6 +1881,8 @@ if array_length(chat) > 0{
 		if keyboard_check_pressed(vk_escape)
 			chat_input = false
 	}
+	else
+		chat_input = false
 	draw_set_color(ui_fondo)
 	draw_set_alpha(0.5)
 	draw_rectangle(0, room_height, max_width, room_height - ui_height * (array_length(chat) - pos) - ui_height, false)
@@ -1889,7 +1890,7 @@ if array_length(chat) > 0{
 	draw_set_alpha(1)
 	for(a = pos; a < array_length(chat); a++)
 		draw_text(0, room_height + ui_height * (a - array_length(chat)) - ui_height, string(chat[a]))
-	draw_boton_text_counter = 0
+	draw_boton_text_counter = 1000
 	chat_text = draw_boton_text(0, room_height - ui_height, chat_text, false,, false)
 }
 if keyboard_check(CONTROL_TAB) and online{

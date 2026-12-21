@@ -1,6 +1,6 @@
 function ia_marcar_emisores(){
 	with control{
-		var _tipos = [id_horno, id_enrutador, id_selector, id_taladro], t, _lista, i, k, e, _vecinos, _valor, _aa, _bb
+		var _tipos = [id_horno, id_enrutador, id_selector, id_taladro, id_tunel, id_tunel_salida], t, _lista, i, k, e, _vecinos, _valor, _aa, _bb
 		ds_grid_clear(ia_junto_emisor, 0)
 		for(t = 0; t < array_length(_tipos); t++){
 			_lista = edificios_jugador_index[JUGADOR_IA, _tipos[t]]

@@ -6,11 +6,6 @@ function aplicar_dificultad(){
 			oleadas_tiempo = 90
 			multiplicador_vida_enemigos = 50
 			cheat = false
-			if game_mode = GAMEMODE_OLEADAS{
-				misiones = array_create(1, def_mision())
-				misiones[0].objetivo = idm_sobrevivir_oleadas
-				misiones[0].target_num = 15
-			}
 		}
 		else if dificultad = 1{
 			tecnologia = true
@@ -19,11 +14,6 @@ function aplicar_dificultad(){
 			oleadas_tiempo = 75
 			multiplicador_vida_enemigos = 100
 			cheat = false
-			if game_mode = GAMEMODE_OLEADAS{
-				misiones = array_create(1, def_mision())
-				misiones[0].objetivo = idm_sobrevivir_oleadas
-				misiones[0].target_num = 22
-			}
 		}
 		else if dificultad = 2{
 			tecnologia = true
@@ -32,14 +22,16 @@ function aplicar_dificultad(){
 			oleadas_tiempo = 60
 			multiplicador_vida_enemigos = 160
 			cheat = false
-			if game_mode = GAMEMODE_OLEADAS{
-				misiones = array_create(1, def_mision())
-				misiones[0].objetivo = idm_sobrevivir_oleadas
-				misiones[0].target_num = 35
-			}
 		}
 		modo_misiones = (game_mode = GAMEMODE_MISIONES)
-		if game_mode = GAMEMODE_INFINITO
+		if game_mode = GAMEMODE_OLEADAS{
+			if dificultad >= 0 or array_length(misiones) = 0 or misiones[0].objetivo != idm_sobrevivir_oleadas{
+				misiones = array_create(1, def_mision())
+				misiones[0].objetivo = idm_sobrevivir_oleadas
+				misiones[0].target_num = dificultad = 0 ? 15 : (dificultad = 2 ? 35 : 22)
+			}
+		}
+		else if game_mode = GAMEMODE_INFINITO
 			misiones = array_create(0, null_mision)
 		else if game_mode = GAMEMODE_MISIONES{
 			modo_misiones = true

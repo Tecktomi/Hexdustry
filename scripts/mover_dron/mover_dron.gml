@@ -65,7 +65,7 @@ function mover_dron(dron = control.null_dron, x, y, manual = false){
 			dron.move_dis = floor(sqrt(dron.orden.usos / ORDEN_DRONES_POR_CELDA))
 		}
 		else{
-			var dis = point_distance(dron.x, dron.y, x, y)
+			var dis = max(1, point_distance(dron.x, dron.y, x, y))
 			dron.move_xmove = (x - dron.x) / dis
 			dron.move_ymove = (y - dron.y) / dis
 			dron.move_dis = dis / dron_vel[index]

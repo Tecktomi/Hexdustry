@@ -6,9 +6,9 @@ var a, b, c, flag
 #endregion
 #region MACROS
 	#region VERSION
-		#macro FILE_VERSION 2026_12_21
+		#macro FILE_VERSION 2026_12_25
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_12_21
+		#macro GRABACION_VERSION 2026_12_27
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -927,6 +927,22 @@ L = {}
 	ia_despeje_b = -1
 	#macro IA_RESERVA_ANCHO 3
 	#macro IA_CRUCE_MAX 3
+	#macro IA_TALADRO_PESO 0.05
+	#macro IA_TALADRO_RESERVA 300
+	#macro IA_PUENTE_ALCANCE 10
+	#macro IA_PUENTE_COSTE 10
+	#macro IA_PUENTE_DISTANCIA 10000
+	#macro IA_PUENTE_HIERRO 8
+	ia_atob_puentes = 0
+	ia_puente_espera = false
+	ia_pasos = ds_grid_create(xsize, ysize)
+	ia_isla = ds_grid_create(xsize, ysize)
+	ia_pasos_celdas = []
+	ia_isla_pasos = []
+	#macro IA_FALLO_RADIO 4
+	ia_fallos = []
+	ia_fallos_version = -1
+	ia_isla_cerrada = 0
 	ia_eje_cruce = ds_grid_create(xsize, ysize)
 	ia_junto_emisor = ds_grid_create(xsize, ysize)
 	#macro IA_JUNTO_TODO 255
@@ -1107,9 +1123,10 @@ null_edificio = add_edificio(-1, 0, 0, 0, -1, true)
 	#macro ptre_jugador_index 12
 	#macro ptre_fuego 13
 	#macro ptre_chunk_jugador 14
-	#macro ptre_MAX 15
+	#macro ptre_cargando 15
+	#macro ptre_MAX 16
 #endregion
-orden_punteros = [ptre_index, ptre_activo, ptre_jugador, ptre_jugador_index, ptre_chunk, ptre_chunk_jugador]
+orden_punteros = [ptre_index, ptre_activo, ptre_jugador, ptre_jugador_index, ptre_chunk, ptre_chunk_jugador, ptre_cargando]
 escala_exacta = power(2, 1000)
 null_edificio.link = null_edificio
 null_edificio.energia_link = array_create(0, null_edificio)
@@ -1562,8 +1579,9 @@ for(a = 0; a < ore_max; a++)
 	gpu_gen_valor[EDITOR_INSTRUCCION_CLEAR] = 0.3
 	gpu_gen_valor[EDITOR_INSTRUCCION_PERLIN] = 25
 	gpu_gen_valor[EDITOR_INSTRUCCION_CONTORNO] = 15
-	gpu_gen_valor[EDITOR_INSTRUCCION_BORDES] = 4
-	gpu_gen_valor[EDITOR_INSTRUCCION_RELLENAR] = 1.5
+	gpu_gen_valor[EDITOR_INSTRUCCION_MANCHAS] = os_browser = browser_not_a_browser ? 0.2 : -1
+	gpu_gen_valor[EDITOR_INSTRUCCION_BORDES] = 0.8
+	gpu_gen_valor[EDITOR_INSTRUCCION_RELLENAR] = 0.9
 	gpu_gen_valor[EDITOR_INSTRUCCION_AUTOMATA] = 5
 	gpu_gen_valor[EDITOR_INSTRUCCION_APERTURA] = 4
 	gpu_gen_valor[EDITOR_INSTRUCCION_CIERRE] = 4
@@ -1582,6 +1600,7 @@ for(a = 0; a < ore_max; a++)
 		[EDITOR_INSTRUCCION_PERLIN, idt_agua_salada_profunda, 2, 45, -1, 0],
 		[EDITOR_INSTRUCCION_BORDES, idt_agua_salada_profunda, 0, idt_agua_salada, idt_pasto, 0],
 		[EDITOR_INSTRUCCION_MANCHAS, idt_piedra, 20, 3, idt_pasto, 0],
+		[EDITOR_INSTRUCCION_MANCHAS, idt_petroleo, 20, 2, -1, 0],
 		[EDITOR_INSTRUCCION_PERLIN, idt_pared_de_piedra, 3, 40, idt_piedra, 0],
 		[EDITOR_INSTRUCCION_CONTORNO, idt_pared_de_nieve, 0, 25, -1, 0],
 		[EDITOR_INSTRUCCION_AUTOMATA, idt_lava, 4, 2, idt_pasto, 0],
@@ -2180,6 +2199,7 @@ for(a = 0; a < dron_max; a++){
 }
 //Valor absoluto edificios
 edificios_activos = array_create(edificio_max)
+edificios_cargando = array_create(0, null_edificio)
 for(a = 0; a < edificio_max; a++){
 	edificios_activos[a] = array_create(0, null_edificio)
 	edificio_precio[a] = 0
@@ -2512,6 +2532,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 	world_enemigo = array_create(len, false)
 	world_mejora = array_create(len, 0)
 	mapa_recursos = RECURSOS_NORMAL
+	mapa_buffer = -1
 	world_xsize = 72
 	world_ysize = 144
 	world_bioma_sprite = [spr_minimap_1, spr_minimap_3, spr_minimap_7, spr_minimap_2, spr_minimap_6]

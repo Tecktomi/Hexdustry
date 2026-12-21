@@ -15,9 +15,16 @@ function load_game_buffer(buffer){
 				ysize = _ysize
 				set_grid_size()
 			}
-			while not generar_mapa(seed, receta_recursos(bioma_receta[biome_seed], mapa_recursos)){}
-			bioma = biome_seed
+			var _bytes = real(buffer_read(buffer, buffer_u32)), _pos = buffer_tell(buffer)
+			if mapa_buffer != -1
+				buffer_delete(mapa_buffer)
+			mapa_buffer = buffer_create(_bytes, buffer_fixed, 1)
+			buffer_copy(buffer, _pos, _bytes, mapa_buffer, 0)
+			buffer_seek(buffer, buffer_seek_start, _pos + _bytes)
 			clear_edificios()
+			if not mapa_desempaquetar()
+				return false
+			bioma = biome_seed
 		}
 		else if mapa < -1{
 			tutorial = -1 - mapa
@@ -259,6 +266,11 @@ function load_game_buffer(buffer){
 				array_disorder_push(dron.torres, edificio, ptre_torre_dron)
 				edificio.target = dron
 			}
+		for(a = 0; a < array_length(edificios_totales); a++){
+			edificio = edificios_totales[a]
+			if edificio.target_edificio != null_edificio
+				array_disorder_push(edificio.target_edificio.torres, edificio, ptre_torre_edificio)
+		}
 		//Municiones
 		len = real(buffer_read(buffer, buffer_u16))
 		repeat(len){
@@ -347,6 +359,11 @@ function load_game_buffer(buffer){
 						array_push(ia_ores[a], [c, real(buffer_read(buffer, buffer_u16))])
 					}
 				}
+				ia_fallos_version = ia_red_version
+				ia_fallos = array_create(real(buffer_read(buffer, buffer_u16)), 0)
+				for(a = 0; a < array_length(ia_fallos); a++)
+					ia_fallos[a] = real(buffer_read(buffer, buffer_u16))
+				ia_cargar_pasos()
 				array_resize(ia_tiles_nucleo, 0)
 				len = real(buffer_read(buffer, buffer_u16))
 				for(a = 0; a < len; a++)
@@ -359,6 +376,8 @@ function load_game_buffer(buffer){
 				}
 			}
 		#endregion
+		if clima and sonido
+			audio_play_sound(bioma = bioma_pradera ? snd_rain : snd_wind, 0, true)
 		return true
 	}
 }

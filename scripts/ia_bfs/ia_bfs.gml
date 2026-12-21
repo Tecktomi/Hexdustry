@@ -1,7 +1,7 @@
-function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terreno_cinta, _max_expandidos = infinity, _rss = -1, _costes = undefined){
+function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terreno_cinta, _max_expandidos = infinity, _rss = -1, _costes = undefined, _puentes = false){
 	with control{
 		var _cola = camino_cola, distancia = ds_grid_create(xsize, ysize), _cerrado = ds_grid_create(xsize, ysize), _len = array_length(origen) div 2, _celdas = xsize * ysize, _expandidos = 0
-		var _cc = 0, _cf = 0, _radio = 0, _dc, _df, i, k, a, b, aa, bb, g, j, bmod, _idx, _cruces, _ca, _cb, _rmin = infinity, _rmax = -infinity, _r, _h
+		var _cc = 0, _cf = 0, _radio = 0, _dc, _df, i, k, a, b, aa, bb, g, j, bmod, _idx, _cruces, _ca, _cb, _rmin = infinity, _rmax = -infinity, _r, _h, _puente, _pasos
 		ds_grid_clear(distancia, infinity)
 		ds_priority_clear(_cola)
 		ia_red_cruzables()
@@ -9,6 +9,8 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 			_cc += 2 * origen[2 * i] + (origen[2 * i + 1] & 1)
 			_cf += origen[2 * i + 1]
 			_r = ia_grid_real[# origen[2 * i], origen[2 * i + 1]]
+			if _puentes and _r >= IA_PUENTE_DISTANCIA
+				_r -= IA_PUENTE_DISTANCIA
 			_rmin = min(_rmin, _r)
 			_rmax = max(_rmax, _r)
 		}
@@ -28,6 +30,8 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 			_df = abs(_len * bb - _cf)
 			_h = max(0, max(2 * _dc, _dc + _df) - _radio)
 			_r = ia_grid_real[# aa, bb]
+			if _puentes and _r >= IA_PUENTE_DISTANCIA
+				_r -= IA_PUENTE_DISTANCIA
 			if not is_infinity(_r) and not is_infinity(_rmax)
 				_h = max(_h, 2 * _len * (max(_rmin - _r, _r - _rmax) - IA_REFERENCIA_MARGEN))
 			ds_priority_add(_cola, aa + bb * xsize, ((2 * _len * g + _h) * 4096 - g) * _celdas + aa + bb * xsize)
@@ -58,9 +62,32 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 				_df = abs(_len * bb - _cf)
 				_h = max(0, max(2 * _dc, _dc + _df) - _radio)
 				_r = ia_grid_real[# aa, bb]
+				if _puentes and _r >= IA_PUENTE_DISTANCIA
+					_r -= IA_PUENTE_DISTANCIA
 				if not is_infinity(_r) and not is_infinity(_rmax)
 					_h = max(_h, 2 * _len * (max(_rmin - _r, _r - _rmax) - IA_REFERENCIA_MARGEN))
 				ds_priority_add(_cola, aa + bb * xsize, ((2 * _len * g + _h) * 4096 - g) * _celdas + aa + bb * xsize)
+			}
+			_pasos = _puentes ? ia_pasos[# a, b] : 0
+			for(i = is_array(_pasos) ? array_length(_pasos) - 1 : -1; i >= 0; i--){
+				_puente = _pasos[i]
+				if distancia[# _puente.ea, _puente.eb] < g - 1
+					continue
+				aa = _puente.a
+				bb = _puente.b
+				k = g + _puente.largo + IA_PUENTE_COSTE
+				if _cerrado[# aa, bb] or k >= distancia[# aa, bb] or _tiles_usados[# aa, bb] or edificio_bool[# aa, bb] or (ia_junto_emisor[# aa, bb] != 0 and ia_junto_emisor[# aa, bb] != _rss + 1) or not ia_puente_libre(_puente, _tiles_usados, _rss, true)
+					continue
+				distancia[# aa, bb] = k
+				_dc = abs(_len * (2 * aa + (bb & 1)) - _cc)
+				_df = abs(_len * bb - _cf)
+				_h = max(0, max(2 * _dc, _dc + _df) - _radio)
+				_r = ia_grid_real[# aa, bb]
+				if _puentes and _r >= IA_PUENTE_DISTANCIA
+					_r -= IA_PUENTE_DISTANCIA
+				if not is_infinity(_r) and not is_infinity(_rmax)
+					_h = max(_h, 2 * _len * (max(_rmin - _r, _r - _rmax) - IA_REFERENCIA_MARGEN))
+				ds_priority_add(_cola, aa + bb * xsize, ((2 * _len * k + _h) * 4096 - k) * _celdas + aa + bb * xsize)
 			}
 			for(j = 0; j < 6; j++){
 				aa = a
@@ -86,6 +113,8 @@ function ia_bfs(origen, destino, _tiles_usados, _terrenos_validos = control.terr
 				_df = abs(_len * _cb - _cf)
 				_h = max(0, max(2 * _dc, _dc + _df) - _radio)
 				_r = ia_grid_real[# _ca, _cb]
+				if _puentes and _r >= IA_PUENTE_DISTANCIA
+					_r -= IA_PUENTE_DISTANCIA
 				if not is_infinity(_r) and not is_infinity(_rmax)
 					_h = max(_h, 2 * _len * (max(_rmin - _r, _r - _rmax) - IA_REFERENCIA_MARGEN))
 				ds_priority_add(_cola, _ca + _cb * xsize, ((2 * _len * (g + _cruces) + _h) * 4096 - g - _cruces) * _celdas + _ca + _cb * xsize)

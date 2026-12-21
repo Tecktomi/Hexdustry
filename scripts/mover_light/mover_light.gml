@@ -23,6 +23,7 @@ function mover_light(edificio = control.null_edificio){
 			temp_edificio.carga[out]++
 			temp_edificio.carga_total++
 			temp_edificio.carga_id = out
+			camino_despertar(temp_edificio)
 			if edificio_camino[index]{
 				var temp_dir = temp_edificio.dir
 				if temp_dir != dir{

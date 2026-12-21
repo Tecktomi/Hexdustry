@@ -20,6 +20,8 @@ function game_start(_nucleo = true, mision_cumplida = false){
 			    bioma = biome_seed
 			}
 		}
+		if _nucleo and mapa = -1
+			mapa_empaquetar()
 		clima_change = irandom_range(6_000, 12_000)
 		if territorio_actual != -1
 			aplicar_tecnologia_campanna()
@@ -65,6 +67,8 @@ function game_start(_nucleo = true, mision_cumplida = false){
 		timer = 0
 		clima = 0
 		clima_step = 0
+		audio_stop_sound(snd_rain)
+		audio_stop_sound(snd_wind)
 		win = 0
 		oleada_count = 0
 		edificios_construidos = 0
@@ -74,6 +78,12 @@ function game_start(_nucleo = true, mision_cumplida = false){
 		recursos_obtenidos = array_create(rss_max, 0)
 		recursos_obtenidos_time_temp = array_create(rss_max, 0)
 		recursos_obtenidos_time = array_create(0, array_create(rss_max, 0))
+		energia_producida = array_create(0, 0)
+		energia_producida_time = 0
+		energia_consumida = array_create(0, 0)
+		energia_consumida_time = 0
+		energia_perdida = array_create(0, 0)
+		energia_perdida_time = 0
 		luces = array_create(0, {a : 0, b : 0, x : 0, y : 0, r : 0})
 		clic_sound = false
 		editor_enemigo = false
@@ -109,6 +119,7 @@ function game_start(_nucleo = true, mision_cumplida = false){
 			ia_start()
 			if ia_generar_menas()
 				ia_start()
+			ia_extender_puentes()
 		}
 		if _nucleo{
 			edificio_count = array_length(edificios_totales)

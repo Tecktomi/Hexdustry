@@ -1,6 +1,6 @@
 function gpu_probar(){
 	with control{
-		var _xsize = xsize, _ysize = ysize, _seed = seed, _semilla = random_get_seed(), _ref = [ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE), ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE), ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE)], _metodos = os_browser = browser_not_a_browser ? [GPU_METODO_HEX, GPU_METODO_BUCLE] : [GPU_METODO_BUCLE, GPU_METODO_HEX], _i
+		var _xsize = xsize, _ysize = ysize, _seed = seed, _semilla = random_get_seed(), _ref = [ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE), ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE), ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE)], _metodos = os_browser = browser_not_a_browser ? [GPU_METODO_HEX, GPU_METODO_BUCLE] : [GPU_METODO_BUCLE, GPU_METODO_HEX], _i, _firma = string_format(GM_build_date, 1, 6), _probada
 		gpu_gen_activa = false
 		if shaders_are_supported(){
 			gpu_gen_activa = true
@@ -8,7 +8,12 @@ function gpu_probar(){
 				if not shader_is_compiled(gpu_gen_shaders[_i])
 					gpu_gen_activa = false
 		}
-		if gpu_gen_activa{
+		ini_open("settings.ini")
+		_probada = ini_read_string("Gpu", "firma", "") = _firma
+		if gpu_gen_activa and _probada
+			gpu_gen_metodo = ini_read_real("Gpu", "metodo", 0) = GPU_METODO_BUCLE ? GPU_METODO_BUCLE : GPU_METODO_HEX
+		ini_close()
+		if gpu_gen_activa and not _probada{
 			gpu_gen_activa = false
 			xsize = GPU_PRUEBA_XSIZE
 			ysize = GPU_PRUEBA_YSIZE
@@ -30,6 +35,10 @@ function gpu_probar(){
 			set_grid_size()
 			seed = _seed
 			random_set_seed(_semilla)
+			if gpu_gen_activa{
+				save_setting("Gpu", "metodo", gpu_gen_metodo)
+				save_setting("Gpu", "firma", _firma, false)
+			}
 		}
 		for(_i = 0; _i < array_length(_ref); _i++)
 			ds_grid_destroy(_ref[_i])

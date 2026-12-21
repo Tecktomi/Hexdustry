@@ -1,7 +1,7 @@
 function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _jugador = jugador){
 	with control{
 		var edificio = null_edificio, xx = pre_abtox[# mx + 1, my + 1], yy = pre_abtoy[# mx + 1, my + 1], flag = check_colision(mx, my, index, dir)
-		var temp_edificio, a, dron, b, _carga = undefined
+		var temp_edificio, a, dron, b, _carga = undefined, _viejo = null_edificio
 		if flag and not _cheat
 			flag = is_comprable(edificio_precio_id[index], edificio_precio_num[index], _jugador)
 		//Detectar enemigos cerca
@@ -51,7 +51,7 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 				else{
 					if tag_camino_o_tunel[index] and tag_camino_o_tunel[temp_edificio.index] and temp_edificio.carga_total > 0
 						_carga = {recurso : temp_edificio.carga_id, avance : temp_edificio.waiting ? 1 : temp_edificio.proceso / edificio_proceso[temp_edificio.index]}
-					delete_edificio(temp_edificio)
+					_viejo = temp_edificio
 				}
 			}
 			else
@@ -59,14 +59,6 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 		}
 		if not flag
 			return null_edificio
-		if tag_edificio_tunel[index] and build_able and build_target.index = id_tunel
-			index = id_tunel_salida
-		if (online or GRABANDO) and manual{
-			server_construir(real(index), real(dir), real(mx), real(my), _cheat, _jugador)
-			if online and not servidor
-				return null_edificio
-		}
-		edificio = add_edificio(index, dir, mx, my, _jugador,, _carga)
 		//Algoritmo link de tuneles
 		if tag_edificio_tunel[index]{
 			build_able = false
@@ -86,7 +78,24 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 					}
 				}
 			}
-			build_dir = (dir + 3) mod 6
+			if build_able{
+				if CARGANDO
+					build_able = build_target.index != index
+				else
+					index = build_target.index = id_tunel ? id_tunel_salida : id_tunel
+			}
+		}
+		if (online or GRABANDO) and manual{
+			server_construir(real(index), real(dir), real(mx), real(my), _cheat, _jugador)
+			if online and not servidor
+				return null_edificio
+		}
+		if _viejo != null_edificio
+			delete_edificio(_viejo)
+		edificio = add_edificio(index, dir, mx, my, _jugador,, _carga)
+		if tag_edificio_tunel[index]{
+			if manual
+				build_dir = (dir + 3) mod 6
 			edificio.idle = not build_able
 			if build_able{
 				if not build_target.idle{

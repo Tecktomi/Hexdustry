@@ -1,0 +1,23 @@
+function ia_indexar_pasos(_agua){
+	with control{
+		var a, b, j, _paso, _lista
+		for(b = 0; b < ysize; b++)
+			for(a = 0; a < xsize; a++){
+				if _agua[# a, b] or ia_grid_real[# a, b] < IA_PUENTE_DISTANCIA or not ia_orilla(_agua, a, b)
+					continue
+				_lista = 0
+				for(j = 0; j < 6; j++){
+					_paso = ia_puente(a, b, j)
+					if is_undefined(_paso)
+						continue
+					if not is_array(_lista)
+						_lista = []
+					array_push(_lista, _paso)
+				}
+				if is_array(_lista){
+					ia_pasos[# a, b] = _lista
+					array_push(ia_pasos_celdas, a, b)
+				}
+			}
+	}
+}
