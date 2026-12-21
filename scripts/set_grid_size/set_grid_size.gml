@@ -102,7 +102,7 @@ function set_grid_size(limpiar = true){
 		ds_grid_resize(ia_grid_real, xsize, ysize)
 		ds_grid_clear(ia_grid_real, infinity)
 		ds_grid_resize(ia_grid_camino, xsize, ysize)
-		ds_grid_clear(ia_grid_camino, -1)
+		ds_grid_clear(ia_grid_camino, 0)
 		ds_grid_resize(ia_reservado, xsize, ysize)
 		ds_grid_clear(ia_reservado, false)
 		ds_grid_resize(ia_eje_cruce, xsize, ysize)

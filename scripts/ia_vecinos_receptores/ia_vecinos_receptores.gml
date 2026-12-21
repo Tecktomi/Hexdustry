@@ -22,12 +22,12 @@ function ia_vecinos_receptores(_celdas, _rss){
 				if tag_edificio_cinta[e.index] or e.index = id_enrutador{
 					if tag_edificio_cinta[e.index] and e.dir = (j + 3) mod 6
 						continue
-					if _rss < 0 or ia_grid_camino[# e.a, e.b] != _rss
+					if _rss < 0 or (ia_grid_camino[# e.a, e.b] & (1 << _rss)) = 0
 						return -1
 					_res = 1
 					continue
 				}
-				if e.index = id_horno
+				if e.index = id_horno or e.index = id_selector
 					return -1
 			}
 		}

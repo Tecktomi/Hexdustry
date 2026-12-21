@@ -13,7 +13,7 @@ function ia_start(){
 			ia_mejorar_camino = []
 			ds_grid_clear(ia_chunk_construidos, false)
 			ds_grid_clear(ia_chunk_defendidos, false)
-			ds_grid_clear(ia_grid_camino, -1)
+			ds_grid_clear(ia_grid_camino, 0)
 			ds_grid_clear(ia_grid_real, infinity)
 			var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0], a, b, i
 			ia_chunk_construidos_array = [[floor(nucleo.a / CHUNK_WIDTH), floor(nucleo.b / CHUNK_HEIGHT)]]

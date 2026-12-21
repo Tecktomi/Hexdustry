@@ -119,8 +119,12 @@ function ia_step(){
 				var edificio = construir(index, temp_complex[1], a, b,, false, JUGADOR_IA)
 				if edificio != null_edificio{
 					ia_red_version++
-					if index = id_cinta_transportadora
-						ia_grid_camino[# temp_complex[2], temp_complex[3]] = ia_build_rss
+					if index = id_selector
+						set_edificio(true, temp_complex[4], edificio)
+					else if index = id_enrutador and array_length(temp_complex) > 4
+						ia_grid_camino[# a, b] = 1 << temp_complex[4]
+					else if index = id_cinta_transportadora and array_length(temp_complex) = 4
+						ia_grid_camino[# a, b] = (ia_build_rss < 0) ? 0 : 1 << ia_build_rss
 					if index = id_taladro{
 						var _pie = get_size(a, b, temp_complex[1], edificio_size[id_taladro]), o
 						for(i = 0; i < array_length(_pie); i += 2){

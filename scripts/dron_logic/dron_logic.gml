@@ -366,7 +366,7 @@ function dron_logic(){
 							}
 						}
 					}
-					else if aereo{
+					else if aereo and edificio != null_edificio{
 						if index = idd_bombardero{
 							if dron.step <= dron_step[index]{
 								dron.dir += 0.02 * angle_difference(point_direction(dron.x, dron.y, edificio.center_x, edificio.center_y) + random_range(-0.01, 0.01), dron.dir)

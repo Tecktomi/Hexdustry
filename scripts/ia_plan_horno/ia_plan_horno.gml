@@ -5,14 +5,12 @@ function ia_plan_horno(_ore, _rss, _producto, _tiles_usados){
 			return false
 		_tiles_usados[# _carbon.a, _carbon.b] = true
 		ds_grid_clear(_distances, infinity)
-		_fuente = ia_camino_recurso(_carbon.a, _carbon.b, [_rss], _distances, IA_HORNO_DISTANCIA)
-		if _fuente.done and not _tiles_usados[# _fuente.salida_a, _fuente.salida_b]{
-			_fa = _fuente.salida_a
-			_fb = _fuente.salida_b
+		_fuente = ia_camino_recurso(_carbon.a, _carbon.b, [_rss], _distances, IA_HORNO_DISTANCIA, _tiles_usados, get_arround(_carbon.ta, _carbon.tb, _carbon.dir, edificio_size[id_taladro]))
+		if _fuente.done{
+			_fa = _fuente.a
+			_fb = _fuente.b
 		}
 		else{
-			if _fuente.done
-				array_pop(ia_build_queue)
 			_mena = ia_find_rss(_ore, _tiles_usados, false)
 			if not _mena.flag
 				return false

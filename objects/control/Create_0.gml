@@ -6,9 +6,9 @@ var a, b, c, flag
 #endregion
 #region MACROS
 	#region VERSION
-		#macro FILE_VERSION 2026_12_12
+		#macro FILE_VERSION 2026_12_21
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_12_20
+		#macro GRABACION_VERSION 2026_12_21
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -945,8 +945,10 @@ L = {}
 	ia_version_emisores = -1
 	ia_red_salidas = []
 	ia_mejorar_camino = []
-	#macro IA_RSS_MIXTO 127
+	#macro IA_LINEA_FIJA -1
+	#macro IA_LINEA_MUERTA -2
 	ia_mezclable = ds_grid_create(xsize, ysize)
+	ia_conversiones = {}
 	ia_atob_fin_a = -1
 	ia_atob_fin_b = -1
 	#macro IA_ESPACIO_MIN 200

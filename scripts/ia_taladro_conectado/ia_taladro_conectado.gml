@@ -11,7 +11,7 @@ function ia_taladro_conectado(a, b, rss){
 				continue
 			if o.index = id_nucleo
 				return true
-			if (tag_edificio_cinta[o.index] or o.index = id_enrutador) and ia_grid_camino[# o.a, o.b] = rss and o.carga_total < edificio_carga_max[o.index] and array_length(ia_seguir_linea(o.a, o.b, IA_ENRUTADORES_MAX)) > 0
+			if (tag_edificio_cinta[o.index] or o.index = id_enrutador) and ia_grid_camino[# o.a, o.b] & (1 << rss) and o.carga_total < edificio_carga_max[o.index] and array_length(ia_seguir_linea(o.a, o.b, IA_ENRUTADORES_MAX)) > 0
 				return true
 		}
 		return false
