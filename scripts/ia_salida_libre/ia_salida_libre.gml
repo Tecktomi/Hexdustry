@@ -1,0 +1,20 @@
+function ia_salida_libre(a, b, dir, _index, _rss, _al_nucleo, _tiles_usados){
+	with control{
+		var v = GET_ARROUND[b & 1, dir & 1][edificio_size[_index] - 1], _junto = IA_SUELO_JUNTO * (_rss + 1), _res = {a : -1, b : -1, dis : infinity, vecinos : false}, i, t, aa, bb
+		for(i = 0; i < array_length(v); i += 2){
+			aa = a + v[i]
+			bb = b + v[i + 1]
+			if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
+				continue
+			t = ia_bloqueo[# aa, bb]
+			if t >= IA_SUELO_OCUPADO
+				_res.vecinos = true
+			if ia_grid_real[# aa, bb] >= _res.dis or _tiles_usados[# aa, bb] or (t >= IA_SUELO_JUNTO and (t < _junto or t >= _junto + IA_SUELO_JUNTO) and not (_al_nucleo and check_tile_usado(aa, bb, ia_tiles_nucleo)))
+				continue
+			_res.a = aa
+			_res.b = bb
+			_res.dis = ia_grid_real[# aa, bb]
+		}
+		return _res
+	}
+}

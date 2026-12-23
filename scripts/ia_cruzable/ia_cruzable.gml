@@ -3,7 +3,7 @@ function ia_cruzable(a, b, j){
 		if a < 0 or b < 0 or a >= xsize or b >= ysize or not edificio_bool[# a, b]
 			return false
 		var _e = edificio_id[# a, b], _d, _aa, _bb, _p
-		if _e.jugador != JUGADOR_IA or not tag_edificio_cinta[_e.index]
+		if _e.jugador != JUGADOR_IA or not tag_edificio_cinta[_e.index] or array_length(_e.inputs) > 1
 			return false
 		_d = _e.dir
 		if (_d mod 3) = (j mod 3)

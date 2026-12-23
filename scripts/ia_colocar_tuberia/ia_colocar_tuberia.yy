@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_colocar_tuberia",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_colocar_tuberia",
+  "parent":{
+    "name":"ia_probar_candidato",
+    "path":"folders/SCRIPTS/IA/ia_probar_candidato.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"ia_cubeta_agregar",
   "parent":{
-    "name":"IA",
-    "path":"folders/SCRIPTS/IA.yy",
+    "name":"game_start",
+    "path":"folders/SCRIPTS/IA/game_start.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

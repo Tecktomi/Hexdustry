@@ -3,7 +3,7 @@ function ia_indexar_pasos(_agua){
 		var a, b, j, _paso, _lista
 		for(b = 0; b < ysize; b++)
 			for(a = 0; a < xsize; a++){
-				if _agua[# a, b] or ia_grid_real[# a, b] < IA_PUENTE_DISTANCIA or not ia_orilla(_agua, a, b)
+				if _agua[# a, b] or ia_grid_real[# a, b] < IA_PUENTE_DISTANCIA or ds_grid_get_sum(_agua, max(a - 2, 0), max(b - 4, 0), min(a + 2, xsize - 1), min(b + 4, ysize - 1)) <= 0
 					continue
 				_lista = 0
 				for(j = 0; j < 6; j++){

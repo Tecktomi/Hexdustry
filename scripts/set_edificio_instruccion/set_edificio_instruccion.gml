@@ -9,8 +9,11 @@ function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, 
 		}
 		if cambio = cambio_edificio_modo
 			set_edificio(data.mode, data.select, edificio)
-		else if cambio = cambio_edificio_eliminar
+		else if cambio = cambio_edificio_eliminar{
+			if IA
+				ia_olvidar_fallos(edificio.a, edificio.b)
 			delete_edificio(edificio, false,, data.cheat)
+		}
 		else if cambio = cambio_edificio_modulo
 			add_modulo(edificio,, data.cheat)
 		else if cambio = cambio_activar{

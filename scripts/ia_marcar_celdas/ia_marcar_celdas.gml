@@ -1,0 +1,6 @@
+function ia_marcar_celdas(_celdas, _grid, _valor){
+	with control
+		for(var i = 0; i < array_length(_celdas); i += 2)
+			if _celdas[i] >= 0 and _celdas[i + 1] >= 0 and _celdas[i] < xsize and _celdas[i + 1] < ysize
+				_grid[# _celdas[i], _celdas[i + 1]] = _valor
+}

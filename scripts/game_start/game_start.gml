@@ -111,15 +111,333 @@ function game_start(_nucleo = true, mision_cumplida = false){
 		pvp_rivales = false
 		array_resize(equipos_derrotados, 0)
 		if game_mode = GAMEMODE_IA and _nucleo{
-			ia_reservar()
+			var aa, bb, d, e, i, j, k, n, o
+			#region Reservar el camino del spawn
+				var _campo = campo_de_equipo(JUGADOR_IA, false), _camino = usable_grid_bool, _area = get_size(spawn_x, spawn_y, 0, 7), _sig
+				ds_grid_clear(ia_reservado, false)
+				ds_grid_clear(_camino, false)
+				ia_marcar_celdas(_area, ia_reservado, true)
+				for(i = 0; i < array_length(_area); i += 2){
+					a = _area[i]
+					b = _area[i + 1]
+					if a < 0 or b < 0 or a >= xsize or b >= ysize or is_infinity(_campo.dis[# a, b])
+						continue
+					for(k = xsize * ysize; _campo.dis[# a, b] > 0 and k > 0 and not _camino[# a, b]; k--){
+						_camino[# a, b] = true
+						ia_marcar_celdas(get_size(a, b, 0, IA_RESERVA_ANCHO), ia_reservado, true)
+						#region Celda más cercana al destino
+							_sig = undefined
+							var _dis = _campo.dis[# a, b]
+							for(j = 0; j < 6; j++){
+								aa = a + DESFACE_A[b & 1, j]
+								bb = b + DESFACE_B[b & 1, j]
+								if aa >= 0 and bb >= 0 and aa < xsize and bb < ysize and _campo.dis[# aa, bb] < _dis{
+									_dis = _campo.dis[# aa, bb]
+									_sig = [aa, bb]
+								}
+							}
+						#endregion
+						if is_undefined(_sig)
+							break
+						a = _sig[0]
+						b = _sig[1]
+					}
+				}
+			#endregion
 			if array_length(edificios_jugador_index[JUGADOR_IA, id_nucleo]) = 0{
-				var _ia_pos = ia_preparar_spawn()
-				add_edificio(id_nucleo, 0, _ia_pos[0], _ia_pos[1], JUGADOR_IA)
+				#region Elegir el sitio del núcleo de la IA
+					ia_despejar_spawn()
+					#region Buscar el sitio más cercano al spawn
+						var _visto = usable_grid_bool, _comp = usable_grid_real, _cola = [spawn_x, spawn_y], _limite = max(IA_ESPACIO_MIN, floor(xsize * ysize / IA_ESPACIO_DIVISOR)), _bmod, _area, _dentro, _pos = [spawn_x, spawn_y]
+						ds_grid_clear(_visto, false)
+						ds_grid_clear(_comp, 0)
+						_visto[# spawn_x, spawn_y] = true
+						for(k = 0; k < array_length(_cola); k += 2){
+							a = _cola[k]
+							b = _cola[k + 1]
+							if _comp[# a, b] = 0 and terreno_cinta[terreno[# a, b]]{
+								_area = get_size(a, b, 0, 7)
+								_dentro = true
+								for(i = 0; i < array_length(_area) and _dentro; i += 2)
+									if _area[i] < 0 or _area[i + 1] < 0 or _area[i] >= xsize or _area[i + 1] >= ysize or ia_reservado[# _area[i], _area[i + 1]]
+										_dentro = false
+								_area = get_size(a, b, 0, edificio_size[id_nucleo])
+								for(i = 0; i < array_length(_area) and _dentro; i += 2)
+									if terreno[# _area[i], _area[i + 1]] = idt_hielo
+										_dentro = false
+								if _dentro{
+									#region Medir el espacio libre
+										var _lista = [a, b]
+										_comp[# a, b] = 2
+										for(i = 0; i < array_length(_lista) and array_length(_lista) < 2 * _limite; i += 2){
+											_bmod = _lista[i + 1] & 1
+											for(j = 0; j < 6; j++){
+												aa = _lista[i] + DESFACE_A[_bmod, j]
+												bb = _lista[i + 1] + DESFACE_B[_bmod, j]
+												if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or _comp[# aa, bb] != 0 or not terreno_cinta[terreno[# aa, bb]]
+													continue
+												_comp[# aa, bb] = 2
+												array_push(_lista, aa, bb)
+											}
+										}
+										if array_length(_lista) >= 2 * _limite{
+											_pos = [a, b]
+											break
+										}
+										for(i = 0; i < array_length(_lista); i += 2)
+											_comp[# _lista[i], _lista[i + 1]] = -1
+									#endregion
+								}
+							}
+							_bmod = b & 1
+							for(j = 0; j < 6; j++){
+								aa = a + DESFACE_A[_bmod, j]
+								bb = b + DESFACE_B[_bmod, j]
+								if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or _visto[# aa, bb]
+									continue
+								_visto[# aa, bb] = true
+								array_push(_cola, aa, bb)
+							}
+						}
+					#endregion
+					ia_despeje_a = _pos[0]
+					ia_despeje_b = _pos[1]
+					despejar_nucleo(ia_despeje_a, ia_despeje_b, true)
+					campos_recalcular()
+					ia_spawn_preparado = true
+				#endregion
+				add_edificio(id_nucleo, 0, ia_despeje_a, ia_despeje_b, JUGADOR_IA)
 			}
-			ia_start()
-			if ia_generar_menas()
-				ia_start()
-			ia_extender_puentes()
+			#region Iniciar la IA
+				if array_length(edificios_jugador_index[JUGADOR_IA, id_nucleo]) > 0{
+					IA = true
+					ia_build_queue = array_create(0, array_create(0, 0))
+					ia_build_pos = 0
+					ia_queue = []
+					ia_orden_activa = false
+					ia_orden_tiempo = timer
+					ia_nivel = 0
+					ia_sin_energia = null_edificio
+					ia_ritmo = array_create(rss_max, 0)
+					ia_ingreso = array_create(rss_max, 0)
+					ia_orden_espera = array_create(400, 0)
+					ia_orden_fallos = array_create(400, 0)
+					ia_stock = array_create(rss_max, 0)
+					array_copy(ia_stock, 0, jugador_recursos[JUGADOR_IA], 0, rss_max)
+					#region Tecnología inicial
+						var _listo
+						for(a = 0; a < edificio_max; a++){
+							_listo = tag_edificio_construible[a] and not edificio_tecnologia[JUGADOR_IA, a]
+							for(i = 0; i < array_length(tecnologia_prev[a]) and _listo; i++)
+								_listo = edificio_tecnologia[JUGADOR_IA, tecnologia_prev[a, i]]
+							array_set(edificio_tecnologia_desbloqueable[JUGADOR_IA], a, _listo)
+						}
+					#endregion
+					ia_plan = undefined
+					ia_reintentos = 0
+					ia_build_rss = 0
+					ia_temporizador = 0
+					ia_ultimo_ataque = timer - IA_ATAQUE_ESPERA
+					ia_ataque_visto = ia_ultimo_ataque
+					ia_reparar_pos = 0
+					ia_red_version++
+					ia_fallos = []
+					ia_fallos_horno = []
+					ia_mejorar_camino = []
+					ia_yacimientos = []
+					ia_lineas = []
+					ia_linea_activa = undefined
+					ds_grid_clear(ia_chunk_construidos, false)
+					ds_grid_clear(ia_chunk_defendidos, false)
+					ds_grid_clear(ia_grid_camino, 0)
+					ds_grid_clear(ia_grid_real, infinity)
+					var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0]
+					ia_chunk_construidos_array = [[floor(nucleo.a / CHUNK_WIDTH), floor(nucleo.b / CHUNK_HEIGHT)]]
+					ia_chunk_construidos[# floor(nucleo.a / CHUNK_WIDTH), floor(nucleo.b / CHUNK_HEIGHT)] = true
+					var len = array_length(nucleo.coordenadas)
+					array_resize(ia_tiles_nucleo, 0)
+					for(i = 0; i < len;){
+						a = nucleo.coordenadas[i++]
+						b = nucleo.coordenadas[i++]
+						array_push(ia_tiles_nucleo, a, b)
+					}
+					var visitado = usable_grid_bool, temp_queue = array_create(0, 0), counter = 0, temp_list = get_size(nucleo.a, nucleo.b, 0, edificio_size[id_nucleo]), maxi = 6
+					len = array_length(temp_list)
+					ds_grid_clear(visitado, false)
+					var dis, desj, bmod, aaa, bbb
+					for(a = 0; a < ore_max; a++)
+						array_resize(ia_ores[a], 0)
+					for(a = 0; a < len;){
+						aa = temp_list[a++]
+						bb = temp_list[a++]
+						ds_grid_set(visitado, aa, bb, true)
+						array_push(temp_queue, aa, bb, 0, 0)//a, b, dis, dir
+						ia_grid_real[# aa, bb] = 0
+					}
+					for(counter = 0; array_length(temp_queue) > counter;){
+						aaa = temp_queue[counter++]
+						bbb = temp_queue[counter++]
+						dis = temp_queue[counter++] + 1
+						desj = temp_queue[counter++] + 5
+						bmod = bbb & 1
+						for(i = 0; i < maxi; i++){
+							j = (i + desj) mod 6
+							aa = aaa + DESFACE_A[bmod, j]
+							bb = bbb + DESFACE_B[bmod, j]
+							if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
+								continue
+							if not visitado[# aa, bb] and not edificio_bool[# aa, bb]{
+								visitado[# aa, bb] = true
+								if terreno_cinta[terreno[# aa, bb]]{
+									ia_grid_real[# aa, bb] = dis
+									a = ore[# aa, bb]
+									if a >= 0
+										array_push(ia_ores[a], [aa, bb])
+									array_push(temp_queue, aa, bb, dis, j)
+								}
+							}
+						}
+						if dis > 1
+							maxi = 3
+					}
+				}
+				else
+					IA = false
+			#endregion
+			if IA{
+				#region Generar menas cercanas
+					var _cubetas = array_create(IA_MENAS_DIS_MAX - IA_MENAS_DIS_MIN + 1), _area, _ok
+					for(i = 0; i < array_length(_cubetas); i++)
+						_cubetas[i] = []
+					for(b = 0; b < ysize; b++)
+						for(a = 0; a < xsize; a++){
+							d = ia_grid_real[# a, b]
+							if d >= IA_MENAS_DIS_MIN and d <= IA_MENAS_DIS_MAX
+								array_push(_cubetas[d - IA_MENAS_DIS_MIN], a, b)
+						}
+					for(i = 0; i < array_length(nucleo_ores); i++){
+						o = nucleo_ores[i]
+						n = 0
+						for(k = 0; k < array_length(ia_ores[o]); k++)
+							if ia_grid_real[# ia_ores[o][k][0], ia_ores[o][k][1]] <= IA_MENAS_DISTANCIA
+								n++
+						if n >= IA_MENAS_MIN
+							continue
+						_ok = false
+						for(d = 0; d < array_length(_cubetas) and not _ok; d++)
+							for(k = 0; k < array_length(_cubetas[d]) and not _ok; k += 2){
+								a = _cubetas[d][k]
+								b = _cubetas[d][k + 1]
+								_ok = true
+								_area = get_size(a, b, 0, 7)
+								for(j = 0; j < array_length(_area) and _ok; j += 2){
+									aa = _area[j]
+									bb = _area[j + 1]
+									if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ore[# aa, bb] >= 0
+										_ok = false
+								}
+								_area = get_size(a, b, 0, 5)
+								for(j = 0; j < array_length(_area) and _ok; j += 2){
+									aa = _area[j]
+									bb = _area[j + 1]
+									if edificio_bool[# aa, bb] or not terreno_cinta[terreno[# aa, bb]] or terreno[# aa, bb] = idt_hielo or ia_reservado[# aa, bb] or is_infinity(ia_grid_real[# aa, bb])
+										_ok = false
+								}
+							}
+						if not _ok
+							continue
+						for(j = 0; j < array_length(_area); j += 2){
+							aa = _area[j]
+							bb = _area[j + 1]
+							ore[# aa, bb] = o
+							ore_amount[# aa, bb] = ore_size[o]
+							array_push(ia_ores[o], [aa, bb])
+							update_background(aa, bb)
+						}
+					}
+				#endregion
+				#region Extender las distancias con puentes
+					var _cubetas = [], _lista, _pasos, _agua = usable_grid_real, _dis
+					ia_borrar_pasos()
+					ia_marcar_agua(_agua)
+					ia_indexar_pasos(_agua)
+					for(i = 0; i < array_length(ia_pasos_celdas); i += 2){
+						a = ia_pasos_celdas[i]
+						b = ia_pasos_celdas[i + 1]
+						if edificio_bool[# a, b]
+							continue
+						_pasos = ia_pasos[# a, b]
+						_dis = infinity
+						for(j = 0; j < array_length(_pasos); j++)
+							_dis = min(_dis, ia_grid_real[# _pasos[j].a, _pasos[j].b] + _pasos[j].largo)
+						if not is_infinity(_dis)
+							ia_cubeta_agregar(_cubetas, _dis, a, b)
+					}
+					if array_length(_cubetas) = 0
+						ia_borrar_pasos()
+					else{
+						ia_indexar_islas()
+						for(_dis = 0; _dis < array_length(_cubetas); _dis++){
+							_lista = _cubetas[_dis]
+							if not is_array(_lista)
+								continue
+							for(i = 0; i < array_length(_lista); i += 2){
+								a = _lista[i]
+								b = _lista[i + 1]
+								if not is_infinity(ia_grid_real[# a, b])
+									continue
+								ia_grid_real[# a, b] = _dis + IA_PUENTE_DISTANCIA
+								o = ore[# a, b]
+								if o >= 0
+									array_push(ia_ores[o], [a, b])
+								for(j = 0; j < 6; j++){
+									aa = a + DESFACE_A[b & 1, j]
+									bb = b + DESFACE_B[b & 1, j]
+									if aa >= 0 and bb >= 0 and aa < xsize and bb < ysize and not _agua[# aa, bb] and is_infinity(ia_grid_real[# aa, bb]) and not edificio_bool[# aa, bb]
+										ia_cubeta_agregar(_cubetas, _dis + 1, aa, bb)
+								}
+								_pasos = ia_pasos[# a, b]
+								if not is_array(_pasos)
+									continue
+								for(j = 0; j < array_length(_pasos); j++)
+									if is_infinity(ia_grid_real[# _pasos[j].a, _pasos[j].b]) and not edificio_bool[# _pasos[j].a, _pasos[j].b]
+										ia_cubeta_agregar(_cubetas, _dis + _pasos[j].largo, _pasos[j].a, _pasos[j].b)
+							}
+							_cubetas[_dis] = 0
+						}
+					}
+				#endregion
+				ia_medir_agua()
+				ia_analizar_mapa()
+				#region Medir yacimientos
+					var _marca = ia_nueva_marca(), _tiles_usados = usable_grid_bool
+					ia_yacimientos = []
+					for(b = 0; b < ysize; b++)
+						for(a = 0; a < xsize; a++){
+							o = ore[# a, b]
+							if (o != ido_cobre and o != ido_hierro) or ia_visitas[# a, b] = _marca or ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA
+								continue
+							d = ia_crear_yacimiento(o, ia_celdas_mena(a, b, _marca))
+							if array_length(d.celdas) >= 2 * IA_YACIMIENTO_CELDAS
+								array_push(ia_yacimientos, d)
+						}
+					ds_grid_clear(_tiles_usados, false)
+					ia_zonas = 0
+					ia_red_emisores()
+					ia_medir_bloqueo()
+					for(i = array_length(ia_yacimientos) - 1; i >= 0; i--){
+						d = ia_yacimientos[i]
+						e = ia_contorno(d, _tiles_usados)
+						n = is_undefined(e) ? 0 : array_length(e.taladros)
+						if n < IA_YACIMIENTO_TALADROS{
+							array_delete(ia_yacimientos, i, 1)
+							continue
+						}
+						d.dis = ia_grid_real[# e.cadena[2 * e.cero], e.cadena[2 * e.cero + 1]]
+						d.valor = ia_coste_taladro(d.dis, n)
+					}
+				#endregion
+			}
 		}
 		if _nucleo{
 			edificio_count = array_length(edificios_totales)

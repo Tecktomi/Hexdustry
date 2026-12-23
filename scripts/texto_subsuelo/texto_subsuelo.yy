@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"texto_subsuelo",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"texto_subsuelo",
+  "parent":{
+    "name":"DRAW",
+    "path":"folders/SCRIPTS/DRAW.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

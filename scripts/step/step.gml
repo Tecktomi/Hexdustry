@@ -358,8 +358,10 @@ function step(){
 			draw_set_alpha(1)
 		}
 		//IA
-		if IA and timer mod 20 = 0
+		if IA and timer mod 20 = 0{
 			ia_step()
+			array_copy(ia_stock, 0, jugador_recursos[JUGADOR_IA], 0, rss_max)
+		}
 		if bioma != bioma_cueva and timer >= clima_change or accion_activa[accion_clima]{
 			accion_activa[accion_clima] = false
 			clima_step = clima

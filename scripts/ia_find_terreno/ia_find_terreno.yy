@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_find_terreno",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_find_terreno",
+  "parent":{
+    "name":"ia_find_fuente",
+    "path":"folders/SCRIPTS/IA/step/ia_step/ia_find_fuente.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

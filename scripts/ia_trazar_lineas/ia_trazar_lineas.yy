@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_trazar_lineas",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_trazar_lineas",
+  "parent":{
+    "name":"ia_step",
+    "path":"folders/SCRIPTS/IA/step/ia_step.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_red_floja",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_red_floja",
+  "parent":{
+    "name":"ia_step",
+    "path":"folders/SCRIPTS/IA/step/ia_step.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

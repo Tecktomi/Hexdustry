@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_agrupar_entradas",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_agrupar_entradas",
+  "parent":{
+    "name":"control_Create_0",
+    "path":"folders/SCRIPTS/IA/control_Create_0.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

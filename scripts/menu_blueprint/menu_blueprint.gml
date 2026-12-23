@@ -31,13 +31,7 @@ function menu_blueprint(mx, my){
 				draw_set_color(color)
 				for(a = 0; a < len; a++){
 					temp_blueprint = blueprint[a]
-					aaa = temp_blueprint.a + mx
-					if flip and (temp_blueprint.b & 1){
-						if blueprint_mod2
-							aaa--
-						else
-							aaa++
-					}
+					aaa = blueprint_columna(temp_blueprint, mx, flip)
 					temp_complex = abtoxy(aaa, temp_blueprint.b + my)
 					aa = temp_complex[0]
 					bb = temp_complex[1]
@@ -131,13 +125,7 @@ function menu_blueprint(mx, my){
 		if not (last_mx = mx and last_my = my) or _rotar{
 			for(a = 0; a < len; a++){
 				temp_blueprint = blueprint[a]
-				aaa = temp_blueprint.a + mx
-				if flip and (temp_blueprint.b & 1) = 1{
-					if blueprint_mod2
-						aaa--
-					else
-						aaa++
-				}
+				aaa = blueprint_columna(temp_blueprint, mx, flip)
 				temp_complex = abtoxy(aaa, temp_blueprint.b + my)
 				temp_complex_2 = abtoxy(spawn_x, spawn_y)
 				blueprint[a].construible = check_colision(aaa, temp_blueprint.b + my, temp_blueprint.index, temp_blueprint.dir) and point_distance(temp_complex[0], temp_complex[1], temp_complex_2[0], temp_complex_2[1]) >= ENEMIGO_CERCA
@@ -146,13 +134,7 @@ function menu_blueprint(mx, my){
 		//Dibujar Blueprint
 		for(a = 0; a < len; a++){
 			temp_blueprint = blueprint[a]
-			aaa = temp_blueprint.a + mx
-			if flip and (temp_blueprint.b & 1){
-				if blueprint_mod2
-					aaa--
-				else
-					aaa++
-			}
+			aaa = blueprint_columna(temp_blueprint, mx, flip)
 			temp_complex = abtoxy(aaa, temp_blueprint.b + my)
 			aa = temp_complex[0]
 			bb = temp_complex[1]
@@ -175,13 +157,7 @@ function menu_blueprint(mx, my){
 			mouse_clear(mb_left)
 			for(a = 0; a < len; a++){
 				temp_blueprint = blueprint[a]
-				aaa = temp_blueprint.a + mx
-				if flip and (temp_blueprint.b & 1) = 1{
-					if blueprint_mod2
-						aaa--
-					else
-						aaa++
-				}
+				aaa = blueprint_columna(temp_blueprint, mx, flip)
 				if temp_blueprint.construible and is_comprable(edificio_precio_id[temp_blueprint.index], edificio_precio_num[temp_blueprint.index])
 					construir(temp_blueprint.index, temp_blueprint.dir, aaa, temp_blueprint.b + my, true)
 			}

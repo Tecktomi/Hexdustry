@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_compilar_plantilla",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_compilar_plantilla",
+  "parent":{
+    "name":"control_Create_0",
+    "path":"folders/SCRIPTS/IA/control_Create_0.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

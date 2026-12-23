@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_distancia_liquido",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_distancia_liquido",
+  "parent":{
+    "name":"ia_medir_agua",
+    "path":"folders/SCRIPTS/IA/ia_medir_agua.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

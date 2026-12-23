@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_demanda_taladros",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_demanda_taladros",
+  "parent":{
+    "name":"ia_cancelar_proyecto",
+    "path":"folders/SCRIPTS/IA/ia_cancelar_proyecto.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

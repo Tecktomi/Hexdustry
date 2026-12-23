@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_paso_libre",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_paso_libre",
+  "parent":{
+    "name":"ia_contorno",
+    "path":"folders/SCRIPTS/IA/ia_contorno.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

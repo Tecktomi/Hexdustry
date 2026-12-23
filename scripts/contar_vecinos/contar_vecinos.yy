@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"contar_vecinos",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"contar_vecinos",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"paso_azar",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"paso_azar",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

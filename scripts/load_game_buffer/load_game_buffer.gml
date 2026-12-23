@@ -314,15 +314,30 @@ function load_game_buffer(buffer){
 			IA = bool(buffer_read(buffer, buffer_bool))
 			if IA{
 				ia_build_pos = real(buffer_read(buffer, buffer_u16))
-				ia_queue_count = real(buffer_read(buffer, buffer_u16))
+				ia_queue = array_create(real(buffer_read(buffer, buffer_u8)), 0)
+				for(a = 0; a < array_length(ia_queue); a++){
+					b = real(buffer_read(buffer, buffer_u8))
+					ia_queue[a] = [b, real(buffer_read(buffer, buffer_u8))]
+				}
+				ia_orden_activa = bool(buffer_read(buffer, buffer_bool))
+				ia_orden_tiempo = real(buffer_read(buffer, buffer_s32))
+				ia_ultimo_ataque = real(buffer_read(buffer, buffer_s32))
+				ia_ataque_visto = real(buffer_read(buffer, buffer_s32))
+				ia_nivel = real(buffer_read(buffer, buffer_u8))
+				for(a = 0; a < rss_max; a++){
+					ia_ritmo[a] = real(buffer_read(buffer, buffer_f64))
+					ia_ingreso[a] = real(buffer_read(buffer, buffer_u32))
+					ia_stock[a] = real(buffer_read(buffer, buffer_u32))
+				}
+				for(a = 0; a < array_length(ia_orden_espera); a++){
+					ia_orden_espera[a] = real(buffer_read(buffer, buffer_u32))
+					ia_orden_fallos[a] = real(buffer_read(buffer, buffer_u8))
+				}
 				ia_build_rss = real(buffer_read(buffer, buffer_s16))
 				ia_temporizador = real(buffer_read(buffer, buffer_u16))
 				ia_mejorar_camino = array_create(real(buffer_read(buffer, buffer_u16)), 0)
 				for(a = 0; a < array_length(ia_mejorar_camino); a++)
 					ia_mejorar_camino[a] = real(buffer_read(buffer, buffer_u16))
-				ia_red_version++
-				ia_ultimo_ataque = timer - IA_ATAQUE_ESPERA
-				ia_reparar_pos = 0
 				len = real(buffer_read(buffer, buffer_u16))
 				ia_build_queue = array_create(len, 0)
 				var len_2, temp_array
@@ -347,7 +362,7 @@ function load_game_buffer(buffer){
 					}
 				for(a = 0; a < xsize; a++)
 					for(b = 0; b < ysize; b++){
-						ia_grid_camino[# a, b] = real(buffer_read(buffer, buffer_s16))
+						ia_grid_camino[# a, b] = real(buffer_read(buffer, buffer_u16))
 						c = real(buffer_read(buffer, buffer_u16))
 						ia_grid_real[# a, b] = (c = U16_1) ? infinity : c
 					}
@@ -363,7 +378,21 @@ function load_game_buffer(buffer){
 				ia_fallos = array_create(real(buffer_read(buffer, buffer_u16)), 0)
 				for(a = 0; a < array_length(ia_fallos); a++)
 					ia_fallos[a] = real(buffer_read(buffer, buffer_u16))
-				ia_cargar_pasos()
+				ia_fallos_horno = array_create(real(buffer_read(buffer, buffer_u16)), 0)
+				for(a = 0; a < array_length(ia_fallos_horno); a++)
+					ia_fallos_horno[a] = real(buffer_read(buffer, buffer_u16))
+				#region Pasos de puente
+					var _agua = usable_grid_real, _lejos = false
+					ia_borrar_pasos()
+					for(b = 0; b < ysize and not _lejos; b++)
+						for(a = 0; a < xsize and not _lejos; a++)
+							_lejos = (ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA and not is_infinity(ia_grid_real[# a, b]))
+					if _lejos{
+						ia_marcar_agua(_agua)
+						ia_indexar_pasos(_agua)
+						ia_indexar_islas()
+					}
+				#endregion
 				array_resize(ia_tiles_nucleo, 0)
 				len = real(buffer_read(buffer, buffer_u16))
 				for(a = 0; a < len; a++)
@@ -374,6 +403,54 @@ function load_game_buffer(buffer){
 					b = real(buffer_read(buffer, buffer_u16))
 					ia_reservado[# b, real(buffer_read(buffer, buffer_u16))] = true
 				}
+				#region Líneas de taladros
+					var i, j, l, n
+					ia_yacimientos = array_create(buffer_read(buffer, buffer_u16), undefined)
+					for(i = 0; i < array_length(ia_yacimientos); i++){
+						d = ia_crear_yacimiento(real(buffer_read(buffer, buffer_u8)), [])
+						d.trazado = bool(buffer_read(buffer, buffer_bool))
+						d.valor = real(buffer_read(buffer, buffer_f64))
+						d.dis = real(buffer_read(buffer, buffer_u16))
+						d.celdas = array_create(buffer_read(buffer, buffer_u32), 0)
+						for(j = 0; j < array_length(d.celdas); j++)
+							d.celdas[j] = real(buffer_read(buffer, buffer_u16))
+						ia_yacimientos[i] = d
+					}
+					ia_lineas = array_create(buffer_read(buffer, buffer_u16), undefined)
+					for(i = 0; i < array_length(ia_lineas); i++){
+						n = buffer_read(buffer, buffer_s16)
+						l = ia_crear_linea(n < 0 ? undefined : ia_yacimientos[n], real(buffer_read(buffer, buffer_u8)), [], 0, 0, 0, 0, 0, 0)
+						l.limite = real(buffer_read(buffer, buffer_u8))
+						l.pedidos = real(buffer_read(buffer, buffer_u8))
+						l.intentos = real(buffer_read(buffer, buffer_u8))
+						l.abierta = bool(buffer_read(buffer, buffer_bool))
+						l.espera = real(buffer_read(buffer, buffer_s32))
+						l.tronco = real(buffer_read(buffer, buffer_u16))
+						l.pos = real(buffer_read(buffer, buffer_u16))
+						l.hasta = real(buffer_read(buffer, buffer_u16))
+						l.sa = real(buffer_read(buffer, buffer_u16))
+						l.sb = real(buffer_read(buffer, buffer_u16))
+						l.fa = real(buffer_read(buffer, buffer_u16))
+						l.fb = real(buffer_read(buffer, buffer_u16))
+						l.activos = array_create(buffer_read(buffer, buffer_u8), undefined)
+						for(j = 0; j < array_length(l.activos); j++){
+							a = real(buffer_read(buffer, buffer_u16))
+							l.activos[j] = [a, real(buffer_read(buffer, buffer_u16))]
+						}
+						l.cola = array_create(buffer_read(buffer, buffer_u16), undefined)
+						for(j = 0; j < array_length(l.cola); j++){
+							a = real(buffer_read(buffer, buffer_u8))
+							b = real(buffer_read(buffer, buffer_u8))
+							c = real(buffer_read(buffer, buffer_u16))
+							l.cola[j] = [a, b, c, real(buffer_read(buffer, buffer_u16))]
+						}
+						ia_lineas[i] = l
+					}
+					n = buffer_read(buffer, buffer_s16)
+					ia_linea_activa = (n < 0) ? undefined : ia_lineas[n]
+				#endregion
+				ia_medir_agua()
+				ia_sincronizar()
 			}
 		#endregion
 		if clima and sonido

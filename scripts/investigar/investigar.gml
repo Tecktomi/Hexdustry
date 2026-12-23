@@ -13,7 +13,8 @@ function investigar(index, manual = false, _cheat = control.cheat, _jugador = ju
 				jugador_recursos[_jugador, tecnologia_precio_id[index, a]] -= round(tecnologia_precio_num[index, a] * tecnologia_precio_multiplicador)
 		array_set(edificio_tecnologia_desbloqueable[_jugador], index, false)
 		array_set(edificio_tecnologia[_jugador], index, true)
-		tecnologias_estudiadas++
+		if _jugador != JUGADOR_IA
+			tecnologias_estudiadas++
 		//Tecnologías que desbloquea
 		for(a = 0; a < array_length(tecnologia_next[index]); a++){
 			_next = tecnologia_next[index, a]

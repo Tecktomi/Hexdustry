@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_fuente_con_agua",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_fuente_con_agua",
+  "parent":{
+    "name":"ia_analizar_mapa",
+    "path":"folders/SCRIPTS/IA/ia_analizar_mapa.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

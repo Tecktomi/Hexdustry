@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"ia_step",
   "parent":{
-    "name":"IA",
-    "path":"folders/SCRIPTS/IA.yy",
+    "name":"step",
+    "path":"folders/SCRIPTS/IA/step.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

@@ -15,6 +15,8 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 			if online and not servidor
 				exit
 		}
+		if IA and (destruccion or manual)
+			ia_olvidar_fallos(aa, bb)
 		var chunk_x = edificio.chunk_x, chunk_y = edificio.chunk_y
 		var a, b, flag, temp_edificio, i, dis, dron, aaa, bbb
 		edificio.vida = 0

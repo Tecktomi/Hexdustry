@@ -308,7 +308,26 @@ function save_game_buffer(buffer){
 			if not IA
 				exit
 			buffer_write(buffer, buffer_u16, real(ia_build_pos))
-			buffer_write(buffer, buffer_u16, real(ia_queue_count))
+			len = array_length(ia_queue)
+			buffer_write(buffer, buffer_u8, len)
+			for(a = 0; a < len; a++){
+				buffer_write(buffer, buffer_u8, ia_queue[a][0])
+				buffer_write(buffer, buffer_u8, ia_queue[a][1])
+			}
+			buffer_write(buffer, buffer_bool, ia_orden_activa)
+			buffer_write(buffer, buffer_s32, ia_orden_tiempo)
+			buffer_write(buffer, buffer_s32, ia_ultimo_ataque)
+			buffer_write(buffer, buffer_s32, ia_ataque_visto)
+			buffer_write(buffer, buffer_u8, ia_nivel)
+			for(a = 0; a < rss_max; a++){
+				buffer_write(buffer, buffer_f64, ia_ritmo[a])
+				buffer_write(buffer, buffer_u32, ia_ingreso[a])
+				buffer_write(buffer, buffer_u32, ia_stock[a])
+			}
+			for(a = 0; a < array_length(ia_orden_espera); a++){
+				buffer_write(buffer, buffer_u32, ia_orden_espera[a])
+				buffer_write(buffer, buffer_u8, ia_orden_fallos[a])
+			}
 			buffer_write(buffer, buffer_s16, real(ia_build_rss))
 			buffer_write(buffer, buffer_u16, real(ia_temporizador))
 			buffer_write(buffer, buffer_u16, array_length(ia_mejorar_camino))
@@ -337,7 +356,7 @@ function save_game_buffer(buffer){
 			//Grillas
 			for(a = 0; a < xsize; a++)
 				for(b = 0; b < ysize; b++){
-					buffer_write(buffer, buffer_s16, real(ia_grid_camino[# a, b]))
+					buffer_write(buffer, buffer_u16, real(ia_grid_camino[# a, b]))
 					buffer_write(buffer, buffer_u16, is_infinity(ia_grid_real[# a, b]) ? U16_1 : real(ia_grid_real[# a, b]))
 				}
 			//Menas disponibles
@@ -353,6 +372,10 @@ function save_game_buffer(buffer){
 			buffer_write(buffer, buffer_u16, len)
 			for(a = 0; a < len; a++)
 				buffer_write(buffer, buffer_u16, ia_fallos[a])
+			len = array_length(ia_fallos_horno)
+			buffer_write(buffer, buffer_u16, len)
+			for(a = 0; a < len; a++)
+				buffer_write(buffer, buffer_u16, ia_fallos_horno[a])
 			len = array_length(ia_tiles_nucleo)
 			buffer_write(buffer, buffer_u16, len)
 			for(a = 0; a < len; a++)
@@ -369,6 +392,52 @@ function save_game_buffer(buffer){
 						buffer_write(buffer, buffer_u16, a)
 						buffer_write(buffer, buffer_u16, b)
 					}
+			#region Líneas de taladros
+				var j, d, l, q
+				buffer_write(buffer, buffer_u16, array_length(ia_yacimientos))
+				for(i = 0; i < array_length(ia_yacimientos); i++){
+					d = ia_yacimientos[i]
+					buffer_write(buffer, buffer_u8, d.ore)
+					buffer_write(buffer, buffer_bool, d.trazado)
+					buffer_write(buffer, buffer_f64, d.valor)
+					buffer_write(buffer, buffer_u16, d.dis)
+					buffer_write(buffer, buffer_u32, array_length(d.celdas))
+					for(j = 0; j < array_length(d.celdas); j++)
+						buffer_write(buffer, buffer_u16, d.celdas[j])
+				}
+				buffer_write(buffer, buffer_u16, array_length(ia_lineas))
+				for(i = 0; i < array_length(ia_lineas); i++){
+					l = ia_lineas[i]
+					buffer_write(buffer, buffer_s16, l.suministro ? -1 : array_get_index(ia_yacimientos, l.yacimiento))
+					buffer_write(buffer, buffer_u8, l.rss)
+					buffer_write(buffer, buffer_u8, l.limite)
+					buffer_write(buffer, buffer_u8, l.pedidos)
+					buffer_write(buffer, buffer_u8, l.intentos)
+					buffer_write(buffer, buffer_bool, l.abierta)
+					buffer_write(buffer, buffer_s32, l.espera)
+					buffer_write(buffer, buffer_u16, l.tronco)
+					buffer_write(buffer, buffer_u16, l.pos)
+					buffer_write(buffer, buffer_u16, l.hasta)
+					buffer_write(buffer, buffer_u16, l.sa)
+					buffer_write(buffer, buffer_u16, l.sb)
+					buffer_write(buffer, buffer_u16, l.fa)
+					buffer_write(buffer, buffer_u16, l.fb)
+					buffer_write(buffer, buffer_u8, array_length(l.activos))
+					for(j = 0; j < array_length(l.activos); j++){
+						buffer_write(buffer, buffer_u16, l.activos[j][0])
+						buffer_write(buffer, buffer_u16, l.activos[j][1])
+					}
+					buffer_write(buffer, buffer_u16, array_length(l.cola))
+					for(j = 0; j < array_length(l.cola); j++){
+						q = l.cola[j]
+						buffer_write(buffer, buffer_u8, q[0])
+						buffer_write(buffer, buffer_u8, q[1])
+						buffer_write(buffer, buffer_u16, q[2])
+						buffer_write(buffer, buffer_u16, q[3])
+					}
+				}
+				buffer_write(buffer, buffer_s16, is_undefined(ia_linea_activa) ? -1 : array_get_index(ia_lineas, ia_linea_activa))
+			#endregion
 		#endregion
 	}
 }

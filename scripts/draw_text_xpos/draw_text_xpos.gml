@@ -1,4 +1,4 @@
-function draw_text_ypos(x, y, text, info = false){
+function draw_text_xpos(x, y, text, info = false){
 	with control{
 		draw_text(x, y, text)
 		text_x = string_width(text)
@@ -9,6 +9,6 @@ function draw_text_ypos(x, y, text, info = false){
 			text_xpos = string_width(text_xtext)
 			text_ypos = string_height(text_ytext)
 		}
-		return y + text_y
+		return x + text_x
 	}
 }

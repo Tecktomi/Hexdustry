@@ -1,6 +1,6 @@
 function ia_medir_linea(a, b){
 	with control{
-		var _camino = [], _estado = IA_LINEA_MUERTA, i, e, _pos, _valor, _sigue, _rama, _llegan, _conversion
+		var _camino = [], _estado = IA_LINEA_MUERTA, i, e, _pos, _valor, _sigue, _rama, _llegan
 		while a >= 0 and b >= 0 and a < xsize and b < ysize and edificio_bool[# a, b]{
 			e = edificio_id[# a, b]
 			if e.jugador != JUGADOR_IA
@@ -34,13 +34,48 @@ function ia_medir_linea(a, b){
 				}
 				if _llegan = 0
 					break
-				_conversion = (_llegan = 1 and array_length(e.outputs) = 2) ? ia_conversion(e, _sigue, _rama) : undefined
-				if is_undefined(_conversion) or _estado = IA_LINEA_FIJA
-					_estado = IA_LINEA_FIJA
-				else{
-					_estado++
-					ia_conversiones[$ string(a + b * xsize)] = _conversion
-				}
+				_valor = _estado
+				_estado = IA_LINEA_FIJA
+				if _valor = IA_LINEA_FIJA or _llegan > 1 or array_length(e.outputs) != 2
+					break
+				#region Convertir el enrutador en desvío
+					var ca = a, cb = b, o, dir = -1, _marca = ia_grid_camino[# a, b], _salida = -1, _giro, _lado, _previo = false, _libre, _cola = [], _rss = 0
+					if _marca = 0 or (_marca & (_marca - 1)) != 0 or not tag_edificio_cinta[_sigue.index] or not tag_edificio_cinta[_rama.index] or array_length(_rama.inputs) != 1
+						break
+					for(i = 0; i < 6; i++){
+						_pos = next_to(a, b, i)
+						if _pos[0] = _sigue.a and _pos[1] = _sigue.b
+							dir = i
+						if _pos[0] = _rama.a and _pos[1] = _rama.b
+							_salida = i
+					}
+					_giro = (_salida - dir + 6) mod 6
+					if dir < 0 or _salida < 0 or _giro = 3
+						break
+					_lado = (_giro < 3) ? 1 : -1
+					if _giro = 2 or _giro = 4{
+						_pos = next_to(a, b, dir + 3)
+						ca = _pos[0]
+						cb = _pos[1]
+						if ca < 0 or cb < 0 or ca >= xsize or cb >= ysize or not edificio_bool[# ca, cb]
+							break
+						o = edificio_id[# ca, cb]
+						if o.jugador != JUGADOR_IA or not tag_edificio_cinta[o.index] or o.dir != dir
+							break
+						_previo = true
+						array_push(_cola, [id_cinta_transportadora, dir, a, b, -1])
+					}
+					else if _sigue.dir = (dir + 2 * _lado + 6) mod 6
+						break
+					_libre = ia_desvio_posible(ca, cb, dir, _lado, _rama.dir)
+					if is_undefined(_libre)
+						break
+					while (_marca & (1 << _rss)) = 0
+						_rss++
+					array_push(_cola, [id_enrutador, dir, _rama.a, _rama.b, _rss], [id_selector, dir, ca, cb, _rss])
+					ia_conversiones[$ string(a + b * xsize)] = {cola : _cola, libre : _libre, previo : _previo, a : ca, b : cb, sigue_a : _sigue.a, sigue_b : _sigue.b}
+					_estado = _valor + 1
+				#endregion
 				break
 			}
 			_pos = ia_avanzar(e)

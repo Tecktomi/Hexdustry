@@ -1,14 +1,10 @@
-function ia_seguir_linea(a, b, _enrutadores, _visitado = {}){
+function ia_seguir_linea(a, b, _enrutadores, _marca = ia_nueva_marca()){
 	with control{
-		var _camino = [], _k, _j, _e, _v, _resto, _clave, _previo, _pos
+		var _camino = [], _k, _j, _e, _v, _resto, _pos
 		for(_k = xsize * ysize; _k > 0; _k--){
-			if a < 0 or b < 0 or a >= xsize or b >= ysize or not edificio_bool[# a, b]
+			if a < 0 or b < 0 or a >= xsize or b >= ysize or not edificio_bool[# a, b] or ia_visitas[# a, b] >= _marca + _enrutadores
 				return []
-			_clave = string(a + b * xsize)
-			_previo = _visitado[$ _clave]
-			if not is_undefined(_previo) and _previo >= _enrutadores
-				return []
-			_visitado[$ _clave] = _enrutadores
+			ia_visitas[# a, b] = _marca + _enrutadores
 			_e = edificio_id[# a, b]
 			if _e.jugador != JUGADOR_IA
 				return []
@@ -21,7 +17,7 @@ function ia_seguir_linea(a, b, _enrutadores, _visitado = {}){
 					_v = _e.outputs[_j]
 					if _v.index = id_nucleo
 						return _camino
-					_resto = ia_seguir_linea(_v.a, _v.b, _enrutadores - 1, _visitado)
+					_resto = ia_seguir_linea(_v.a, _v.b, _enrutadores - 1, _marca)
 					if array_length(_resto) > 0
 						return array_concat(_camino, _resto)
 				}

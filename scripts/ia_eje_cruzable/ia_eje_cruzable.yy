@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_eje_cruzable",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_eje_cruzable",
+  "parent":{
+    "name":"ia_bfs",
+    "path":"folders/SCRIPTS/IA/ia_bfs.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

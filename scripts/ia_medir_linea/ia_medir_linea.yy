@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"ia_medir_linea",
   "parent":{
-    "name":"IA",
-    "path":"folders/SCRIPTS/IA.yy",
+    "name":"ia_red_destinos",
+    "path":"folders/SCRIPTS/IA/ia_red_destinos.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_marcar_construido",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_marcar_construido",
+  "parent":{
+    "name":"ia_step",
+    "path":"folders/SCRIPTS/IA/step/ia_step.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

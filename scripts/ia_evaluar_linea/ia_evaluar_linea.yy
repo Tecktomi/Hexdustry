@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"ia_evaluar_linea",
   "parent":{
-    "name":"IA",
-    "path":"folders/SCRIPTS/IA.yy",
+    "name":"ia_step",
+    "path":"folders/SCRIPTS/IA/step/ia_step.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

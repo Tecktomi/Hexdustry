@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_preparar_recalculo",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_preparar_recalculo",
+  "parent":{
+    "name":"ia_step",
+    "path":"folders/SCRIPTS/IA/step/ia_step.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

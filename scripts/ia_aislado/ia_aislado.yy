@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"ia_aislado",
   "parent":{
-    "name":"IA",
-    "path":"folders/SCRIPTS/IA.yy",
+    "name":"ia_desvio_posible",
+    "path":"folders/SCRIPTS/IA/ia_desvio_posible.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

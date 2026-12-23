@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"mover_vecino",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"mover_vecino",
+  "parent":{
+    "name":"EDIFICIOS",
+    "path":"folders/SCRIPTS/EDIFICIOS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

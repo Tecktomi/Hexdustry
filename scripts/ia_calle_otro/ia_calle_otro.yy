@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_calle_otro",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_calle_otro",
+  "parent":{
+    "name":"ia_analizar_mapa",
+    "path":"folders/SCRIPTS/IA/ia_analizar_mapa.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

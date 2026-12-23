@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_usar_central",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_usar_central",
+  "parent":{
+    "name":"ia_plan_energia",
+    "path":"folders/SCRIPTS/IA/ia_plan_energia.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,6 +1,6 @@
 function turret_target(edificio = control.null_edificio, alc_min = 0){
 	with control{
-		var dis = edificio_alcance[edificio.index], dron_final = null_dron, center_x = edificio.center_x, center_y = edificio.center_y
+		var dis = edificio_alcance[edificio.index] * clima_vision, dron_final = null_dron, center_x = edificio.center_x, center_y = edificio.center_y
 		var temp_array_dron, _jugador = edificio.jugador
 		var a, b, c, temp_complex, temp_dis, dron, temp_edificio, temp_array_edificio
 		//Disparo normal

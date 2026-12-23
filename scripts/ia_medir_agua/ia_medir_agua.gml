@@ -1,0 +1,33 @@
+function ia_medir_agua(){
+	with control{
+		var _agua = [], _dulce = [], _petroleo = [], _baja = false, a, b, t
+		ds_grid_clear(ia_grid_agua, infinity)
+		ds_grid_clear(ia_grid_dulce, infinity)
+		ds_grid_clear(ia_grid_petroleo, infinity)
+		for(a = 0; a < xsize; a++)
+			for(b = 0; b < ysize; b++){
+				t = terreno[# a, b]
+				if tag_terreno_liquido[t] = idl_agua{
+					ia_grid_dulce[# a, b] = 0
+					ia_grid_agua[# a, b] = 0
+					array_push(_dulce, a, b)
+					array_push(_agua, a, b)
+				}
+				else if tag_agua_baja[t]{
+					ia_grid_agua[# a, b] = 0
+					array_push(_agua, a, b)
+					_baja = true
+				}
+				if tag_terreno_liquido[t] = idl_petroleo{
+					ia_grid_petroleo[# a, b] = 0
+					array_push(_petroleo, a, b)
+				}
+			}
+		ia_distancia_liquido(ia_grid_dulce, _dulce)
+		if _baja
+			ia_distancia_liquido(ia_grid_agua, _agua)
+		else
+			ds_grid_copy(ia_grid_agua, ia_grid_dulce)
+		ia_distancia_liquido(ia_grid_petroleo, _petroleo)
+	}
+}

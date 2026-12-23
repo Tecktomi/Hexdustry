@@ -5,5 +5,7 @@ function jugador_unido(slot, limite){
 			pvp_rivales = true
 		}
 		EQUIPO_LIMIT = limite
+		if IA
+			ia_sincronizar()
 	}
 }

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_distancia_puntos",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_distancia_puntos",
+  "parent":{
+    "name":"ia_industria",
+    "path":"folders/SCRIPTS/IA/ia_industria.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

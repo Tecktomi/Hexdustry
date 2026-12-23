@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"blueprint_columna",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"blueprint_columna",
+  "parent":{
+    "name":"MENUS",
+    "path":"folders/SCRIPTS/MENUS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

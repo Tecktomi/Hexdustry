@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_tuberia_ruta",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_tuberia_ruta",
+  "parent":{
+    "name":"ia_buscar_liquido",
+    "path":"folders/SCRIPTS/IA/ia_probar_candidato/ia_buscar_liquido.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

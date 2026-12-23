@@ -37,7 +37,7 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 				repeat(IA_CRUCE_MAX){
 					_ca = aa + DESFACE_A[bb & 1, j]
 					_cb = bb + DESFACE_B[bb & 1, j]
-					if not ia_cruzable(_ca, _cb, j) or _tiles_usados[# _ca, _cb]
+					if _ca < 0 or _cb < 0 or _ca >= xsize or _cb >= ysize or ((ia_eje_plan[# _ca, _cb] < 0 or ia_eje_plan[# _ca, _cb] = j mod 3) and (not ia_cruzable(_ca, _cb, j) or _tiles_usados[# _ca, _cb]))
 						break
 					aa = _ca
 					bb = _cb

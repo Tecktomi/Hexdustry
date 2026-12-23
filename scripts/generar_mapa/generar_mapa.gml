@@ -2,7 +2,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 	with control{
 		seed = _seed
 		random_set_seed(seed)
-		var size = array_length(instrucciones), multiplicador = xsize * ysize / 10000, resultado = true, i, instruccion, tipo, dat1, dat2, dat3, filtro, extra, a, b, j, k, aa, bb, pa, pb, c, bmod, src, len, random1, temp_bool, temp_real, temp_list, previo, lado, exito, encontrado, intento, valores, x1, x2, y1, y2, sx, sy, area, limite, requeridos, islas, validas, isla, cuenta, plan = gpu_planificar(instrucciones), olas = false, umbral, aux, dilatar
+		var size = array_length(instrucciones), multiplicador = xsize * ysize / 10000, resultado = true, i, instruccion, tipo, dat1, dat2, dat3, filtro, extra, a, b, j, k, aa, bb, pa, pb, c, bmod, src, len, random1, temp_bool, temp_real, temp_list, previo, lado, exito, encontrado, intento, valores, x1, x2, y1, y2, sx, sy, area, limite, requeridos, islas, validas, isla, cuenta, plan = gpu_planificar(instrucciones), olas = false, umbral, aux, dilatar, pos
 		for(i = 0; i < size; i++){
 			if plan[i] >= 0{
 				olas = gpu_bloque(instrucciones, i, plan[i])
@@ -37,6 +37,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 				repeat(ceil(dat3 * multiplicador)){
 					a = irandom(xsize - 1)
 					b = irandom(ysize - 1)
+					pos = [a, b]
 					repeat(dat2){
 						k = b & 1
 						sx = a + pincel_x[k]
@@ -47,18 +48,9 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 						y2 = min(ysize - 1, sy + pincel_h[k] - 1)
 						ds_grid_multiply_grid_region(terreno, pincel_inverso[k], x1 - sx, y1 - sy, x2 - sx, y2 - sy, x1, y1)
 						ds_grid_add_grid_region(terreno, valores[k], x1 - sx, y1 - sy, x2 - sx, y2 - sy, x1, y1)
-						c = irandom(5)
-						repeat(2){
-							aa = a + DESFACE_A[b & 1, c]
-							bb = b + DESFACE_B[b & 1, c]
-							if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize{
-								c = (c + 3) mod 6
-								aa = a + DESFACE_A[b & 1, c]
-								bb = b + DESFACE_B[b & 1, c]
-							}
-							a = aa
-							b = bb
-						}
+						paso_azar(pos)
+						a = pos[0]
+						b = pos[1]
 					}
 				}
 				ds_grid_destroy(valores[0])
@@ -68,6 +60,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 				repeat(ceil(dat3 * multiplicador)){
 					a = irandom(xsize - 1)
 					b = irandom(ysize - 1)
+					pos = [a, b]
 					repeat(dat2){
 						src = GET_SIZE[b & 1, 0][2]
 						len = array_length(src)
@@ -88,18 +81,9 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 									terreno[# aa, bb] = dat1 = ido_cobre ? idt_piedra_cuprica : idt_piedra_ferrica
 							}
 						}
-						c = irandom(5)
-						repeat(2){
-							aa = a + DESFACE_A[b & 1, c]
-							bb = b + DESFACE_B[b & 1, c]
-							if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize{
-								c = (c + 3) mod 6
-								aa = a + DESFACE_A[b & 1, c]
-								bb = b + DESFACE_B[b & 1, c]
-							}
-							a = aa
-							b = bb
-						}
+						paso_azar(pos)
+						a = pos[0]
+						b = pos[1]
 					}
 				}
 			}
@@ -162,17 +146,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 					for(b = 0; b < ysize; b++)
 						temp_bool[# a, b] = brandom() ? 1 : 0
 				repeat(dat3){
-					ds_grid_clear(temp_real, 0)
-					for(b = 0; b < ysize; b++){
-						bmod = b & 1
-						for(j = 0; j < 6; j++){
-							bb = b + DESFACE_B[bmod, j]
-							if bb < 0 or bb >= ysize
-								continue
-							c = DESFACE_A[bmod, j]
-							ds_grid_add_grid_region(temp_real, temp_bool, max(0, -c), b, xsize - 1 - max(0, c), b, max(0, c), bb)
-						}
-					}
+					contar_vecinos(temp_bool, temp_real)
 					for(a = 0; a < xsize; a++)
 						for(b = 0; b < ysize; b++)
 							temp_bool[# a, b] = temp_real[# a, b] > dat2 ? 1 : 0
@@ -236,17 +210,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 						ds_grid_multiply_region(aux, 0, 0, xsize - 1, ysize - 1, -1)
 						ds_grid_add_region(aux, 0, 0, xsize - 1, ysize - 1, 1)
 					}
-					ds_grid_clear(temp_real, 0)
-					for(b = 0; b < ysize; b++){
-						bmod = b & 1
-						for(j = 0; j < 6; j++){
-							bb = b + DESFACE_B[bmod, j]
-							if bb < 0 or bb >= ysize
-								continue
-							c = DESFACE_A[bmod, j]
-							ds_grid_add_grid_region(temp_real, aux, max(0, -c), b, xsize - 1 - max(0, c), b, max(0, c), bb)
-						}
-					}
+					contar_vecinos(aux, temp_real)
 					for(a = 0; a < xsize; a++)
 						for(b = 0; b < ysize; b++)
 							if temp_real[# a, b] > 0

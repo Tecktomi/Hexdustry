@@ -1,76 +1,63 @@
-function ia_find_rss(_ore, _tiles_usados, _al_nucleo = true){
+function ia_find_rss(_ore, _tiles_usados, _al_nucleo = true, _cerca = undefined){
 	with control{
-		var _lista = ia_ores[_ore], len = array_length(_lista), a, b, dir, dis, temp_list, i, j, k, aa, bb, sa, sb, _rss = ore_recurso[_ore], _vecinos, _apto, _reserva, _valor, _mejor = infinity, _espera = false, _res = {a : 0, b : 0, dir : 0, flag : false, dis : 0, ta : 0, tb : 0, conectado : false}
+		var _rss = ore_recurso[_ore], _size = edificio_size[id_taladro], _ventaja = IA_TALADRO_PESO * IA_TALADRO_RESERVA, _vetas = ia_ordenar_vetas(_rss, _cerca, _ventaja), _corto = jugador_recursos[JUGADOR_IA, idr_hierro] < IA_PUENTE_HIERRO, _mejor = infinity, _espera = false, i, j, k, a, b, dir, s, _bono, _lejos, _reserva, _valor, _vecinos, _res = {a : 0, b : 0, dir : 0, flag : false, dis : 0, ta : 0, tb : 0, conectado : false}
 		if ia_fallos_version != ia_red_version{
 			ia_fallos_version = ia_red_version
 			ia_fallos = []
 		}
-		for(i = 0; i < len; i++){
-			a = _lista[i][0]
-			b = _lista[i][1]
-			if ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA and jugador_recursos[JUGADOR_IA, idr_hierro] < IA_PUENTE_HIERRO{
-				_espera = true
-				continue
-			}
-			if ia_grid_real[# a, b] - IA_TALADRO_PESO * IA_TALADRO_RESERVA >= _mejor or (_al_nucleo and ia_fallo_ruta(a, b, _rss))
-				continue
-			for(dir = 0; dir < 2; dir++){
-				_reserva = ia_taladro_reserva(a, b, dir, _ore)
-				_valor = ia_grid_real[# a, b] - IA_TALADRO_PESO * _reserva
-				if _reserva <= 0 or _valor >= _mejor or not check_colision(a, b, id_taladro, dir) or not ia_permitido(id_taladro, dir, a, b)
+		for(i = 0; i < array_length(_vetas) and _vetas[i][0] < _mejor; i++){
+			_bono = _vetas[i][3]
+			for(k = 0; k < CHUNK_WIDTH * CHUNK_HEIGHT; k++){
+				a = _vetas[i][1] + k mod CHUNK_WIDTH
+				b = _vetas[i][2] + k div CHUNK_WIDTH
+				if a >= xsize or b >= ysize or ore[# a, b] != _ore or _tiles_usados[# a, b] or (ia_bloqueo[# a, b] & (IA_SUELO_OBRA | IA_SUELO_AISLADO)) != 0
 					continue
-				temp_list = get_size(a, b, dir, edificio_size[id_taladro])
-				_apto = true
-				for(k = 0; k < array_length(temp_list) and _apto; k += 2)
-					if _tiles_usados[# temp_list[k], temp_list[k + 1]]
-						_apto = false
-				if not _apto
+				if _corto and ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA{
+					_espera = true
 					continue
-				_vecinos = ia_vecinos_receptores(temp_list, _rss)
-				if _vecinos < 0
+				}
+				_lejos = is_undefined(_cerca) ? ia_grid_real[# a, b] : ia_distancia_celdas(a, b, _cerca[0], _cerca[1])
+				if _lejos - _ventaja + _bono >= _mejor or (not _al_nucleo and ia_fallo_horno(a, b, _rss))
 					continue
-				dis = infinity
-				aa = -1
-				bb = -1
-				temp_list = get_arround(a, b, dir, edificio_size[id_taladro])
-				for(k = 0; k < array_length(temp_list); k += 2){
-					sa = temp_list[k]
-					sb = temp_list[k + 1]
-					if sa < 0 or sb < 0 or sa >= xsize or sb >= ysize or _tiles_usados[# sa, sb] or ia_grid_real[# sa, sb] >= dis
+				if _al_nucleo{
+					#region Fallos cercanos de este recurso
+						var _dc, _df
+						for(j = 0; j < array_length(ia_fallos); j += 4){
+							if ia_fallos[j] != _rss
+								continue
+							if ia_fallos[j + 3] != 0 and ia_isla[# a, b] = ia_fallos[j + 3]
+								break
+							_dc = abs(2 * (a - ia_fallos[j + 1]) + (b & 1) - (ia_fallos[j + 2] & 1))
+							_df = abs(b - ia_fallos[j + 2])
+							if max(2 * _dc, _dc + _df) <= 2 * IA_FALLO_RADIO
+								break
+						}
+					#endregion
+					if j < array_length(ia_fallos)
 						continue
-					if (_al_nucleo and check_tile_usado(sa, sb, ia_tiles_nucleo)) or (not edificio_bool[# sa, sb] and terreno_cinta[terreno[# sa, sb]] and (ia_junto_emisor[# sa, sb] = 0 or ia_junto_emisor[# sa, sb] = _rss + 1)){
-						dis = ia_grid_real[# sa, sb]
-						aa = sa
-						bb = sb
-					}
 				}
-				if aa < 0 and _al_nucleo and _vecinos = 1{
-					dis = 0
-					aa = a
-					bb = b
+				for(dir = 0; dir < 2; dir++){
+					_reserva = ia_taladro_reserva(a, b, dir, _ore)
+					_valor = _lejos - IA_TALADRO_PESO * _reserva + _bono
+					if _reserva <= 0 or _valor >= _mejor or not ia_solido_libre(a, b, dir, _size, _tiles_usados, IA_SUELO_OBRA)
+						continue
+					s = ia_salida_libre(a, b, dir, id_taladro, _rss, _al_nucleo, _tiles_usados)
+					_vecinos = s.vecinos ? ia_vecinos_receptores(get_size(a, b, dir, _size), _rss) : 0
+					if _vecinos < 0 or (s.a < 0 and not (_al_nucleo and _vecinos = 1))
+						continue
+					if s.a < 0
+						s = {a : a, b : b, dis : 0}
+					_mejor = _valor
+					_res = {a : s.a, b : s.b, dir : dir, flag : true, dis : s.dis, ta : a, tb : b, conectado : (_vecinos = 1)}
 				}
-				if aa < 0
-					continue
-				_mejor = _valor
-				_res = {a : aa, b : bb, dir : dir, flag : true, dis : dis, ta : a, tb : b, conectado : (_vecinos = 1)}
 			}
 		}
 		_res.espera = _espera
 		if not _res.flag
 			return _res
 		array_push(ia_build_queue, [id_taladro, _res.dir, _res.ta, _res.tb])
-		temp_list = get_size(_res.ta, _res.tb, _res.dir, edificio_size[id_taladro])
-		for(i = 0; i < array_length(temp_list);){
-			sa = temp_list[i++]
-			sb = temp_list[i++]
-			for(j = array_length(_lista) - 1; j >= 0; j--)
-				if sa = _lista[j][0] and sb = _lista[j][1]{
-					array_delete(_lista, j, 1)
-					array_push(_lista, [sa, sb])
-					break
-				}
-			_tiles_usados[# sa, sb] = true
-		}
+		ia_reclamar_chunk(_res.ta, _res.tb, _rss + 1)
+		ia_marcar_celdas(get_size(_res.ta, _res.tb, _res.dir, _size), _tiles_usados, true)
 		return _res
 	}
 }

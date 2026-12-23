@@ -24,10 +24,11 @@ function ia_vecinos_receptores(_celdas, _rss){
 						continue
 					if _rss < 0 or (ia_grid_camino[# e.a, e.b] & (1 << _rss)) = 0
 						return -1
-					_res = 1
+					if _res != 1
+						_res = ia_linea_llena(e) ? 2 : 1
 					continue
 				}
-				if e.index = id_horno or e.index = id_selector or e.index = id_tunel
+				if ia_es_industria[e.index] or e.index = id_selector or e.index = id_tunel
 					return -1
 			}
 		}

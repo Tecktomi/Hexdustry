@@ -139,12 +139,26 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 					draw_circle_off(aa, bb + 8, 4, false)
 				}
 				if cheat and IA and index = id_nucleo and edificio.jugador = JUGADOR_IA{
-					temp_text = $"{ia_queue_nombre[ia_queue[ia_queue_count]]}: {ia_queue_count}/{array_length(ia_queue)}\n"
+					temp_text = $"Nivel {ia_nivel}\n"
+					for(i = 0; i < array_length(ia_queue); i++){
+						temp_text += $"{i + 1}. "
+						if ia_queue[i, 0] = ia_queue_producir
+							temp_text += $"Producir más {recurso_nombre[ia_queue[i, 1]]}"
+						else if ia_queue[i, 0] = ia_queue_investigar
+							temp_text += $"Investigar {edificio_nombre[ia_queue[i, 1]]}"
+						else if ia_queue[i, 0] = ia_queue_defender
+							temp_text += "Aumentar defensas"
+						else if ia_queue[i, 1] = IA_MEJORAR_ENERGIA
+							temp_text += "Ampliar energía"
+						else
+							temp_text += "Mejorar cintas"
+						temp_text += "\n"
+					}
 					if array_length(ia_build_queue) > ia_build_pos and ia_build_queue[ia_build_pos, 0] >= 0
 						temp_text += $"construyendo: {edificio_nombre[ia_build_queue[ia_build_pos, 0]]}: {ia_build_pos}/{array_length(ia_build_queue)}\n"
 					for(i = 0; i < rss_max; i++)
 						if jugador_recursos[JUGADOR_IA, i] > 0
-							temp_text += $"{recurso_nombre[i]}: {jugador_recursos[JUGADOR_IA, i]}, "
+							temp_text += $"{recurso_nombre[i]}: {jugador_recursos[JUGADOR_IA, i]} (+{round(ia_ritmo[i])}/min)\n"
 					draw_text_background(center_x, center_y, temp_text)
 				}
 			}
@@ -307,16 +321,7 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 				c = irandom_range(20, 40)
 				draw_line(a, b, a - sqrt(2) * c * zoom, b + sqrt(2) * c * zoom)
 			}
-			draw_set_alpha(0.03 * clima_step)
-			a = 2 * irandom_range(50, 99)
-			clima_array[a] = irandom(room_width)
-			clima_array[a + 1] = irandom(room_height)
-			clima_array[a + 2] = irandom_range(100, 200)
-			for(a = 100; a < 199; a += 3){
-				clima_array[a] -= 4
-				draw_circle(clima_array[a], clima_array[a + 1], clima_array[a + 2], false)
-			}
-			draw_set_alpha(0.3 * clima_step)
+			draw_clima_nubes()
 		}
 		else if bioma = bioma_pradera{
 			draw_set_color(c_blue)
@@ -329,17 +334,8 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 				clima_array[a + 1] += 20
 				draw_line(clima_array[a], clima_array[a + 1], clima_array[a] - 10 * sqrt(2), clima_array[a + 1] + 20)
 			}
-			draw_set_alpha(0.03 * clima_step)
 			draw_set_color(c_gray)
-			a = 2 * irandom_range(50, 99)
-			clima_array[a] = irandom(room_width)
-			clima_array[a + 1] = irandom(room_height)
-			clima_array[a + 2] = irandom_range(100, 200)
-			for(a = 100; a < 199; a += 3){
-				clima_array[a] -= 4
-				draw_circle(clima_array[a], clima_array[a + 1], clima_array[a + 2], false)
-			}
-			draw_set_alpha(0.3 * clima_step)
+			draw_clima_nubes()
 			draw_set_color(c_black)
 		}
 		draw_rectangle(0, 0, room_width, room_height, false)
@@ -716,7 +712,6 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					temp_text += $"{L.almacen_sin_recursos}\n"
 				else{
 					temp_array_real = array_create(1, 0)
-					var temp_text_2 = ""
 					for(a = 0; a < rss_max; a++)
 						temp_array_real[a] = 0
 					len = array_length(edificio.coordenadas)
@@ -728,13 +723,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 						else if terreno_recurso_bool[terreno[# aa, bb]] and index = id_taladro_electrico
 							temp_array_real[terreno_recurso_id[terreno[# aa, bb]]] = -1
 					}
-					for(a = 0; a < rss_max; a++)
-						if temp_array_real[a] > 0
-							temp_text_2 += $"  {texto_recurso(a)}: {temp_array_real[a]}\n"
-						else if temp_array_real[a] = -1
-							temp_text_2 += $"  {texto_recurso(a)}\n"
-					if temp_text_2 != ""
-						temp_text += $"{L.almacen_recursos_disponibles}:\n{temp_text_2}"
+					temp_text += texto_subsuelo(temp_array_real)
 				}
 			}
 			else if index = id_taladro_de_explosion{
@@ -742,7 +731,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 					temp_text += $"{L.almacen_sin_recursos}\n"
 				else{
 					temp_array_real = array_create(1, 0)
-					var temp_text_2 = "", temp_array_coord = get_size(edificio.a, edificio.b, 0, 5)
+					var temp_array_coord = get_size(edificio.a, edificio.b, 0, 5)
 					for(a = 0; a < rss_max; a++)
 						temp_array_real[a] = 0
 					len = array_length(temp_array_coord)
@@ -756,13 +745,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 						else if terreno_recurso_bool[terreno[# aa, bb]]
 							temp_array_real[terreno_recurso_id[terreno[# aa, bb]]] = -1
 					}
-					for(a = 0; a < rss_max; a++)
-						if temp_array_real[a] > 0
-							temp_text_2 += $"  {texto_recurso(a)}: {temp_array_real[a]}\n"
-						else if temp_array_real[a] = -1
-							temp_text_2 += $"  {texto_recurso(a)}\n"
-					if temp_text_2 != ""
-						temp_text += $"{L.almacen_recursos_disponibles}:\n{temp_text_2}"
+					temp_text += texto_subsuelo(temp_array_real)
 				}
 			}
 			//Mostrar combustión
@@ -922,32 +905,12 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 				}
 				//Mostrar red de líquido
 				if edificio_flujo[index]{
-					if flujo.liquido = -1
-						temp_text += $"{L.flujo_sin_liquido}!\n"
-					else{
-						if edificio_flujo_consumo[index] > 0
-							temp_text += $"  {L.almacen_consumiendo} {round(edificio.flujo_consumo)} {texto_liquido(flujo.liquido)}\n"
-						else
-							temp_text += $"  {L.almacen_produciendo} {abs(round(edificio.flujo_consumo))} {texto_liquido(flujo.liquido)}\n"
-						temp_text += $"  {flujo.promedio > 0 ? L.almacen_produciendo : L.almacen_consumiendo} {round(abs(flujo.promedio))} {texto_liquido(flujo.liquido)}\n"
-						if flujo.almacen_max > 0
-							temp_text += $"  {L.flujo_almacenado}: {round(flujo.almacen)}/{round(flujo.almacen_max)}\n"
-					}
+					temp_text += texto_flujo(edificio, flujo)
 					if info
 						temp_text += edificios_text(flujo.edificios)
 					if array_length(edificio_flujo_liquido[index]) > 1{
 						flujo = edificio.flujo_2
-						if flujo.liquido = -1
-							temp_text += $"{L.flujo_sin_liquido}!\n"
-						else{
-							if edificio_flujo_consumo[index] > 0
-								temp_text += $"  {L.almacen_consumiendo} {round(edificio.flujo_consumo)} {texto_liquido(flujo.liquido)}\n"
-							else
-								temp_text += $"  {L.almacen_produciendo} {abs(round(edificio.flujo_consumo))} {texto_liquido(flujo.liquido)}\n"
-							temp_text += $"  {flujo.promedio > 0 ? L.almacen_produciendo : L.almacen_consumiendo} {round(abs(flujo.promedio))} {texto_liquido(flujo.liquido)}\n"
-							if flujo.almacen_max > 0
-								temp_text += $"  {L.flujo_almacenado}: {round(flujo.almacen)}/{round(flujo.almacen_max)}\n"
-						}
+						temp_text += texto_flujo(edificio, flujo)
 					}
 				}
 			}

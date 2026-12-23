@@ -1,24 +1,14 @@
 function gpu_manchas(_instruccion, _indice){
 	with control{
-		var _bytes = 4 * xsize * ysize, _buf = gpu_buffer(_bytes, "manchas"), _centros = gpu_superficie(xsize, ysize, $"manchas{_indice}"), _mascara = gpu_superficie(xsize, ysize, $"manchas{_indice}_b"), _a, _b, _aa, _bb, _c, _largo = _instruccion[2]
+		var _bytes = 4 * xsize * ysize, _buf = gpu_buffer(_bytes, "manchas"), _centros = gpu_superficie(xsize, ysize, $"manchas{_indice}"), _mascara = gpu_superficie(xsize, ysize, $"manchas{_indice}_b"), _a, _b, _pos, _largo = _instruccion[2]
 		buffer_fill(_buf, 0, buffer_u32, 0xFF000000, _bytes)
 		repeat(ceil(_instruccion[3] * xsize * ysize / 10000)){
 			_a = irandom(xsize - 1)
 			_b = irandom(ysize - 1)
+			_pos = [_a, _b]
 			repeat(_largo){
-				buffer_poke(_buf, 4 * (_b * xsize + _a), buffer_u8, 1)
-				_c = irandom(5)
-				repeat(2){
-					_aa = _a + DESFACE_A[_b & 1, _c]
-					_bb = _b + DESFACE_B[_b & 1, _c]
-					if _aa < 0 or _bb < 0 or _aa >= xsize or _bb >= ysize{
-						_c = (_c + 3) mod 6
-						_aa = _a + DESFACE_A[_b & 1, _c]
-						_bb = _b + DESFACE_B[_b & 1, _c]
-					}
-					_a = _aa
-					_b = _bb
-				}
+				buffer_poke(_buf, 4 * (_pos[1] * xsize + _pos[0]), buffer_u8, 1)
+				paso_azar(_pos)
 			}
 		}
 		draw_flush()
