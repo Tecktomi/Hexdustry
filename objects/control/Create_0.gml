@@ -7,9 +7,9 @@ var a, b, c, flag
 #region MACROS
 	#region VERSION
 		#macro ESCENARIO_VERSION 2026_12_23
-		#macro FILE_VERSION 2026_12_23
+		#macro FILE_VERSION 2026_12_24
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_12_23
+		#macro GRABACION_VERSION 2026_12_25
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -529,8 +529,6 @@ L = {}
 	efectos = array_create(0, null_efecto)
 	text_x = 0
 	text_y = 0
-	text_xpos = 0
-	text_ypos = 0
 	enciclopedia = 0
 	enciclopedia_item = 0
 	null_humo = add_humo(0, 0, 0, 0, 0, 0, 0)
@@ -628,7 +626,7 @@ L = {}
 	chat_input = false
 	temp_mx = 0
 	temp_my = 0
-	flow_max = 9
+	flow_max = 8
 	liquido_choose = 0
 	liquido_choose_array = array_create(0, 0)
 	comprable = true
@@ -976,8 +974,17 @@ L = {}
 	#macro IA_PESO_ETAPA 0.2
 	#macro IA_PESO_MIN 0.35
 	#macro IA_ENERGIA_CENTRAL 120
-	#macro IA_CENTRALES true
 	#macro IA_MEJORAR_ENERGIA 1
+	#macro IA_MEJORAR_EJERCITO 2
+	#macro IA_PUNTOS_EJERCITO 0.5
+	#macro IA_EJERCITO_RITMO 0.3
+	#macro IA_EJERCITO_MUESTRAS 16
+	#macro IA_EJERCITO_SEPARACION 10
+	#macro IA_TOMA_DISTANCIA 30
+	#macro IA_TOMA_INTENTOS 3
+	#macro IA_TOMA_CELDAS 1000
+	#macro IA_GRUPO_ATAQUE 6
+	#macro IA_ATAQUE_PAUSA 600
 	#macro IA_CENTRAL_RESERVA 5
 	#macro IA_PUNTOS_ENERGIA 0.7
 	#macro IA_RED_MINIMA 0.7
@@ -1018,6 +1025,7 @@ L = {}
 	#macro IA_PUENTE_COSTE 10
 	#macro IA_PUENTE_DISTANCIA 10000
 	#macro IA_PUENTE_HIERRO 8
+	#macro IA_PUENTE_EDIFICIOS 2
 	ia_atob_puentes = 0
 	ia_puente_espera = false
 	ia_pasos = ds_grid_create(xsize, ysize)
@@ -1062,7 +1070,6 @@ L = {}
 	#macro IA_EXTRAE_VECINO 1.5
 	#macro IA_EXTRAE_CALLE 2
 	#macro IA_EXTRAE_CALLE_DENTRO 0.1
-	#macro IA_CINTAS_MIXTAS true
 	#macro IA_SATURACION 0.7
 	#macro IA_SATURACION_MIN 4
 	#macro IA_ENRUTADORES_MAX 4
@@ -1144,6 +1151,7 @@ L = {}
 	ia_grid_yacimiento = ds_grid_create(xsize, ysize)
 	ia_grid_borde = ds_grid_create(xsize, ysize)
 	ia_grid_contorno = ds_grid_create(xsize, ysize)
+	ia_grid_tomas = ds_grid_create(xsize, ysize)
 	ia_grid_linea = ds_grid_create(xsize, ysize)
 #endregion
 null_sound = sound_play(snd_explosion, 0, 0, 0)
@@ -1315,10 +1323,6 @@ luces = array_create(0, {a : 0, b : 0, x : 0, y : 0, r : 0, source : null_edific
 puerto_carga_link = null_edificio
 puerto_carga_rss = 0
 puerto_carga_select = 0
-puerto_carga_array = array_create(EQUIPOS)
-puerto_carga_atended = array_create(EQUIPOS, 0)
-for(a = 0; a < EQUIPOS; a++)
-	puerto_carga_array[a] = array_create(0, null_edificio)
 //Enemigos
 efectos_nombre = ["Shock", "Fuego"]
 efectos_max = array_length(efectos_nombre)
@@ -1368,7 +1372,6 @@ null_lago = {
 	center_y : 0
 }
 lagos = array_create(0, null_lago)
-selected_dron = null_dron
 null_explosion_mark = {
 	x : 0,
 	y : 0,
@@ -1378,7 +1381,6 @@ null_explosion_mark = {
 	blueprint_grid = ds_grid_create(xsize, ysize)
 	edificio_bool = ds_grid_create(xsize, ysize)
 	edificio_id = ds_grid_create(xsize, ysize)
-	edificio_draw = ds_grid_create(xsize, ysize)
 	ore = ds_grid_create(xsize, ysize)
 	ore_amount = ds_grid_create(xsize, ysize)
 	terreno = ds_grid_create(xsize, ysize)
@@ -1813,10 +1815,10 @@ function def_dron(nombre, sprite = spr_arana, sprite_color = spr_arana_color, vi
 	return array_length(dron_nombre) - 1
 }
 #region Definicion
-	idd_arana = def_dron("Araña", spr_arana,, 100, 20, 100, [idr_bronce, idr_bateria, idr_electronicos], [6, 1, 3], 600,, 1, 12)
+	idd_arana = def_dron("Araña", spr_arana,, 100, 20, 100, [idr_bronce, idr_acero, idr_vidrio], [15, 10, 5], 600,, 1, 12)
 	idd_mula = def_dron("Mula", spr_dron,, 40, 20, 10, [idr_bronce, idr_hierro, idr_electronicos], [10, 20, 3], 900, true, 2)
+	idd_kamikaze = def_dron("Kamikaze", spr_dron_explosivo,, 50, 20, 10, [idr_cobre, idr_explosivo, idr_aluminio], [10, 2, 5], 450, true, 2.5)
 	idd_reparador = def_dron("Reparador", spr_reparador,, 120, 30, 50, [idr_aluminio, idr_bateria, idr_electronicos], [10, 5, 5], 1200, true, 2,, 3)
-	idd_kamikaze = def_dron("Kamikaze", spr_dron_explosivo,, 50, 20, 10, [idr_hierro, idr_explosivo, idr_aluminio], [15, 2, 2], 450, true, 2.5)
 	idd_tanque = def_dron("Tanque", spr_tanque, spr_tanque_2, 1500, 50, 250, [idr_hierro, idr_acero, idr_electronicos], [60, 25, 10], 1800,, 0.8, 150, 6)
 	idd_helicoptero = def_dron("Helicóptero", spr_helicoptero, spr_helicoptero_2, 400, 50, 250, [idr_bronce, idr_electronicos, idr_aluminio], [10, 20, 40], 1800, true, 2, 110, 6)
 	idd_titan = def_dron("Titán", spr_titan, spr_titan_leg, 1500, 80, 400, [idr_bronce, idr_acero, idr_uranio_bruto, idr_modulos], [30, 40, 75, 5], 3000,, 1.1, 75, 15)
@@ -1892,7 +1894,6 @@ liquido_max = array_length(liquido_nombre)
 	edificio_alcance_chunk_y = array_create(0, 0)
 	edificio_armas = array_create(0, false)
 	edificio_inerte = array_create(0, false)
-	edificio_index = ds_map_create()
 	edificio_precio = array_create(0, 0)
 	edificio_prioridad = array_create(0, 0)
 #endregion
@@ -1936,7 +1937,6 @@ function def_edificio(name, size = 1, sprite = spr_base, sprite_2 = spr_base, vi
 	}
 	else
 		array_push(edificio_output_id, array_create(0, 0))
-	ds_map_add(edificio_index, string_lower(name), array_length(edificio_energia))
 	return array_length(edificio_energia)
 }
 function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = array_create(0, 0), arma = -1, alcance = 0, inerte = false, prioridad = 0, agua_2_consumo = 0){
@@ -1986,7 +1986,7 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 	id_liquido_infinito = def_edificio("Líquido Infinito", 1, spr_liquido_infinito, spr_tuberia_color, 100,,, scr_draw_liquido_sin_bomba); def_edificio_2(, 10, -999_999,,,, true, 99)
 	id_turbina = def_edificio("Turbina", 2, spr_turbina,, 160,, scr_turbina, scr_draw_bomba_par, false,, [idr_cobre, idr_bronce, idr_acero], [50, 20, 10], 20, true, false, [idr_carbon, idr_compuesto_incendiario], [10, 10]); def_edificio_2(-120, 10, 40, [idl_agua],,,, 2)
 	id_refineria_de_metales = def_edificio("Refinería de Metales", 3, spr_refineria_minerales,, 150, 80, scr_refineria_metales,,,, [idr_bronce, idr_acero, idr_vidrio], [25, 15, 10], 90, true, false, [idr_piedra_cuprica, idr_piedra_ferrica, idr_uranio_bruto, idr_alumina, idr_sal], [10, 10, 10, 10, 10], true, false, [idr_cobre, idr_hierro, idr_uranio_enriquecido, idr_uranio_empobrecido, idr_aluminio]); def_edificio_2(50, 10, 20, [idl_acido],,,, 1)
-	id_fabrica_de_drones = def_edificio("Fábrica de Drones", 2, spr_fabrica_drones, spr_fabrica_drones_diagonal, 200,, scr_fabrica_drones,,,, [idr_cobre, idr_bronce, idr_acero, idr_electronicos], [30, 10, 10, 10], 20, true, false, [], []); def_edificio_2(120, 10, 10, [idl_lubricante],,,, 3)
+	id_fabrica_de_drones = def_edificio("Fábrica de Drones", 2, spr_fabrica_drones, spr_fabrica_drones_diagonal, 200,, scr_fabrica_drones,,,, [idr_cobre, idr_bronce, idr_acero, idr_vidrio], [30, 10, 10, 20], 20, true, false, [], []); def_edificio_2(120, 10, 10, [idl_lubricante],,,, 3)
 	id_recurso_infinito = def_edificio("Recurso Infinito", 1, spr_recurso_infinito, spr_selector_color, 100,, scr_recurso_infinito, scr_draw_recurso_infinito,,,,,,,,,, true, true); def_edificio_2(,,,,,,, 99)
 	//30
 	id_bomba_de_evaporacion = def_edificio("Bomba de Evaporación", 1, spr_bomba_evaporacion, spr_tuberia_color, 30,, scr_bomba_evaporacion, scr_draw_liquido_sin_bomba, false,, [idr_bronce, idr_hierro], [10, 15]); def_edificio_2(, 10, -5, [idl_agua],,,, 2)
@@ -1994,7 +1994,7 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 	id_generador_geotermico = def_edificio("Generador Geotérmico", 2, spr_generador_geotermico,, 200,, scr_generador_geotermico, scr_draw_bomba_par, false,, [idr_cobre, idr_acero, idr_concreto], [50, 20, 20]); def_edificio_2(-90, 10, 30, [idl_agua, idl_agua_salada],,,, 2)
 	id_taladro_de_explosion = def_edificio("Taladro de Explosión", 3, spr_taladro_explosivo,, 300, 300, scr_taladro_explosion,,,, [idr_hierro, idr_acero, idr_concreto], [100, 40, 30], 40, true, false, [idr_explosivo], [10], true, false, [idr_cobre, idr_carbon, idr_hierro, idr_piedra, idr_arena, idr_piedra_cuprica, idr_piedra_ferrica, idr_piedra_sulfatada, idr_uranio_bruto, idr_sal, idr_bauxita]); def_edificio_2(,,,,,,, 1)
 	id_muro = def_edificio("Muro", 1, spr_muro,, 500,,,,,, [idr_concreto], [2]); def_edificio_2(,,,,,, true, -1)
-	id_puerto_de_carga = def_edificio("Puerto de Carga", 2, spr_punto_carga,, 150,,,,,, [idr_cobre, idr_bronce, idr_electronicos], [25, 10, 5]); def_edificio_2(,,,,,,, 1)
+	id_puerto_de_carga = def_edificio("Puerto de Carga", 2, spr_punto_carga,, 150,,,,,, [idr_cobre, idr_bronce, idr_aluminio], [25, 10, 15]); def_edificio_2(,,,,,,, 1)
 	id_ensambladora = def_edificio("Ensambladora", 2.5, spr_ensambladora,, 250, 240, scr_ensambladora,,,, [idr_hierro, idr_bronce, idr_acero, idr_vidrio], [25, 15, 10, 10], 40, true, false, [idr_cobre, idr_plastico], [10, 10], true, false, [idr_electronicos]); def_edificio_2(70,,,,,,, 1)
 	id_planta_nuclear = def_edificio("Planta Nuclear", 4, spr_planta_nuclear,, 500,, scr_planta_nuclear,,,, [idr_cobre, idr_acero, idr_concreto, idr_electronicos], [400, 80, 50, 20], 10, true, false, [idr_uranio_enriquecido], [10]); def_edificio_2(-500, 150, 200, [idl_agua, idl_agua_salada],,,, 3)
 	id_torre_de_alta_tension = def_edificio("Torre de Alta Tensión", 2, spr_cable_tension,, 150,,,,,, [idr_cobre, idr_acero, idr_vidrio, idr_aluminio], [20, 5, 3, 5]); def_edificio_2(5,,,,,, true, 1)
@@ -2411,10 +2411,6 @@ edificio_modulo_tier = array_create(edificio_max, -1)
 for(a = 0; a < array_length(modulo_edificios); a++)
 	for(b = 0; b < array_length(modulo_edificios[a]); b++)
 		edificio_modulo_tier[modulo_edificios[a, b]] = a
-edificios_construibles = array_create(0, 0)
-for(a = 0; a < array_length(categoria_nombre); a++)
-	edificios_construibles = array_concat(edificios_construibles, categoria_edificios[a])
-edificios = array_create(0, null_edificio)
 edificios_jugador = array_create(EQUIPOS)
 edificios_jugador_index = array_create(EQUIPOS)
 for(a = 0; a < EQUIPOS; a++){
@@ -2423,7 +2419,6 @@ for(a = 0; a < EQUIPOS; a++){
 	for(b = 0; b < edificio_max; b++)
 		array_set(edificios_jugador_index[a], b, array_create(0, null_edificio))
 }
-edificios_counter = array_create(edificio_max, 0)
 edificios_salida_drones = array_create(0, null_edificio)
 frecuencia_max = 101
 frecuencias = array_create(frecuencia_max, 0)
@@ -2601,7 +2596,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 	def_tecnologia(id_deposito, 3, id_tuberia)
 	def_tecnologia(id_turbina, 3, id_generador, id_bomba_hidraulica)
 	def_tecnologia(id_refineria_de_metales, 5, id_planta_quimica)
-	def_tecnologia(id_fabrica_de_drones, 5, id_ensambladora)
+	def_tecnologia(id_fabrica_de_drones, 5, id_generador)
 	def_tecnologia(id_bomba_de_evaporacion, 3, id_horno)
 	def_tecnologia(id_horno_de_lava, 5, id_horno, id_bomba_hidraulica, id_fabrica_de_concreto)
 	def_tecnologia(id_generador_geotermico, 5, id_horno_de_lava, id_turbina)
@@ -2671,7 +2666,8 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		#endregion
 		#region Árbol de necesidades
 			var _grupo, index
-			ia_tacticas = [id_taladro, id_taladro_electrico, id_horno, id_triturador, id_fabrica_de_concreto, id_refineria_de_petroleo, id_cable, id_generador, id_turbina, id_tuberia, id_tuberia_subterranea, id_bomba_de_evaporacion, id_bomba_hidraulica, id_torre_basica, id_rifle]
+			ia_tacticas = [id_taladro, id_taladro_electrico, id_horno, id_triturador, id_fabrica_de_concreto, id_refineria_de_petroleo, id_cable, id_generador, id_turbina, id_tuberia, id_tuberia_subterranea, id_bomba_de_evaporacion, id_bomba_hidraulica, id_torre_basica, id_rifle, id_fabrica_de_drones]
+			ia_dron = idd_arana
 			ia_opcionales = [idr_sal, idr_alumina]
 			ia_transformaciones = array_create(edificio_max, undefined)
 			ia_transformaciones[id_horno] = [[idr_cobre, idr_bronce], [idr_hierro, idr_acero], [idr_arena, idr_vidrio]]
@@ -2934,10 +2930,15 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			ia_emite = array_create(edificio_max, false)
 			for(i = 0; i < array_length(ia_emisores); i++)
 				ia_emite[ia_emisores[i]] = true
-			if array_contains(ia_tacticas, id_turbina){
-				ia_es_industria[id_turbina] = true
-				array_push(ia_industrias, id_turbina)
-			}
+			_lista = [id_turbina, id_fabrica_de_drones]
+			for(i = 0; i < array_length(_lista); i++)
+				if array_contains(ia_tacticas, _lista[i]){
+					ia_es_industria[_lista[i]] = true
+					array_push(ia_industrias, _lista[i])
+				}
+			ia_plantillas_ejercito = []
+			for(i = 0; i < 2; i++)
+				array_push(ia_plantillas_ejercito, {piezas : [[id_fabrica_de_drones, i, 0, 0]], boca : 0, toma : 0, liquido : -1, bombas : 0, evaporar : false})
 		#endregion
 		#region Plantillas de central
 			var _size = edificio_size[id_turbina], _entrada, _frente, _lados, _pipa, _usadas

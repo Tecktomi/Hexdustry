@@ -73,7 +73,7 @@ function ia_medir_linea(a, b){
 					while (_marca & (1 << _rss)) = 0
 						_rss++
 					array_push(_cola, [id_enrutador, dir, _rama.a, _rama.b, _rss], [id_selector, dir, ca, cb, _rss])
-					ia_conversiones[$ string(a + b * xsize)] = {cola : _cola, libre : _libre, previo : _previo, a : ca, b : cb, sigue_a : _sigue.a, sigue_b : _sigue.b}
+					ia_conversiones[$ string(a + b * xsize)] = {cola : _cola, previo : _previo, a : ca, b : cb, sigue_a : _sigue.a, sigue_b : _sigue.b}
 					_estado = _valor + 1
 				#endregion
 				break

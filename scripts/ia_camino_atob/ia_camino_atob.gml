@@ -18,7 +18,7 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 					aa = a + DESFACE_A[b & 1, j]
 					bb = b + DESFACE_B[b & 1, j]
 					if m >= 12{
-						_puente = ia_puente(a, b, j)
+						_puente = ia_puente(a, b, j, _puentes = IA_PUENTE_EDIFICIOS ? _tiles_usados : undefined)
 						if is_undefined(_puente) or not ia_puente_libre(_puente, _tiles_usados, _rss)
 							continue
 						_piezas = [[id_tunel, j, _puente.ea, _puente.eb], [id_tunel_salida, (j + 3) mod 6, _puente.sa, _puente.sb]]
@@ -48,7 +48,7 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 			#endregion
 			for(i = 0; i < array_length(_piezas); i++){
 				array_push(ia_build_queue, _piezas[i])
-				_tiles_usados[# _piezas[i][2], _piezas[i][3]] = true
+				_tiles_usados[# _piezas[i][2], _piezas[i][3]] = tag_edificio_tunel[_piezas[i][0]] ? IA_USADO_EMISOR + _rss : true
 			}
 			if not edificio_bool[# a, b]{
 				array_push(_cintas, {q : [id_cinta_transportadora, j, a, b], recta : (_dir < 0 ? k = _rss : j = _dir), tunel : _tunel})

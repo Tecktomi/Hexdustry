@@ -10,7 +10,7 @@ function herir_hexagono(a, b, dmg, efecto = true, _jugador){
 					herir_dron(dmg, dron)
 			}
 		}
-		if edificio_bool[# a, b]{
+		if a >= 0 and b >= 0 and a < xsize and b < ysize and edificio_bool[# a, b]{
 			edificio = edificio_id[# a, b]
 			if aliados[# _jugador, edificio.jugador] and edificio.vida >= 0
 				herir_edificio(dmg, edificio)

@@ -131,7 +131,6 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 		array_disorder_push(edificios_jugador_index[_jugador, index], edificio, ptre_jugador_index)
 		if _jugador >= 2 and mision_actual >= 0 and mision.objetivo = idm_construir and mision.target_id = index and ++mision_counter[_jugador] >= mision.target_num
 			pasar_mision(_jugador)
-		temp_complex = [0, 0]
 		if index = id_planta_quimica or index = id_fabrica_de_drones or index = id_fabrica_de_drones_grande{
 			edificio.carga_max = array_create(rss_max, 0)
 			edificio.carga_output = array_create(rss_max, 0)
@@ -196,11 +195,9 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 			}
 		}
 		var temp_list_arround = get_arround(a, b, dir, edificio_size[index])
-		ds_grid_set(edificio_draw, a, b, true)
 		array_disorder_push(edificios_jugador[_jugador], edificio, ptre_jugador)
 		array_disorder_push(chunk_edificios[# chunk_x, chunk_y], edificio, ptre_chunk)
 		array_disorder_push(chunk_edificios_jugador[_jugador][# chunk_x, chunk_y], edificio, ptre_chunk_jugador)
-		edificios_counter[index]++
 		if edificio_armas[index]{
 			var dis = edificio_alcance[index], chunk_size_x = CHUNK_WIDTH * 48, chunk_size_y = CHUNK_HEIGHT * 14
 			var mini = max(chunk_x - edificio_alcance_chunk_x[index], 0), minj = max(chunk_y - edificio_alcance_chunk_y[index], 0)
@@ -268,36 +265,23 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 							for(c = 0; c < rss_max; c++)
 								if c != idr_electronicos
 									temp_edificio.carga[c] = 0
-							edificio.mode = true
-							temp_edificio.mode = true
 							edificio.link = temp_edificio
 							temp_edificio.link = edificio
 							edificio.carga_total = 0
 							temp_edificio.carga_total = temp_edificio.carga[idr_electronicos]
-							edificio.carga_max[idr_cobre] = 0
-							edificio.carga_input[idr_cobre] = false
-							edificio.carga_max[idr_vidrio] = 0
-							edificio.carga_input[idr_vidrio] = false
-							edificio.carga_max[idr_electronicos] = 10
-							edificio.carga_input[idr_electronicos] = true
-							edificio.carga_max[idr_plastico] = 10
-							edificio.carga_input[idr_plastico] = true
-							edificio.carga_max[idr_bateria] = 10
-							edificio.carga_input[idr_bateria] = true
-							edificio.carga_output[idr_modulos] = true
-							edificio.carga_output[idr_electronicos] = false
-							temp_edificio.carga_max[idr_cobre] = 0
-							temp_edificio.carga_input[idr_cobre] = false
-							temp_edificio.carga_max[idr_vidrio] = 0
-							temp_edificio.carga_input[idr_vidrio] = false
-							temp_edificio.carga_max[idr_electronicos] = 10
-							temp_edificio.carga_input[idr_electronicos] = true
-							temp_edificio.carga_max[idr_plastico] = 10
-							temp_edificio.carga_input[idr_plastico] = true
-							temp_edificio.carga_max[idr_bateria] = 10
-							temp_edificio.carga_input[idr_bateria] = true
-							temp_edificio.carga_output[idr_modulos] = true
-							temp_edificio.carga_output[idr_electronicos] = false
+							var _pareja = [edificio, temp_edificio], _entradas = [idr_electronicos, idr_plastico, idr_bateria], e
+							for(c = 0; c < 2; c++){
+								e = _pareja[c]
+								e.mode = true
+								e.carga_max[idr_cobre] = 0
+								e.carga_input[idr_cobre] = false
+								for(d = 0; d < 3; d++){
+									e.carga_max[_entradas[d]] = 10
+									e.carga_input[_entradas[d]] = true
+								}
+								e.carga_output[idr_modulos] = true
+								e.carga_output[idr_electronicos] = false
+							}
 							temp_edificio.proceso = 0
 							temp_edificio.start = false
 							calcular_edificios_adyascentes(temp_edificio)
@@ -320,7 +304,7 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 		if index = id_nucleo and (menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO)
 			for(c = array_length(drones) - 1; c >= 0; c--){
 				dron = drones[c]
-				if dron.jugador = JUGADOR_IA
+				if dron.oleada
 					dron_target_nucleo(dron)
 			}
 		calcular_edificios_adyascentes(edificio)

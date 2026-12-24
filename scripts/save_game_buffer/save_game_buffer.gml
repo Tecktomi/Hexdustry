@@ -91,27 +91,8 @@ function save_game_buffer(buffer){
 				buffer_write(buffer, buffer_s8, _repair_array[a + 6])
 			}
 		}
-		for(b = 0; b < EQUIPOS; b++){
-			var mask_tecnologia = 0, mask_tecnologia_desbloqueable = 0
-			for(a = 0; a < 64; a++){
-				if edificio_tecnologia[b, a]
-					mask_tecnologia |= 1 << a
-				if edificio_tecnologia_desbloqueable[b, a]
-					mask_tecnologia_desbloqueable |= 1 << a
-			}
-			buffer_write(buffer, buffer_u64, mask_tecnologia)
-			buffer_write(buffer, buffer_u64, mask_tecnologia_desbloqueable)
-			mask_tecnologia = 0
-			mask_tecnologia_desbloqueable = 0
-			for(a = 64; a < edificio_max; a++){
-				if edificio_tecnologia[b, a]
-					mask_tecnologia |= 1 << (a - 64)
-				if edificio_tecnologia_desbloqueable[b, a]
-					mask_tecnologia_desbloqueable |= 1 << (a - 64)
-			}
-			buffer_write(buffer, buffer_u64, mask_tecnologia)
-			buffer_write(buffer, buffer_u64, mask_tecnologia_desbloqueable)
-		}
+		for(a = 0; a < EQUIPOS; a++)
+			guardar_bits(buffer, edificio_tecnologia[a], edificio_tecnologia_desbloqueable[a])
 		//Filtrar Edificios
 		len = array_length(edificios_totales)
 		for(a = len - 1; a >= 0; a--){
@@ -195,31 +176,31 @@ function save_game_buffer(buffer){
 			buffer_write(buffer, buffer_u32, dron.dron_counter)
 			mask = 0
 			c = 0
-			mask += distinto_exacto(dron.vida_max, dron_vida_max[dron.index]) << c++
-			mask += distinto_exacto(dron.vida, dron.vida_max) << c++
-			mask += (dron.target != null_edificio) << c++
-			mask += (dron.temp_target != null_edificio) << c++
-			mask += (dron.target_dron != null_dron) << c++
+			mask |= distinto_exacto(dron.vida_max, dron_vida_max[dron.index]) << c++
+			mask |= distinto_exacto(dron.vida, dron.vida_max) << c++
+			mask |= (dron.target != null_edificio) << c++
+			mask |= (dron.temp_target != null_edificio) << c++
+			mask |= (dron.target_dron != null_dron) << c++
 			for(i = 0; i < rss_max; i++)
-				mask += distinto_exacto(dron.carga[i]) << c++
-			mask += (dron.modo != DRON_IDLE) << c++
-			mask += distinto_exacto(dron.dir) << c++
-			mask += distinto_exacto(dron.dir_move) << c++
-			mask += (dron.step != 0) << c++
+				mask |= distinto_exacto(dron.carga[i]) << c++
+			mask |= (dron.modo != DRON_IDLE) << c++
+			mask |= distinto_exacto(dron.dir) << c++
+			mask |= distinto_exacto(dron.dir_move) << c++
+			mask |= (dron.step != 0) << c++
 			for(i = 0; i < efectos_max; i++)
-				mask += distinto_exacto(dron.efecto[i]) << c++
-			mask += distinto_exacto(dron.move_xmove) << c++
-			mask += distinto_exacto(dron.move_ymove) << c++
-			mask += distinto_exacto(dron.move_dis) << c++
-			mask += distinto_exacto(dron.move_x) << c++
-			mask += distinto_exacto(dron.move_y) << c++
-			mask += (dron.move_a != 0) << c++
-			mask += (dron.move_b != 0) << c++
-			mask += (dron.oleada != 0) << c++
-			mask += (dron.change_pos) << c++
-			mask += (dron.move_dir != 0) << c++
-			mask += (array_length(dron.instruccion) > 0) << c++
-			buffer_write(buffer, buffer_u64, real(mask))
+				mask |= distinto_exacto(dron.efecto[i]) << c++
+			mask |= distinto_exacto(dron.move_xmove) << c++
+			mask |= distinto_exacto(dron.move_ymove) << c++
+			mask |= distinto_exacto(dron.move_dis) << c++
+			mask |= distinto_exacto(dron.move_x) << c++
+			mask |= distinto_exacto(dron.move_y) << c++
+			mask |= (dron.move_a != 0) << c++
+			mask |= (dron.move_b != 0) << c++
+			mask |= (dron.oleada != 0) << c++
+			mask |= (dron.change_pos) << c++
+			mask |= (dron.move_dir != 0) << c++
+			mask |= (array_length(dron.instruccion) > 0) << c++
+			buffer_write(buffer, buffer_u64, mask)
 			c = 0
 			buffer_write(buffer, buffer_f64, real(dron.x))
 			buffer_write(buffer, buffer_f64, real(dron.y))
@@ -266,13 +247,13 @@ function save_game_buffer(buffer){
 			buffer_write(buffer, buffer_f64, real(municion.vmove))
 			mask = 0
 			c = 0
-			mask += (municion.tipo != 0) << c++
-			mask += (municion.radio != 2500) << c++
-			mask += (municion.humo) << c++
-			mask += (municion.rastreador) << c++
-			mask += (municion.jugador != 2) << c++
-			mask += (municion.target != null_dron) << c++
-			mask += (municion.target_build != null_edificio) << c++
+			mask |= (municion.tipo != 0) << c++
+			mask |= (municion.radio != 2500) << c++
+			mask |= (municion.humo) << c++
+			mask |= (municion.rastreador) << c++
+			mask |= (municion.jugador != 2) << c++
+			mask |= (municion.target != null_dron) << c++
+			mask |= (municion.target_build != null_edificio) << c++
 			buffer_write(buffer, buffer_u8, mask)
 			c = 0
 			if mask & (1 << c++) buffer_write(buffer, buffer_u8, real(municion.tipo))

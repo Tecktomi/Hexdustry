@@ -2,7 +2,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 	with control{
 		seed = _seed
 		random_set_seed(seed)
-		var size = array_length(instrucciones), multiplicador = xsize * ysize / 10000, resultado = true, i, instruccion, tipo, dat1, dat2, dat3, filtro, extra, a, b, j, k, aa, bb, pa, pb, c, bmod, src, len, random1, temp_bool, temp_real, temp_list, previo, lado, exito, encontrado, intento, valores, x1, x2, y1, y2, sx, sy, area, limite, requeridos, islas, validas, isla, cuenta, plan = gpu_planificar(instrucciones), olas = false, umbral, aux, dilatar, pos
+		var size = array_length(instrucciones), multiplicador = xsize * ysize / 10000, resultado = true, i, instruccion, tipo, dat1, dat2, dat3, filtro, extra, a, b, j, k, aa, bb, pa, pb, bmod, src, len, random1, temp_bool, temp_real, temp_list, previo, lado, exito, encontrado, intento, valores, x1, x2, y1, y2, sx, sy, area, limite, requeridos, islas, validas, isla, cuenta, plan = gpu_planificar(instrucciones), olas = false, umbral, aux, dilatar, pos
 		for(i = 0; i < size; i++){
 			if plan[i] >= 0{
 				olas = gpu_bloque(instrucciones, i, plan[i])

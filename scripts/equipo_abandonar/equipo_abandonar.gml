@@ -27,8 +27,6 @@ function equipo_abandonar(_equipo){
 			if dron.jugador = _equipo
 				delete_dron(dron)
 		}
-		array_resize(puerto_carga_array[_equipo], 0)
-		puerto_carga_atended[_equipo] = 0
 		nucleos[_equipo] = null_edificio
 		array_resize(repair_array[_equipo], 0)
 		pvp_revisar_victoria()

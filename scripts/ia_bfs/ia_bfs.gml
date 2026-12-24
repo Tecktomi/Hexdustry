@@ -97,7 +97,24 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 			}
 			g = _distancia[# a, b] + 1
 			if _puentes{
-				_pasos = ia_pasos[# a, b]
+				if _puentes = IA_PUENTE_EDIFICIOS{
+					_pasos = []
+					for(j = 0; j < 6 and g > 1; j++){
+						aa = a + DESFACE_A[b & 1, j]
+						bb = b + DESFACE_B[b & 1, j]
+						if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or edificio_bool[# aa, bb] or _tiles_usados[# aa, bb]
+							continue
+						_ca = aa + DESFACE_A[bb & 1, j]
+						_cb = bb + DESFACE_B[bb & 1, j]
+						if _ca < 0 or _cb < 0 or _ca >= xsize or _cb >= ysize or (not edificio_bool[# _ca, _cb] and not _tiles_usados[# _ca, _cb] and terreno_cinta[terreno[# _ca, _cb]])
+							continue
+						_puente = ia_puente(a, b, j, _tiles_usados)
+						if not is_undefined(_puente)
+							array_push(_pasos, _puente)
+					}
+				}
+				else
+					_pasos = ia_pasos[# a, b]
 				_saltos = is_array(_pasos) ? array_length(_pasos) : 0
 			}
 			for(j = 0; j < 6 + _saltos; j++){
@@ -138,9 +155,9 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 					_puente = _pasos[j - 6]
 					aa = _puente.a
 					bb = _puente.b
-					if _distancia[# _puente.ea, _puente.eb] < g - 1 or _tiles_usados[# aa, bb] or not ia_puente_libre(_puente, _tiles_usados, _rss, true)
-						continue
 					c = g + _puente.largo + IA_PUENTE_COSTE
+					if c >= _distancia[# aa, bb] or _distancia[# _puente.ea, _puente.eb] < g - 1 or _tiles_usados[# aa, bb] or not ia_puente_libre(_puente, _tiles_usados, _rss, true)
+						continue
 					v = ia_bloqueo[# aa, bb]
 					k = _puente.dir
 				}

@@ -48,6 +48,7 @@ function load_edificio(buffer, edificio = control.null_edificio){
 			array_disorder_push(edificios_fuego, edificio, ptre_fuego)
 			edificio.fuego = real(buffer_read(buffer, buffer_u16))
 		}
+		if mask & (1 << c++) edificio.waiting_dron = true
 		//Datos específicos
 		var _len = real(buffer_read(buffer, buffer_u8))
 		for(a = 0; a < _len; a++)

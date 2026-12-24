@@ -1,4 +1,4 @@
-function game_start(_nucleo = true, mision_cumplida = false){
+function game_start(_nucleo = true){
 	with control{
 		if GRABANDO{
 			grabacion_end($"Grabaciones/grabacion_{day_format()}.rec")
@@ -44,9 +44,6 @@ function game_start(_nucleo = true, mision_cumplida = false){
 		if bioma = bioma_cueva
 			energia_solar = 0
 		campos_iniciar()
-		if mision_cumplida
-			oleadas = false
-		else
 		if array_length(misiones) > 0{
 			mision_actual = -1
 			pasar_mision()
@@ -86,7 +83,6 @@ function game_start(_nucleo = true, mision_cumplida = false){
 		energia_perdida_time = 0
 		luces = array_create(0, {a : 0, b : 0, x : 0, y : 0, r : 0})
 		clic_sound = false
-		editor_enemigo = false
 		for(a = 0; a < xsize; a++)
 			for(b = 0; b < ysize; b++)
 				if terreno[# a, b] = idt_lava{
@@ -113,7 +109,7 @@ function game_start(_nucleo = true, mision_cumplida = false){
 		if game_mode = GAMEMODE_IA and _nucleo{
 			var aa, bb, d, e, i, j, k, n, o
 			#region Reservar el camino del spawn
-				var _campo = campo_de_equipo(JUGADOR_IA, false), _camino = usable_grid_bool, _area = get_size(spawn_x, spawn_y, 0, 7), _sig
+				var _campo = campo_de_equipo(JUGADOR_IA, false), _camino = usable_grid_bool, _area = get_size(spawn_x, spawn_y, 0, 7)
 				ds_grid_clear(ia_reservado, false)
 				ds_grid_clear(_camino, false)
 				ia_marcar_celdas(_area, ia_reservado, true)
@@ -122,26 +118,7 @@ function game_start(_nucleo = true, mision_cumplida = false){
 					b = _area[i + 1]
 					if a < 0 or b < 0 or a >= xsize or b >= ysize or is_infinity(_campo.dis[# a, b])
 						continue
-					for(k = xsize * ysize; _campo.dis[# a, b] > 0 and k > 0 and not _camino[# a, b]; k--){
-						_camino[# a, b] = true
-						ia_marcar_celdas(get_size(a, b, 0, IA_RESERVA_ANCHO), ia_reservado, true)
-						#region Celda más cercana al destino
-							_sig = undefined
-							var _dis = _campo.dis[# a, b]
-							for(j = 0; j < 6; j++){
-								aa = a + DESFACE_A[b & 1, j]
-								bb = b + DESFACE_B[b & 1, j]
-								if aa >= 0 and bb >= 0 and aa < xsize and bb < ysize and _campo.dis[# aa, bb] < _dis{
-									_dis = _campo.dis[# aa, bb]
-									_sig = [aa, bb]
-								}
-							}
-						#endregion
-						if is_undefined(_sig)
-							break
-						a = _sig[0]
-						b = _sig[1]
-					}
+					ia_reservar_camino(_campo, a, b, _camino)
 				}
 			#endregion
 			if array_length(edificios_jugador_index[JUGADOR_IA, id_nucleo]) = 0{

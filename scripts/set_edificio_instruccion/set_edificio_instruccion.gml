@@ -21,57 +21,27 @@ function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, 
 			array_push(edificios_pendientes, edificio)
 		}
 		else if cambio = cambio_rotar_tunel{
-			var _jugador = edificio.jugador, link = edificio.link
-			if edificio.index = id_tunel_salida{
-				array_disorder_remove(edificios_index[id_tunel_salida], edificio, ptre_index)
-				array_disorder_push(edificios_index[id_tunel], edificio, ptre_index)
-				array_disorder_remove(edificios_jugador_index[_jugador,id_tunel_salida], edificio, ptre_jugador_index)
-				array_disorder_push(edificios_jugador_index[_jugador,id_tunel], edificio, ptre_jugador_index)
-				if edificio.punteros[ptre_activo] != -1{
-					array_disorder_remove(edificios_activos[id_tunel_salida], edificio, ptre_activo)
-					array_disorder_push(edificios_activos[id_tunel], edificio, ptre_activo)
+			var _jugador = edificio.jugador, _tuneles = [edificio, edificio.link], _tunel, _antes, _nuevo, i
+			for(i = 0; i < 2; i++){
+				_tunel = _tuneles[i]
+				_antes = _tunel.index
+				_nuevo = _antes = id_tunel ? id_tunel_salida : id_tunel
+				array_disorder_remove(edificios_index[_antes], _tunel, ptre_index)
+				array_disorder_push(edificios_index[_nuevo], _tunel, ptre_index)
+				array_disorder_remove(edificios_jugador_index[_jugador, _antes], _tunel, ptre_jugador_index)
+				array_disorder_push(edificios_jugador_index[_jugador, _nuevo], _tunel, ptre_jugador_index)
+				if _tunel.punteros[ptre_activo] != -1{
+					array_disorder_remove(edificios_activos[_antes], _tunel, ptre_activo)
+					array_disorder_push(edificios_activos[_nuevo], _tunel, ptre_activo)
 				}
-				array_disorder_remove(edificios_index[id_tunel], link, ptre_index)
-				array_disorder_push(edificios_index[id_tunel_salida], link, ptre_index)
-				array_disorder_remove(edificios_jugador_index[_jugador, id_tunel], link, ptre_jugador_index)
-				array_disorder_push(edificios_jugador_index[_jugador,id_tunel_salida], link, ptre_jugador_index)
-				if link.punteros[ptre_activo] != -1{
-					array_disorder_remove(edificios_activos[id_tunel], link, ptre_activo)
-					array_disorder_push(edificios_activos[id_tunel_salida], link, ptre_activo)
-				}
-				link.index = id_tunel_salida
-				edificio.index = id_tunel
-				calcular_inputs_outputs(edificio)
-				calcular_inputs_outputs(link)
-				calcular_edificios_adyascentes(edificio)
-				calcular_edificios_adyascentes(link)
+				_tunel.index = _nuevo
 			}
-			else{
-				array_disorder_remove(edificios_index[id_tunel], edificio, ptre_index)
-				array_disorder_push(edificios_index[id_tunel_salida], edificio, ptre_index)
-				array_disorder_remove(edificios_jugador_index[_jugador,id_tunel], edificio, ptre_jugador_index)
-				array_disorder_push(edificios_jugador_index[_jugador,id_tunel_salida], edificio, ptre_jugador_index)
-				if edificio.punteros[ptre_activo] != -1{
-					array_disorder_remove(edificios_activos[id_tunel], edificio, ptre_activo)
-					array_disorder_push(edificios_activos[id_tunel_salida], edificio, ptre_activo)
-				}
-				array_disorder_remove(edificios_index[id_tunel_salida], link, ptre_index)
-				array_disorder_push(edificios_index[id_tunel], link, ptre_index)
-				array_disorder_remove(edificios_jugador_index[_jugador, id_tunel_salida], link, ptre_jugador_index)
-				array_disorder_push(edificios_jugador_index[_jugador,id_tunel], link, ptre_jugador_index)
-				if link.punteros[ptre_activo] != -1{
-					array_disorder_remove(edificios_activos[id_tunel_salida], link, ptre_activo)
-					array_disorder_push(edificios_activos[id_tunel], link, ptre_activo)
-				}
-				edificio.index = id_tunel_salida
-				edificio.link.index = id_tunel
-				calcular_inputs_outputs(edificio)
-				calcular_inputs_outputs(edificio.link)
-				calcular_edificios_adyascentes(edificio)
-				calcular_edificios_adyascentes(edificio.link)
-			}
-			set_camino_dir(edificio)
-			set_camino_dir(edificio.link)
+			for(i = 0; i < 2; i++)
+				calcular_inputs_outputs(_tuneles[i])
+			for(i = 0; i < 2; i++)
+				calcular_edificios_adyascentes(_tuneles[i])
+			for(i = 0; i < 2; i++)
+				set_camino_dir(_tuneles[i])
 		}
 		else if cambio = cambio_silo_target{
 			edificio.array_real[2] = data._x

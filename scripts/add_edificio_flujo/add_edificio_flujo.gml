@@ -5,7 +5,6 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 		var forzado = (array_length(edificio_flujo_liquido[index]) > iter), len = array_length(temp_list_size)
 		var my_liquido = forzado ? edificio_flujo_liquido[index, iter] : -1
 		if tag_edificio_tuberia[index] and array_length(liquido_choose_array) > 1{
-			forzado = true
 			my_liquido = liquido_choose_array[liquido_choose]
 		}
 		var c, aa, bb, d, temp_flujo, temp_edificio
@@ -42,7 +41,6 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 		if index = id_tuberia_subterranea{
 			var temp_list = get_size(a, b, 0, 7)
 			len = array_length(temp_list)
-			temp_edificio = null_edificio
 			for(c = 0; c < len;){
 				aa = temp_list[c++]
 				bb = temp_list[c++]

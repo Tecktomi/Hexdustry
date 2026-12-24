@@ -1377,7 +1377,6 @@ if keyboard_check_pressed(vk_anykey) and (not in(ord(keyboard_lastchar), CONTROL
 			}
 			else
 				build_index = a
-			selected_dron = null_dron
 			keyboard_string = ""
 			build_menu = 0
 			just_pressed = true
@@ -1390,7 +1389,7 @@ if keyboard_check_pressed(vk_anykey) and (not in(ord(keyboard_lastchar), CONTROL
 if keyboard_step-- = 0 and not show_menu
 	keyboard_string = ""
 //Cancelar construcción o cerrar menú del selector
-if DEVISE and (mouse_check_button_pressed(mb_right) or keyboard_check_pressed(vk_escape)) and (build_index >= 0 or show_menu) and selected_dron = null_dron{
+if DEVISE and (mouse_check_button_pressed(mb_right) or keyboard_check_pressed(vk_escape)) and (build_index >= 0 or show_menu){
 	mouse_clear(mb_right)
 	keyboard_clear(vk_escape)
 	clear_edit()
@@ -1407,7 +1406,6 @@ else if build_index = -1 and win = 0 and array_length(blueprint) > 0 and input_l
 //Destruir edificio
 else{
 	if ((mouse_check_button(mb_right) and prev_change) or mouse_check_button_pressed(mb_right)) and not outside and edificio_bool[# mx, my] and edificio.index != id_nucleo and edificio.jugador = jugador{
-		prev_change = true
 		delete_edificio(edificio,, true)
 	}
 	if herramienta = HERRAMIENTA_DEMOLER{
@@ -1478,7 +1476,6 @@ if menu = MENU_JUEGO{
 		}
 	}
 	if mision_actual >= 0 and win = 0{
-		a = mision_actual
 		if not in(mision.objetivo, idm_sin_objetivo, idm_apretar_ADWS)
 			temp_text_right += $"\n\n{mision.nombre}\n{objetivos_nombre[mision.objetivo]} "
 		if not in(mision.objetivo, idm_sin_objetivo, idm_apretar_ADWS, idm_cargar_edificio)

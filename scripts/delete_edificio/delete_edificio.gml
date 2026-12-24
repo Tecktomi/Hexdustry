@@ -41,7 +41,6 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 				}
 				if flag{
 					win = 2
-					selected_dron = null_dron
 					pausa = 0
 				}
 			}
@@ -66,7 +65,6 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 					array_remove(chunk_edificios_dinamico[# a, b], edificio)
 				array_remove(chunk_edificios_draw[# a, b], edificio)
 			}
-		edificios_counter[index]--
 		array_disorder_remove(edificios_totales, edificio, ptre_total)
 		if destruccion{
 			array_push(repair_array[_jugador], aa, bb, index, edificio.dir, edificio.mode, edificio.select, tag_edificio_tuberia[index] ? edificio.flujo.liquido : -1)
@@ -100,20 +98,9 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 			for(a = 0; a < rss_max; a++)
 				if a != idr_electronicos
 					temp_edificio.carga[a] = 0
-			temp_edificio.carga_total = 0
+			temp_edificio.carga_total = temp_edificio.carga[idr_electronicos]
 			temp_edificio.mode = false
-			temp_edificio.carga_max[idr_cobre] = 10
-			temp_edificio.carga_input[idr_cobre] = true
-			temp_edificio.carga_max[idr_vidrio] = 10
-			temp_edificio.carga_input[idr_vidrio] = true
-			temp_edificio.carga_max[idr_electronicos] = 0
-			temp_edificio.carga_input[idr_electronicos] = false
-			temp_edificio.carga_max[idr_plastico] = 0
-			temp_edificio.carga_input[idr_plastico] = false
-			temp_edificio.carga_max[idr_bateria] = 0
-			temp_edificio.carga_input[idr_bateria] = false
-			temp_edificio.carga_output[idr_modulos] = false
-			temp_edificio.carga_output[idr_electronicos] = true
+			calcular_inputs_outputs(temp_edificio)
 			calcular_edificios_adyascentes(temp_edificio)
 			temp_edificio.link = null_edificio
 		}
@@ -135,7 +122,6 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 			b = edificio.coordenadas[i++]
 			ds_grid_set(edificio_bool, a, b, false)
 			ds_grid_set(edificio_id, a, b, null_edificio)
-			ds_grid_set(edificio_draw, a, b, false)
 		}
 		campos_edificio(edificio, false)
 		if grafic_luz
@@ -143,7 +129,7 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		if (menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO) and index = id_nucleo and array_length(edificios_index[id_nucleo]) > 0
 			for(i = array_length(drones) - 1; i >= 0; i--){
 				dron = drones[i]
-				if dron.target = edificio and dron.jugador = JUGADOR_IA
+				if dron.target = edificio and dron.oleada
 					dron_target_nucleo(dron)
 			}
 		edificio.vivo = false
@@ -300,7 +286,7 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		if index != id_nucleo
 			for(a = array_length(drones) - 1; a >= 0; a--){
 				dron = drones[a]
-				if dron.jugador = JUGADOR_IA
+				if dron.oleada
 					dron_target_nucleo(dron)
 			}
 		//Explosión Nuclear
@@ -350,10 +336,7 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 			temp_edificio = edificio.torres[i]
 			if temp_edificio.target_edificio = edificio{
 				temp_edificio.target_edificio = null_edificio
-				if temp_edificio.index = id_mortero
-					turret_target(temp_edificio, MORTERO_MIN_RANGE)
-				else
-					turret_target(temp_edificio)
+				turret_target(temp_edificio)
 			}
 		}
 		//Carga de drones

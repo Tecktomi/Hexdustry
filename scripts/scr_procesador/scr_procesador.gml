@@ -1,6 +1,5 @@
 function scr_procesador(edificio = control.null_edificio){
 	with control{
-		var index = edificio.index
 		var red = edificio.red, red_power = red.eficiencia
 		edificio.proceso += red_power
 		var pc, pc0, val, type2, type3, b, temp_edificio, val2, val3, i, j, temp_array, temp_array_2, flag

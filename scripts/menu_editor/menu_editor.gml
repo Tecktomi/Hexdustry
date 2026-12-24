@@ -14,8 +14,6 @@ function menu_editor(){
 				len = array_length(chunk)
 				for(c = 0; c < len; c++){
 					edificio = chunk[c]
-					aa = edificio.center_x
-					bb = edificio.center_y
 					_jugador = edificio.jugador
 					if _jugador != 2
 						draw_edificio_borde(edificio, EQUIPO_COLOR[_jugador])
@@ -312,7 +310,6 @@ function menu_editor(){
 					[a - 1, idt_pasto, idt_agua_salada_profunda, 1, -1, 0],
 					[a - 1, idt_pasto, 0, 1, -1, 0]]
 				array_push(editor_instrucciones, temp_array_array[a - 1])
-				a = 0
 			}
 			draw_set_color(ui_texto)
 			xpos = room_width / 2 + 20
@@ -615,7 +612,6 @@ function menu_editor(){
 		ypos += text_y
 		if a > 0{
 			build_ignore[a - 1] = not build_ignore[a - 1]
-			a = 0
 		}
 		for(a = 0; a < terreno_max; a++)
 			if build_ignore[a]{

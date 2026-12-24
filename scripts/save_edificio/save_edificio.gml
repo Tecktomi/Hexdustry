@@ -1,34 +1,35 @@
 function save_edificio(buffer, edificio = control.null_edificio){
 	with control{
 		var mask = 0, c = 0, a, len_2
-		mask += distinto_exacto(edificio.select, -1) << c++
-		mask += (edificio.mode) << c++
-		mask += (edificio.input_index != 0) << c++
-		mask += (edificio.output_index != 0) << c++
-		mask += distinto_exacto(edificio.proceso) << c++
-		mask += edificio.start << c++
+		mask |= distinto_exacto(edificio.select, -1) << c++
+		mask |= (edificio.mode) << c++
+		mask |= (edificio.input_index != 0) << c++
+		mask |= (edificio.output_index != 0) << c++
+		mask |= distinto_exacto(edificio.proceso) << c++
+		mask |= edificio.start << c++
 		for(a = 0; a < rss_max; a++)
-			mask += distinto_exacto(edificio.carga[a]) << c++
-		mask += (edificio.carga_id != 0) << c++
-		mask += (edificio.fuel != 0) << c++
-		mask += edificio.waiting << c++
-		mask += edificio.idle << c++
-		mask += (edificio.link != null_edificio and edificio.link.punteros[ptre_total] != -1) << c++
-		mask += distinto_exacto(edificio.vida, edificio_vida[edificio.index]) << c++
-		mask += (edificio.target != null_dron and edificio.target.punteros[ptrd_total] != -1) << c++
-		mask += (edificio.target_edificio != null_edificio and edificio.target_edificio.punteros[ptre_total] != -1) << c++
-		mask += distinto_exacto(edificio.flujo_consumo) << c++
-		mask += distinto_exacto(edificio.flujo_consumo_max) << c++
-		mask += distinto_exacto(edificio.energia_consumo) << c++
-		mask += distinto_exacto(edificio.energia_consumo_max) << c++
-		mask += (edificio.edificio_index != 0) << c++
-		mask += edificio.luz << c++
-		mask += (array_length(edificio.procesador_link) > 0) << c++
-		mask += edificio.eliminar << c++
-		mask += edificio.agregar << c++
-		mask += edificio.modulo << c++
-		mask += (edificio.outputs_carga_index != 0) << c++
-		mask += (edificio.fuego != 0) << c++
+			mask |= distinto_exacto(edificio.carga[a]) << c++
+		mask |= (edificio.carga_id != 0) << c++
+		mask |= (edificio.fuel != 0) << c++
+		mask |= edificio.waiting << c++
+		mask |= edificio.idle << c++
+		mask |= (edificio.link != null_edificio and edificio.link.punteros[ptre_total] != -1) << c++
+		mask |= distinto_exacto(edificio.vida, edificio_vida[edificio.index]) << c++
+		mask |= (edificio.target != null_dron and edificio.target.punteros[ptrd_total] != -1) << c++
+		mask |= (edificio.target_edificio != null_edificio and edificio.target_edificio.punteros[ptre_total] != -1) << c++
+		mask |= distinto_exacto(edificio.flujo_consumo) << c++
+		mask |= distinto_exacto(edificio.flujo_consumo_max) << c++
+		mask |= distinto_exacto(edificio.energia_consumo) << c++
+		mask |= distinto_exacto(edificio.energia_consumo_max) << c++
+		mask |= (edificio.edificio_index != 0) << c++
+		mask |= edificio.luz << c++
+		mask |= (array_length(edificio.procesador_link) > 0) << c++
+		mask |= edificio.eliminar << c++
+		mask |= edificio.agregar << c++
+		mask |= edificio.modulo << c++
+		mask |= (edificio.outputs_carga_index != 0) << c++
+		mask |= (edificio.fuego != 0) << c++
+		mask |= edificio.waiting_dron << c++
 		buffer_write(buffer, buffer_u64, mask)
 		c = 0
 		//DEMASK

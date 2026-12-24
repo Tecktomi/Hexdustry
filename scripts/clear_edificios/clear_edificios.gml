@@ -8,7 +8,6 @@ function clear_edificios(){
 		campos_limpiar()
 		array_resize(edificios_totales, 0)
 		for(a = 0; a < EQUIPOS; a++){
-			array_resize(puerto_carga_array[a], 0)
 			array_resize(edificios_jugador[a], 0)
 			array_resize(drones_jugador[a], 0)
 			nucleos[a] = null_edificio
@@ -39,7 +38,6 @@ function clear_edificios(){
 					array_resize(chunk_dron_jugador[c][# a, b], 0)
 				}
 			}
-		array_resize(edificios, 0)
 		array_resize(edificios_cargando, 0)
 		array_resize(edificios_salida_drones, 0)
 		array_resize(municiones, 0)

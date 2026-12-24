@@ -23,7 +23,7 @@ function menu_pausa(_juego = true, _input_layer = 0){
 				string_width(L.descargar_para_jugar_en_LAN), string_width(L.ajustes), string_width(L.controles), string_width(L.salir)) + 8
 			if _juego{
 				//Continuar
-				if draw_boton(xpos, ypos, L.pausa_continuar, ui_verde,,,, _input_layer,, _max_width) or keyboard_check_pressed(CONTROL_MENU){
+				if draw_boton(xpos, ypos, L.pausa_continuar, ui_verde,,,, _input_layer, _max_width) or keyboard_check_pressed(CONTROL_MENU){
 					keyboard_clear(CONTROL_MENU)
 					pausa = 0
 					guardado = false
@@ -31,43 +31,43 @@ function menu_pausa(_juego = true, _input_layer = 0){
 				ypos += text_y * 1.5
 				//Guardar
 				if guardado{
-					draw_boton(xpos, ypos, L.guardado, ui_verde,,,, _input_layer,, _max_width)
+					draw_boton(xpos, ypos, L.guardado, ui_verde,,,, _input_layer, _max_width)
 					ypos += text_y * 1.2
 				}
 				else if not mapa_editado{
-					if draw_boton(xpos, ypos, L.guardar, ui_azul,,,, _input_layer,, _max_width)
+					if draw_boton(xpos, ypos, L.guardar, ui_azul,,,, _input_layer, _max_width)
 						save(true)
 					ypos += text_y * 1.2
 				}
 				//Online
 				if BROWSER{
 					if server = -1 and menu = MENU_JUEGO{
-						if draw_boton(xpos, ypos, L.abrir_en_LAN, ui_azul,,,, _input_layer,, _max_width)
+						if draw_boton(xpos, ypos, L.abrir_en_LAN, ui_azul,,,, _input_layer, _max_width)
 							pausa_setting = pausa_online
 					}
 					else{
 						b = 0
 						for(a = 0; a < MAX_JUGADORES; a++)
 							b += (server_jugadores[a] != -1)
-						draw_boton(xpos, ypos, $"{b} {L.jugadores}", ui_verde,,,, _input_layer,, _max_width)
+						draw_boton(xpos, ypos, $"{b} {L.jugadores}", ui_verde,,,, _input_layer, _max_width)
 					}
 				}
 				else
-					draw_boton(xpos, ypos, L.descargar_para_jugar_en_LAN, ui_gris,,,, _input_layer,, _max_width)
+					draw_boton(xpos, ypos, L.descargar_para_jugar_en_LAN, ui_gris,,,, _input_layer, _max_width)
 				ypos += text_y * 1.5
 			}
 			//Ajustes
-			if draw_boton(xpos, ypos, L.ajustes, ui_azul,,,, _input_layer,, _max_width)
+			if draw_boton(xpos, ypos, L.ajustes, ui_azul,,,, _input_layer, _max_width)
 				pausa_setting = pausa_ajuste
 			//Controles
 			if DEVISE{
 				ypos += text_y * 1.2
-				if draw_boton(xpos, ypos, L.controles, ui_azul,,,, _input_layer,, _max_width)
+				if draw_boton(xpos, ypos, L.controles, ui_azul,,,, _input_layer, _max_width)
 					pausa_setting = pausa_control
 			}
 			ypos += text_y * 1.5
 			//Salir
-			if draw_boton(xpos, ypos, _juego and menu = MENU_JUEGO ? L.salir : L.volver, ui_rojo,,,, _input_layer,, _max_width){
+			if draw_boton(xpos, ypos, _juego and menu = MENU_JUEGO ? L.salir : L.volver, ui_rojo,,,, _input_layer, _max_width){
 				clear_edit()
 				pausa = 0
 				cheat = false

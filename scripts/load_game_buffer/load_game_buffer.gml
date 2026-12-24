@@ -109,20 +109,8 @@ function load_game_buffer(buffer){
 				array_push(_repair_array, real(buffer_read(buffer, buffer_s8)))
 			}
 		}
-		for(b = 0; b < EQUIPOS; b++){
-			var mask_tecnologia = buffer_read(buffer, buffer_u64)
-			var mask_tecnologia_desbloqueable = buffer_read(buffer, buffer_u64)
-			for(a = 0; a < 64; a++){
-				array_set(edificio_tecnologia[b], a, (mask_tecnologia & (1 << a)) != 0)
-				array_set(edificio_tecnologia_desbloqueable[b], a, (mask_tecnologia_desbloqueable & (1 << a)) != 0)
-			}
-			mask_tecnologia = buffer_read(buffer, buffer_u64)
-			mask_tecnologia_desbloqueable = buffer_read(buffer, buffer_u64)
-			for(a = 64; a < edificio_max; a++){
-				array_set(edificio_tecnologia[b], a, (mask_tecnologia & (1 << a - 64)) != 0)
-				array_set(edificio_tecnologia_desbloqueable[b], a, (mask_tecnologia_desbloqueable & (1 << a - 64)) != 0)
-			}
-		}
+		for(a = 0; a < EQUIPOS; a++)
+			cargar_bits(buffer, edificio_tecnologia[a], edificio_tecnologia_desbloqueable[a])
 		//Construir edificios
 		CARGANDO = true
 		len = real(buffer_read(buffer, buffer_u16))
@@ -159,18 +147,12 @@ function load_game_buffer(buffer){
 				edificio.punteros[orden_punteros[b]] = real(buffer_read(buffer, buffer_s32))
 			c = real(buffer_read(buffer, buffer_u8))
 			edificio.inputs = []
-			repeat(c){
-				e = edificios_totales[real(buffer_read(buffer, buffer_u16))]
-				if not array_contains(edificio.inputs, e)
-					array_push(edificio.inputs, e)
-			}
+			repeat(c)
+				array_push(edificio.inputs, edificios_totales[real(buffer_read(buffer, buffer_u16))])
 			c = real(buffer_read(buffer, buffer_u8))
 			edificio.outputs = []
-			repeat(c){
-				e = edificios_totales[real(buffer_read(buffer, buffer_u16))]
-				if not array_contains(edificio.outputs, e)
-					array_push(edificio.outputs, e)
-			}
+			repeat(c)
+				array_push(edificio.outputs, edificios_totales[real(buffer_read(buffer, buffer_u16))])
 		}
 		ordenar_edificios()
 		mision_actual = _mision_actual
@@ -212,7 +194,7 @@ function load_game_buffer(buffer){
 		for(var i = 0; i < len; i++){
 			var dron = drones[i]
 			dron.dron_counter = real(buffer_read(buffer, buffer_u32))
-			var mask = real(buffer_read(buffer, buffer_u64))
+			var mask = buffer_read(buffer, buffer_u64)
 			c = 0
 			dron.vida_max = dron_vida_max[dron.index]
 			dron.target = null_edificio
@@ -298,8 +280,11 @@ function load_game_buffer(buffer){
 			if mask & (1 << c++) _target = buffer_read(buffer, buffer_u16)
 			if mask & (1 << c++) _target_build = buffer_read(buffer, buffer_u16)
 			var municion = add_municion(a, b, hmove, vmove, tipo, dis, dmg, radio,,, humo, rastreador, _jugador)
+			municion.x = a
+			municion.y = b
 			municion.origen_x = a
 			municion.origen_y = b
+			array_push(municiones, municion)
 			if _target != U16_1
 				municion.target = drones[_target]
 			if _target_build != U16_1

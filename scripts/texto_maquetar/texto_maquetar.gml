@@ -127,6 +127,6 @@ function texto_maquetar(p, ancho, halign = fa_left, valign = fa_top){
 				}
 			}
 		}
-		return {cmds : cmds, rects : rects, fondos : fondos, alto : alto, ancho : ancho_max, h : h, fin : dy + alto}
+		return {cmds : cmds, rects : rects, fondos : fondos, alto : alto, ancho : ancho_max, fin : dy + alto}
 	}
 }

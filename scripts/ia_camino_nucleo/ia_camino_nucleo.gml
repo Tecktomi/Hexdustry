@@ -11,7 +11,7 @@ function ia_camino_nucleo(a, b, rss, _tiles_usados){
 			_marca = ia_grid_camino[# aa, bb]
 			if _marca & (1 << rss) and ia_mezclable[# aa, bb] != IA_LINEA_MUERTA
 				_coste = 0
-			else if IA_CINTAS_MIXTAS and _marca != 0 and ia_mezclable[# aa, bb] > 0
+			else if _marca != 0 and ia_mezclable[# aa, bb] > 0
 				_coste = IA_COSTE_MEZCLA * ia_mezclable[# aa, bb]
 			else
 				continue
@@ -55,7 +55,7 @@ function ia_camino_nucleo(a, b, rss, _tiles_usados){
 			ia_puente_espera = true
 		}
 		ds_grid_destroy(_struct.bfs)
-		if _ok and IA_CINTAS_MIXTAS{
+		if _ok{
 			#region Conversiones a lo largo de la línea
 				a = ia_atob_fin_a
 				b = ia_atob_fin_b

@@ -35,7 +35,6 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 					a = temp_edificio.dir * pi / 3 + pi / 6
 					temp_edificio.array_real[0] = cos(a)
 					temp_edificio.array_real[1] = -sin(a)
-					flag = false
 					if tag_edificio_cinta[index] or index = id_enrutador{
 						if (dir mod 3) = 1
 							temp_edificio.yscale = power(-1, dir > 1)

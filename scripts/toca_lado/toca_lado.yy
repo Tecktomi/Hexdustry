@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"toca_lado",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"toca_lado",
+  "parent":{
+    "name":"EDIFICIOS",
+    "path":"folders/SCRIPTS/EDIFICIOS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

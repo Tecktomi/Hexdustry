@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"next_to_build",
+  "%Name":"cargar_bits",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"next_to_build",
+  "name":"cargar_bits",
   "parent":{
-    "name":"SCRIPTS",
-    "path":"folders/SCRIPTS.yy",
+    "name":"LOAD",
+    "path":"folders/SCRIPTS/FILE/LOAD.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

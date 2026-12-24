@@ -7,7 +7,7 @@ function ia_puente_libre(_puente, _tiles_usados, _rss, _inverso = false){
 			return false
 		for(_lado = -1; _lado <= 1; _lado += 2){
 			_e = _inverso ? next_to(_ea, _eb, (dir + 3 + _lado) mod 6) : next_to(_sa, _sb, (dir + _lado + 6) mod 6)
-			if _e[0] >= 0 and _e[1] >= 0 and _e[0] < xsize and _e[1] < ysize and edificio_bool[# _e[0], _e[1]] and edificio_id[# _e[0], _e[1]].index != id_nucleo
+			if _e[0] >= 0 and _e[1] >= 0 and _e[0] < xsize and _e[1] < ysize and (_tiles_usados[# _e[0], _e[1]] or (edificio_bool[# _e[0], _e[1]] and edificio_id[# _e[0], _e[1]].index != id_nucleo))
 				return false
 		}
 		_aa = _ea

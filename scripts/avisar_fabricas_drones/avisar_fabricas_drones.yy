@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"avisar_fabricas_drones",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"avisar_fabricas_drones",
+  "parent":{
+    "name":"DRONES",
+    "path":"folders/SCRIPTS/DRONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

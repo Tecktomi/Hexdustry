@@ -1,4 +1,4 @@
-function add_dron(a, b, index, _jugador = jugador, def = false){
+function add_dron(a, b, index, _jugador = jugador, def = false, _oleada = false){
 	with control{
 		var dron = {
 			a : a,
@@ -28,9 +28,7 @@ function add_dron(a, b, index, _jugador = jugador, def = false){
 			move_y : 0,
 			move_a : 0,
 			move_b : 0,
-			target_a : 0,
-			target_b : 0,
-			oleada : 0,
+			oleada : _oleada,
 			random_int : 0,
 			selected : false,
 			jugador : _jugador,
@@ -61,17 +59,15 @@ function add_dron(a, b, index, _jugador = jugador, def = false){
 		if _jugador = JUGADOR_IA{
 			dron.vida_max = ceil(dron.vida * power((oleada_count + 3) / 3, 1.1) * multiplicador_vida_enemigos / 100)
 			dron.vida = dron.vida_max
-			if dron_aereo[dron.index]{
-				if brandom()
-					dron_target_nucleo(dron)
-				else
-					dron_set_target(dron, [id_silo_de_misiles, id_planta_nuclear, id_generador_geotermico, id_turbina, id_generador, id_panel_solar, id_nucleo])
-			}
-			else
-				dron_target_nucleo(dron)
 		}
 		else
 			drones_construidos++
+		if _oleada{
+			if dron_aereo[index] and not brandom()
+				dron_set_target(dron, [id_silo_de_misiles, id_planta_nuclear, id_generador_geotermico, id_turbina, id_generador, id_panel_solar, id_nucleo])
+			else
+				dron_target_nucleo(dron)
+		}
 		array_disorder_push(drones_jugador[_jugador], dron, ptrd_jugador)
 		array_disorder_push(drones, dron, ptrd_total)
 		array_disorder_push(drones_jugador_index[_jugador, index], dron, ptrd_jugador_index)

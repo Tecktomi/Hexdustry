@@ -14,22 +14,7 @@ function save_escenario_buffer(filename){
 		buffer_write(buffer, buffer_u32, 0) //Placeholder
 		for(a = 0; a < rss_max; a++)
 			buffer_write(buffer, buffer_u16, carga_inicial[a])
-		b = 0
-		c = 0
-		for(a = 0; a < 64; a++){
-			b += mision_edificios[a] * (1 << a)
-			c += edificio_tecnologia[jugador, a]  * (1 << a)
-		}
-		buffer_write(buffer, buffer_u64, b)
-		buffer_write(buffer, buffer_u64, c)
-		b = 0
-		c = 0
-		for(a = 0; a < edificio_max - 64; a++){
-			b += mision_edificios[a + 64] * (1 << a)
-			c += edificio_tecnologia[jugador, a + 64]  * (1 << a)
-		}
-		buffer_write(buffer, buffer_u64, b)
-		buffer_write(buffer, buffer_u64, c)
+		guardar_bits(buffer, mision_edificios, edificio_tecnologia[jugador])
 		buffer_write(buffer, buffer_bool, oleadas)
 		buffer_write(buffer, buffer_u16, oleadas_tiempo)
 		buffer_write(buffer, buffer_u16, oleadas_tiempo_primera)

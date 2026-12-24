@@ -7,6 +7,7 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 		var _version = buffer_read(buffer, buffer_u32)
 		if _version != ESCENARIO_VERSION{
 			show_debug_message($"ERROR AL ABRIR {filename}\nVersión del archivo: {_version}\nVersión del juego: {ESCENARIO_VERSION}")
+			buffer_delete(buffer)
 			return ""
 		}
 		//Variables globales
@@ -23,20 +24,9 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 		if _misiones{
 			for(a = 0; a < rss_max; a++)
 				carga_inicial[a] = real(buffer_read(buffer, buffer_u16))
-			b = real(buffer_read(buffer, buffer_u64))
-			c = real(buffer_read(buffer, buffer_u64))
-			for(a = 0; a < 64; a++){
-				array_set(mision_edificios, a, bool(b & (1 << a)))
-				for(d = 0; d < EQUIPOS; d++)
-					array_set(edificio_tecnologia[d], a, bool(c & (1 << a)))
-			}
-			b = real(buffer_read(buffer, buffer_u64))
-			c = real(buffer_read(buffer, buffer_u64))
-			for(a = 0; a < edificio_max - 64; a++){
-				array_set(mision_edificios, a + 64, bool(b & (1 << a)))
-				for(d = 0; d < EQUIPOS; d++)
-					array_set(edificio_tecnologia[d], a + 64, bool(c & (1 << a)))
-			}
+			cargar_bits(buffer, mision_edificios, edificio_tecnologia[0])
+			for(a = 1; a < EQUIPOS; a++)
+				array_copy(edificio_tecnologia[a], 0, edificio_tecnologia[0], 0, edificio_max)
 			categorias_disponibles()
 			oleadas = bool(buffer_read(buffer, buffer_bool))
 			oleadas_tiempo = real(buffer_read(buffer, buffer_u16))

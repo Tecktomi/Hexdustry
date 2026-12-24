@@ -17,7 +17,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados){
 				array_push(ia_build_queue, e)
 				ia_marcar_celdas(get_size(p[0], p[1], e[1], edificio_size[e[0]]), _tiles_usados, ia_emite[e[0]] ? IA_USADO_EMISOR + k : 1)
 			}
-			for(i = array_length(_fuentes) - 1; i >= 0; i--)
+			for(i = array_length(_fuentes) - 1; i >= 0 and is_undefined(_obra.tomas); i--)
 				_tiles_usados[# _fuentes[i].a, _fuentes[i].b] = true
 		#endregion
 		#region Conectar la salida con el núcleo
@@ -34,10 +34,67 @@ function ia_probar_candidato(c, _obra, _tiles_usados){
 			for(i = array_length(_fuentes) - 1; i >= 0 and _ok; i--){
 				f = _fuentes[i]
 				ia_cruces_plan(_inicio, _tiles_usados)
-				_tiles_usados[# f.a, f.b] = false
-				r = ia_bfs(f.a, f.b, get_size(_boca[2], _boca[3], _boca[1], edificio_size[_boca[0]]), _tiles_usados, IA_BFS_MAX, f.rss)
-				_ok = r.done and ia_camino_atob(f.a, f.b, _boca[2], _boca[3], r.bfs, _tiles_usados, f.rss)
-				ds_grid_destroy(r.bfs)
+				if is_undefined(_obra.tomas){
+					_tiles_usados[# f.a, f.b] = false
+					r = ia_bfs(f.a, f.b, get_size(_boca[2], _boca[3], _boca[1], edificio_size[_boca[0]]), _tiles_usados, IA_BFS_MAX, f.rss)
+					_ok = r.done and ia_camino_atob(f.a, f.b, _boca[2], _boca[3], r.bfs, _tiles_usados, f.rss)
+					ds_grid_destroy(r.bfs)
+				}
+				else{
+					#region Abrir la toma más accesible
+						var _copia = ds_grid_create(xsize, ysize), _largo = array_length(ia_build_queue), _tomas = _obra.tomas[i], _celdas = get_size(_boca[2], _boca[3], _boca[1], edificio_size[_boca[0]]), d, j, m, t
+						ds_grid_copy(_copia, _tiles_usados)
+						ds_grid_clear(ia_grid_contorno, 0)
+						ia_version_destinos = -1
+						_ok = false
+						for(j = array_length(_tomas) - 1; j >= 0 and not _ok; j--){
+							t = _tomas[j]
+							if check_tile_usado(t.a, t.b, _celdas){
+								_ok = ia_abrir_toma(t, f.rss, _celdas, _tiles_usados)
+								if not _ok{
+									array_resize(ia_build_queue, _largo)
+									ds_grid_copy(_tiles_usados, _copia)
+								}
+							}
+							else if not _tiles_usados[# t.a, t.b] and ia_distancia_celdas(_boca[2], _boca[3], t.a, t.b) <= IA_TOMA_DISTANCIA
+								ia_grid_contorno[# t.a, t.b] = j + 1
+						}
+						for(m = 0; m < IA_TOMA_INTENTOS and not _ok; m++){
+							d = infinity
+							for(j = array_length(_tomas) - 1; j >= 0; j--){
+								t = _tomas[j]
+								if ia_grid_contorno[# t.a, t.b] > 0 and ia_distancia_celdas(_boca[2], _boca[3], t.a, t.b) < d{
+									d = ia_distancia_celdas(_boca[2], _boca[3], t.a, t.b)
+									p = t
+								}
+							}
+							if is_infinity(d)
+								break
+							ia_version_cruzables = -1
+							r = ia_bfs(p.a, p.b, _celdas, _tiles_usados, IA_TOMA_CELDAS, f.rss,, IA_PUENTE_EDIFICIOS, true)
+							if r.done{
+								t = _tomas[ia_grid_contorno[# r.a, r.b] - 1]
+								_ok = ia_abrir_toma(t, f.rss, _celdas, _tiles_usados)
+								if _ok{
+									ds_grid_destroy(r.bfs)
+									ia_version_cruzables = -1
+									r = ia_bfs(t.a, t.b, _celdas, _tiles_usados, IA_TOMA_CELDAS, f.rss,, IA_PUENTE_EDIFICIOS)
+									_ok = r.done and ia_camino_atob(t.a, t.b, _boca[2], _boca[3], r.bfs, _tiles_usados, f.rss, IA_PUENTE_EDIFICIOS)
+								}
+								if not _ok{
+									array_resize(ia_build_queue, _largo)
+									ds_grid_copy(_tiles_usados, _copia)
+									ia_grid_contorno[# t.a, t.b] = 0
+								}
+							}
+							else
+								m = IA_TOMA_INTENTOS
+							ds_grid_destroy(r.bfs)
+						}
+						ia_version_cruzables = -1
+						ds_grid_destroy(_copia)
+					#endregion
+				}
 				if not _ok
 					ia_plan_culpa = i
 			}

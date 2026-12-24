@@ -251,14 +251,9 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							}
 						}
 					if build_index = id_bomba_de_evaporacion{
-						for(a = 0; a < len;){
-							aa = build_list[a++]
-							bb = build_list[a++]
-							if in(terreno[# aa, bb], idt_agua_profunda, idt_agua_salada_profunda){
-								comprable_texto += $"{L.construir_terreno_invalido}\n"
-								comprable = false
-								break
-							}
+						if not tag_agua_baja[terreno[# temp_mx, temp_my]]{
+							comprable_texto += $"{tag_agua_profunda[terreno[# temp_mx, temp_my]] ? L.construir_terreno_invalido : L.construir_sobre_agua}\n"
+							comprable = false
 						}
 					}
 					else if build_index = id_bomba_hidraulica{
@@ -331,21 +326,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						}
 						else
 							comprable_texto += $"{L.game_producira} {abs(edificio_energia_consumo[build_index]) * i / 3} {texto_colorear(L.red_energia, "ui_color_energia")}/s"
-					}
-					else if build_index = id_bomba_de_evaporacion{
-						flag = false
-						for(a = 0; a < len;){
-							aa = build_list[a++]
-							bb = build_list[a++]
-							if tag_agua[terreno[# aa, bb]]{
-								flag = true
-								break
-							}
-						}
-						if not flag{
-							comprable = false
-							comprable_texto += $"{L.construir_sobre_agua}\n"
-						}
 					}
 					else if build_index = id_extractor_atmosferico{
 						i = 0
@@ -516,7 +496,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						else
 							draw_edificio(temp_complex[0], temp_complex[1], build_index, build_dir, 0.5)
 					}
-					var temp_array_2, flag_camino = true
+					var temp_array_2
 					//Vista previa caminos
 					if edificio_camino[build_index] or in(build_index, id_tuberia, id_muro){
 						//WINDOWS
@@ -591,7 +571,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							}
 							//Construir en cadena
 							if mouse_check_button_released(mb_left) and clicked and construible{
-								flag_camino = false
 								clicked = false
 								for(a = 0; a < array_length(pre_build_list); a++){
 									_comprable = true
@@ -749,7 +728,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						}
 						//Construir
 						if mouse_check_button_released(mb_left) and clicked and construible{
-							flag_camino = false
 							clicked = false
 							for(a = 0; a < array_length(pre_build_list); a++){
 								_comprable = true
@@ -765,8 +743,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					//Vista previa no caminos
 					else{
 						if tag_edificio_tunel[build_index]{
-							temp_complex_2 = abtoxy(temp_mx, temp_my)
-							var flag_2 = false
 							a = temp_mx
 							b = temp_my
 							var c = 0
@@ -937,7 +913,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								build_rueda_flujos(_change)
 						}
 						//Construir
-						if ((DEVISE and mouse_check_button_pressed(mb_left)) or (not DEVISE and mouse_check_button_released(mb_left) and android_building and construible and not toque_ui and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10)) and flag_camino and _comprable and (not edificio_bool[# temp_mx, temp_my] or (build_index = id_cruce and edificio_camino[edificio_id[# temp_mx, temp_my].index])){
+						if ((DEVISE and mouse_check_button_pressed(mb_left)) or (not DEVISE and mouse_check_button_released(mb_left) and android_building and construible and not toque_ui and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10)) and _comprable and (not edificio_bool[# temp_mx, temp_my] or (build_index = id_cruce and edificio_camino[edificio_id[# temp_mx, temp_my].index])){
 							android_building = false
 							construir(build_index, build_dir, temp_mx, temp_my, true)
 						}

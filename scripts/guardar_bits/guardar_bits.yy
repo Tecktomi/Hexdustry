@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"complex_equal",
+  "%Name":"guardar_bits",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"complex_equal",
+  "name":"guardar_bits",
   "parent":{
-    "name":"GENERAL",
-    "path":"folders/SCRIPTS/CORE/GENERAL.yy",
+    "name":"SAVE",
+    "path":"folders/SCRIPTS/FILE/SAVE.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

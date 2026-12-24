@@ -12,7 +12,6 @@ function reset_sesion(){
 		misiones = array_create(0, null_mision)
 		oleadas = true
 		mapa_editado = false
-		edificios_counter = array_create(edificio_max, 0)
 		mision_edificios = array_create(edificio_max, true)
 		categorias_disponibles()
 		for(a = 0; a < EQUIPOS; a++){

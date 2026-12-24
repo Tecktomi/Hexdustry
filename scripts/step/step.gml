@@ -5,8 +5,8 @@ function step(){
 			exit
 		var _seed_vista = sim_random(0x7FFFFFFF)
 		random_set_seed(sim_seed[0])
-		var a, b, cambio, temp_array_real, buffer, edificio, municion, target, _jugador, _tipo, _dmg, temp_complex, muna, munb, len, humo, fuego, temp_time
-		var temp_complex_list, i, aa, bb, temp_text_right, red, flujo, temp_explosion, temp_script, _oleada_forzada, _continuar, _equipo
+		var a, b, cambio, temp_array_real, buffer, edificio, municion, target, _jugador, _tipo, _dmg, muna, munb, len, temp_time
+		var temp_complex_list, i, aa, bb, red, flujo, temp_explosion, temp_script, _oleada_forzada, _continuar, _equipo, _ataque
 		//Input multijugador / grabación
 		if (online and not servidor) or REPRODUCIENDO{
 			//Carga perezosa grabación
@@ -162,7 +162,7 @@ function step(){
 				if grafic_humo and municion.humo
 					array_push(humos, add_humo(municion.x, municion.y, muna, munb, sim_random_range(-1, 1), sim_random_range(-1, 1), sim_irandom_range(20, 30)))
 				//Colisión Edificio
-				if edificio_bool[# muna, munb]{
+				if muna >= 0 and munb >= 0 and muna < xsize and munb < ysize and edificio_bool[# muna, munb]{
 					edificio = edificio_id[# muna, munb]
 					if _tipo != municion_tipo_perforadora and aliados[# edificio.jugador, municion.jugador]{
 						municion.dis = 0
@@ -209,6 +209,7 @@ function step(){
 		//Oleadas
 		_oleada_forzada = accion_activa[accion_oleada]
 		accion_activa[accion_oleada] = false
+		_ataque = not oleadas and timer mod IA_ATAQUE_PAUSA = 0
 		if oleadas and (++oleadas_timer >= 60 * oleadas_tiempo_primera or _oleada_forzada){
 			temp_time = oleadas_timer / 60 - oleadas_tiempo_primera
 			if (temp_time mod oleadas_tiempo) = 0 or _oleada_forzada{
@@ -218,6 +219,7 @@ function step(){
 					if mision_counter[2] >= mision.target_num
 						oleadas = false
 				}
+				_ataque = true
 				temp_complex_list = get_size(spawn_x, spawn_y, 0, 7)
 				len = min(array_length(temp_complex_list), ++oleada_count + 2)
 				i = 0
@@ -230,7 +232,7 @@ function step(){
 						var _dron_order = [idd_destructor, idd_barco, idd_bombardero, idd_helicoptero, idd_kamikaze]
 						for(a = 0; a < array_length(_dron_order); a++)
 							if irandom(len) > _dron_count + dron_peso[_dron_order[a]] or dron_peso[_dron_order[a]] = 1{
-								add_dron(aa, bb, _dron_order[a], JUGADOR_IA)
+								add_dron(aa, bb, _dron_order[a], JUGADOR_IA,, true)
 								_dron_count += dron_peso[_dron_order[a]]
 								break
 							}
@@ -244,7 +246,7 @@ function step(){
 							_dron_order = [idd_titan, idd_tanque, idd_arana]
 						for(a = 0; a < array_length(_dron_order); a++)
 							if irandom(len) > _dron_count + dron_peso[_dron_order[a]] or dron_peso[_dron_order[a]] = 1{
-								add_dron(aa, bb, _dron_order[a], JUGADOR_IA)
+								add_dron(aa, bb, _dron_order[a], JUGADOR_IA,, true)
 								_dron_count += dron_peso[_dron_order[a]]
 								break
 							}
@@ -252,8 +254,24 @@ function step(){
 				}
 			}
 		}
+		#region Sumar al ataque las unidades agrupadas de la IA
+			if _ataque{
+				var _grupo = [], dron
+				for(a = array_length(drones_jugador[JUGADOR_IA]) - 1; a >= 0; a--){
+					dron = drones_jugador[JUGADOR_IA][a]
+					if not dron.oleada and (tag_drones_de_ataque[dron.index] or tag_dron_marino[dron.index]) and (dron.modo != DRON_MOVER or dron.index = idd_bombardero)
+						array_push(_grupo, dron)
+				}
+				if array_length(_grupo) >= IA_GRUPO_ATAQUE{
+					for(a = 0; a < array_length(_grupo); a++){
+						_grupo[a].oleada = true
+						dron_target_nucleo(_grupo[a])
+					}
+					avisar_fabricas_drones(JUGADOR_IA)
+				}
+			}
+		#endregion
 		//Misiones
-		temp_text_right = ""
 		_continuar = mision_continuar
 		mision_continuar = -1
 		if accion_activa[accion_mision]{

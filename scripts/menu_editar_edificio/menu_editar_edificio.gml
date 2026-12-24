@@ -8,7 +8,6 @@ function menu_editar_edificio(){
 			draw_roundrect(100, 100, room_width - 100, room_height - 100, false)
 			draw_set_color(ui_texto)
 			draw_roundrect(100, 100, room_width - 100, room_height - 100, true)
-			b = 0
 			draw_set_halign(fa_center)
 			if draw_boton(room_width / 2, 110, L.procesador_vincular,,,, false){
 				procesador_select = edificio

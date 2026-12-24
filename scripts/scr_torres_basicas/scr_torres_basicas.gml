@@ -1,6 +1,6 @@
 function scr_torres_basicas(edificio = control.null_edificio){
 	with control{
-		var index = edificio.index, center_x = edificio.center_x, center_y = edificio.center_y, _jugador = edificio.jugador, alcance = edificio_alcance[index] * clima_vision, _alcance_min = (index = id_mortero) ? MORTERO_MIN_RANGE : 0
+		var index = edificio.index, center_x = edificio.center_x, center_y = edificio.center_y, _jugador = edificio.jugador, alcance = edificio_alcance[index] * clima_vision
 		if index = id_lanzallamas
 			edificio.array_real[5] = 0
 		if edificio_flujo[index]
@@ -11,7 +11,7 @@ function scr_torres_basicas(edificio = control.null_edificio){
 				array_disorder_remove(edificio.target.torres, edificio, ptre_torre_dron)
 			edificio.target = null_dron
 			if array_length(drones_jugador[_jugador]) < array_length(drones)
-				turret_target(edificio, _alcance_min)
+				turret_target(edificio)
 		}
 		var dron = edificio.target
 		//Buscar edificios
@@ -20,7 +20,7 @@ function scr_torres_basicas(edificio = control.null_edificio){
 				array_disorder_remove(edificio.target_edificio.torres, edificio, ptre_torre_edificio)
 			edificio.target_edificio = null_edificio
 			if array_length(edificios_jugador[_jugador]) < array_length(edificios_totales)
-				turret_target(edificio, _alcance_min)
+				turret_target(edificio)
 		}
 		var target_edificio = edificio.target_edificio
 		if dron != null_dron or target_edificio != null_edificio{
@@ -146,7 +146,7 @@ function scr_torres_basicas(edificio = control.null_edificio){
 							array_disorder_remove(edificio.target.torres, edificio, ptre_torre_dron)
 						edificio.target = null_dron
 						if array_length(drones_jugador[_jugador]) < array_length(drones)
-							turret_target(edificio, _alcance_min)
+							turret_target(edificio)
 					}
 				}
 			}

@@ -5,7 +5,6 @@ function clear_edit(){
 		build_menu = 0
 		puerto_carga_select = 0
 		procesador_select = null_edificio
-		selected_dron = null_dron
 		show_menu = false
 		flow = 0
 		android_hovering = false

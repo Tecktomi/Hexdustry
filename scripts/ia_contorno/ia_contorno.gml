@@ -103,7 +103,6 @@ function ia_contorno(d, _tiles_usados, _hacia = undefined){
 						if not ia_paso_libre(aa, bb, _rss, _tiles_usados)
 							continue
 						_ok = true
-						p = -1
 						if aa = _oa and bb = _ob{
 							if k > 6{
 								r.fin = true
