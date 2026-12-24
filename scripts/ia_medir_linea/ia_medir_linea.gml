@@ -68,7 +68,7 @@ function ia_medir_linea(a, b){
 					else if _sigue.dir = (dir + 2 * _lado + 6) mod 6
 						break
 					_libre = ia_desvio_posible(ca, cb, dir, _lado, _rama.dir)
-					if is_undefined(_libre)
+					if is_undefined(_libre) or not ia_sigue_aceptando(_rama)
 						break
 					while (_marca & (1 << _rss)) = 0
 						_rss++

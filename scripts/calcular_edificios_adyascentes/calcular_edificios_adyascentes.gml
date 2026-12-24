@@ -1,7 +1,7 @@
 function calcular_edificios_adyascentes(edificio = control.null_edificio, set_receptor = true){
 	var index = edificio.index, a = edificio.a, b = edificio.b, dir = edificio.dir, _jugador = edificio.jugador
 	with control{
-		var i, temp_edificio, c, aa, bb, flag, temp_list, temp_edificio_2, d, len, aaa, bbb
+		var i, temp_edificio, c, aa, bb, flag, temp_list, d, len, aaa, bbb
 		for(i = array_length(edificio.inputs) - 1; i >= 0; i--){
 			temp_edificio = edificio.inputs[i]
 			array_remove(temp_edificio.outputs, edificio)
@@ -12,112 +12,51 @@ function calcular_edificios_adyascentes(edificio = control.null_edificio, set_re
 		for(i = array_length(edificio.outputs) - 1; i >= 0; i--){
 			temp_edificio = edificio.outputs[i]
 			array_remove(temp_edificio.inputs, edificio)
-			if temp_edificio.index = id_cinta_transportadora
+			if tag_edificio_cinta[temp_edificio.index]
 				camino_calcular_in(temp_edificio)
 		}
 		edificio.outputs = []
 		if set_receptor
 			edificio.emisor = edificio_emisor[index]
+		if tag_edificio_tunel[index] and edificio.link != null_edificio{
+			temp_edificio = (index = id_tunel) ? edificio : edificio.link
+			array_push(temp_edificio.outputs, temp_edificio.link)
+			array_push(temp_edificio.link.inputs, temp_edificio)
+		}
 		//Cruce de caminos
 		if index = id_cruce{
-			var bmod = b & 1
-			for(c = 0; c < 3; c++){
-				aa = a + DESFACE_A[bmod, c]
-				bb = b + DESFACE_B[bmod, c]
-				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
+			var _emisor, _receptor, _giro
+			for(c = 0; c < 6; c++){
+				_receptor = edificio_tras_cruces(a, b, c, _jugador)
+				_emisor = edificio_tras_cruces(a, b, (c + 3) mod 6, _jugador)
+				if not _receptor.receptor or not _emisor.emisor or _receptor.index = id_tunel_salida or _emisor.index = id_tunel
 					continue
-				if edificio_bool[# aa, bb]{
-					temp_edificio = edificio_id[# aa, bb]
+				flag = edificio_input_all[_receptor.index] or edificio_output_all[_emisor.index]
+				for(i = 0; i < rss_max and not flag; i++)
+					flag = _receptor.carga_input[i] > 0 and _emisor.carga_output[i]
+				_giro = (_emisor.dir - c + 6) mod 6
+				if tag_edificio_cinta[_emisor.index] and _giro != 0
 					flag = false
-					while temp_edificio.index = id_cruce and aa >= 0 and bb >= 0 and aa < xsize and bb < ysize{
-						aa = aa + DESFACE_A[bb & 1, c]
-						bb = bb + DESFACE_B[bb & 1, c]
-						if edificio_bool[# aa, bb]
-							temp_edificio = edificio_id[# aa, bb]
-						else{
-							flag = true
-							break
-						}
-					}
-					if flag
-						continue
-					aa = a + DESFACE_A[bmod, (c + 3) mod 6]
-					bb = b + DESFACE_B[bmod, (c + 3) mod 6]
-					if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
-						continue
-					if edificio_bool[# aa, bb]{
-						temp_edificio_2 = edificio_id[# aa, bb]
-						flag = false
-						while temp_edificio_2.index = id_cruce and aa >= 0 and bb >= 0 and aa < xsize and bb < ysize{
-							aa = aa + DESFACE_A[bb & 1, (c + 3) mod 6]
-							bb = bb + DESFACE_B[bb & 1, (c + 3) mod 6]
-							if edificio_bool[# aa, bb]
-								temp_edificio_2 = edificio_id[# aa, bb]
-							else{
-								flag = true
-								break
-							}
-						}
-						if flag
-							continue
-						if temp_edificio.receptor and temp_edificio_2.emisor and temp_edificio.index != id_tunel_salida{
-							flag = false
-							if edificio_input_all[temp_edificio.index] or edificio_output_all[temp_edificio_2.index]
-								flag = true
-							else for(i = 0; i < rss_max; i++)
-								if temp_edificio.carga_input[i] > 0 and temp_edificio_2.carga_output[i]{
-									flag = true
-									break
-								}
-							if flag{
-								if tag_edificio_cinta[temp_edificio_2.index] and temp_edificio_2.dir != c
-									flag = false
-								if flag and (tag_edificio_salida_triple[temp_edificio_2.index] or temp_edificio_2.index = id_tunel) and in(temp_edificio_2.dir, c + 2, c + 3, (c + 4) mod 6)
-									flag = false
-								if flag and tag_edificio_cinta[temp_edificio.index] and temp_edificio.dir = c + 3
-									flag = false
-								if flag and tag_edificio_salida_triple[temp_edificio.index] and in(temp_edificio.dir, c + 2, c + 3, (c + 4) mod 6)
-									flag = false
-								if flag{
-									array_push(temp_edificio.inputs, temp_edificio_2)
-									array_push(temp_edificio_2.outputs, temp_edificio)
-									if temp_edificio.index = id_cinta_transportadora
-										camino_calcular_in(temp_edificio)
-									if temp_edificio_2.waiting
-										mover(temp_edificio_2)
-								}
-							}
-						}
-						if temp_edificio_2.receptor and temp_edificio.emisor and temp_edificio_2.index != id_tunel_salida{
-							flag = false
-							if edificio_input_all[temp_edificio_2.index] or edificio_output_all[temp_edificio.index]
-								flag = true
-							else for(i = 0; i < rss_max; i++)
-								if temp_edificio_2.carga_input[i] > 0 and temp_edificio.carga_output[i]{
-									flag = true
-									break
-								}
-							if flag{
-								if tag_edificio_cinta[temp_edificio.index] and temp_edificio.dir != c + 3
-									flag = false
-								if flag and (tag_edificio_salida_triple[temp_edificio.index] or temp_edificio.index = id_tunel) and in(temp_edificio.dir, c, c + 1, (c + 5) mod 6)
-									flag = false
-								if flag and tag_edificio_cinta[temp_edificio_2.index] and temp_edificio_2.dir = c
-									flag = false
-								if flag and tag_edificio_salida_triple[temp_edificio_2.index] and in(temp_edificio_2.dir, c, c + 1, (c + 5) mod 6)
-									flag = false
-								if flag{
-									array_push(temp_edificio_2.inputs, temp_edificio)
-									array_push(temp_edificio.outputs, temp_edificio_2)
-									if temp_edificio_2.index = id_cinta_transportadora
-										camino_calcular_in(temp_edificio_2)
-									if temp_edificio.waiting
-										mover(temp_edificio)
-								}
-							}
-						}
-					}
+				if tag_edificio_salida_triple[_emisor.index] and in(_giro, 2, 3, 4) != (_emisor.index = id_tunel_salida)
+					flag = false
+				_giro = (_receptor.dir - c + 6) mod 6
+				if tag_edificio_cinta[_receptor.index] and _giro = 3
+					flag = false
+				if tag_edificio_cinta_reforzada[_receptor.index] and not tag_edificio_cinta_reforzada[_emisor.index] and _giro != 0
+					flag = false
+				if (tag_edificio_salida_triple[_receptor.index] or _receptor.index = id_tunel) and in(_giro, 2, 3, 4)
+					flag = false
+				if not flag
+					continue
+				flag = not array_contains(_emisor.outputs, _receptor)
+				if flag{
+					array_push(_receptor.inputs, _emisor)
+					array_push(_emisor.outputs, _receptor)
 				}
+				if tag_edificio_cinta[_receptor.index]
+					camino_calcular_in(_receptor)
+				if flag and _emisor.waiting
+					mover(_emisor)
 			}
 		}
 		//Inputs e Outputs
@@ -169,21 +108,14 @@ function calcular_edificios_adyascentes(edificio = control.null_edificio, set_re
 							flag = false
 						if flag and tag_edificio_cinta[temp_index] and next_to_build(par_dir_a, edificio)
 							flag = false
+						if flag and tag_edificio_cinta_reforzada[temp_index] and not tag_edificio_cinta_reforzada[index] and not next_to_build(par_dir_a_3, edificio)
+							flag = false
 						if flag and tag_edificio_entrada_triple[index] and not(complex_equal(aa, bb, par_dir_5) or complex_equal(aa, bb, par_dir) or complex_equal(aa, bb, par_dir_1))
 							flag = false
 						if flag and index = id_tunel_salida and not(complex_equal(aa, bb, par_dir_2) or complex_equal(aa, bb, par_dir_3) or complex_equal(aa, bb, par_dir_4))
 							flag = false
-						if flag and in(temp_index, id_enrutador, id_selector, id_overflow, id_tunel){
-							len = array_length(edificio.coordenadas)
-							for(d = 0; d < len;){
-								aaa = edificio.coordenadas[d++]
-								bbb = edificio.coordenadas[d++]
-								if (par_dir_a_5[0] = aaa and par_dir_a_5[1] = bbb) or (par_dir_a[0] = aaa and par_dir_a[1] = bbb) or (par_dir_a_1[0] = aaa and par_dir_a_1[1] = bbb){
-									flag = false
-									break
-								}
-							}
-						}
+						if flag and in(temp_index, id_enrutador, id_selector, id_overflow, id_tunel) and not next_to_build(par_dir_a_2, edificio) and not next_to_build(par_dir_a_3, edificio) and not next_to_build(par_dir_a_4, edificio)
+							flag = false
 						if flag{
 							array_push(temp_edificio.inputs, edificio)
 							array_push(edificio.outputs, temp_edificio)
@@ -202,6 +134,8 @@ function calcular_edificios_adyascentes(edificio = control.null_edificio, set_re
 						}
 					if flag and temp_index != id_tunel and not array_contains(edificio.inputs, temp_edificio){
 						if tag_edificio_cinta[index] and (complex_equal(aa, bb, par_dir) or next_to_build(par_dir, temp_edificio))
+							flag = false
+						if flag and tag_edificio_cinta_reforzada[index] and not tag_edificio_cinta_reforzada[temp_index] and not next_to_build(par_dir_3, temp_edificio)
 							flag = false
 						if flag and tag_edificio_cinta[temp_index] and not next_to_build(par_dir_a, edificio)
 							flag = false
@@ -240,11 +174,11 @@ function calcular_edificios_adyascentes(edificio = control.null_edificio, set_re
 					}
 				}
 			}
-			if index = id_cinta_transportadora
+			if tag_edificio_cinta[index]
 				camino_calcular_in(edificio)
 			for(c = array_length(edificio.outputs) - 1; c >= 0; c--){
 				temp_edificio = edificio.outputs[c]
-				if temp_edificio.index = id_cinta_transportadora
+				if tag_edificio_cinta[temp_edificio.index]
 					camino_calcular_in(temp_edificio)
 			}
 		}

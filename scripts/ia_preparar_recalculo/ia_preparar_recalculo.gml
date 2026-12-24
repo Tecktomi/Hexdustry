@@ -9,7 +9,6 @@ function ia_preparar_recalculo(_tiles_usados){
 			if q[0] >= 0
 				ia_marcar_celdas(get_size(q[2], q[3], q[1], edificio_size[q[0]]), _tiles_usados, true)
 		}
-		ia_red_emisores()
 		ia_medir_bloqueo()
 	}
 }

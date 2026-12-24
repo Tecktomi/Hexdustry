@@ -5,7 +5,7 @@ function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destin
 			return _res
 		ia_marcar_celdas(e.cadena, _tiles_usados, true)
 		for(i = 0; i < n; i++)
-			ia_marcar_celdas(get_size(e.taladros[i][1], e.taladros[i][2], e.taladros[i][0], edificio_size[id_taladro]), _tiles_usados, true)
+			ia_marcar_celdas(get_size(e.taladros[i][1], e.taladros[i][2], e.taladros[i][0], edificio_size[id_taladro]), _tiles_usados, IA_USADO_EMISOR + _rss)
 		#region Repartir el contorno
 			m = clamp(ceil(n / IA_LINEA_TALADROS), 1, _max)
 			var _partes = [], _orden = []
@@ -22,7 +22,7 @@ function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destin
 		#endregion
 		n = min(IA_LINEA_TALADROS, ceil(n / array_length(_partes)))
 		ia_build_queue = []
-		ia_cruces_plan(0)
+		ia_cruces_plan(0, _tiles_usados)
 		#region Medir taladros previstos por línea
 			ia_red_destinos()
 			ia_medir_lineas()
@@ -77,7 +77,7 @@ function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destin
 				if _ok{
 					p.salida = ia_grid_contorno[# _struct.a, _struct.b] - 1
 					_tiles_usados[# _struct.a, _struct.b] = false
-					_ok = ia_camino_atob(_struct.a, _struct.b, _nucleo.a, _nucleo.b, _struct.bfs, _tiles_usados,, _rss) and (_inicio = 0 or array_length(ia_build_queue) - _inicio <= IA_TRONCO_RODEO * _min + IA_TRONCO_MARGEN)
+					_ok = ia_camino_atob(_struct.a, _struct.b, _nucleo.a, _nucleo.b, _struct.bfs, _tiles_usados, _rss,, true) and (_inicio = 0 or array_length(ia_build_queue) - _inicio <= IA_TRONCO_RODEO * _min + IA_TRONCO_MARGEN)
 					_tiles_usados[# _struct.a, _struct.b] = true
 				}
 				ds_grid_destroy(_struct.bfs)
@@ -86,7 +86,7 @@ function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destin
 					p.fb = ia_atob_fin_b
 					array_copy(p.tramo, 0, ia_build_queue, _inicio, array_length(ia_build_queue) - _inicio)
 					ia_linea_extra[ia_grid_linea[# p.fa, p.fb]] += n
-					ia_cruces_plan(0)
+					ia_cruces_plan(0, _tiles_usados)
 				}
 				else{
 					p.salida = -1

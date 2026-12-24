@@ -2,6 +2,7 @@ function save_escenario_buffer(filename){
 	with control{
 		var len_edi = array_length(edificios_totales), len_mis = array_length(misiones)
 		var buffer = buffer_create(1024, buffer_grow, 1)
+		buffer_write(buffer, buffer_u32, ESCENARIO_VERSION)
 		//Variables globales
 		buffer_write(buffer, buffer_u16, xsize)
 		buffer_write(buffer, buffer_u16, ysize)
@@ -13,8 +14,22 @@ function save_escenario_buffer(filename){
 		buffer_write(buffer, buffer_u32, 0) //Placeholder
 		for(a = 0; a < rss_max; a++)
 			buffer_write(buffer, buffer_u16, carga_inicial[a])
-		for(a = 0; a < edificio_max; a++)
-			buffer_write(buffer, buffer_u8, (not mision_edificios[a]) ? 0 : (edificio_tecnologia[jugador, a] ? 2 : 1))
+		b = 0
+		c = 0
+		for(a = 0; a < 64; a++){
+			b += mision_edificios[a] * (1 << a)
+			c += edificio_tecnologia[jugador, a]  * (1 << a)
+		}
+		buffer_write(buffer, buffer_u64, b)
+		buffer_write(buffer, buffer_u64, c)
+		b = 0
+		c = 0
+		for(a = 0; a < edificio_max - 64; a++){
+			b += mision_edificios[a + 64] * (1 << a)
+			c += edificio_tecnologia[jugador, a + 64]  * (1 << a)
+		}
+		buffer_write(buffer, buffer_u64, b)
+		buffer_write(buffer, buffer_u64, c)
 		buffer_write(buffer, buffer_bool, oleadas)
 		buffer_write(buffer, buffer_u16, oleadas_tiempo)
 		buffer_write(buffer, buffer_u16, oleadas_tiempo_primera)

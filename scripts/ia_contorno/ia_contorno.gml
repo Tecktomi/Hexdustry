@@ -1,6 +1,6 @@
 function ia_contorno(d, _tiles_usados, _hacia = undefined){
 	with control{
-		var _rss = ore_recurso[d.ore], _junto = IA_SUELO_JUNTO * (_rss + 1), _tam = edificio_size[id_taladro] - 1, _cadena = [], _taladros = [], _ultimo = [0, 0], _ramas, _oa, _ob, a, b, c, i, j, k, m, n, p, q, r, t, v, aa, bb
+		var _rss = ore_recurso[d.ore], _tam = edificio_size[id_taladro] - 1, _cadena = [], _taladros = [], _ultimo = [0, 0], _ramas, _oa, _ob, a, b, c, i, j, k, m, n, p, q, r, t, v, aa, bb
 		#region Marcar yacimiento
 			c = []
 			ds_grid_clear(ia_grid_yacimiento, false)
@@ -22,7 +22,7 @@ function ia_contorno(d, _tiles_usados, _hacia = undefined){
 					bb = d.celdas[i + 1] + DESFACE_B[d.celdas[i + 1] & 1, j]
 					if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ia_grid_borde[# aa, bb] != 0
 						continue
-					if ia_paso_libre(aa, bb, _junto, _tiles_usados){
+					if ia_paso_libre(aa, bb, _rss, _tiles_usados){
 						ia_grid_borde[# aa, bb] = IA_BORDE_LIBRE
 						array_push(_anillo, aa, bb)
 					}
@@ -100,7 +100,7 @@ function ia_contorno(d, _tiles_usados, _hacia = undefined){
 						j = (r.mano + r.giro * i + 12) mod 6
 						aa = a + DESFACE_A[b & 1, j]
 						bb = b + DESFACE_B[b & 1, j]
-						if not ia_paso_libre(aa, bb, _junto, _tiles_usados)
+						if not ia_paso_libre(aa, bb, _rss, _tiles_usados)
 							continue
 						_ok = true
 						p = -1

@@ -49,7 +49,7 @@ function ia_camino_nucleo(a, b, rss, _tiles_usados){
 		}
 		_struct = ia_bfs(a, b, _destino, _tiles_usados, _puentes ? IA_BFS_MAX : min(IA_BFS_MAX + IA_BFS_LEJOS * max(0, ia_grid_real[# a, b] - IA_BFS_CERCA), IA_BFS_TOPE), rss, _costes, _puentes)
 		if _struct.done
-			_ok = ia_camino_atob(a, b, nucleo.a, nucleo.b, _struct.bfs, _tiles_usados, _puentes, rss)
+			_ok = ia_camino_atob(a, b, nucleo.a, nucleo.b, _struct.bfs, _tiles_usados, rss, _puentes)
 		if _ok and _puentes and ia_atob_puentes * (edificio_precio_num[id_tunel, 1] + edificio_precio_num[id_tunel_salida, 1]) > jugador_recursos[JUGADOR_IA, idr_hierro]{
 			_ok = false
 			ia_puente_espera = true

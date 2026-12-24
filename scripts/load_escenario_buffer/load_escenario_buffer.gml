@@ -4,6 +4,11 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 		var buffer = buffer_load(filename)
 		if buffer = -1
 			return ""
+		var _version = buffer_read(buffer, buffer_u32)
+		if _version != ESCENARIO_VERSION{
+			show_debug_message($"ERROR AL ABRIR {filename}\nVersión del archivo: {_version}\nVersión del juego: {ESCENARIO_VERSION}")
+			return ""
+		}
 		//Variables globales
 		var prev_xsize = xsize, prev_ysize = ysize
 		xsize = real(buffer_read(buffer, buffer_u16))
@@ -14,27 +19,23 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 		spawn_y = real(buffer_read(buffer, buffer_u16))
 		bioma = real(buffer_read(buffer, buffer_u8))
 		//Config
-		var seek_config = real(buffer_read(buffer, buffer_u32)), a, b, c
+		var seek_config = real(buffer_read(buffer, buffer_u32)), a, b, c, d
 		if _misiones{
 			for(a = 0; a < rss_max; a++)
 				carga_inicial[a] = real(buffer_read(buffer, buffer_u16))
-			for(a = 0; a < edificio_max; a++){
-				b = real(buffer_read(buffer, buffer_u8))
-				if b = 0{
-					mision_edificios[a] = false
-					for(c = 0; c < EQUIPOS; c++)
-						array_set(edificio_tecnologia[c], a, false)
-				}
-				else if b = 1{
-					mision_edificios[a] = true
-					for(c = 0; c < EQUIPOS; c++)
-						array_set(edificio_tecnologia[c], a, false)
-				}
-				else if b = 2{
-					mision_edificios[a] = true
-					for(c = 0; c < EQUIPOS; c++)
-						array_set(edificio_tecnologia[c], a, true)
-				}
+			b = real(buffer_read(buffer, buffer_u64))
+			c = real(buffer_read(buffer, buffer_u64))
+			for(a = 0; a < 64; a++){
+				array_set(mision_edificios, a, bool(b & (1 << a)))
+				for(d = 0; d < EQUIPOS; d++)
+					array_set(edificio_tecnologia[d], a, bool(c & (1 << a)))
+			}
+			b = real(buffer_read(buffer, buffer_u64))
+			c = real(buffer_read(buffer, buffer_u64))
+			for(a = 0; a < edificio_max - 64; a++){
+				array_set(mision_edificios, a + 64, bool(b & (1 << a)))
+				for(d = 0; d < EQUIPOS; d++)
+					array_set(edificio_tecnologia[d], a + 64, bool(c & (1 << a)))
 			}
 			categorias_disponibles()
 			oleadas = bool(buffer_read(buffer, buffer_bool))

@@ -3,7 +3,7 @@ function ia_red_destinos(){
 		if ia_version_destinos = ia_red_version
 			exit
 		ia_version_destinos = ia_red_version
-		var _cintas = array_concat(edificios_jugador_index[JUGADOR_IA, id_cinta_transportadora], edificios_jugador_index[JUGADOR_IA, id_cinta_rapida]), i, e, a, b
+		var _cintas = ia_cintas(), i, e, a, b
 		if IA_CINTAS_MIXTAS{
 			#region Marcar líneas mezclables
 				var _nombres, _conversion

@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"ia_red_emisores",
+  "%Name":"edificio_tras_cruces",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"ia_red_emisores",
+  "name":"edificio_tras_cruces",
   "parent":{
-    "name":"IA",
-    "path":"folders/SCRIPTS/IA.yy",
+    "name":"EDIFICIOS",
+    "path":"folders/SCRIPTS/EDIFICIOS.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

@@ -9,7 +9,7 @@ function ia_evaluar_linea(_camino){
 			_e = edificio_id[# _a, _b]
 			if _e.jugador != JUGADOR_IA or not tag_edificio_cinta[_e.index]
 				return [-1, 0]
-			if _e.index != id_cinta_transportadora{
+			if in(_e.index, id_cinta_rapida, id_cinta_rapida_reforzada){
 				if array_length(_e.inputs) > 1 and _objetivo < 0
 					_corte = true
 				continue

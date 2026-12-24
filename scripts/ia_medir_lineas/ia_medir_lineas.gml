@@ -3,7 +3,7 @@ function ia_medir_lineas(){
 		if ia_version_lineas = ia_red_version
 			exit
 		ia_version_lineas = ia_red_version
-		var _cintas = array_concat(edificios_jugador_index[JUGADOR_IA, id_cinta_transportadora], edificios_jugador_index[JUGADOR_IA, id_cinta_rapida]), _taladros = edificios_jugador_index[JUGADOR_IA, id_taladro], _camino, a, b, i, j, k, e, o, p, v
+		var _cintas = ia_cintas(), _taladros = edificios_jugador_index[JUGADOR_IA, id_taladro], _camino, a, b, i, j, k, e, o, p, v
 		ds_grid_clear(ia_grid_linea, 0)
 		ia_linea_carga = [0]
 		for(i = 0; i < array_length(_cintas); i++){

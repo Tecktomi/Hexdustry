@@ -45,8 +45,6 @@ function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, 
 				calcular_inputs_outputs(link)
 				calcular_edificios_adyascentes(edificio)
 				calcular_edificios_adyascentes(link)
-				array_push(edificio.outputs, link)
-				array_push(link.inputs, edificio)
 			}
 			else{
 				array_disorder_remove(edificios_index[id_tunel], edificio, ptre_index)
@@ -71,8 +69,6 @@ function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, 
 				calcular_inputs_outputs(edificio.link)
 				calcular_edificios_adyascentes(edificio)
 				calcular_edificios_adyascentes(edificio.link)
-				array_push(edificio.inputs, edificio.link)
-				array_push(edificio.link.outputs, edificio)
 			}
 			set_camino_dir(edificio)
 			set_camino_dir(edificio.link)

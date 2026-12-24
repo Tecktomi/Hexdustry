@@ -3,7 +3,7 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 		var i, _mascara = 0
 		for(i = array_length(rss) - 1; i >= 0; i--)
 			_mascara |= 1 << rss[i]
-		var aa = 0, bb = 0, e, j, k, n, dir, dis, desj, bmod, edificio, _marca, _junto, _pos
+		var aa = 0, bb = 0, e, j, k, n, dir, dis, desj, bmod, edificio, _marca, _pos
 		var temp_queue = array_create(0, 0)
 		array_push(temp_queue, a, b, 0, 0)//a, b, dis, dir
 		_distances[# a, b] = 0
@@ -41,30 +41,28 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 								if _pos[0] < 0 or _pos[1] < 0 or _pos[0] >= xsize or _pos[1] >= ysize or not edificio_bool[# _pos[0], _pos[1]]
 									continue
 								e = edificio_id[# _pos[0], _pos[1]]
-								if e.jugador != JUGADOR_IA or not tag_edificio_cinta[e.index] or e.dir = (dir + 2 * _lado + 6) mod 6 or e.dir = (dir + 3) mod 6
+								if e.jugador != JUGADOR_IA or not tag_edificio_cinta[e.index] or not ia_acepta(e, dir) or e.dir = (dir + 2 * _lado + 6) mod 6 or e.dir = (dir + 3) mod 6
 									continue
 								_libre = ia_desvio_posible(edificio.a, edificio.b, dir, _lado, k)
 								if is_undefined(_libre)
 									continue
-								_pos = next_to(edificio.a, edificio.b, _lateral)
-								_junto = ia_junto_emisor[# _pos[0], _pos[1]]
 								for(n = 0; n < array_length(rss); n++)
-									if _marca & (1 << rss[n]) and (_junto = 0 or _junto = rss[n] + 1)
+									if _marca & (1 << rss[n]) and not ia_contacto_ajeno(a, b, rss[n], _tiles_usados)
 										break
 								if n = array_length(rss)
 									continue
 							#endregion
 							array_push(ia_build_queue, [id_enrutador, dir, a, b, rss[n]], [id_selector, dir, aa, bb, rss[n]])
 							ia_mezclable[# aa, bb] = IA_LINEA_MUERTA
-							ia_junto_emisor[# a, b] = IA_JUNTO_TODO
-							_tiles_usados[# a, b] = true
+							ia_marcar_celdas([a, b], _tiles_usados, IA_USADO_EMISOR + rss[n])
 							ia_marcar_celdas(_libre, _tiles_usados, true)
 							ia_marcar_celdas(next_to(edificio.a, edificio.b, dir - _lado), _tiles_usados, true)
 							_pos = next_to(a, b, k)
 							return {a : _pos[0], b : _pos[1], done : true, rss : rss[n]}
 						}
-						if j = edificio.dir or ia_vecinos_receptores([aa, bb], round(log2(_marca))) < 0
+						if j = edificio.dir or ia_vecinos_receptores([aa, bb], round(log2(_marca))) < 0 or not ia_sigue_aceptando(edificio)
 							continue
+						ia_marcar_celdas([aa, bb], _tiles_usados, IA_USADO_EMISOR + round(log2(_marca)))
 						if j = (edificio.dir + 5) mod 6
 							j = (edificio.dir + 1) mod 6
 						else if j = (edificio.dir + 1) mod 6
@@ -79,8 +77,8 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 						}
 						return {a : a, b : b, done : true, rss : round(log2(_marca))}
 					}
-					_junto = ia_junto_emisor[# aa, bb]
-					if (_junto != 0 and (_junto = IA_JUNTO_TODO or not (_mascara & (1 << (_junto - 1))))) or _tiles_usados[# aa, bb]
+					k = ia_emisor(aa, bb, j, _tiles_usados)
+					if _tiles_usados[# aa, bb] or (k >= 0 and (k >= rss_max or not (_mascara & (1 << k))))
 						continue
 					_distances[# aa, bb] = dis
 					array_push(temp_queue, aa, bb, dis, j)

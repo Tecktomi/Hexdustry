@@ -1,6 +1,6 @@
 function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _rss = -1, _costes = undefined, _puentes = false, _contorno = false){
 	with control{
-		var _cola = camino_cola, _distancia = ds_grid_create(xsize, ysize), _cerrado = ds_grid_create(xsize, ysize), n = xsize * ysize, _junto = IA_SUELO_JUNTO * (_rss + 1), _cx = 2 * _oa + (_ob & 1), _resta = _puentes ? IA_PUENTE_DISTANCIA : 0, _ro = ia_grid_real[# _oa, _ob], _expandidos = 0, _pasos = 0, _saltos = 0, i, j, k, p, v, a, b, aa, bb, c, g, h, _idx, _ca, _dc, _df, _puente
+		var _cola = camino_cola, _distancia = ds_grid_create(xsize, ysize), _cerrado = ds_grid_create(xsize, ysize), n = xsize * ysize, _cx = 2 * _oa + (_ob & 1), _resta = _puentes ? IA_PUENTE_DISTANCIA : 0, _ro = ia_grid_real[# _oa, _ob], _ajeno = not _contorno and ia_contacto_ajeno(_oa, _ob, _rss, _tiles_usados), _expandidos = 0, _pasos = 0, _saltos = 0, i, j, k, p, v, a, b, aa, bb, c, g, h, _idx, _ca, _cb, _dc, _df, _puente
 		ds_grid_clear(_distancia, infinity)
 		ds_priority_clear(_cola)
 		if ia_version_cruzables != ia_red_version{
@@ -52,7 +52,7 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 								if p < 0 or p = k{
 									if _tiles_usados[# aa, bb]
 										break
-									p = ia_eje_cruzable(aa, bb)
+									p = ia_eje_cruzable(aa, bb, _tiles_usados)
 									if p < 0 or p = k
 										break
 								}
@@ -70,7 +70,7 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 								continue
 							v = ia_bloqueo[# aa, bb]
 						}
-						if v >= IA_SUELO_JUNTO and (v < _junto or v >= _junto + IA_SUELO_JUNTO)
+						if v >= IA_SUELO_AISLADO
 							continue
 						ia_visitas[# aa, bb] = _marca
 						array_push(_bolsa, aa, bb)
@@ -115,7 +115,7 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 							if p < 0 or p = k{
 								if _tiles_usados[# aa, bb]
 									break
-								p = ia_eje_cruzable(aa, bb)
+								p = ia_eje_cruzable(aa, bb, _tiles_usados)
 								if p < 0 or p = k
 									break
 							}
@@ -132,6 +132,7 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 					}
 					else
 						c = (v & IA_SUELO_CALLE) ? g : g + IA_CALLE_DESVIO - 1
+					k = j
 				}
 				else{
 					_puente = _pasos[j - 6]
@@ -141,8 +142,14 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 						continue
 					c = g + _puente.largo + IA_PUENTE_COSTE
 					v = ia_bloqueo[# aa, bb]
+					k = _puente.dir
 				}
-				if c >= _distancia[# aa, bb] or _cerrado[# aa, bb] or (v >= IA_SUELO_JUNTO and (v < _junto or v >= _junto + IA_SUELO_JUNTO))
+				if c >= _distancia[# aa, bb] or _cerrado[# aa, bb] or v >= IA_SUELO_AISLADO
+					continue
+				_ca = aa + DESFACE_A[bb & 1, k]
+				_cb = bb + DESFACE_B[bb & 1, k]
+				p = (_ca >= 0 and _cb >= 0 and _ca < xsize and _cb < ysize and (edificio_bool[# _ca, _cb] or _tiles_usados[# _ca, _cb] >= IA_USADO_EMISOR)) ? ia_emisor(aa, bb, k, _tiles_usados) : -1
+				if p != _rss and (p >= 0 or (_ajeno and aa = _oa and bb = _ob))
 					continue
 				_distancia[# aa, bb] = c
 				_dc = abs(2 * aa + (bb & 1) - _cx)

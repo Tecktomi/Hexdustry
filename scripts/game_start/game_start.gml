@@ -148,7 +148,7 @@ function game_start(_nucleo = true, mision_cumplida = false){
 				#region Elegir el sitio del núcleo de la IA
 					ia_despejar_spawn()
 					#region Buscar el sitio más cercano al spawn
-						var _visto = usable_grid_bool, _comp = usable_grid_real, _cola = [spawn_x, spawn_y], _limite = max(IA_ESPACIO_MIN, floor(xsize * ysize / IA_ESPACIO_DIVISOR)), _bmod, _area, _dentro, _pos = [spawn_x, spawn_y]
+						var _visto = usable_grid_bool, _comp = usable_grid_real, _cola = [spawn_x, spawn_y], _limite = max(IA_ESPACIO_MIN, floor(xsize * ysize / IA_ESPACIO_DIVISOR)), _bmod, _dentro, _pos = [spawn_x, spawn_y]
 						ds_grid_clear(_visto, false)
 						ds_grid_clear(_comp, 0)
 						_visto[# spawn_x, spawn_y] = true
@@ -306,7 +306,7 @@ function game_start(_nucleo = true, mision_cumplida = false){
 			#endregion
 			if IA{
 				#region Generar menas cercanas
-					var _cubetas = array_create(IA_MENAS_DIS_MAX - IA_MENAS_DIS_MIN + 1), _area, _ok
+					var _cubetas = array_create(IA_MENAS_DIS_MAX - IA_MENAS_DIS_MIN + 1), _ok
 					for(i = 0; i < array_length(_cubetas); i++)
 						_cubetas[i] = []
 					for(b = 0; b < ysize; b++)
@@ -357,7 +357,8 @@ function game_start(_nucleo = true, mision_cumplida = false){
 					}
 				#endregion
 				#region Extender las distancias con puentes
-					var _cubetas = [], _lista, _pasos, _agua = usable_grid_real, _dis
+					var _lista, _pasos, _agua = usable_grid_real, _dis
+					_cubetas = []
 					ia_borrar_pasos()
 					ia_marcar_agua(_agua)
 					ia_indexar_pasos(_agua)
@@ -423,7 +424,6 @@ function game_start(_nucleo = true, mision_cumplida = false){
 						}
 					ds_grid_clear(_tiles_usados, false)
 					ia_zonas = 0
-					ia_red_emisores()
 					ia_medir_bloqueo()
 					for(i = array_length(ia_yacimientos) - 1; i >= 0; i--){
 						d = ia_yacimientos[i]

@@ -158,13 +158,19 @@ function load_game_buffer(buffer){
 			for(b = 0; b < array_length(orden_punteros); b++)
 				edificio.punteros[orden_punteros[b]] = real(buffer_read(buffer, buffer_s32))
 			c = real(buffer_read(buffer, buffer_u8))
-			edificio.inputs = array_create(c, null_edificio)
-			for(b = 0; b < c; b++)
-				edificio.inputs[b] = edificios_totales[real(buffer_read(buffer, buffer_u16))]
+			edificio.inputs = []
+			repeat(c){
+				e = edificios_totales[real(buffer_read(buffer, buffer_u16))]
+				if not array_contains(edificio.inputs, e)
+					array_push(edificio.inputs, e)
+			}
 			c = real(buffer_read(buffer, buffer_u8))
-			edificio.outputs = array_create(c, null_edificio)
-			for(b = 0; b < c; b++)
-				edificio.outputs[b] = edificios_totales[real(buffer_read(buffer, buffer_u16))]
+			edificio.outputs = []
+			repeat(c){
+				e = edificios_totales[real(buffer_read(buffer, buffer_u16))]
+				if not array_contains(edificio.outputs, e)
+					array_push(edificio.outputs, e)
+			}
 		}
 		ordenar_edificios()
 		mision_actual = _mision_actual

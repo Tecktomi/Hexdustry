@@ -20,7 +20,7 @@ function ia_vecinos_receptores(_celdas, _rss){
 					continue
 				}
 				if tag_edificio_cinta[e.index] or e.index = id_enrutador{
-					if tag_edificio_cinta[e.index] and e.dir = (j + 3) mod 6
+					if (tag_edificio_cinta[e.index] and e.dir = (j + 3) mod 6) or not ia_acepta(e, j)
 						continue
 					if _rss < 0 or (ia_grid_camino[# e.a, e.b] & (1 << _rss)) = 0
 						return -1

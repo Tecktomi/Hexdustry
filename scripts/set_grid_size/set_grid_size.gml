@@ -142,8 +142,6 @@ function set_grid_size(limpiar = true){
 		ds_grid_clear(ia_eje_cruce, IA_EJE_PENDIENTE)
 		ds_grid_resize(ia_eje_plan, xsize, ysize)
 		ds_grid_clear(ia_eje_plan, -1)
-		ds_grid_resize(ia_junto_emisor, xsize, ysize)
-		ds_grid_clear(ia_junto_emisor, false)
 		ds_grid_resize(ia_grid_yacimiento, xsize, ysize)
 		ds_grid_clear(ia_grid_yacimiento, false)
 		ds_grid_resize(ia_grid_borde, xsize, ysize)

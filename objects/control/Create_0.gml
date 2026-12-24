@@ -6,9 +6,10 @@ var a, b, c, flag
 #endregion
 #region MACROS
 	#region VERSION
-		#macro FILE_VERSION 2026_12_30
+		#macro ESCENARIO_VERSION 2026_12_23
+		#macro FILE_VERSION 2026_12_23
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2027_01_04
+		#macro GRABACION_VERSION 2026_12_23
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -900,7 +901,6 @@ L = {}
 	#macro IA_SUELO_HIELO 2
 	#macro IA_SUELO_RESERVA 4
 	#macro IA_SUELO_ZONA 8
-	#macro IA_SUELO_JUNTO 16
 	#macro IA_SUELO_AISLADO 8192
 	#macro IA_SUELO_LIQUIDO 16384
 	#macro IA_SUELO_PARED 32768
@@ -964,7 +964,6 @@ L = {}
 	#macro IA_PLAN_CINTAS 100
 	ia_plan = undefined
 	ia_tiles_plan = ds_grid_create(xsize, ysize)
-	ia_huellas = []
 	#macro IA_AGUA_MAX 60
 	#macro IA_AGUA_PESO 1
 	#macro IA_TUBERIA_BUSQUEDA 1500
@@ -1037,8 +1036,7 @@ L = {}
 	#macro IA_EJE_PENDIENTE -2
 	ia_eje_cruce = ds_grid_create(xsize, ysize)
 	ia_eje_plan = ds_grid_create(xsize, ysize)
-	ia_junto_emisor = ds_grid_create(xsize, ysize)
-	#macro IA_JUNTO_TODO 255
+	#macro IA_USADO_EMISOR 2
 	#macro IA_HORNO_DISTANCIA 30
 	#macro IA_REABASTECER_DISTANCIA 40
 	#macro IA_REABASTECER_INTENTOS 3
@@ -1074,7 +1072,6 @@ L = {}
 	ia_red_version = 0
 	ia_version_cruzables = -1
 	ia_version_destinos = -1
-	ia_version_emisores = -1
 	ia_red_salidas = []
 	ia_mejorar_camino = []
 	#macro IA_LINEA_FIJA -1
@@ -2030,10 +2027,12 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 	id_fabrica_de_lubricante = def_edificio("Fábrica de Lubricante", 3, spr_fabrica_de_lubricante,, 200, 30, scr_fabrica_de_lubricante, scr_draw_bomba_impar, false,, [idr_acero, idr_vidrio, idr_bronce], [20, 20, 30]); def_edificio_2(50, 10, 30, [idl_petroleo, idl_lubricante],,,,, -30)
 	id_antena = def_edificio("Antena", 1, spr_antena,, 80,,,,,, [idr_cobre, idr_hierro, idr_electronicos], [20, 10, 5]); def_edificio_2()
 	id_horno_electrico = def_edificio("Horno eléctrico", 3, spr_horno_electrico, spr_horno_electrico_encendido, 500, 90, scr_horno_electrico, scr_draw_horno_electrico, false,, [idr_acero, idr_concreto, idr_electronicos], [40, 30, 20], 50, true, false, [idr_cobre, idr_hierro, idr_arena], [10, 10, 10], true, false, [idr_bronce, idr_acero, idr_vidrio]); def_edificio_2(80,,,,,,, 1)
+	id_cinta_reforzada = def_edificio("Cinta Transportadora Reforzada", 1, spr_camino, spr_camino_diagonal, 90, 20, scr_caminos, scr_draw_cinta_transportadora, false, true, [idr_cobre], [2], 1, true,,,, true); def_edificio_2()
+	id_cinta_rapida_reforzada = def_edificio("Cinta Rápida Reforzada", 1, spr_camino_rapido, spr_camino_rapido_diagonal, 180, 10, scr_caminos, scr_draw_enrutador, false, true, [idr_bronce, idr_hierro], [2, 4], 1, true,,,, true); def_edificio_2()
 #endregion
 #region Categorias
 	categoria_edificios = [
-		[id_cinta_transportadora, id_cinta_rapida, id_cruce, id_enrutador, id_selector, id_overflow, id_tunel, id_almacen],
+		[id_cinta_transportadora, id_cinta_rapida, id_cruce, id_enrutador, id_selector, id_overflow, id_tunel, id_almacen, id_cinta_reforzada, id_cinta_rapida_reforzada],
 		[id_taladro, id_taladro_electrico, id_taladro_de_explosion, id_perforadora_de_petroleo, id_extractor_atmosferico],
 		[id_horno, id_triturador, id_fabrica_de_concreto, id_ensambladora, id_planta_quimica, id_refineria_de_petroleo, id_refineria_de_metales, id_horno_de_lava, id_planta_de_enriquecimiento, id_fabrica_de_lubricante, id_horno_electrico],
 		[id_cable, id_torre_de_alta_tension, id_bateria, id_generador, id_turbina, id_panel_solar, id_generador_geotermico, id_planta_nuclear],
@@ -2091,6 +2090,8 @@ edificio_key[id_recurso_infinito] = "1z"
 		tag_camino_o_tunel[id_cinta_rapida] = true
 		tag_camino_o_tunel[id_tunel] = true
 		tag_camino_o_tunel[id_tunel_salida] = true
+		tag_camino_o_tunel[id_cinta_reforzada] = true
+		tag_camino_o_tunel[id_cinta_rapida_reforzada] = true
 	#endregion
 	#region municion_armas
 		tag_municion_armas = array_create(edificio_max, false)
@@ -2309,6 +2310,13 @@ edificio_key[id_recurso_infinito] = "1z"
 		tag_edificio_cinta = array_create(edificio_max, false)
 		tag_edificio_cinta[id_cinta_rapida] = true
 		tag_edificio_cinta[id_cinta_transportadora] = true
+		tag_edificio_cinta[id_cinta_reforzada] = true
+		tag_edificio_cinta[id_cinta_rapida_reforzada] = true
+	#endregion
+	#region edificio_cinta_reforzada
+		tag_edificio_cinta_reforzada = array_create(edificio_max, false)
+		tag_edificio_cinta_reforzada[id_cinta_reforzada] = true
+		tag_edificio_cinta_reforzada[id_cinta_rapida_reforzada] = true
 	#endregion
 	#region edificio_tunel
 		tag_edificio_tunel = array_create(edificio_max, false)
@@ -2319,6 +2327,8 @@ edificio_key[id_recurso_infinito] = "1z"
 		tag_edificio_solido = array_create(edificio_max, true)
 		tag_edificio_solido[id_cinta_transportadora] = false
 		tag_edificio_solido[id_cinta_rapida] = false
+		tag_edificio_solido[id_cinta_reforzada] = false
+		tag_edificio_solido[id_cinta_rapida_reforzada] = false
 		tag_edificio_solido[id_cinta_grande] = false
 		tag_edificio_solido[id_cable] = false
 		tag_edificio_solido[id_tuberia] = false
@@ -2628,6 +2638,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 	def_tecnologia(id_fabrica_de_drones_grande, 5, id_fabrica_de_drones, id_procesador)
 	def_tecnologia(id_cinta_grande, 5, id_cinta_rapida, id_fabrica_de_drones)
 	def_tecnologia(id_mina, 5, id_rifle, id_planta_quimica)
+	def_tecnologia(id_cinta_rapida_reforzada, 1, id_cinta_rapida)
 	#region IA
 		var d, e, i, j, k, m, n, p, q, r, t, v
 		#region Saltos de cable
@@ -2657,187 +2668,6 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 				}
 			for(q = 0; q < 2; q++)
 				array_sort(ia_contactos_celda[q], ia_comparar)
-		#endregion
-		#region Plantillas de horno
-			var nombres = ["horno_N_SE", "horno_N_EO", "horno_E_NS", "horno_E_NO"], u, w, lista, buffer, index, dir
-			ia_plantillas = []
-			for(u = 0; u < array_length(nombres); u++){
-				if not file_exists(nombres[u] + ".txt")
-					continue
-				buffer = buffer_load(nombres[u] + ".txt")
-				n = real(buffer_read(buffer, buffer_u8))
-				m = bool(buffer_read(buffer, buffer_bool))
-				lista = []
-				repeat(n){
-					a = real(buffer_read(buffer, buffer_u8))
-					b = real(buffer_read(buffer, buffer_u8)) + m
-					index = real(buffer_read(buffer, buffer_u8))
-					dir = real(buffer_read(buffer, buffer_u8))
-					repeat(3)
-						buffer_read(buffer, buffer_s16)
-					array_push(lista, [index, dir, 2 * a + (b & 1), b])
-				}
-				buffer_delete(buffer)
-				for(w = 0; w < 4; w++){
-					#region Girar plantilla
-						var mx = w & 1, my = w >> 1, px = [2, 1, 0, 5, 4, 3], py = [5, 4, 3, 2, 1, 0], puntos = [], _girada = [], cel, xx, yy, mnx = infinity, mny = infinity, h, g, aa, bb, ok
-						for(i = 0; i < array_length(lista); i++){
-							e = lista[i]
-							cel = get_size((e[2] - (e[3] & 1)) / 2, e[3], e[1], edificio_size[e[0]])
-							h = []
-							for(j = 0; j < array_length(cel); j += 2){
-								xx = 2 * cel[j] + (cel[j + 1] & 1)
-								yy = cel[j + 1]
-								if mx
-									xx = -xx
-								if my
-									yy = -yy
-								mnx = min(mnx, xx)
-								mny = min(mny, yy)
-								array_push(h, xx, yy)
-							}
-							d = e[1]
-							if edificio_size[e[0]] = 1{
-								if mx
-									d = px[d]
-								if my
-									d = py[d]
-							}
-							array_push(puntos, [e[0], d, h])
-						}
-						mnx = 2 * floor(mnx / 2)
-						mny = 2 * floor(mny / 2)
-						for(i = 0; i < array_length(puntos); i++){
-							e = puntos[i]
-							h = e[2]
-							g = []
-							for(j = 0; j < array_length(h); j += 2){
-								yy = h[j + 1] - mny
-								array_push(g, (h[j] - mnx - (yy & 1)) / 2, yy)
-							}
-							if edificio_size[e[0]] = 1{
-								array_push(_girada, [e[0], e[1], g[0], g[1]])
-								continue
-							}
-							ok = false
-							for(j = 0; j < array_length(g) and not ok; j += 2)
-								for(k = 0; k < 2 and not ok; k++){
-									cel = get_size(g[j], g[j + 1], k, edificio_size[e[0]])
-									n = 0
-									for(aa = 0; aa < array_length(cel); aa += 2)
-										for(bb = 0; bb < array_length(g); bb += 2)
-											if cel[aa] = g[bb] and cel[aa + 1] = g[bb + 1]
-												n++
-									if n = array_length(g) / 2 and array_length(cel) = array_length(g){
-										ok = true
-										array_push(_girada, [e[0], k, g[j], g[j + 1]])
-									}
-								}
-							if not ok{
-								_girada = []
-								break
-							}
-						}
-					#endregion
-					#region Analizar entradas y salida
-						var h = -1, hc, propias = [], cintas = [], entradas = [], salida = undefined, cadena, actual, previo, mejor, cx = 0, cy = 0, anillo = [], ocupadas, ok = true
-						for(i = 0; i < array_length(_girada); i++){
-							e = _girada[i]
-							if edificio_size[e[0]] = 2 and h < 0
-								h = i
-							else if e[0] = id_cinta_transportadora
-								array_push(cintas, i)
-							else{
-								h = -1
-								break
-							}
-						}
-						if h < 0
-							continue
-						hc = get_size(_girada[h][2], _girada[h][3], _girada[h][1], edificio_size[_girada[h][0]])
-						for(i = 0; i < array_length(hc); i += 2){
-							array_push(propias, (hc[i] + 100) + (hc[i + 1] + 100) * 1000)
-							cx += (2 * hc[i] + (hc[i + 1] & 1)) * 24 / 3
-							cy += hc[i + 1] * 14 / 3
-						}
-						for(i = 0; i < array_length(cintas); i++)
-							array_push(propias, (_girada[cintas[i]][2] + 100) + (_girada[cintas[i]][3] + 100) * 1000)
-						for(i = 0; i < array_length(cintas); i++){
-							e = _girada[cintas[i]]
-							t = next_to(e[2], e[3], e[1])
-							if array_get_index(propias, (t[0] + 100) + (t[1] + 100) * 1000) < 0 or array_get_index(propias, (t[0] + 100) + (t[1] + 100) * 1000) >= array_length(hc) / 2
-								continue
-							cadena = [[e[1], e[2], e[3]]]
-							actual = e
-							do{
-								previo = undefined
-								for(j = 0; j < array_length(cintas); j++){
-									c = _girada[cintas[j]]
-									t = next_to(c[2], c[3], c[1])
-									if t[0] = actual[2] and t[1] = actual[3]
-										previo = c
-								}
-								if not is_undefined(previo){
-									array_insert(cadena, 0, [previo[1], previo[2], previo[3]])
-									actual = previo
-								}
-							} until is_undefined(previo) or array_length(cadena) > array_length(cintas)
-							q = undefined
-							mejor = -1
-							for(j = 0; j < 6; j++){
-								t = next_to(actual[2], actual[3], j)
-								if array_get_index(propias, (t[0] + 100) + (t[1] + 100) * 1000) >= 0
-									continue
-								ocupadas = false
-								for(k = 0; k < array_length(hc); k += 2)
-									if ia_contactos(t[0], t[1], [hc[k], hc[k + 1]]) > 0
-										ocupadas = true
-								d = point_distance((2 * t[0] + (t[1] & 1)) * 24, t[1] * 14, cx, cy)
-								if not ocupadas and d > mejor{
-									mejor = d
-									q = {qa : t[0], qb : t[1], qd : (j + 3) mod 6, cadena : cadena}
-								}
-							}
-							if is_undefined(q){
-								ok = false
-								break
-							}
-							array_push(entradas, q)
-						}
-						for(i = 0; i < array_length(cintas); i++){
-							e = _girada[cintas[i]]
-							t = next_to(e[2], e[3], e[1])
-							if array_get_index(propias, (t[0] + 100) + (t[1] + 100) * 1000) >= 0 and array_get_index(propias, (t[0] + 100) + (t[1] + 100) * 1000) < array_length(hc) / 2
-								continue
-							if ia_contactos(e[2], e[3], hc) = 0
-								continue
-							cadena = [[e[1], e[2], e[3]]]
-							k = array_get_index(propias, (t[0] + 100) + (t[1] + 100) * 1000)
-							while k >= 0 and array_length(cadena) <= array_length(cintas){
-								c = _girada[cintas[k - array_length(hc) / 2]]
-								array_push(cadena, [c[1], c[2], c[3]])
-								t = next_to(c[2], c[3], c[1])
-								k = array_get_index(propias, (t[0] + 100) + (t[1] + 100) * 1000)
-							}
-							if k >= 0 or not is_undefined(salida){
-								ok = false
-								break
-							}
-							salida = {xa : t[0], xb : t[1], cadena : cadena}
-						}
-						if not ok or array_length(entradas) != 2 or is_undefined(salida)
-							continue
-						for(i = 0; i < array_length(propias); i++)
-							for(j = 0; j < 6; j++){
-								t = next_to(propias[i] mod 1000 - 100, propias[i] div 1000 - 100, j)
-								k = (t[0] + 100) + (t[1] + 100) * 1000
-								if array_get_index(propias, k) < 0 and array_get_index(anillo, k) < 0 and not (t[0] = salida.xa and t[1] = salida.xb) and not (t[0] = entradas[0].qa and t[1] = entradas[0].qb) and not (t[0] = entradas[1].qa and t[1] = entradas[1].qb)
-									array_push(anillo, k)
-							}
-						array_push(ia_plantillas, ia_compilar_plantilla({horno : _girada[h], celdas : hc, edificios : _girada, entradas : entradas, salida : salida, anillo : anillo, extra : [], toma : _girada[h], liquido : -1, bombas : 0, evaporar : false}))
-					#endregion
-				}
-			}
 		#endregion
 		#region Árbol de necesidades
 			var _grupo, index
@@ -2991,7 +2821,8 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 					#region Crear receta
 						n = ia_productor[_rss].nodo
 						p = ia_productor[_rss].proceso
-						var _etapa = ia_etapa_rss[_rss], _nivel = min(ceil(_etapa), array_length(ia_etapa_meta) - 1), _tipo, _terrenos = 0, _bombas = 0, _ore = array_get_index(ore_recurso, _rss), r = {
+						var _etapa = ia_etapa_rss[_rss], _nivel = min(ceil(_etapa), array_length(ia_etapa_meta) - 1), _tipo, _terrenos = 0, _bombas = 0, _ore = array_get_index(ore_recurso, _rss)
+						r = {
 							rss : _rss,
 							etapa : _etapa,
 							meta : ia_etapa_meta[_nivel],
@@ -3053,56 +2884,8 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							for(i = 0; i < array_length(p.da); i++)
 								if p.da[i] != _rss
 									array_push(r.extras, p.da[i])
-							if n.index = id_horno
-								r.plantillas = ia_plantillas
-							else{
-								#region Plantillas de fábrica
-									var index = n.index, _entradas = array_length(p.usa), _liquido = n.liquido, _celdas = get_size(0, 0, 0, edificio_size[index]), v = get_arround(0, 0, 0, edificio_size[index]), _anillo = [], _saltos = (_entradas = 0) ? [[]] : [[4, 8], [3, 9], [3, 6]], _puertos, s
-									p = abtoxy(8, 8)
-									for(i = 0; i < array_length(v); i += 2){
-										t = -1
-										for(j = 0; j < 6 and t < 0; j++){
-											q = next_to(v[i], v[i + 1], j)
-											if check_tile_usado(q[0], q[1], _celdas)
-												t = j
-										}
-										q = abtoxy(8 + v[i], 8 + v[i + 1])
-										array_push(_anillo, {a : v[i], b : v[i + 1], d : t, r : point_direction(p[0], p[1], q[0], q[1])})
-									}
-									array_sort(_anillo, function(p, q){
-										return sign(p.r - q.r)
-									})
-									n = array_length(_anillo)
-									for(i = 0; i < n; i++)
-										for(j = 0; j < array_length(_saltos); j++){
-											s = _anillo[i]
-											_puertos = []
-											for(k = 0; k < array_length(_saltos[j]); k++)
-												array_push(_puertos, _anillo[(i + _saltos[j][k]) mod n])
-											q = next_to(s.a, s.b, (s.d + 3) mod 6)
-											p = {
-												horno : [index, 0, 0, 0],
-												celdas : _celdas,
-												edificios : [[index, 0, 0, 0], [id_cinta_transportadora, (s.d + 3) mod 6, s.a, s.b]],
-												entradas : [],
-												salida : {xa : q[0], xb : q[1], cadena : [[(s.d + 3) mod 6, s.a, s.b]]},
-												anillo : [],
-												extra : [],
-												toma : [index, 0, 0, 0],
-												liquido : _liquido,
-												bombas : _bombas,
-												evaporar : (_liquido = idl_agua)}
-											for(k = 0; k < array_length(_puertos); k++)
-												array_push(p.entradas, {qa : _puertos[k].a, qb : _puertos[k].b, qd : _puertos[k].d, cadena : []})
-											for(k = 0; k < n; k++){
-												t = _anillo[k]
-												if t != s and not array_contains(_puertos, t)
-													array_push(p.anillo, (t.a + 100) + (t.b + 100) * 1000)
-											}
-											array_push(r.plantillas, ia_compilar_plantilla(p))
-										}
-								#endregion
-							}
+							for(i = 0; i < 2; i++)
+								array_push(r.plantillas, {piezas : [[n.index, i, 0, 0]], boca : 0, toma : 0, liquido : n.liquido, bombas : _bombas, evaporar : (n.liquido = idl_agua)})
 						}
 					#endregion
 					array_push(ia_recetas, r)
@@ -3113,9 +2896,9 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			for(i = 0; i < array_length(ia_recetas); i++)
 				for(j = 0; j < array_length(ia_recetas[i].extras); j++)
 					ia_subproducto[ia_recetas[i].extras[j]] = ia_recetas[i].fabrica
-			_lista = [[id_cinta_rapida, 0.4], [id_rifle, 0.35], [id_triturador, 0.3], [id_turbina, 0.25], [id_tuberia_subterranea, 0.2]]
+			_lista = [[id_cinta_rapida_reforzada, 0.4], [id_rifle, 0.35], [id_triturador, 0.3], [id_turbina, 0.25], [id_tuberia_subterranea, 0.2]]
 			ia_mejoras = array_filter(_lista, function(p){
-				return p[0] = control.id_cinta_rapida or array_contains(control.ia_tacticas, p[0])
+				return p[0] = control.id_cinta_rapida_reforzada or array_contains(control.ia_tacticas, p[0])
 			})
 			ia_torres = []
 			for(i = 0; i < array_length(ia_arbol); i++)
@@ -3148,13 +2931,16 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 				array_push(ia_industrias, r.fabrica)
 				array_push(ia_emisores, r.fabrica)
 			}
+			ia_emite = array_create(edificio_max, false)
+			for(i = 0; i < array_length(ia_emisores); i++)
+				ia_emite[ia_emisores[i]] = true
 			if array_contains(ia_tacticas, id_turbina){
 				ia_es_industria[id_turbina] = true
 				array_push(ia_industrias, id_turbina)
 			}
 		#endregion
 		#region Plantillas de central
-			var _size = edificio_size[id_turbina], _entrada, _frente, _lados, _pipa, _usadas, _anillo
+			var _size = edificio_size[id_turbina], _entrada, _frente, _lados, _pipa, _usadas
 			ia_plantillas_energia = []
 			for(d = 0; d < 6; d++){
 				_entrada = next_to(0, 0, (d + 3) mod 6)
@@ -3176,7 +2962,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							if _lados[0][i].dir != m or ia_celdas_comunes(_lados[0, i].c, _lados[1, j].c)
 								continue
 							_usadas = array_concat([0, 0, _entrada[0], _entrada[1]], _lados[0, i].c, _lados[1, j].c)
-							v = get_arround(_lados[0][i].a, _lados[0][i].b, m, _size)
+							v = get_arround(_lados[0, i].a, _lados[0, i].b, m, _size)
 							_pipa = undefined
 							for(k = 0; k < array_length(v); k += 2)
 								if not check_tile_usado(v[k], v[k + 1], _usadas) and ia_contactos(v[k], v[k + 1], _lados[1, j].c) > 0 and ia_contactos(v[k], v[k + 1], [0, 0]) = 0
@@ -3184,28 +2970,16 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							if is_undefined(_pipa)
 								continue
 							array_push(_usadas, _pipa[0], _pipa[1])
-							_anillo = []
-							for(k = 0; k < 6; k++){
-								q = next_to(0, 0, k)
-								if not check_tile_usado(q[0], q[1], _usadas)
-									array_push(_anillo, (q[0] + 100) + (q[1] + 100) * 1000)
-							}
 							p = {
-								horno : [id_turbina, m, _lados[0][i].a, _lados[0][i].b],
-								celdas : _lados[0, i].c,
-								extra : [[id_turbina, _lados[1][j].dir, _lados[1][j].a, _lados[1][j].b], [id_enrutador, d, 0, 0], [id_tuberia, 0, _pipa[0], _pipa[1]]],
-								edificios : [],
-								entradas : [{qa : _entrada[0], qb : _entrada[1], qd : d, cadena : []}],
-								salida : undefined,
-								anillo : _anillo,
-								toma : [id_tuberia, 0, _pipa[0], _pipa[1]],
+								piezas : [[id_turbina, m, _lados[0, i].a, _lados[0, i].b], [id_turbina, _lados[1][j].dir, _lados[1, j].a, _lados[1, j].b], [id_enrutador, d, 0, 0], [id_tuberia, 0, _pipa[0], _pipa[1]]],
+								boca : 2,
+								toma : 3,
 								liquido : idl_agua,
 								bombas : ceil(2 * edificio_flujo_consumo[id_turbina] / -edificio_flujo_consumo[id_bomba_hidraulica]),
 								evaporar : false}
-							p.edificios = array_concat([p.horno], p.extra)
 						}
 					if not is_undefined(p)
-						array_push(ia_plantillas_energia, ia_compilar_plantilla(p))
+						array_push(ia_plantillas_energia, p)
 				}
 			}
 		#endregion

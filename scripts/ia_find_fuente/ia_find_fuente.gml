@@ -34,17 +34,13 @@ function ia_find_fuente(_tipos, _tiles_usados, _cerca = undefined){
 		if r.flag{
 			r.index = id_taladro_electrico
 			#region Colocar el taladro y el procesador
-				var _size = edificio_size[id_taladro_electrico], _salida
+				var _size = edificio_size[id_taladro_electrico]
 				array_push(ia_build_queue, [id_taladro_electrico, r.dir, r.ta, r.tb])
 				ia_reclamar_chunk(r.ta, r.tb, r.rss + 1)
-				ia_marcar_celdas(get_size(r.ta, r.tb, r.dir, _size), _tiles_usados, true)
+				ia_marcar_celdas(get_size(r.ta, r.tb, r.dir, _size), _tiles_usados, IA_USADO_EMISOR + r.rss)
 				if r.proc >= 0{
 					array_push(ia_build_queue, [r.proc, r.pd, r.pa, r.pb])
-					ia_marcar_celdas(get_size(r.pa, r.pb, r.pd, edificio_size[r.proc]), _tiles_usados, true)
-					ia_marcar_celdas(get_arround(r.ta, r.tb, r.dir, _size), _tiles_usados, true)
-					_salida = _tiles_usados[# r.a, r.b]
-					ia_marcar_celdas(get_arround(r.pa, r.pb, r.pd, edificio_size[r.proc]), _tiles_usados, true)
-					_tiles_usados[# r.a, r.b] = _salida
+					ia_marcar_celdas(get_size(r.pa, r.pb, r.pd, edificio_size[r.proc]), _tiles_usados, IA_USADO_EMISOR + r.sale)
 				}
 			#endregion
 		}

@@ -57,7 +57,7 @@ function ia_find_rss(_ore, _tiles_usados, _al_nucleo = true, _cerca = undefined)
 			return _res
 		array_push(ia_build_queue, [id_taladro, _res.dir, _res.ta, _res.tb])
 		ia_reclamar_chunk(_res.ta, _res.tb, _rss + 1)
-		ia_marcar_celdas(get_size(_res.ta, _res.tb, _res.dir, _size), _tiles_usados, true)
+		ia_marcar_celdas(get_size(_res.ta, _res.tb, _res.dir, _size), _tiles_usados, IA_USADO_EMISOR + _rss)
 		return _res
 	}
 }

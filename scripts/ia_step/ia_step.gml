@@ -81,7 +81,7 @@ function ia_step(){
 						if is_comprable(tecnologia_precio_id[t], ia_tecnologia_precio(t), JUGADOR_IA, false)
 							ia_proponer(_ordenes, ia_queue_investigar, t, _salud * ia_mejoras[i][1])
 					}
-				if ia_desbloqueado(id_cinta_rapida) and _demanda[idr_bronce] = 0 and jugador_recursos[JUGADOR_IA, idr_bronce] >= IA_MEJORAR_BRONCE
+				if ia_desbloqueado(id_cinta_rapida_reforzada) and _demanda[idr_bronce] = 0 and jugador_recursos[JUGADOR_IA, idr_bronce] >= IA_MEJORAR_BRONCE
 					ia_proponer(_ordenes, ia_queue_mejorar, 0, 0.3)
 				if timer mod IA_ESTRATEGIA_ESPERA = 0{
 					t = ia_sin_energia
@@ -184,7 +184,7 @@ function ia_step(){
 							if ia_construir(index, q[1], q[2], q[3], idl_agua) = null_edificio
 								break
 							ia_red_version++
-							if index = id_cinta_transportadora
+							if tag_edificio_cinta[index]
 								ia_grid_camino[# q[2], q[3]] = l.suministro ? 0 : 1 << l.rss
 							ia_marcar_construido(q[2], q[3])
 							l.pos++
@@ -271,7 +271,7 @@ function ia_step(){
 								for(k = array_length(l.cola) - 1; k >= l.tronco; k--){
 									q = l.cola[k]
 									e = edificio_id[# q[2], q[3]]
-									if q[0] != id_cinta_transportadora or e.jugador != JUGADOR_IA or not tag_edificio_cinta[e.index] or array_length(e.inputs) > 0
+									if not tag_edificio_cinta[q[0]] or e.jugador != JUGADOR_IA or not tag_edificio_cinta[e.index] or array_length(e.inputs) > 0
 										continue
 									ia_vender(e)
 									ia_grid_camino[# q[2], q[3]] = 0
@@ -364,7 +364,7 @@ function ia_step(){
 			ds_grid_clear(_tiles_usados, false)
 			ia_marcar_reparaciones(_tiles_usados)
 			ia_reservar_lineas(_tiles_usados)
-			ia_red_emisores()
+			ia_red_destinos()
 			#region Marcar los chunks en uso
 				ds_grid_clear(ia_chunk_extrae, 0)
 				e = edificios_jugador_index[JUGADOR_IA, id_nucleo][0]
@@ -504,7 +504,7 @@ function ia_step(){
 				ia_build_rss = -1
 				#region Medir la munición cerca de cada chunk
 					var _marcas = array_create(chunk_xsize * chunk_ysize, 0)
-					_lista = array_concat(edificios_jugador_index[JUGADOR_IA, id_cinta_transportadora], edificios_jugador_index[JUGADOR_IA, id_cinta_rapida])
+					_lista = ia_cintas()
 					for(i = array_length(_lista) - 1; i >= 0; i--){
 						e = _lista[i]
 						c = e.a div CHUNK_WIDTH + (e.b div CHUNK_HEIGHT) * chunk_xsize
@@ -561,7 +561,7 @@ function ia_step(){
 								ds_grid_clear(usable_grid_real, infinity)
 								if edificio_size[t.index] = 1{
 									r = ia_camino_recurso(aa, bb, t.procesos[0].usa[0], usable_grid_real, IA_TORRE_DISTANCIA, _tiles_usados)
-									if r.done and ia_camino_atob(r.a, r.b, aa, bb, usable_grid_real, _tiles_usados)
+									if r.done and ia_camino_atob(r.a, r.b, aa, bb, usable_grid_real, _tiles_usados, r.rss)
 										exit
 								}
 								else{
@@ -570,13 +570,13 @@ function ia_step(){
 										for(m = 0; m < array_length(v); m += 2){
 											aa = v[m]
 											bb = v[m + 1]
-											if aa >= 0 and bb >= 0 and aa < xsize and bb < ysize and not _tiles_usados[# aa, bb] and not edificio_bool[# aa, bb] and ia_junto_emisor[# aa, bb] = 0 and terreno_cinta[terreno[# aa, bb]]
+											if aa >= 0 and bb >= 0 and aa < xsize and bb < ysize and not _tiles_usados[# aa, bb] and not edificio_bool[# aa, bb] and not ia_contacto_ajeno(aa, bb, -1, _tiles_usados) and terreno_cinta[terreno[# aa, bb]]
 												break
 										}
 										if m < array_length(v){
 											ds_grid_copy(ia_tiles_copia, _tiles_usados)
 											r = ia_camino_recurso(aa, bb, t.procesos[0].usa[0], usable_grid_real, IA_TORRE_DISTANCIA, _tiles_usados)
-											if r.done and ia_camino_atob(r.a, r.b, aa, bb, usable_grid_real, _tiles_usados){
+											if r.done and ia_camino_atob(r.a, r.b, aa, bb, usable_grid_real, _tiles_usados, r.rss){
 												for(n = 0; n < 6; n++){
 													q = next_to(aa, bb, n)
 													if check_tile_usado(q[0], q[1], _huella)
@@ -646,7 +646,7 @@ function ia_step(){
 							if _ok{
 								#region Unir la fuente con la línea seca
 									r = ia_bfs(f.a, f.b, _linea, _tiles_usados, IA_BFS_MAX, f.sale)
-									_ok = r.done and ia_camino_atob(f.a, f.b, _linea[0], _linea[1], r.bfs, _tiles_usados)
+									_ok = r.done and ia_camino_atob(f.a, f.b, _linea[0], _linea[1], r.bfs, _tiles_usados, f.sale)
 									ds_grid_destroy(r.bfs)
 								#endregion
 							}
@@ -794,7 +794,7 @@ function ia_step(){
 							if v[0] >= 0 and v[1] >= IA_SATURACION_MIN{
 								e = edificio_id[# ia_mejorar_camino[v[0]], ia_mejorar_camino[v[0] + 1]]
 								n = ia_red_version
-								construir(id_cinta_rapida, e.dir, e.a, e.b, false, false, JUGADOR_IA)
+								construir(e.index = id_cinta_transportadora ? id_cinta_rapida : id_cinta_rapida_reforzada, e.dir, e.a, e.b, false, false, JUGADOR_IA)
 								ia_red_version = n
 								ia_orden_tiempo = timer
 								exit
@@ -872,7 +872,7 @@ function ia_step(){
 						set_edificio(true, temp_complex[4], edificio)
 					else if index = id_enrutador and array_length(temp_complex) > 4
 						ia_grid_camino[# a, b] = 1 << temp_complex[4]
-					else if (index = id_cinta_transportadora or tag_edificio_tunel[index]) and array_length(temp_complex) = 4
+					else if (tag_edificio_cinta[index] or tag_edificio_tunel[index]) and array_length(temp_complex) = 4
 						ia_grid_camino[# a, b] = (ia_build_rss < 0) ? 0 : 1 << ia_build_rss
 					ia_orden_tiempo = timer
 					if ++ia_build_pos = array_length(ia_build_queue)

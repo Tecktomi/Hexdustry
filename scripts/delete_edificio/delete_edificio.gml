@@ -18,7 +18,7 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		if IA and (destruccion or manual)
 			ia_olvidar_fallos(aa, bb)
 		var chunk_x = edificio.chunk_x, chunk_y = edificio.chunk_y
-		var a, b, flag, temp_edificio, i, dis, dron, aaa, bbb
+		var a, b, flag, temp_edificio, i, dis, dron
 		edificio.vida = 0
 		array_disorder_remove(edificios_index[index], edificio, ptre_index)
 		if index = id_nucleo and menu = MENU_JUEGO{
@@ -160,7 +160,7 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		for(a = array_length(edificio.outputs) - 1; a >= 0; a--){
 			temp_edificio = edificio.outputs[a]
 			array_remove(temp_edificio.inputs, edificio)
-			if temp_edificio.index = id_cinta_transportadora
+			if tag_edificio_cinta[temp_edificio.index]
 				camino_calcular_in(temp_edificio)
 		}
 		delete(edificio.outputs)
@@ -341,14 +341,9 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		//Cruce de caminos
 		if index = id_cruce
 			for(a = 0; a < 3; a++){
-				aaa = aa + DESFACE_A[bb & 1, a]
-				bbb = bb + DESFACE_B[bb & 1, a]
-				if aaa < 0 or bbb < 0 or aaa >= xsize or bbb >= ysize
-					continue
-				if edificio_bool[# aaa, bbb]{
-					temp_edificio = edificio_id[# aaa, bbb]
+				temp_edificio = edificio_tras_cruces(aa, bb, a, _jugador)
+				if temp_edificio != null_edificio
 					calcular_edificios_adyascentes(temp_edificio)
-				}
 			}
 		//Cambiar target de torres
 		for(i = array_length(edificio.torres) - 1; i >= 0; i--){

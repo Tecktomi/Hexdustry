@@ -53,7 +53,7 @@ function ia_find_terreno(_rss, _tiles_usados, _procesador = -1, _tope = infinity
 								for(m = 0; m < array_length(_anillo); m += 2){
 									aa = _anillo[m]
 									bb = _anillo[m + 1]
-									if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ia_grid_real[# aa, bb] >= _min or _tiles_usados[# aa, bb] or ia_bloqueo[# aa, bb] >= IA_SUELO_JUNTO or check_tile_usado(aa, bb, _celdas) or ia_contactos(aa, bb, _celdas) > 0
+									if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ia_grid_real[# aa, bb] >= _min or _tiles_usados[# aa, bb] or ia_bloqueo[# aa, bb] >= IA_SUELO_AISLADO or check_tile_usado(aa, bb, _celdas) or ia_contactos(aa, bb, _celdas) > 0 or ia_contacto_ajeno(aa, bb, -1, _tiles_usados)
 										continue
 									_min = ia_grid_real[# aa, bb]
 									p = {flag : true, pa : ca, pb : cb, pd : d, a : aa, b : bb}

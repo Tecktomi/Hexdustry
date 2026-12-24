@@ -1,77 +1,52 @@
 function ia_probar_candidato(c, _obra, _tiles_usados){
 	with control{
-		var _inicio = array_length(ia_build_queue), _centrales = variable_clone(ia_centrales), _pl = c[1], _pa = c[2], _pb = c[3], _inv = c[4], _fuentes = _obra.fuentes, n = array_length(_fuentes), _bloqueados = [], _ok = true, e, i, j, k, p, q, r, v
+		var _inicio = array_length(ia_build_queue), _centrales = variable_clone(ia_centrales), _pl = c[1], _fuentes = _obra.fuentes, _ok = true, _boca, _toma, e, f, i, k, p, q, r
 		ds_grid_copy(ia_tiles_copia, _tiles_usados)
-		#region Colocar el edificio y reservar sus cintas
-			for(i = 0; i < array_length(_pl.edificios); i++){
-				e = _pl.edificios[i]
-				p = ia_plantilla_celda(e[2], e[3], _pa, _pb)
-				ia_marcar_celdas(get_size(p[0], p[1], e[1], edificio_size[e[0]]), _tiles_usados, true)
+		#region Colocar el edificio
+			for(i = 0; i < array_length(_pl.piezas); i++){
+				e = _pl.piezas[i]
+				p = ia_plantilla_celda(e[2], e[3], c[2], c[3])
+				e = [e[0], e[1], p[0], p[1]]
+				if i = _pl.boca
+					_boca = e
+				if i = _pl.toma
+					_toma = e
+				k = (_obra.producto < 0) ? _fuentes[0].rss : _obra.producto
+				if e[0] = id_enrutador
+					e[4] = k
+				array_push(ia_build_queue, e)
+				ia_marcar_celdas(get_size(p[0], p[1], e[1], edificio_size[e[0]]), _tiles_usados, ia_emite[e[0]] ? IA_USADO_EMISOR + k : 1)
 			}
-			for(i = 0; i < n; i++){
-				p = ia_plantilla_celda(_pl.entradas[i].qa, _pl.entradas[i].qb, _pa, _pb)
-				_tiles_usados[# p[0], p[1]] = true
-			}
-			for(i = 0; i < array_length(_pl.extra); i++){
-				e = _pl.extra[i]
-				p = ia_plantilla_celda(e[2], e[3], _pa, _pb)
-				array_push(ia_build_queue, (e[0] = id_enrutador) ? [e[0], e[1], p[0], p[1], _fuentes[0].rss] : [e[0], e[1], p[0], p[1]])
-			}
-			p = ia_plantilla_celda(_pl.horno[2], _pl.horno[3], _pa, _pb)
-			array_push(ia_build_queue, [_pl.horno[0], _pl.horno[1], p[0], p[1]])
-			v = get_arround(p[0], p[1], _pl.horno[1], edificio_size[_pl.horno[0]])
-			for(i = 0; i < array_length(v); i += 2)
-				if v[i] >= 0 and v[i + 1] >= 0 and v[i] < xsize and v[i + 1] < ysize and not _tiles_usados[# v[i], v[i + 1]]{
-					_tiles_usados[# v[i], v[i + 1]] = true
-					array_push(_bloqueados, v[i], v[i + 1])
-				}
-			for(i = n - 1; i >= 0; i--)
+			for(i = array_length(_fuentes) - 1; i >= 0; i--)
 				_tiles_usados[# _fuentes[i].a, _fuentes[i].b] = true
 		#endregion
 		#region Conectar la salida con el núcleo
-			if not is_undefined(_pl.salida){
+			if _obra.producto >= 0{
+				r = ia_salida_libre(_boca[2], _boca[3], _boca[1], _boca[0], _obra.producto, false, _tiles_usados)
 				array_push(ia_build_queue, [-1, _obra.producto])
-				for(i = 0; i < array_length(_pl.salida.cadena); i++){
-					e = _pl.salida.cadena[i]
-					p = ia_plantilla_celda(e[1], e[2], _pa, _pb)
-					array_push(ia_build_queue, [id_cinta_transportadora, e[0], p[0], p[1]])
-				}
-				p = ia_plantilla_celda(_pl.salida.xa, _pl.salida.xb, _pa, _pb)
-				_ok = ia_camino_nucleo(p[0], p[1], _obra.producto, _tiles_usados)
-				p = ia_plantilla_celda(_pl.salida.cadena[0][1], _pl.salida.cadena[0][2], _pa, _pb)
+				_ok = r.a >= 0 and ia_camino_nucleo(r.a, r.b, _obra.producto, _tiles_usados)
 				for(i = 0; i < array_length(_obra.extras); i++)
-					array_push(ia_build_queue, [-3, _obra.extras[i], p[0], p[1]])
+					array_push(ia_build_queue, [-3, _obra.extras[i], r.a, r.b])
 			}
 			array_push(ia_build_queue, [-1, -1])
 		#endregion
-		#region Conectar cada fuente con su entrada
-			for(i = n - 1; i >= 0 and _ok; i--){
-				ia_cruces_plan(_inicio)
-				_tiles_usados[# _fuentes[i].a, _fuentes[i].b] = false
-				e = _pl.entradas[_inv ? n - 1 - i : i]
-				p = ia_plantilla_celda(e.qa, e.qb, _pa, _pb)
-				_tiles_usados[# p[0], p[1]] = false
-				r = ia_bfs(_fuentes[i].a, _fuentes[i].b, p, _tiles_usados, IA_BFS_MAX, _fuentes[i].rss)
-				_ok = r.done and ia_camino_atob(_fuentes[i].a, _fuentes[i].b, p[0], p[1], r.bfs, _tiles_usados)
+		#region Conectar cada fuente
+			for(i = array_length(_fuentes) - 1; i >= 0 and _ok; i--){
+				f = _fuentes[i]
+				ia_cruces_plan(_inicio, _tiles_usados)
+				_tiles_usados[# f.a, f.b] = false
+				r = ia_bfs(f.a, f.b, get_size(_boca[2], _boca[3], _boca[1], edificio_size[_boca[0]]), _tiles_usados, IA_BFS_MAX, f.rss)
+				_ok = r.done and ia_camino_atob(f.a, f.b, _boca[2], _boca[3], r.bfs, _tiles_usados, f.rss)
 				ds_grid_destroy(r.bfs)
-				if not _ok{
+				if not _ok
 					ia_plan_culpa = i
-					break
-				}
-				array_push(ia_build_queue, [id_cinta_transportadora, e.qd, p[0], p[1]])
-				_tiles_usados[# p[0], p[1]] = true
-				for(j = 0; j < array_length(e.cadena); j++){
-					p = ia_plantilla_celda(e.cadena[j][1], e.cadena[j][2], _pa, _pb)
-					array_push(ia_build_queue, [id_cinta_transportadora, e.cadena[j][0], p[0], p[1]])
-				}
 			}
-			ia_marcar_celdas(_bloqueados, _tiles_usados, false)
 			ds_grid_clear(ia_eje_plan, -1)
 		#endregion
 		#region Llevar el líquido
 			if _ok and _pl.liquido >= 0{
-				var _index = _pl.toma[0], _dir = _pl.toma[1], _puestas = 0
-				p = ia_plantilla_celda(_pl.toma[2], _pl.toma[3], _pa, _pb)
+				var _index = _toma[0], _dir = _toma[1], _puestas = 0
+				p = [_toma[2], _toma[3]]
 				if ia_desbloqueado(id_bomba_hidraulica)
 					repeat(_pl.bombas){
 						k = array_length(ia_build_queue)
@@ -115,7 +90,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados){
 			if _ok{
 				k = 0
 				for(i = array_length(ia_build_queue) - 1; i >= _inicio; i--)
-					k += (ia_build_queue[i][0] = id_cinta_transportadora)
+					k += (ia_build_queue[i][0] >= 0 and tag_edificio_cinta[ia_build_queue[i][0]])
 				if k > IA_PLAN_CINTAS{
 					ia_plan_culpa = -1
 					_ok = false

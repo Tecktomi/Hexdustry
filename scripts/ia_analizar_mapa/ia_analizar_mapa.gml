@@ -51,7 +51,8 @@ function ia_analizar_mapa(){
 			}
 		#endregion
 		#region Trazar calles entre los yacimientos
-			var cxs = chunk_xsize, cys = chunk_ysize, n = cxs * cys, nx = cxs + 1, nn = nx * (cys + 1), e, zt, zc, zx, zy, zd, vv
+			var cxs = chunk_xsize, cys = chunk_ysize, nx = cxs + 1, nn = nx * (cys + 1), e, zt, zc, zx, zy, zd, vv
+			n = cxs * cys
 			var duenno = array_create(n, 0), lista = edificios_index[id_nucleo], cia = -1
 			ds_grid_clear(ia_calle, false)
 			for(i = 0; i < array_length(lista); i++){
@@ -153,7 +154,7 @@ function ia_analizar_mapa(){
 						nodo[zx + (zy + 1) * nx] = true
 						nodo[zx + 1 + (zy + 1) * nx] = true
 					}
-				var pq = ds_priority_create(), dist = array_create(nn), prev = array_create(nn), prev_e = array_create(nn), done = array_create(nn), g, cost, ok, lados, zcor, best, fin, cand
+				var pq = ds_priority_create(), dist = array_create(nn), prev = array_create(nn), prev_e = array_create(nn), done = array_create(nn), g, cost, ok, lados, zcor, fin, cand
 				for(k = 0; k < array_length(objs); k++){
 					g = objs[k]
 					ok = -1
