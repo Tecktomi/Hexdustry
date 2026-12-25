@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"medir_eficiencias",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"medir_eficiencias",
+  "parent":{
+    "name":"EDIFICIOS",
+    "path":"folders/SCRIPTS/EDIFICIOS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

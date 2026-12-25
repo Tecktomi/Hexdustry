@@ -1,8 +1,9 @@
-function campo_propagar(_campo, _cubos, _d0){
+function campo_propagar(_campo, _cubos, _d0, _paso = 0, _tope = infinity){
 	with control{
-		var _g = _campo.dis, _l = _campo.lab, _equipo = _campo.equipo, _terrenos_validos = _campo.agua ? tag_agua : terreno_caminable, _d = _d0, _arr, _k, _idx, _a, _b, _bmod, _j, _aa, _bb, _nd, _lb, _edificio, _w
-		while _d - _d0 < array_length(_cubos){
+		var _g = _campo.dis, _l = _campo.lab, _equipo = _campo.equipo, _terrenos_validos = _campo.agua ? tag_agua : terreno_caminable, _d = _d0 + _paso, _n = 0, _arr, _k, _idx, _a, _b, _bmod, _j, _aa, _bb, _nd, _lb, _edificio, _w
+		while _d - _d0 < array_length(_cubos) and _n < _tope{
 			_arr = _cubos[_d - _d0]
+			_n += array_length(_arr)
 			for(_k = 0; _k < array_length(_arr); _k++){
 				_idx = _arr[_k]
 				_a = _idx mod xsize
@@ -37,5 +38,6 @@ function campo_propagar(_campo, _cubos, _d0){
 			}
 			_d++
 		}
+		return _d - _d0
 	}
 }

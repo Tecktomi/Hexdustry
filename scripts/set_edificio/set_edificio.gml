@@ -94,7 +94,8 @@ function set_edificio(mode = false, select = 0, edificio = control.null_edificio
 				edificio.energia_consumo_max = 80
 			}
 			calcular_edificios_adyascentes(edificio, false)
-			mover_in(edificio)
+			if not CARGANDO
+				mover_in(edificio)
 		}
 		//Fábrica de drones
 		else if tag_edificio_fabrica_drones[index] and (edificio.select != select or force){
@@ -119,7 +120,8 @@ function set_edificio(mode = false, select = 0, edificio = control.null_edificio
 				}
 			}
 			calcular_edificios_adyascentes(edificio)
-			mover_in(edificio)
+			if not CARGANDO
+				mover_in(edificio)
 		}
 		//Refinería de Petróleo
 		else if index = id_refineria_de_petroleo

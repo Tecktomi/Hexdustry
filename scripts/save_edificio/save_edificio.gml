@@ -30,6 +30,7 @@ function save_edificio(buffer, edificio = control.null_edificio){
 		mask |= (edificio.outputs_carga_index != 0) << c++
 		mask |= (edificio.fuego != 0) << c++
 		mask |= edificio.waiting_dron << c++
+		mask |= distinto_exacto(edificio.flujo_2_consumo) << c++
 		buffer_write(buffer, buffer_u64, mask)
 		c = 0
 		//DEMASK
@@ -69,6 +70,8 @@ function save_edificio(buffer, edificio = control.null_edificio){
 		c++
 		if mask & (1 << c++) buffer_write(buffer, buffer_u8, real(edificio.outputs_carga_index))
 		if mask & (1 << c++) buffer_write(buffer, buffer_u16, real(edificio.fuego))
+		c++
+		if mask & (1 << c++) buffer_write(buffer, buffer_f64, real(edificio.flujo_2_consumo))
 		//Datos específicos
 		len_2 = array_length(edificio.variables)
 		buffer_write(buffer, buffer_u8, len_2)

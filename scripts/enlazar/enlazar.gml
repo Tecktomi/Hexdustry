@@ -21,7 +21,7 @@ function enlazar(_emisor, _receptor, dir = -1){
 		}
 		if dir >= 0 and tag_edificio_cinta[r]
 			camino_calcular_in(_receptor)
-		if flag and _emisor.waiting
+		if flag and _emisor.waiting and not CARGANDO
 			mover(_emisor)
 	}
 }

@@ -9,7 +9,7 @@ var a, b, c, flag
 		#macro ESCENARIO_VERSION 2026_12_23
 		#macro FILE_VERSION 2026_12_24
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_12_25
+		#macro GRABACION_VERSION 2026_12_27
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -956,6 +956,11 @@ L = {}
 	ia_chunk_tipo = ds_grid_create(chunk_xsize, chunk_ysize)
 	ia_zonas = 0
 	ia_tiles_copia = ds_grid_create(xsize, ysize)
+	ia_tiles_prueba = ds_grid_create(xsize, ysize)
+	ia_tiles_central = ds_grid_create(xsize, ysize)
+	ia_ruta_cola = ds_priority_create()
+	ia_ruta_distancia = ds_grid_create(xsize, ysize)
+	ia_ruta_cerrado = ds_grid_create(xsize, ysize)
 	#macro IA_FASE_BUSCAR 0
 	#macro IA_FASE_PROBAR 1
 	#macro IA_FASE_ENERGIA 2
@@ -1094,6 +1099,7 @@ L = {}
 	#macro IA_MENAS_DIS_MIN 5
 	#macro IA_MENAS_DIS_MAX 15
 	#macro IA_BFS_MAX 2000
+	#macro IA_BFS_PASO 100
 	#macro IA_BFS_CERCA 40
 	#macro IA_BFS_LEJOS 200
 	#macro IA_BFS_TOPE 10000
@@ -1346,6 +1352,7 @@ null_dron = add_dron(0, 0, 0, 0, true)
 	#macro SEPARACION_FRENO_MAX 0.5
 	#macro SEPARACION_PERIODO 2
 	#macro CAMPO_REPARAR_MAX 0.25
+	#macro CAMPO_PASO 1000
 #endregion
 null_edificio.target = null_dron
 null_dron.target_dron = null_dron
@@ -1396,6 +1403,7 @@ null_explosion_mark = {
 	campo_marca = ds_grid_create(xsize, ysize)
 	campo_stamp = 0
 	campos = []
+	campo_previo = undefined
 	campo_equipo = array_create(EQUIPOS, -1)
 	campo_equipo_agua = array_create(EQUIPOS, -1)
 	trazo_celdas = array_create(32, 0)

@@ -322,12 +322,11 @@ function step(){
 		for(a = array_length(redes) - 1; a >= 0; a--){
 			red = redes[a]
 			red.bateria = clamp(red.bateria + (red.generacion - red.consumo) / 30, 0, red.bateria_max)
-			red.eficiencia = clamp((red.generacion + red.bateria) / max(1, red.consumo), 0, 1)
 			red.promedio = (19 * red.promedio + red.generacion - red.consumo) / 20
 			if red.edificios[0].jugador = jugador{
 				energia_producida_time += red.generacion / 60
 				energia_consumida_time += red.consumo / 60
-				if red.eficiencia = 1 and red.bateria = red.bateria_max
+				if red.generacion + red.bateria >= max(1, red.consumo) and red.bateria = red.bateria_max
 					energia_perdida_time += (abs(red.generacion) - abs(red.consumo)) / 60
 			}
 		}
@@ -336,10 +335,6 @@ function step(){
 			flujo = flujos[a]
 			flujo.almacen = clamp(flujo.almacen + (flujo.generacion - flujo.consumo) / 30, 0, flujo.almacen_max)
 			flujo.promedio = (19 * flujo.promedio + flujo.generacion - flujo.consumo) / 20
-			if flujo.almacen = 0
-				flujo.eficiencia = clamp(flujo.generacion / max(1, flujo.consumo), 0, 1)
-			else
-				flujo.eficiencia = 1
 			if flujo.almacen < 1 and flujo.generacion = 0{
 				if grafic_luz and flujo.liquido = 3
 					for(b = array_length(flujo.edificios) - 1; b >= 0; b--){
@@ -350,6 +345,7 @@ function step(){
 					flujo.liquido = -1
 			}
 		}
+		medir_eficiencias()
 		if array_length(explosion_queue) > 0{
 			for(a = 0; a < array_length(explosion_queue); a++){
 				temp_explosion = explosion_queue[a]
@@ -380,6 +376,20 @@ function step(){
 			ia_step()
 			array_copy(ia_stock, 0, jugador_recursos[JUGADOR_IA], 0, rss_max)
 		}
+		else if IA and not is_undefined(ia_plan) and ia_plan.version = ia_red_version and array_length(ia_build_queue) = 0
+			ia_continuar_plan()
+		#region Preparar el campo del punto de reunión
+			if is_struct(campo_previo){
+				if campo_previo.paso < array_length(campo_previo.cubos)
+					campo_previo.paso = campo_propagar(campo_previo.campo, campo_previo.cubos, 0, campo_previo.paso, CAMPO_PASO)
+				else if is_undefined(ia_plan) and array_length(ia_build_queue) = 0
+					campo_descartar()
+			}
+			else if IA and not is_undefined(ia_plan) and not is_undefined(ia_plan.obra.tomas) and not array_any(campos, function(e){
+				return e.equipo = JUGADOR_IA and not e.agua and e.a = control.spawn_x and e.b = control.spawn_y
+			})
+				campo_crear(JUGADOR_IA, false, spawn_x, spawn_y, true)
+		#endregion
 		if bioma != bioma_cueva and timer >= clima_change or accion_activa[accion_clima]{
 			accion_activa[accion_clima] = false
 			clima_step = clima

@@ -28,9 +28,9 @@ function load_edificio(buffer, edificio = control.null_edificio){
 		}
 		if mask & (1 << c++) temp_target_dron = real(buffer_read(buffer, buffer_u16))
 		if mask & (1 << c++) edificio.target_edificio = edificios_totales[real(buffer_read(buffer, buffer_u16))]
-		if mask & (1 << c++) change_flujo(real(buffer_read(buffer, buffer_f64)), edificio)
+		change_flujo((mask & (1 << c++)) ? real(buffer_read(buffer, buffer_f64)) : 0, edificio)
 		if mask & (1 << c++) edificio.flujo_consumo_max = real(buffer_read(buffer, buffer_f64))
-		if mask & (1 << c++) change_energia(real(buffer_read(buffer, buffer_f64)), edificio)
+		change_energia((mask & (1 << c++)) ? real(buffer_read(buffer, buffer_f64)) : 0, edificio)
 		if mask & (1 << c++) edificio.energia_consumo_max = real(buffer_read(buffer, buffer_f64))
 		if mask & (1 << c++) edificio.edificio_index = real(buffer_read(buffer, buffer_u16))
 		if mask & (1 << c++) encender_luz(true, edificio)
@@ -49,6 +49,7 @@ function load_edificio(buffer, edificio = control.null_edificio){
 			edificio.fuego = real(buffer_read(buffer, buffer_u16))
 		}
 		if mask & (1 << c++) edificio.waiting_dron = true
+		if mask & (1 << c++) change_flujo(real(buffer_read(buffer, buffer_f64)), edificio, edificio.flujo_2)
 		//Datos específicos
 		var _len = real(buffer_read(buffer, buffer_u8))
 		for(a = 0; a < _len; a++)

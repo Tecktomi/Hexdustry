@@ -1,88 +1,102 @@
-function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _rss = -1, _costes = undefined, _puentes = false, _contorno = false){
+function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _rss = -1, _costes = undefined, _puentes = false, _contorno = false, _ruta = undefined){
 	with control{
-		var _cola = camino_cola, _distancia = ds_grid_create(xsize, ysize), _cerrado = ds_grid_create(xsize, ysize), n = xsize * ysize, _cx = 2 * _oa + (_ob & 1), _resta = _puentes ? IA_PUENTE_DISTANCIA : 0, _ro = ia_grid_real[# _oa, _ob], _ajeno = not _contorno and ia_contacto_ajeno(_oa, _ob, _rss, _tiles_usados), _expandidos = 0, _pasos = 0, _saltos = 0, i, j, k, p, v, a, b, aa, bb, c, g, h, _idx, _ca, _cb, _dc, _df, _puente
-		ds_grid_clear(_distancia, infinity)
-		ds_priority_clear(_cola)
-		if ia_version_cruzables != ia_red_version{
-			ia_version_cruzables = ia_red_version
-			ds_grid_clear(ia_eje_cruce, IA_EJE_PENDIENTE)
-		}
+		var _entera = is_undefined(_ruta), _cola = _entera ? camino_cola : ia_ruta_cola, _distancia = _entera ? ds_grid_create(xsize, ysize) : ia_ruta_distancia, _cerrado = _entera ? ds_grid_create(xsize, ysize) : ia_ruta_cerrado, n = xsize * ysize, _cx = 2 * _oa + (_ob & 1), _resta = _puentes ? IA_PUENTE_DISTANCIA : 0, _ro = ia_grid_real[# _oa, _ob], _ajeno = not _contorno and ia_contacto_ajeno(_oa, _ob, _rss, _tiles_usados), _expandidos = 0, _pasos = 0, _saltos = 0, i, j, k, p, v, a, b, aa, bb, c, g, h, _idx, _ca, _cb, _dc, _df, _puente
 		if _ro >= _resta
 			_ro -= _resta
-		for(i = 0; i < array_length(_destino); i += 2){
-			aa = _destino[i]
-			bb = _destino[i + 1]
-			g = is_undefined(_costes) ? 0 : _costes[i div 2]
-			if g >= _distancia[# aa, bb]
-				continue
-			_distancia[# aa, bb] = g
-			_dc = abs(2 * aa + (bb & 1) - _cx)
-			_df = abs(bb - _ob)
-			h = max(2 * _dc, _dc + _df)
-			v = ia_grid_real[# aa, bb]
-			if not is_infinity(v)
-				h = max(h, 2 * (abs(_ro - (v >= _resta ? v - _resta : v)) - IA_REFERENCIA_MARGEN))
-			ds_priority_add(_cola, aa + bb * xsize, ((2 * g + IA_BFS_PESO * h) * 4096 - g) * n + aa + bb * xsize)
-		}
-		if not _puentes and not _contorno{
-			#region Comprobar que el origen no está encerrado
-				var _bolsa = [_oa, _ob], _marca = ia_nueva_marca(), _encerrado = true
-				ia_visitas[# _oa, _ob] = _marca
-				for(i = 0; i < array_length(_bolsa) and _encerrado; i += 2){
-					if i >= 2 * IA_BOLSA_MAX{
-						_encerrado = false
-						break
-					}
-					a = _bolsa[i]
-					b = _bolsa[i + 1]
-					for(j = 0; j < 6 and _encerrado; j++){
-						aa = a + DESFACE_A[b & 1, j]
-						bb = b + DESFACE_B[b & 1, j]
-						if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ia_visitas[# aa, bb] = _marca
-							continue
-						if not is_infinity(_distancia[# aa, bb]){
+		if _entera or not _ruta.activa{
+			ds_grid_clear(_distancia, infinity)
+			ds_priority_clear(_cola)
+			if not _entera
+				ds_grid_clear(_cerrado, false)
+			if ia_version_cruzables != ia_red_version{
+				ia_version_cruzables = ia_red_version
+				ds_grid_clear(ia_eje_cruce, IA_EJE_PENDIENTE)
+			}
+			for(i = 0; i < array_length(_destino); i += 2){
+				aa = _destino[i]
+				bb = _destino[i + 1]
+				g = is_undefined(_costes) ? 0 : _costes[i div 2]
+				if g >= _distancia[# aa, bb]
+					continue
+				_distancia[# aa, bb] = g
+				_dc = abs(2 * aa + (bb & 1) - _cx)
+				_df = abs(bb - _ob)
+				h = max(2 * _dc, _dc + _df)
+				v = ia_grid_real[# aa, bb]
+				if not is_infinity(v)
+					h = max(h, 2 * (abs(_ro - (v >= _resta ? v - _resta : v)) - IA_REFERENCIA_MARGEN))
+				ds_priority_add(_cola, aa + bb * xsize, ((2 * g + IA_BFS_PESO * h) * 4096 - g) * n + aa + bb * xsize)
+			}
+			if not _puentes and not _contorno{
+				#region Comprobar que el origen no está encerrado
+					var _bolsa = [_oa, _ob], _marca = ia_nueva_marca(), _encerrado = true
+					ia_visitas[# _oa, _ob] = _marca
+					for(i = 0; i < array_length(_bolsa) and _encerrado; i += 2){
+						if i >= 2 * IA_BOLSA_MAX{
 							_encerrado = false
 							break
 						}
-						v = ia_bloqueo[# aa, bb]
-						if v >= IA_SUELO_OCUPADO or _tiles_usados[# aa, bb]{
-							k = j mod 3
-							repeat(IA_CRUCE_MAX){
-								p = ia_eje_plan[# aa, bb]
-								if p < 0 or p = k{
-									if _tiles_usados[# aa, bb]
-										break
-									p = ia_eje_cruzable(aa, bb, _tiles_usados)
-									if p < 0 or p = k
-										break
-								}
-								_ca = aa + DESFACE_A[bb & 1, j]
-								bb += DESFACE_B[bb & 1, j]
-								aa = _ca
-								if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
-									break
-								if not is_infinity(_distancia[# aa, bb]){
-									_encerrado = false
-									break
-								}
-							}
-							if not _encerrado or aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or _tiles_usados[# aa, bb] or ia_visitas[# aa, bb] = _marca
+						a = _bolsa[i]
+						b = _bolsa[i + 1]
+						for(j = 0; j < 6 and _encerrado; j++){
+							aa = a + DESFACE_A[b & 1, j]
+							bb = b + DESFACE_B[b & 1, j]
+							if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ia_visitas[# aa, bb] = _marca
 								continue
+							if not is_infinity(_distancia[# aa, bb]){
+								_encerrado = false
+								break
+							}
 							v = ia_bloqueo[# aa, bb]
+							if v >= IA_SUELO_OCUPADO or _tiles_usados[# aa, bb]{
+								k = j mod 3
+								repeat(IA_CRUCE_MAX){
+									p = ia_eje_plan[# aa, bb]
+									if p < 0 or p = k{
+										if _tiles_usados[# aa, bb]
+											break
+										p = ia_eje_cruzable(aa, bb, _tiles_usados)
+										if p < 0 or p = k
+											break
+									}
+									_ca = aa + DESFACE_A[bb & 1, j]
+									bb += DESFACE_B[bb & 1, j]
+									aa = _ca
+									if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
+										break
+									if not is_infinity(_distancia[# aa, bb]){
+										_encerrado = false
+										break
+									}
+								}
+								if not _encerrado or aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or _tiles_usados[# aa, bb] or ia_visitas[# aa, bb] = _marca
+									continue
+								v = ia_bloqueo[# aa, bb]
+							}
+							if v >= IA_SUELO_AISLADO
+								continue
+							ia_visitas[# aa, bb] = _marca
+							array_push(_bolsa, aa, bb)
 						}
-						if v >= IA_SUELO_AISLADO
-							continue
-						ia_visitas[# aa, bb] = _marca
-						array_push(_bolsa, aa, bb)
 					}
+				#endregion
+				if _encerrado{
+					if _entera
+						ds_grid_destroy(_cerrado)
+					return {done : false, bfs : _distancia}
 				}
-			#endregion
-			if _encerrado{
-				ds_grid_destroy(_cerrado)
-				return {done : false, bfs : _distancia}
 			}
 		}
+		if not _entera{
+			_expandidos = _ruta.activa ? _ruta.expandidos : 0
+			_ruta.activa = true
+		}
+		var _pausa = _entera ? infinity : _expandidos + IA_BFS_PASO
 		while not ds_priority_empty(_cola){
+			if _expandidos >= _pausa{
+				_ruta.expandidos = _expandidos
+				return undefined
+			}
 			_idx = ds_priority_delete_min(_cola)
 			a = _idx mod xsize
 			b = _idx div xsize
@@ -92,7 +106,10 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 				break
 			_cerrado[# a, b] = true
 			if (a = _oa and b = _ob) or (_contorno and ia_grid_contorno[# a, b] > 0){
-				ds_grid_destroy(_cerrado)
+				if _entera
+					ds_grid_destroy(_cerrado)
+				else
+					_ruta.activa = false
 				return {done : true, bfs : _distancia, a : a, b : b}
 			}
 			g = _distancia[# a, b] + 1
@@ -176,7 +193,10 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 				ds_priority_add(_cola, aa + bb * xsize, ((2 * c + IA_BFS_PESO * h) * 4096 - c) * n + aa + bb * xsize)
 			}
 		}
-		ds_grid_destroy(_cerrado)
+		if _entera
+			ds_grid_destroy(_cerrado)
+		else
+			_ruta.activa = false
 		return {done : false, bfs : _distancia}
 	}
 }

@@ -132,11 +132,11 @@ function load_game_buffer(buffer){
 			if index = id_procesador
 				load_procesador(buffer, edificio)
 		}
-		CARGANDO = false
 		campos_recalcular()
 		//Cargar estado
 		for(a = 0; a < len; a++)
 			temp_edificios_target[a] = load_edificio(buffer, edificios_totales[a])
+		CARGANDO = false
 		//Identidad de edificios
 		for(a = 0; a < len; a++)
 			edificios_totales[a].edificio_index = real(buffer_read(buffer, buffer_u32))
@@ -180,6 +180,7 @@ function load_game_buffer(buffer){
 				flujo.liquido = (d = 255) ? -1 : d
 			}
 		}
+		medir_eficiencias()
 		//Drones
 		len = real(buffer_read(buffer, buffer_u16))
 		var temp_dron_target = array_create(len, U16_1)

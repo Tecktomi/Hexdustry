@@ -3,7 +3,7 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 		var i, _mascara = 0
 		for(i = array_length(rss) - 1; i >= 0; i--)
 			_mascara |= 1 << rss[i]
-		var aa = 0, bb = 0, e, j, k, n, dir, dis, desj, bmod, edificio, _marca, _pos
+		var aa = 0, bb = 0, _ca, _cb, e, j, k, n, dir, dis, desj, bmod, edificio, _marca, _pos
 		var temp_queue = array_create(0, 0)
 		array_push(temp_queue, a, b, 0, 0)//a, b, dis, dir
 		_distances[# a, b] = 0
@@ -77,9 +77,15 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 						}
 						return {a : a, b : b, done : true, rss : round(log2(_marca))}
 					}
-					k = ia_emisor(aa, bb, j, _tiles_usados)
-					if _tiles_usados[# aa, bb] or (k >= 0 and (k >= rss_max or not (_mascara & (1 << k))))
+					if _tiles_usados[# aa, bb]
 						continue
+					_ca = aa + DESFACE_A[bb & 1, j]
+					_cb = bb + DESFACE_B[bb & 1, j]
+					if _ca >= 0 and _cb >= 0 and _ca < xsize and _cb < ysize and (edificio_bool[# _ca, _cb] or _tiles_usados[# _ca, _cb] >= IA_USADO_EMISOR){
+						k = ia_emisor(aa, bb, j, _tiles_usados)
+						if k >= 0 and (k >= rss_max or not (_mascara & (1 << k)))
+							continue
+					}
 					_distances[# aa, bb] = dis
 					array_push(temp_queue, aa, bb, dis, j)
 				}

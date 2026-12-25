@@ -8,6 +8,7 @@ function campos_limpiar(){
 			ds_grid_destroy(campos[_i].lab)
 		}
 		array_resize(campos, 0)
+		campo_descartar()
 		campo_equipo = array_create(EQUIPOS, -1)
 		campo_equipo_agua = array_create(EQUIPOS, -1)
 		for(_i = 0; _i < 2; _i++)

@@ -1,6 +1,8 @@
 function ia_buscar_liquido(_index, _dir, _a, _b, _liquido, _dulce, _tiles_usados){
 	with control{
-		var _meta = ia_grid_liquido(_liquido, _dulce), n = xsize * ysize, _padre = [ds_grid_create(xsize, ysize), ds_grid_create(xsize, ysize)], _coste = [ds_grid_create(xsize, ysize), ds_grid_create(xsize, ysize)], _cola = ds_priority_create(), v = get_arround(_a, _b, _dir, edificio_size[_index]), _fin = undefined, _expandidos = 0, _intentos = 0, a, b, c, d, g, i, j, k, m, p, w, aa, bb, _corte, _ruta
+		var _meta = ia_grid_liquido(_liquido, _dulce), n = xsize * ysize, _padre = [ds_grid_create(xsize, ysize), ds_grid_create(xsize, ysize)], _coste = [ds_grid_create(xsize, ysize), ds_grid_create(xsize, ysize)], _cola = ds_priority_create(), v = get_arround(_a, _b, _dir, edificio_size[_index]), _fin = undefined, _expandidos = 0, _intentos = 0, a, b, c, d, g, i, j, k, m, p, w, aa, bb, _corte, _ruta, _coste_0 = _coste[0], _coste_1 = _coste[1], _subterranea = ia_desbloqueado(id_tuberia_subterranea), _sueltas = array_any(edificios_jugador_index[JUGADOR_IA, id_tuberia_subterranea], function(e){
+			return e.link = control.null_edificio
+		})
 		#region Saltos de tubería subterránea
 			var _celdas, _saltos = [[], []]
 			for(p = 0; p < 2; p++){
@@ -86,29 +88,27 @@ function ia_buscar_liquido(_index, _dir, _a, _b, _liquido, _dulce, _tiles_usados
 			for(i = 0; i < 6; i++){
 				aa = a + DESFACE_A[b & 1, i]
 				bb = b + DESFACE_B[b & 1, i]
-				if not ia_tuberia_libre(aa, bb, _tiles_usados){
+				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or _tiles_usados[# aa, bb] or (ia_bloqueo[# aa, bb] & (IA_SUELO_PARED | IA_SUELO_OCUPADO)) != 0{
 					_corte = true
 					continue
 				}
 				c = g + 1 + ia_calle[# aa, bb]
-				if c >= ds_grid_get(_coste[0], aa, bb) or is_infinity(_meta[# aa, bb])
+				if c >= _coste_0[# aa, bb] or is_infinity(_meta[# aa, bb])
 					continue
-				ds_grid_set(_coste[0], aa, bb, c)
+				_coste_0[# aa, bb] = c
 				ds_grid_set(_padre[0], aa, bb, p)
 				ds_priority_add(_cola, aa + bb * xsize, c + _meta[# aa, bb] + (aa + bb * xsize) / IA_DESEMPATE)
 			}
-			if k = 1 or not _corte or not ia_desbloqueado(id_tuberia_subterranea) or ia_tuberia_suelta(a, b)
+			if k = 1 or not _corte or not _subterranea or (_sueltas and ia_tuberia_suelta(a, b))
 				continue
 			v = _saltos[b & 1]
+			c = g + IA_TUBERIA_SALTO
 			for(i = 0; i < array_length(v); i += 2){
 				aa = a + v[i]
 				bb = b + v[i + 1]
-				if not ia_tuberia_libre(aa, bb, _tiles_usados) or is_infinity(_meta[# aa, bb])
+				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or c >= _coste_1[# aa, bb] or _tiles_usados[# aa, bb] or (ia_bloqueo[# aa, bb] & (IA_SUELO_PARED | IA_SUELO_OCUPADO)) != 0 or is_infinity(_meta[# aa, bb]) or (_sueltas and ia_tuberia_suelta(aa, bb))
 					continue
-				c = g + IA_TUBERIA_SALTO
-				if c >= ds_grid_get(_coste[1], aa, bb) or ia_tuberia_suelta(aa, bb)
-					continue
-				ds_grid_set(_coste[1], aa, bb, c)
+				_coste_1[# aa, bb] = c
 				ds_grid_set(_padre[1], aa, bb, p)
 				ds_priority_add(_cola, n + aa + bb * xsize, c + _meta[# aa, bb] + (aa + bb * xsize) / IA_DESEMPATE)
 			}
