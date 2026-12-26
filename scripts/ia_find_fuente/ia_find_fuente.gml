@@ -1,7 +1,8 @@
 function ia_find_fuente(_tipos, _tiles_usados, _cerca = undefined){
 	with control{
 		var r = {flag : false, valor : infinity}, i, j, k, p, q, _rss
-		for(i = 0; i < array_length(_tipos); i++){
+		var len_tipos = array_length(_tipos)
+		for(i = 0; i < len_tipos; i++){
 			_rss = _tipos[i]
 			if is_undefined(ia_productor[_rss]) or ia_subproducto[_rss] >= 0 and array_length(ia_vetas[_rss]) = 0
 				continue
@@ -20,7 +21,8 @@ function ia_find_fuente(_tipos, _tiles_usados, _cerca = undefined){
 				r = q
 				r.sale = _rss
 			}
-			for(j = 0; j < array_length(ia_procesos[_rss]); j++){
+			var len_ia_procesos = array_length(ia_procesos[_rss])
+			for(j = 0; j < len_ia_procesos; j++){
 				p = ia_procesos[_rss][j]
 				if not ia_desbloqueado(p[1])
 					continue

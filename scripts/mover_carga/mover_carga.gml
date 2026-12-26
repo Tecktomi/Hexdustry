@@ -25,7 +25,8 @@ function mover_carga(edificio = control.null_edificio){
 		}
 		//Entregar a outputs
 		else{
-			for(a = 0; a < array_length(edificio.outputs_carga); a++){
+			var len_outputs_carga = array_length(edificio.outputs_carga)
+			for(a = 0; a < len_outputs_carga; a++){
 				temp_edificio = edificio.outputs_carga[(a + edificio.outputs_carga_index) mod array_length(edificio.outputs_carga)]
 				if temp_edificio.select = -1{
 					temp_edificio.select = edificio.select
@@ -38,7 +39,8 @@ function mover_carga(edificio = control.null_edificio){
 		//Avisar a inputs
 		if flag{
 			edificio.waiting_dron = false
-			for(a = 0; a < array_length(edificio.inputs_carga); a++){
+			var len_inputs_carga = array_length(edificio.inputs_carga)
+			for(a = 0; a < len_inputs_carga; a++){
 				temp_edificio = edificio.inputs_carga[a]
 				if temp_edificio.waiting_dron and mover_carga(temp_edificio)
 					break

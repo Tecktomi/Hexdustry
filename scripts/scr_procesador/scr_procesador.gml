@@ -1,6 +1,7 @@
 function scr_procesador(edificio = control.null_edificio){
 	with control{
 		var red = edificio.red, red_power = red.eficiencia
+		change_energia(edificio_energia_consumo[edificio.index], edificio)
 		edificio.proceso += red_power
 		var pc, pc0, val, type2, type3, b, temp_edificio, val2, val3, i, j, temp_array, temp_array_2, flag
 		while edificio.proceso >= 1{
@@ -129,7 +130,7 @@ function scr_procesador(edificio = control.null_edificio){
 				if temp_edificio = null_edificio
 					continue
 				if pc[2] = 0
-					val = real(temp_edificio.punteros[ptre_activo] >= 0)
+					val = real(temp_edificio.punteros[ptre_activo] >= 0 and not temp_edificio.eliminar)
 				else if pc[2] = 1{
 					val2 = var_o_val(edificio, pc, 3)
 					if not valid_number(val2)
@@ -166,7 +167,7 @@ function scr_procesador(edificio = control.null_edificio){
 				}
 				else if pc[2] = 9{
 					if edificio_energia[temp_edificio.index]
-						val = temp_edificio.red.generacion
+						val = red_produccion(temp_edificio.red)
 				}
 				else if pc[2] = 10{
 					if edificio_energia[temp_edificio.index]
@@ -225,7 +226,7 @@ function scr_procesador(edificio = control.null_edificio){
 			//Write [VAR]{A} into value of cell [VAR]{B} of LINK[VAR]{c}
 			else if pc0 = 8{
 				temp_edificio = valid_link(edificio, pc, 5)
-				if temp_edificio = null_edificio or not valid_number(pc[4]) or not in(temp_edificio.index, id_mensaje, id_procesador, id_memoria, id_antena)
+				if temp_edificio = null_edificio or not valid_number(pc[4]) or not tag_edificio_escribible[temp_edificio.index]
 					continue
 				val2 = var_o_val(edificio, pc, 3)
 				if not valid_number(val2)

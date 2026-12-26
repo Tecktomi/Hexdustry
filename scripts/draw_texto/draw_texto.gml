@@ -1,4 +1,4 @@
-function draw_texto(x, y, ancho, texto, _input_layer = 0, _acciones = []){
+function draw_texto(x, y, ancho, texto, _input_layer = 0, _acciones = array_create(0, enciclopedia_link)){
 	with control{
 		if ancho <= 0 and string_pos("/", texto) = 0{
 			draw_text(x, y, texto)
@@ -11,7 +11,8 @@ function draw_texto(x, y, ancho, texto, _input_layer = 0, _acciones = []){
 			if _input_layer = input_layer
 				for(i = 0; i < n and hover < 0; i++){
 					r = rects[i]
-					for(j = 0; j < array_length(r); j += 4)
+					var len_r = array_length(r)
+					for(j = 0; j < len_r; j += 4)
 						if mouse_x > x + r[j] and mouse_y > y + r[j + 1] and mouse_x < x + r[j + 2] and mouse_y < y + r[j + 3]{
 							hover = i
 							break
@@ -22,7 +23,8 @@ function draw_texto(x, y, ancho, texto, _input_layer = 0, _acciones = []){
 				if not m.fondos[i]
 					continue
 				r = rects[i]
-				for(j = 0; j < array_length(r); j += 4){
+				len_r = array_length(r)
+				for(j = 0; j < len_r; j += 4){
 					draw_set_color(i = hover ? ui_boton_gris_hover : ui_boton_gris)
 					draw_roundrect(x + r[j], y + r[j + 1], x + r[j + 2], y + r[j + 3], false)
 					draw_set_color(ui_sombra)
@@ -37,18 +39,22 @@ function draw_texto(x, y, ancho, texto, _input_layer = 0, _acciones = []){
 		if hover >= 0{
 			r = rects[hover]
 			cursor = cr_handpoint
-			if not m.fondos[hover]
-				for(j = 0; j < array_length(r); j += 4)
+			if not m.fondos[hover]{
+				len_r = array_length(r)
+				for(j = 0; j < len_r; j += 4)
 					draw_line(x + r[j], y + r[j + 3] - 4, x + r[j + 2], y + r[j + 3] - 4)
+			}
 			if DEVISE{
 				if mouse_check_button_pressed(mb_left){
 					mouse_clear(mb_left)
 					pulsado = true
 				}
 			}
-			else
-				for(j = 0; j < array_length(r) and not pulsado; j += 4)
+			else{
+				len_r = array_length(r)
+				for(j = 0; j < len_r and not pulsado; j += 4)
 					pulsado = toque_click(x + r[j], y + r[j + 1], x + r[j + 2], y + r[j + 3])
+			}
 			if pulsado and hover * 2 + 1 < array_length(_acciones)
 				_acciones[hover * 2](_acciones[hover * 2 + 1])
 		}

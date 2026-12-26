@@ -209,7 +209,8 @@ function dron_logic(){
 					//Reconstruir
 					else{
 						_repair_array = repair_array[_jugador]
-						for(_pos = 0; _pos < array_length(_repair_array); _pos += REPAIR_SIZE)
+						var len_repair_array = array_length(_repair_array)
+						for(_pos = 0; _pos < len_repair_array; _pos += REPAIR_SIZE)
 							if _repair_array[_pos] = dron.move_a and _repair_array[_pos + 1] = dron.move_b{
 								_index = _repair_array[_pos + 2]
 								if tag_edificio_construible[_index]{

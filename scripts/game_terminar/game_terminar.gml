@@ -42,7 +42,7 @@ function game_terminar(motivo, destino = MENU_PRINCIPAL){
 			menu = destino
 			GRABANDO = false
 			REPRODUCIENDO = false
-			if in(destino, MENU_PRINCIPAL, MENU_CAMPANNA)
+			if destino = MENU_PRINCIPAL or destino = MENU_CAMPANNA
 				reset_sesion()
 		}
 		audio_stop_sound(snd_rain)

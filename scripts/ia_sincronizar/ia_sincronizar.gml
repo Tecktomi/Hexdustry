@@ -1,7 +1,7 @@
 function ia_sincronizar(){
 	with control{
 		if ia_fallos_version != ia_red_version
-			ia_fallos = []
+			ia_fallos = array_create(0, 0)
 		ia_fallos_version = ++ia_red_version
 		ia_plan = undefined
 		ia_reintentos = 0

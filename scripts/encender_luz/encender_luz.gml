@@ -10,8 +10,7 @@ function encender_luz(encender = true, edificio = control.null_edificio, fuerza 
 				luz = luces[array_length(luces) - 1]
 				point = edificio.punteros[ptre_luz]
 				luz.source.punteros[ptre_luz] = point
-				luces[point] = luz
-				array_pop(luces)
+				swap_pop(luces, point)
 			}
 			edificio.luz = encender
 		}

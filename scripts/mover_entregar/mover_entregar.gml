@@ -7,6 +7,8 @@ function mover_entregar(edificio, temp_edificio, out){
 			pasar_mision(temp_edificio.jugador)
 		if tag_recurso_piedra[out] and tag_edificio_piedra[index]
 			out = idr_piedra
+		else if tag_recurso_arena[out] and tag_edificio_piedra[index]
+			out = idr_arena
 		else if tag_recurso_uranio[out] and tag_edificio_uranio[index]
 			out = idr_uranio_bruto
 		if index = id_nucleo{

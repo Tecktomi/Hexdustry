@@ -1,0 +1,11 @@
+{
+  "$GMNotes":"v2",
+  "%Name":"NOTA",
+  "name":"NOTA",
+  "parent":{
+    "name":"SCRIPTS",
+    "path":"folders/SCRIPTS.yy",
+  },
+  "resourceType":"GMNotes",
+  "resourceVersion":"2.0",
+}

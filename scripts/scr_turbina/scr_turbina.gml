@@ -14,7 +14,7 @@ function scr_turbina(edificio = control.null_edificio){
 		if edificio.fuel = 0 and flujo.liquido = idl_agua{
 			var carga = edificio.carga
 			//Encender
-			if (carga[idr_carbon] > 0 or carga[idr_compuesto_incendiario] > 0) and flujo_power > 0{
+			if not edificio.eliminar and (carga[idr_carbon] > 0 or carga[idr_compuesto_incendiario] > 0) and flujo_power > 0{
 				if carga[idr_compuesto_incendiario] > 0{
 					edificio.fuel = recurso_combustion[idr_compuesto_incendiario]
 					carga[idr_compuesto_incendiario]--

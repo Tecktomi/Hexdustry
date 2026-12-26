@@ -1,4 +1,4 @@
-function build_rueda_flujos(_change){
+function build_rueda_flujos(_change, p = temp_mx, q = temp_my){
 	with control{
 		if _change{
 			var _temp_array_liquidos = array_create(liquido_max, false)
@@ -25,15 +25,17 @@ function build_rueda_flujos(_change){
 		}
 		var _len = array_length(liquido_choose_array)
 		if _len > 1{
-			var temp_complex = abtoxy(temp_mx, temp_my)
+			if liquido_choose >= _len
+				liquido_choose = 0
+			var temp_complex = abtoxy(p, q)
 			var aa = temp_complex[0]
 			var bb = temp_complex[1]
 			var b = 2 * pi / _len
 			draw_set_color(c_white)
 			draw_set_alpha(0.5)
-			draw_circle_off(aa, bb, 60, false)
+			draw_circle_off(aa, bb, RUEDA_LIQUIDO, false)
 			for(var a = -5; a < 5; a++)
-				draw_triangle_off(aa, bb, aa + 60 * cos((liquido_choose + 0.1 * a) * b), bb + 60 * sin((liquido_choose + 0.1 * a) * b), aa + 60 * cos((liquido_choose + 0.1 * (a + 1)) * b), bb + 60 * sin((liquido_choose + 0.1 * (a + 1)) * b), false)
+				draw_triangle_off(aa, bb, aa + RUEDA_LIQUIDO * cos((liquido_choose + 0.1 * a) * b), bb + RUEDA_LIQUIDO * sin((liquido_choose + 0.1 * a) * b), aa + RUEDA_LIQUIDO * cos((liquido_choose + 0.1 * (a + 1)) * b), bb + RUEDA_LIQUIDO * sin((liquido_choose + 0.1 * (a + 1)) * b), false)
 			draw_set_alpha(1)
 			for(var a = 0; a < _len; a++)
 				draw_sprite_off(liquido_sprite[liquido_choose_array[a]], 0, aa + 50 * cos(a * b), bb + 50 * sin(a * b))

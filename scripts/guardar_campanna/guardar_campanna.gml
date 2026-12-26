@@ -8,7 +8,8 @@ function guardar_campanna(){
 		ini_write_real("Campanna", "defensa", campanna_defensa)
 		ini_write_real("Campanna", "defensa_iniciada", campanna_defensa_iniciada)
 		ini_write_real("Campanna", "mensaje", campanna_mensaje)
-		for(a = 0; a < array_length(world_visible); a++){
+		var len_world_visible = array_length(world_visible)
+		for(a = 0; a < len_world_visible; a++){
 			ini_write_real("World estado", string(a), world_visible[a])
 			ini_write_real("World enemigo", string(a), world_enemigo[a])
 			ini_write_real("World mejora", string(a), world_mejora[a])

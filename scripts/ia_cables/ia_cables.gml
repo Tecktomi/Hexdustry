@@ -1,9 +1,10 @@
-function ia_cables(_fuentes, _index, _dir, _a, _b, _tiles_usados){
+function ia_cables(_fuentes, _index, _dir, c, q, _tiles_usados){
 	with control{
-		var _centro = edificio_centro(_index, _dir, _a, _b), _cx = _centro[0], _cy = _centro[1], n = xsize * ysize, _cola = camino_cola, _padre = ds_grid_create(xsize, ysize), _coste = ds_grid_create(xsize, ysize), _ruta = [], _fin = -1, _expandidos = 0, a, b, aa, bb, g, h, i, k, p, v, _x, _y
+		var _centro = edificio_centro(_index, _dir, c, q), _cx = _centro[0], _cy = _centro[1], n = xsize * ysize, _cola = camino_cola, _padre = ds_grid_create(xsize, ysize), _coste = ds_grid_create(xsize, ysize), _ruta = array_create(0, 0), _fin = -1, _expandidos = 0, a, b, aa, bb, g, h, i, k, p, v, _x, _y
 		ds_grid_clear(_coste, infinity)
 		ds_priority_clear(_cola)
-		for(k = 0; k < array_length(_fuentes); k += 5){
+		var len_fuentes = array_length(_fuentes)
+		for(k = 0; k < len_fuentes; k += 5){
 			h = point_distance(_fuentes[k + 2], _fuentes[k + 3], _cx, _cy)
 			ds_priority_add(_cola, n + k, IA_CABLE_PESO * ceil(max(0, h - CABLE_RANGE) / ia_cable_largo) * 100000 + h + k / IA_DESEMPATE)
 		}

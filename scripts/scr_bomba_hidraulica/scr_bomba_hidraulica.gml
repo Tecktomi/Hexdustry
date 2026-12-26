@@ -4,7 +4,7 @@ function scr_bomba_hidraulica(edificio = control.null_edificio){
 		var red = edificio.red, red_power = red.eficiencia
 		var flujo = edificio.flujo
 		//Está encendido
-		if in(flujo.liquido, -1, edificio.fuel) and red_power > 0{
+		if (flujo.liquido = -1 or flujo.liquido = edificio.fuel) and red_power > 0{
 			change_flujo(red_power * edificio_flujo_consumo[index] * edificio.select / 3 * (1 + 0.2 * edificio.modulo), edificio)
 			edificio_encender(edificio)
 			flujo.generacion -= edificio.proceso

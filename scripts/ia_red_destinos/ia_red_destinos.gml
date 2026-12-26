@@ -18,7 +18,7 @@ function ia_red_destinos(){
 					ia_mezclable[# _conversion.a, _conversion.b] = IA_LINEA_FIJA
 			}
 		#endregion
-		ia_red_salidas = []
+		ia_red_salidas = array_create(0, 0)
 		for(i = array_length(_cintas) - 1; i >= 0; i--){
 			e = _cintas[i]
 			a = e.a + DESFACE_A[e.b & 1, e.dir]

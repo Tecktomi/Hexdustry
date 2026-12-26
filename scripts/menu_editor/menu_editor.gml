@@ -82,18 +82,18 @@ function menu_editor(){
 				}
 				xpos += text_x
 				//Cantidad
-				if not in(mision.objetivo, idm_sin_objetivo, idm_cargar_edificio){
+				if not tag_mision_continuar[mision.objetivo]{
 					xpos = draw_text_xpos(xpos, ypos, " ")
 					mision.target_num = draw_boton_text(xpos, ypos, mision.target_num, true)
 					xpos += text_x
 				}
 				//Conseguir recurso / Tener almacenado
-				if in(mision.objetivo, idm_conseguir, idm_tener_acumulado){
+				if tag_mision_recurso[mision.objetivo]{
 					xpos = draw_text_xpos(xpos, ypos, $" {L.editor_de} ")
 					mision.target_id = scroll_list_begin(xpos, ypos, mision.target_id, recurso_nombre,, 10)
 				}
 				//Construir / Tener construido
-				else if in(mision.objetivo, idm_construir, idm_tener_construido, idm_cargar_edificio, idm_destruir_edificio){
+				else if tag_mision_edificio[mision.objetivo]{
 					xpos = draw_text_xpos(xpos, ypos, " ")
 					mision.target_id = scroll_list_begin(xpos, ypos, mision.target_id, edificio_nombre,, 10)
 				}
@@ -285,7 +285,7 @@ function menu_editor(){
 			editor_seed = draw_boton_text(xpos, ypos, editor_seed)
 			xpos = 120
 			ypos += text_y
-			var ore_names = [], size = array_length(editor_instrucciones)
+			var ore_names = array_create(0, ""), size = array_length(editor_instrucciones)
 			for(var j = 0; j < ore_max; j++)
 				array_push(ore_names, recurso_nombre[ore_recurso[j]])
 			scroll(110, ypos, size, DEVISE ? 18 : 6, editor_item_size, scroll_editor_instrucciones, {xpos : xpos, ypos : ypos, ore_names : ore_names, terreno_filtro : array_concat([L.editor_cualquiera], terreno_nombre)})
@@ -363,7 +363,8 @@ function menu_editor(){
 						var flag = true
 						for(a = array_length(_mision.tiles) - 1; a >= 0; a -= 2)
 							if mx = _mision.tiles[a - 1] and my = _mision.tiles[a]{
-								array_delete(_mision.tiles, a - 1, 2)
+								swap_pop(_mision.tiles, a)
+								swap_pop(_mision.tiles, a - 1)
 								flag = false
 								break
 							}
@@ -542,7 +543,8 @@ function menu_editor(){
 		if size > _visibles
 			deslizante[0] = 5 * floor(draw_deslizante_vertical(5, 10, 10 + editor_panel_filas * editor_panel_celda - 8, deslizante[0], 0, size - _visibles, 0) / 5)
 		deslizante[0] = clamp(deslizante[0], 0, max(0, size - _visibles))
-		for(a = deslizante[0]; a < min(deslizante[0] + _visibles, size); a++){
+		var len_a = min(deslizante[0] + _visibles, size)
+		for(a = deslizante[0]; a < len_a; a++){
 			b = 0
 			if a < terreno_max and draw_sprite_boton(terreno_sprite[a],, 10 + (a mod 5) * editor_panel_celda, ypos, editor_panel_celda - 4, editor_panel_celda - 4,, hover_sprite_boton_text, {a : terreno_nombre[a]}){
 				build_index = a
@@ -654,7 +656,8 @@ function menu_editor(){
 			else if get_file = 2{
 				draw_boton_text_counter = 0
 				var flag = false
-				for(a = 0; a < array_length(save_files); a++)
+				var len_save_files = array_length(save_files)
+				for(a = 0; a < len_save_files; a++)
 					if draw_boton(140, 160 + 30 * a, save_files[a],,,,, 1){
 						save_file = file_format(save_files[a])
 						flag = true

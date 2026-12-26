@@ -1,6 +1,6 @@
 function panel_enciclopedia_recurso(xpos = 0, ypos = 0, param = {_this_input_layer : 0}){
 	with control{
-		var ei = enciclopedia_item, acciones = [], t, lista, a, aa
+		var ei = enciclopedia_item, acciones = array_create(0, enciclopedia_link), t, lista, a, aa
 		draw_set_font(font_titulo)
 		ypos = draw_text_ypos(xpos + 10, ypos, recurso_nombre[ei])
 		draw_set_font(font_normal)

@@ -1,7 +1,8 @@
 function receta_recursos(receta, recursos = RECURSOS_NORMAL){
 	with control{
-		var a, instruccion, nivel, _receta = array_create(0)
-		for(a = 0; a < array_length(receta); a++){
+		var a, instruccion, nivel, _receta = array_create(0, array_create(0, 0))
+		var len_receta = array_length(receta)
+		for(a = 0; a < len_receta; a++){
 			instruccion = receta[a]
 			nivel = 2
 			if instruccion[0] = EDITOR_INSTRUCCION_MENAS
@@ -21,7 +22,7 @@ function receta_recursos(receta, recursos = RECURSOS_NORMAL){
 			if nivel = 2
 				array_push(_receta, instruccion)
 			else if nivel > 0{
-				instruccion = array_concat([], instruccion)
+				instruccion = array_concat(array_create(0, 0), instruccion)
 				if instruccion[0] = EDITOR_INSTRUCCION_PERLIN
 					instruccion[3] = floor(instruccion[3] * ((nivel = 1) ? 0.8 : 1.2))
 				else

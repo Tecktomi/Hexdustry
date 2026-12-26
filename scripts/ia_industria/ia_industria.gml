@@ -1,6 +1,6 @@
 function ia_industria(_obra, _ma, _mb, _tiles_usados){
 	with control{
-		var _anclas = [], _chunks = [], p = _obra.plantillas[0], nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0], _fin = is_undefined(_obra.destino) ? [nucleo.a, nucleo.b] : _obra.destino, _agua = (p.liquido >= 0) ? ia_grid_liquido(p.liquido, not p.evaporar) : -1, _tope = ia_distancia_puntos(_ma, _mb, _obra.puntos) + ia_distancia_celdas(_ma, _mb, _fin[0], _fin[1]) + IA_INDUSTRIA_DESVIO, ka, kb, a, b, e, i, k, v
+		var _anclas = array_create(0, array_create(4, 0)), _chunks = array_create(0, array_create(3, 0)), p = _obra.plantillas[0], nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0], _fin = is_undefined(_obra.destino) ? [nucleo.a, nucleo.b] : _obra.destino, _agua = (p.liquido >= 0) ? ia_grid_liquido(p.liquido, not p.evaporar) : -1, _tope = ia_distancia_puntos(_ma, _mb, _obra.puntos) + ia_distancia_celdas(_ma, _mb, _fin[0], _fin[1]) + IA_INDUSTRIA_DESVIO, ka, kb, a, b, e, i, k, v
 		for(ka = 0; ka < chunk_xsize; ka++)
 			for(kb = 0; kb < chunk_ysize; kb++){
 				e = ia_chunk_extrae[# ka, kb]
@@ -22,7 +22,8 @@ function ia_industria(_obra, _ma, _mb, _tiles_usados){
 				array_push(_chunks, [-v, ka, kb])
 			}
 		array_sort(_chunks, ia_comparar)
-		for(i = 0; i < min(array_length(_chunks), IA_INDUSTRIA_CHUNKS); i++)
+		var len_chunks = min(array_length(_chunks), IA_INDUSTRIA_CHUNKS)
+		for(i = 0; i < len_chunks; i++)
 			for(k = 0; k < CHUNK_WIDTH * CHUNK_HEIGHT; k++)
 				ia_agregar_anclas(_anclas, _chunks[i][1] * CHUNK_WIDTH + k mod CHUNK_WIDTH, _chunks[i][2] * CHUNK_HEIGHT + k div CHUNK_WIDTH, _obra, _tiles_usados)
 		return ia_evaluar_anclas(_anclas, _obra, _tiles_usados)

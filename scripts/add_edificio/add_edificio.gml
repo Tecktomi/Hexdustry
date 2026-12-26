@@ -11,17 +11,17 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 			y : 0,
 			center_x : 0,
 			center_y : 0,
-			coordenadas : [],
-			inputs : [],
+			coordenadas : array_create(0, 0),
+			inputs : array_create(0, null_edificio),
 			input_index : 0,
-			outputs : [],
+			outputs : array_create(0, null_edificio),
 			output_index : 0,
 			proceso : 0,
 			start : false,
-			carga : [],
-			carga_max : [],
-			carga_input : [],
-			carga_output : [],
+			carga : array_create(0, 0),
+			carga_max : array_create(0, 0),
+			carga_input : array_create(0, false),
+			carga_output : array_create(0, false),
 			carga_id : 0,
 			carga_total : 0,
 			fuel : 0,
@@ -31,15 +31,15 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 			idle : false,
 			link : undefined,
 			red : undefined,
-			energia_link : [],
+			energia_link : array_create(0, null_edificio),
 			flujo : undefined,
-			flujo_link : [],
+			flujo_link : array_create(0, null_edificio),
 			flujo_2 : undefined,
-			flujo_2_link : [],
+			flujo_2_link : array_create(0, null_edificio),
 			vida : 0,
 			target : undefined,
 			target_edificio : undefined,
-			torres : [],
+			torres : array_create(0, null_edificio),
 			flujo_consumo : 0,
 			flujo_2_consumo : 0,
 			flujo_consumo_max : 0,
@@ -51,8 +51,8 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 			receptor : false,
 			luz : false,
 			instruccion : array_create(0, array_create(1, 0)),
-			variables : [],
-			procesador_link : [],
+			variables : array_create(0, 0),
+			procesador_link : array_create(0, null_edificio),
 			eliminar : false,
 			agregar : false,
 			chunk_x : 0,
@@ -64,16 +64,16 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 			yscale : 1,
 			//caminos: rotación de carga, bombas: rotor
 			draw_rot : 0,
-			edificios_cercanos : [],
-			edificios_cercanos_heridos : [],
-			reparadores_cercanos : [],
+			edificios_cercanos : array_create(0, null_edificio),
+			edificios_cercanos_heridos : array_create(0, null_edificio),
+			reparadores_cercanos : array_create(0, null_edificio),
 			imagen : spr_hexagono,
 			sound : null_sound,
 			modulo : false,
 			punteros : array_create(ptre_MAX, def ? -1 : 0),
 			prioridad : 0,
-			inputs_carga : [],
-			outputs_carga : [],
+			inputs_carga : array_create(0, null_edificio),
+			outputs_carga : array_create(0, null_edificio),
 			outputs_carga_index : 0,
 			waiting_dron : false,
 			chunk_mina : 0,
@@ -336,6 +336,7 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 					}
 					temp_red.consumo += temp_red_2.consumo
 					temp_red.generacion += temp_red_2.generacion
+					temp_red.cables += temp_red_2.cables
 					temp_red.bateria += temp_red_2.bateria
 					temp_red.bateria_max += temp_red_2.bateria_max
 					delete(temp_red_2.edificios)
@@ -351,7 +352,9 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 			}
 			else
 				temp_red.generacion += abs(edificio.energia_consumo)
-			if index = id_bateria{
+			if index = id_cable
+				temp_red.cables++
+			else if index = id_bateria{
 				temp_red.bateria_max += 2500
 				if _jugador = JUGADOR_IA
 					temp_red.bateria += 2500
@@ -387,7 +390,7 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 		if index = id_laser
 			edificio.fuel = 1
 		if index = id_refineria_de_petroleo
-			edificio.select = 60
+			edificio.select = REFINERIA_PLASTICO
 		if index = id_fabrica_de_drones or index = id_cinta_grande or index = id_fabrica_de_drones_grande{
 			edificio.array_real[0] = -1
 			edificio.array_real[1] = -1

@@ -1,7 +1,8 @@
 function ia_tomar_piezas(l){
 	with control{
-		var _piezas = [], i, q
-		for(i = l.pos; i < array_length(l.cola); i++){
+		var _piezas = array_create(0, array_create(0, 0)), i, q
+		var len_cola = array_length(l.cola)
+		for(i = l.pos; i < len_cola; i++){
 			q = l.cola[i]
 			if q[0] = id_taladro{
 				if not ia_taladro_util(q, l.rss)

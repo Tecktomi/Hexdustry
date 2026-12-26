@@ -2,7 +2,8 @@ function ia_demanda_taladros(e, _rss, _producto, _enrutadores = IA_ENRUTADORES_M
 	with control{
 		var v = 0, i
 		if e.index = id_enrutador{
-			for(i = 0; i < array_length(e.outputs) and _enrutadores > 0; i++)
+			var len_outputs = array_length(e.outputs)
+			for(i = 0; i < len_outputs and _enrutadores > 0; i++)
 				v += ia_demanda_taladros(ia_fin_linea(e.outputs[i]), _rss, _producto, _enrutadores - 1)
 			return v
 		}

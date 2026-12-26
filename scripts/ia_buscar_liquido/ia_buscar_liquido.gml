@@ -1,13 +1,14 @@
-function ia_buscar_liquido(_index, _dir, _a, _b, _liquido, _dulce, _tiles_usados){
+function ia_buscar_liquido(_index, _dir, f, q, _liquido, _dulce, _tiles_usados){
 	with control{
-		var _meta = ia_grid_liquido(_liquido, _dulce), n = xsize * ysize, _padre = [ds_grid_create(xsize, ysize), ds_grid_create(xsize, ysize)], _coste = [ds_grid_create(xsize, ysize), ds_grid_create(xsize, ysize)], _cola = ds_priority_create(), v = get_arround(_a, _b, _dir, edificio_size[_index]), _fin = undefined, _expandidos = 0, _intentos = 0, a, b, c, d, g, i, j, k, m, p, w, aa, bb, _corte, _ruta, _coste_0 = _coste[0], _coste_1 = _coste[1], _subterranea = ia_desbloqueado(id_tuberia_subterranea), _sueltas = array_any(edificios_jugador_index[JUGADOR_IA, id_tuberia_subterranea], function(e){
+		var _meta = ia_grid_liquido(_liquido, _dulce), n = xsize * ysize, _padre = [ds_grid_create(xsize, ysize), ds_grid_create(xsize, ysize)], _coste = [ds_grid_create(xsize, ysize), ds_grid_create(xsize, ysize)], _cola = ds_priority_create(), v = get_arround(f, q, _dir, edificio_size[_index]), _fin = undefined, _expandidos = 0, _intentos = 0, a, b, c, d, g, i, j, k, m, p, w, aa, bb, _corte, _ruta, _coste_0 = _coste[0], _coste_1 = _coste[1], _subterranea = ia_desbloqueado(id_tuberia_subterranea), _sueltas = array_any(edificios_jugador_index[JUGADOR_IA, id_tuberia_subterranea], function(e){
 			return e.link = control.null_edificio
 		})
 		#region Saltos de tubería subterránea
-			var _celdas, _saltos = [[], []]
+			var _celdas, _saltos = [array_create(0, 0), array_create(0, 0)]
 			for(p = 0; p < 2; p++){
 				_celdas = get_size(0, p, 0, 7)
-				for(i = 0; i < array_length(_celdas); i += 2)
+				var len_celdas = array_length(_celdas)
+				for(i = 0; i < len_celdas; i += 2)
 					if ia_distancia_celdas(8, 8 + p, 8 + _celdas[i], 8 + _celdas[i + 1]) >= 2
 						array_push(_saltos[p], _celdas[i], _celdas[i + 1] - p)
 			}
@@ -16,7 +17,8 @@ function ia_buscar_liquido(_index, _dir, _a, _b, _liquido, _dulce, _tiles_usados
 			ds_grid_clear(_padre[k], -1)
 			ds_grid_clear(_coste[k], infinity)
 		}
-		for(i = 0; i < array_length(v); i += 2)
+		var len_v = array_length(v)
+		for(i = 0; i < len_v; i += 2)
 			if ia_tuberia_libre(v[i], v[i + 1], _tiles_usados) and not is_infinity(_meta[# v[i], v[i + 1]]){
 				ds_grid_set(_coste[0], v[i], v[i + 1], 1)
 				ds_priority_add(_cola, v[i] + v[i + 1] * xsize, 1 + _meta[# v[i], v[i + 1]] + (v[i] + v[i + 1] * xsize) / IA_DESEMPATE)
@@ -41,13 +43,16 @@ function ia_buscar_liquido(_index, _dir, _a, _b, _liquido, _dulce, _tiles_usados
 						if w[0] < 0 or w[1] < 0 or w[0] >= xsize or w[1] >= ysize or tag_terreno_liquido[terreno[# w[0], w[1]]] != _liquido
 							continue
 						v = get_size(w[0], w[1], 0, 3)
-						for(j = 0; j < array_length(v) and is_undefined(_fin); j += 2)
+						len_v = array_length(v)
+						for(j = 0; j < len_v and is_undefined(_fin); j += 2)
 							for(d = 0; d < 2 and is_undefined(_fin); d++){
 								c = get_size(v[j], v[j + 1], d, edificio_size[id_bomba_hidraulica])
 								_apto = check_tile_usado(w[0], w[1], c)
-								for(m = 0; m < array_length(c) and _apto; m += 2)
+								var len_c = array_length(c)
+								for(m = 0; m < len_c and _apto; m += 2)
 									_apto = c[m] >= 0 and c[m + 1] >= 0 and c[m] < xsize and c[m + 1] < ysize and not _tiles_usados[# c[m], c[m + 1]] and not edificio_bool[# c[m], c[m + 1]] and tag_terreno_liquido[terreno[# c[m], c[m + 1]]] = _liquido and not ia_reservado[# c[m], c[m + 1]]
-								for(m = 0; m < array_length(_ruta) and _apto; m += 3)
+								var len_ruta = array_length(_ruta)
+								for(m = 0; m < len_ruta and _apto; m += 3)
 									_apto = not check_tile_usado(_ruta[m], _ruta[m + 1], c)
 								if _apto
 									_fin = {ruta : _ruta, bombas : [v[j], v[j + 1], d]}
@@ -68,7 +73,8 @@ function ia_buscar_liquido(_index, _dir, _a, _b, _liquido, _dulce, _tiles_usados
 						}
 						_mejor = -1
 						_max = array_length(_orillas)
-						for(i = 0; i < array_length(_orillas); i += 2){
+						var len_orillas = array_length(_orillas)
+						for(i = 0; i < len_orillas; i += 2){
 							array_push(_ruta, _orillas[i], _orillas[i + 1], false)
 							m = array_length(ia_orillas_libres(_ruta, _tiles_usados))
 							array_resize(_ruta, array_length(_ruta) - 3)
@@ -103,7 +109,8 @@ function ia_buscar_liquido(_index, _dir, _a, _b, _liquido, _dulce, _tiles_usados
 				continue
 			v = _saltos[b & 1]
 			c = g + IA_TUBERIA_SALTO
-			for(i = 0; i < array_length(v); i += 2){
+			len_v = array_length(v)
+			for(i = 0; i < len_v; i += 2){
 				aa = a + v[i]
 				bb = b + v[i + 1]
 				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or c >= _coste_1[# aa, bb] or _tiles_usados[# aa, bb] or (ia_bloqueo[# aa, bb] & (IA_SUELO_PARED | IA_SUELO_OCUPADO)) != 0 or is_infinity(_meta[# aa, bb]) or (_sueltas and ia_tuberia_suelta(aa, bb))

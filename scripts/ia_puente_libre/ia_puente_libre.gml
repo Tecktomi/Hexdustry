@@ -1,13 +1,13 @@
 function ia_puente_libre(_puente, _tiles_usados, _rss, _inverso = false){
 	with control{
-		var _ea = _puente.ea, _eb = _puente.eb, _sa = _puente.sa, _sb = _puente.sb, dir = _puente.dir, _aa, _bb, _e, _lado
+		var _ea = _puente.ea, _eb = _puente.eb, _sa = _puente.sa, _sb = _puente.sb, dir = _puente.dir, _aa, _bb, f, _lado
 		if edificio_bool[# _ea, _eb] or edificio_bool[# _sa, _sb] or _tiles_usados[# _ea, _eb] or _tiles_usados[# _sa, _sb]
 			return false
 		if ia_contacto_ajeno(_inverso ? _sa : _ea, _inverso ? _sb : _eb, _rss, _tiles_usados)
 			return false
 		for(_lado = -1; _lado <= 1; _lado += 2){
-			_e = _inverso ? next_to(_ea, _eb, (dir + 3 + _lado) mod 6) : next_to(_sa, _sb, (dir + _lado + 6) mod 6)
-			if _e[0] >= 0 and _e[1] >= 0 and _e[0] < xsize and _e[1] < ysize and (_tiles_usados[# _e[0], _e[1]] or (edificio_bool[# _e[0], _e[1]] and edificio_id[# _e[0], _e[1]].index != id_nucleo))
+			f = _inverso ? next_to(_ea, _eb, (dir + 3 + _lado) mod 6) : next_to(_sa, _sb, (dir + _lado + 6) mod 6)
+			if f[0] >= 0 and f[1] >= 0 and f[0] < xsize and f[1] < ysize and (_tiles_usados[# f[0], f[1]] or (edificio_bool[# f[0], f[1]] and edificio_id[# f[0], f[1]].index != id_nucleo))
 				return false
 		}
 		_aa = _ea

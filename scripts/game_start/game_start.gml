@@ -113,7 +113,8 @@ function game_start(_nucleo = true){
 				ds_grid_clear(ia_reservado, false)
 				ds_grid_clear(_camino, false)
 				ia_marcar_celdas(_area, ia_reservado, true)
-				for(i = 0; i < array_length(_area); i += 2){
+				var len_area = array_length(_area)
+				for(i = 0; i < len_area; i += 2){
 					a = _area[i]
 					b = _area[i + 1]
 					if a < 0 or b < 0 or a >= xsize or b >= ysize or is_infinity(_campo.dis[# a, b])
@@ -135,11 +136,13 @@ function game_start(_nucleo = true){
 							if _comp[# a, b] = 0 and terreno_cinta[terreno[# a, b]]{
 								_area = get_size(a, b, 0, 7)
 								_dentro = true
-								for(i = 0; i < array_length(_area) and _dentro; i += 2)
+								len_area = array_length(_area)
+								for(i = 0; i < len_area and _dentro; i += 2)
 									if _area[i] < 0 or _area[i + 1] < 0 or _area[i] >= xsize or _area[i + 1] >= ysize or ia_reservado[# _area[i], _area[i + 1]]
 										_dentro = false
 								_area = get_size(a, b, 0, edificio_size[id_nucleo])
-								for(i = 0; i < array_length(_area) and _dentro; i += 2)
+								len_area = array_length(_area)
+								for(i = 0; i < len_area and _dentro; i += 2)
 									if terreno[# _area[i], _area[i + 1]] = idt_hielo
 										_dentro = false
 								if _dentro{
@@ -161,7 +164,8 @@ function game_start(_nucleo = true){
 											_pos = [a, b]
 											break
 										}
-										for(i = 0; i < array_length(_lista); i += 2)
+										var len_lista = array_length(_lista)
+										for(i = 0; i < len_lista; i += 2)
 											_comp[# _lista[i], _lista[i + 1]] = -1
 									#endregion
 								}
@@ -190,7 +194,7 @@ function game_start(_nucleo = true){
 					IA = true
 					ia_build_queue = array_create(0, array_create(0, 0))
 					ia_build_pos = 0
-					ia_queue = []
+					ia_queue = array_create(0, array_create(2, 0))
 					ia_orden_activa = false
 					ia_orden_tiempo = timer
 					ia_nivel = 0
@@ -205,7 +209,8 @@ function game_start(_nucleo = true){
 						var _listo
 						for(a = 0; a < edificio_max; a++){
 							_listo = tag_edificio_construible[a] and not edificio_tecnologia[JUGADOR_IA, a]
-							for(i = 0; i < array_length(tecnologia_prev[a]) and _listo; i++)
+							var len_tecnologia_prev = array_length(tecnologia_prev[a])
+							for(i = 0; i < len_tecnologia_prev and _listo; i++)
 								_listo = edificio_tecnologia[JUGADOR_IA, tecnologia_prev[a, i]]
 							array_set(edificio_tecnologia_desbloqueable[JUGADOR_IA], a, _listo)
 						}
@@ -218,11 +223,11 @@ function game_start(_nucleo = true){
 					ia_ataque_visto = ia_ultimo_ataque
 					ia_reparar_pos = 0
 					ia_red_version++
-					ia_fallos = []
-					ia_fallos_horno = []
-					ia_mejorar_camino = []
-					ia_yacimientos = []
-					ia_lineas = []
+					ia_fallos = array_create(0, 0)
+					ia_fallos_horno = array_create(0, 0)
+					ia_mejorar_camino = array_create(0, 0)
+					ia_yacimientos = array_create(0, null_yacimiento)
+					ia_lineas = array_create(0, null_linea)
 					ia_linea_activa = undefined
 					ds_grid_clear(ia_chunk_construidos, false)
 					ds_grid_clear(ia_chunk_defendidos, false)
@@ -284,46 +289,55 @@ function game_start(_nucleo = true){
 			if IA{
 				#region Generar menas cercanas
 					var _cubetas = array_create(IA_MENAS_DIS_MAX - IA_MENAS_DIS_MIN + 1), _ok
-					for(i = 0; i < array_length(_cubetas); i++)
-						_cubetas[i] = []
+					var len_cubetas = array_length(_cubetas)
+					for(i = 0; i < len_cubetas; i++)
+						_cubetas[i] = array_create(0, 0)
 					for(b = 0; b < ysize; b++)
 						for(a = 0; a < xsize; a++){
 							d = ia_grid_real[# a, b]
 							if d >= IA_MENAS_DIS_MIN and d <= IA_MENAS_DIS_MAX
 								array_push(_cubetas[d - IA_MENAS_DIS_MIN], a, b)
 						}
-					for(i = 0; i < array_length(nucleo_ores); i++){
+					var len_nucleo_ores = array_length(nucleo_ores)
+					for(i = 0; i < len_nucleo_ores; i++){
 						o = nucleo_ores[i]
 						n = 0
-						for(k = 0; k < array_length(ia_ores[o]); k++)
+						var len_ia_ores = array_length(ia_ores[o])
+						for(k = 0; k < len_ia_ores; k++)
 							if ia_grid_real[# ia_ores[o][k][0], ia_ores[o][k][1]] <= IA_MENAS_DISTANCIA
 								n++
 						if n >= IA_MENAS_MIN
 							continue
 						_ok = false
-						for(d = 0; d < array_length(_cubetas) and not _ok; d++)
-							for(k = 0; k < array_length(_cubetas[d]) and not _ok; k += 2){
+						var len_cubetas_2 = array_length(_cubetas)
+						for(d = 0; d < len_cubetas_2 and not _ok; d++){
+							len_cubetas = array_length(_cubetas[d])
+							for(k = 0; k < len_cubetas and not _ok; k += 2){
 								a = _cubetas[d][k]
 								b = _cubetas[d][k + 1]
 								_ok = true
 								_area = get_size(a, b, 0, 7)
-								for(j = 0; j < array_length(_area) and _ok; j += 2){
+								len_area = array_length(_area)
+								for(j = 0; j < len_area and _ok; j += 2){
 									aa = _area[j]
 									bb = _area[j + 1]
 									if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ore[# aa, bb] >= 0
 										_ok = false
 								}
 								_area = get_size(a, b, 0, 5)
-								for(j = 0; j < array_length(_area) and _ok; j += 2){
+								len_area = array_length(_area)
+								for(j = 0; j < len_area and _ok; j += 2){
 									aa = _area[j]
 									bb = _area[j + 1]
 									if edificio_bool[# aa, bb] or not terreno_cinta[terreno[# aa, bb]] or terreno[# aa, bb] = idt_hielo or ia_reservado[# aa, bb] or is_infinity(ia_grid_real[# aa, bb])
 										_ok = false
 								}
 							}
+						}
 						if not _ok
 							continue
-						for(j = 0; j < array_length(_area); j += 2){
+						len_area = array_length(_area)
+						for(j = 0; j < len_area; j += 2){
 							aa = _area[j]
 							bb = _area[j + 1]
 							ore[# aa, bb] = o
@@ -335,18 +349,20 @@ function game_start(_nucleo = true){
 				#endregion
 				#region Extender las distancias con puentes
 					var _lista, _pasos, _agua = usable_grid_real, _dis
-					_cubetas = []
+					_cubetas = array_create(0, array_create(0, 0))
 					ia_borrar_pasos()
 					ia_marcar_agua(_agua)
 					ia_indexar_pasos(_agua)
-					for(i = 0; i < array_length(ia_pasos_celdas); i += 2){
+					var len_ia_pasos_celdas = array_length(ia_pasos_celdas)
+					for(i = 0; i < len_ia_pasos_celdas; i += 2){
 						a = ia_pasos_celdas[i]
 						b = ia_pasos_celdas[i + 1]
 						if edificio_bool[# a, b]
 							continue
 						_pasos = ia_pasos[# a, b]
 						_dis = infinity
-						for(j = 0; j < array_length(_pasos); j++)
+						var len_pasos = array_length(_pasos)
+						for(j = 0; j < len_pasos; j++)
 							_dis = min(_dis, ia_grid_real[# _pasos[j].a, _pasos[j].b] + _pasos[j].largo)
 						if not is_infinity(_dis)
 							ia_cubeta_agregar(_cubetas, _dis, a, b)
@@ -359,7 +375,8 @@ function game_start(_nucleo = true){
 							_lista = _cubetas[_dis]
 							if not is_array(_lista)
 								continue
-							for(i = 0; i < array_length(_lista); i += 2){
+							len_lista = array_length(_lista)
+							for(i = 0; i < len_lista; i += 2){
 								a = _lista[i]
 								b = _lista[i + 1]
 								if not is_infinity(ia_grid_real[# a, b])
@@ -377,7 +394,8 @@ function game_start(_nucleo = true){
 								_pasos = ia_pasos[# a, b]
 								if not is_array(_pasos)
 									continue
-								for(j = 0; j < array_length(_pasos); j++)
+								len_pasos = array_length(_pasos)
+								for(j = 0; j < len_pasos; j++)
 									if is_infinity(ia_grid_real[# _pasos[j].a, _pasos[j].b]) and not edificio_bool[# _pasos[j].a, _pasos[j].b]
 										ia_cubeta_agregar(_cubetas, _dis + _pasos[j].largo, _pasos[j].a, _pasos[j].b)
 							}
@@ -389,7 +407,7 @@ function game_start(_nucleo = true){
 				ia_analizar_mapa()
 				#region Medir yacimientos
 					var _marca = ia_nueva_marca(), _tiles_usados = usable_grid_bool
-					ia_yacimientos = []
+					ia_yacimientos = array_create(0, null_yacimiento)
 					for(b = 0; b < ysize; b++)
 						for(a = 0; a < xsize; a++){
 							o = ore[# a, b]
@@ -407,7 +425,7 @@ function game_start(_nucleo = true){
 						e = ia_contorno(d, _tiles_usados)
 						n = is_undefined(e) ? 0 : array_length(e.taladros)
 						if n < IA_YACIMIENTO_TALADROS{
-							array_delete(ia_yacimientos, i, 1)
+							swap_pop(ia_yacimientos, i)
 							continue
 						}
 						d.dis = ia_grid_real[# e.cadena[2 * e.cero], e.cadena[2 * e.cero + 1]]
@@ -421,6 +439,9 @@ function game_start(_nucleo = true){
 			for(a = 0; a < edificio_count; a++)
 				edificios_totales[a].edificio_index = a
 		}
+		tip_actual = -1
+		tip_edificio = null_edificio
+		tip_inicio = edificio_count
 		clear_edit()
 		centrar_camara()
 	}

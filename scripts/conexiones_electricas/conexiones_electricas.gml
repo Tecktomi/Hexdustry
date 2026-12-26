@@ -1,6 +1,6 @@
 function conexiones_electricas(index, dir, a, b, _jugador = control.jugador){
 	with control{
-		var output = [], c, d, i, len, aa, bb, temp_edificio, temp_list
+		var output = array_create(0, null_edificio), c, d, i, len, aa, bb, temp_edificio, temp_list
 		if not edificio_energia[index]
 			return output
 		var centro = edificio_centro(index, dir, a, b), center_x = centro[0], center_y = centro[1]

@@ -6,10 +6,11 @@ function ia_medir_lineas(){
 		var _cintas = ia_cintas(), _taladros = edificios_jugador_index[JUGADOR_IA, id_taladro], _camino, a, b, i, j, k, e, o, p, v
 		ds_grid_clear(ia_grid_linea, 0)
 		ia_linea_carga = [0]
-		for(i = 0; i < array_length(_cintas); i++){
+		var len_cintas = array_length(_cintas)
+		for(i = 0; i < len_cintas; i++){
 			a = _cintas[i].a
 			b = _cintas[i].b
-			_camino = []
+			_camino = array_create(0, 0)
 			v = ia_grid_linea[# a, b]
 			while v = 0{
 				ia_grid_linea[# a, b] = -1
@@ -30,7 +31,8 @@ function ia_medir_lineas(){
 			}
 			ia_marcar_celdas(_camino, ia_grid_linea, v)
 		}
-		for(i = 0; i < array_length(_taladros); i++){
+		var len_taladros = array_length(_taladros)
+		for(i = 0; i < len_taladros; i++){
 			o = _taladros[i].outputs
 			k = array_length(o)
 			for(j = 0; j < k; j++)

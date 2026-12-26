@@ -1,4 +1,4 @@
-function array_disorder_remove(array = [], struct = {}, pointer){
+function array_disorder_remove(array = array_create(0, 0), struct = {}, pointer){
 	var len = array_length(array), point = real(struct.punteros[pointer])
 	struct.punteros[pointer] = -1
 	if point = len - 1{
@@ -11,6 +11,5 @@ function array_disorder_remove(array = [], struct = {}, pointer){
 	if array[point] != struct
 		show_error($"ERROR - array_disorder_remove\n{string_struct(array, 1)} no contiene a {string_struct(struct, 1)}", true)
 	temp_struct.punteros[pointer] = point
-	array[point] = temp_struct
-	array_pop(array)
+	swap_pop(array, point)
 }

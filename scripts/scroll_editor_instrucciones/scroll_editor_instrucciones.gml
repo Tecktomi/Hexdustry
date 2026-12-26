@@ -141,7 +141,7 @@ function scroll_editor_instrucciones(a, param = {xpos : 0, ypos : 0, ore_names :
 			xpos += text_x
 			xpos = draw_text_xpos(xpos, ypos, $" {L.editor_iteraciones}")
 		}
-		if not in(tipo, EDITOR_INSTRUCCION_SCCR, EDITOR_INSTRUCCION_RELLENAR, EDITOR_INSTRUCCION_NUCLEO, EDITOR_INSTRUCCION_APERTURA){
+		if not tag_instruccion_sin_terreno[tipo]{
 			xpos = draw_text_xpos(xpos, ypos, $" {L.editor_sobre} ")
 			instruccion[4] = scroll_list_begin(xpos, ypos, instruccion[4] + 1, param.terreno_filtro,, 10) - 1
 		}

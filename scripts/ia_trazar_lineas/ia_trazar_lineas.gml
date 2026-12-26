@@ -1,6 +1,6 @@
 function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destino = undefined, _hacia = undefined){
 	with control{
-		var _res = [], _rss = ore_recurso[d.ore], _cola = ia_build_queue, e = ia_contorno(d, _tiles_usados, _hacia), n = is_undefined(e) ? 0 : array_length(e.taladros), a, b, c, dir, i, j, k, l, m, p, q, v
+		var _res = array_create(0, null_linea), _rss = ore_recurso[d.ore], _cola = ia_build_queue, e = ia_contorno(d, _tiles_usados, _hacia), n = is_undefined(e) ? 0 : array_length(e.taladros), a, b, c, dir, i, j, k, l, m, p, q, v
 		if n < (d.trazado ? 1 : IA_YACIMIENTO_TALADROS)
 			return _res
 		ia_marcar_celdas(e.cadena, _tiles_usados, true)
@@ -8,12 +8,12 @@ function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destin
 			ia_marcar_celdas(get_size(e.taladros[i][1], e.taladros[i][2], e.taladros[i][0], edificio_size[id_taladro]), _tiles_usados, IA_USADO_EMISOR + _rss)
 		#region Repartir el contorno
 			m = clamp(ceil(n / IA_LINEA_TALADROS), 1, _max)
-			var _partes = [], _orden = []
+			var _partes = array_create(0, {desde : 0, hasta : 0, salida : -1, tramo : array_create(0, array_create(0, 0)), fa : 0, fb : 0}), _orden = array_create(0, 0)
 			for(i = 0; i < n; i++)
 				array_push(_orden, e.taladros[i][3])
 			array_sort(_orden, true)
 			for(i = 0; i < m; i++){
-				p = {desde : (i = 0) ? 0 : _orden[i * n div m], hasta : (i = m - 1) ? array_length(e.cadena) div 2 : _orden[(i + 1) * n div m], salida : -1, tramo : [], fa : 0, fb : 0}
+				p = {desde : (i = 0) ? 0 : _orden[i * n div m], hasta : (i = m - 1) ? array_length(e.cadena) div 2 : _orden[(i + 1) * n div m], salida : -1, tramo : array_create(0, array_create(0, 0)), fa : 0, fb : 0}
 				if e.cero >= p.desde and e.cero < p.hasta
 					array_insert(_partes, 0, p)
 				else
@@ -21,13 +21,14 @@ function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destin
 			}
 		#endregion
 		n = min(IA_LINEA_TALADROS, ceil(n / array_length(_partes)))
-		ia_build_queue = []
+		ia_build_queue = array_create(0, array_create(0, 0))
 		ia_cruces_plan(0, _tiles_usados)
 		#region Medir taladros previstos por línea
 			ia_red_destinos()
 			ia_medir_lineas()
 			ia_linea_extra = array_create(array_length(ia_linea_carga), 0)
-			for(i = 0; i < array_length(ia_lineas); i++){
+			var len_ia_lineas = array_length(ia_lineas)
+			for(i = 0; i < len_ia_lineas; i++){
 				l = ia_lineas[i]
 				if l.suministro
 					continue
@@ -41,14 +42,16 @@ function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destin
 			}
 		#endregion
 		c = e.cadena
-		for(i = 0; i < array_length(_partes); i++){
+		var len_partes = array_length(_partes)
+		for(i = 0; i < len_partes; i++){
 			p = _partes[i]
 			var _destinos = _destino
 			if is_undefined(_destino){
 				#region Buscar destinos
-					_destinos = []
+					_destinos = array_create(0, 0)
 					array_copy(_destinos, 0, ia_tiles_nucleo, 0, array_length(ia_tiles_nucleo))
-					for(j = 0; j < array_length(ia_red_salidas); j += 2){
+					var len_ia_red_salidas = array_length(ia_red_salidas)
+					for(j = 0; j < len_ia_red_salidas; j += 2){
 						a = ia_red_salidas[j]
 						b = ia_red_salidas[j + 1]
 						v = ia_grid_linea[# a, b]
@@ -95,6 +98,7 @@ function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destin
 			#endregion
 		}
 		ia_build_queue = _cola
+		ds_grid_clear(ia_eje_plan, -1)
 		for(i = array_length(_partes) - 1; i >= 0; i--)
 			if _partes[i].salida < 0
 				array_delete(_partes, i, 1)
@@ -102,15 +106,17 @@ function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destin
 			_partes[0].desde = 0
 			_partes[0].hasta = array_length(c) div 2
 		}
-		for(i = 0; i < array_length(_partes); i++){
+		len_partes = array_length(_partes)
+		for(i = 0; i < len_partes; i++){
 			p = _partes[i]
 			#region Ordenar la cola de construcción
 				n = array_length(c) div 2
-				_cola = array_concat(p.tramo, [])
+				_cola = array_concat(p.tramo, array_create(0, array_create(0, 0)))
 				var _en = array_create(n), _hay = false
 				for(m = 0; m < n; m++)
-					_en[m] = []
-				for(m = 0; m < array_length(e.taladros); m++)
+					_en[m] = array_create(0, array_create(4, 0))
+				var len_taladros = array_length(e.taladros)
+				for(m = 0; m < len_taladros; m++)
 					array_push(_en[e.taladros[m][3]], e.taladros[m])
 				for(k = 0; k < n; k++)
 					for(q = 1; q >= -1; q -= 2){
@@ -127,7 +133,8 @@ function ia_trazar_lineas(d, _tiles_usados, _max = IA_YACIMIENTO_LINEAS, _destin
 							#endregion
 							array_push(_cola, [id_cinta_transportadora, dir, a, b])
 						}
-						for(m = 0; m < array_length(_en[j]); m++){
+						var len_en = array_length(_en[j])
+						for(m = 0; m < len_en; m++){
 							array_push(_cola, [id_taladro, _en[j][m][0], _en[j][m][1], _en[j][m][2]])
 							_hay = true
 						}

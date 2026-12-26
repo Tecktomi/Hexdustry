@@ -6,7 +6,7 @@ function calcular_edificios_adyascentes(edificio = control.null_edificio, set_re
 			temp_edificio = edificio.inputs[i]
 			array_remove(temp_edificio.outputs, edificio)
 		}
-		edificio.inputs = []
+		edificio.inputs = array_create(0, null_edificio)
 		if set_receptor
 			edificio.receptor = edificio_receptor[index]
 		for(i = array_length(edificio.outputs) - 1; i >= 0; i--){
@@ -15,7 +15,7 @@ function calcular_edificios_adyascentes(edificio = control.null_edificio, set_re
 			if tag_edificio_cinta[temp_edificio.index]
 				camino_calcular_in(temp_edificio)
 		}
-		edificio.outputs = []
+		edificio.outputs = array_create(0, null_edificio)
 		if set_receptor
 			edificio.emisor = edificio_emisor[index]
 		if tag_edificio_tunel[index] and edificio.link != null_edificio{
@@ -29,7 +29,8 @@ function calcular_edificios_adyascentes(edificio = control.null_edificio, set_re
 		}
 		else{
 			temp_list = get_arround(a, b, dir, edificio_size[index])
-			for(c = 0; c < array_length(temp_list);){
+			var len_temp_list = array_length(temp_list)
+			for(c = 0; c < len_temp_list;){
 				aa = temp_list[c++]
 				bb = temp_list[c++]
 				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or not edificio_bool[# aa, bb]

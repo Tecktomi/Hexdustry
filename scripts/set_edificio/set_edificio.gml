@@ -9,13 +9,13 @@ function set_edificio(mode = false, select = 0, edificio = control.null_edificio
 				exit
 		}
 		//Cambiar modo
-		if in(index, id_selector, id_overflow, id_planta_de_reciclaje) and edificio.mode != mode{
+		if tag_edificio_con_modo[index] and edificio.mode != mode{
 			edificio.mode = bool(mode)
 			mover(edificio)
 		}
 		//Seleccionar edificio
-		if in(index, id_selector, id_recurso_infinito, id_planta_de_reciclaje, id_antena) and edificio.select != select{
-			if index = id_selector or index = id_recurso_infinito
+		if tag_edificio_con_seleccion[index] and edificio.select != select{
+			if tag_edificio_elige_recurso[index]
 				select = clamp(select, -1, rss_max - 1)
 			else if index = id_antena
 				select = clamp(select, 0, frecuencia_max - 1)
@@ -66,8 +66,8 @@ function set_edificio(mode = false, select = 0, edificio = control.null_edificio
 			edificio.carga_max[idr_sal] = 10
 			//Ácido
 			if select = 0{
-				edificio.carga_max[idr_piedra_sulfatada] = 10
-				edificio.carga_input[idr_piedra_sulfatada] = true
+				edificio.carga_max[idr_azufre] = 10
+				edificio.carga_input[idr_azufre] = true
 				edificio.receptor = true
 				edificio.emisor = false
 				edificio.flujo_consumo_max = -50

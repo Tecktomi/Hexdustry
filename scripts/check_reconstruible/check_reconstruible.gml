@@ -1,7 +1,8 @@
 function check_reconstruible(mx, my, index = 0, _dibujo = true, _jugador = jugador){
 	with control{
 		var _comprable = true, temp_text = "", a, flag_3, dron, output
-		for(a = 0; a < array_length(edificio_precio_id[index]); a++)
+		var len_edificio_precio_id = array_length(edificio_precio_id[index])
+		for(a = 0; a < len_edificio_precio_id; a++)
 			if jugador_recursos[_jugador, edificio_precio_id[index, a]] < edificio_precio_num[index, a]{
 				_comprable = false
 				if _dibujo

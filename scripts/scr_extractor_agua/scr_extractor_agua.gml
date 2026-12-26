@@ -3,7 +3,7 @@ function scr_extractor_agua(edificio = control.null_edificio){
 		var index = edificio.index
 		var red = edificio.red, red_power = red.eficiencia
 		var flujo = edificio.flujo
-		if in(flujo.liquido, -1, idl_agua) and flujo.almacen < flujo.almacen_max{
+		if (flujo.liquido = -1 or flujo.liquido = idl_agua) and flujo.almacen < flujo.almacen_max{
 			edificio_encender(edificio,,, false, false)
 			var a = red_power * edificio_flujo_consumo[index] * edificio.select
 			if (bioma = bioma_pradera or bioma = bioma_nieve) and clima

@@ -12,9 +12,12 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 				ia_version_cruzables = ia_red_version
 				ds_grid_clear(ia_eje_cruce, IA_EJE_PENDIENTE)
 			}
-			for(i = 0; i < array_length(_destino); i += 2){
+			var len_destino = array_length(_destino)
+			for(i = 0; i < len_destino; i += 2){
 				aa = _destino[i]
 				bb = _destino[i + 1]
+				if _tiles_usados[# aa, bb] and edificio_bool[# aa, bb] and tag_edificio_cinta[edificio_id[# aa, bb].index]
+					continue
 				g = is_undefined(_costes) ? 0 : _costes[i div 2]
 				if g >= _distancia[# aa, bb]
 					continue
@@ -56,7 +59,7 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 										if _tiles_usados[# aa, bb]
 											break
 										p = ia_eje_cruzable(aa, bb, _tiles_usados)
-										if p < 0 or p = k
+										if p < 0 or p = k or (p > 2 and p - 3 != k)
 											break
 									}
 									_ca = aa + DESFACE_A[bb & 1, j]
@@ -115,7 +118,7 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 			g = _distancia[# a, b] + 1
 			if _puentes{
 				if _puentes = IA_PUENTE_EDIFICIOS{
-					_pasos = []
+					_pasos = array_create(0, null_paso)
 					for(j = 0; j < 6 and g > 1; j++){
 						aa = a + DESFACE_A[b & 1, j]
 						bb = b + DESFACE_B[b & 1, j]
@@ -150,7 +153,7 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 								if _tiles_usados[# aa, bb]
 									break
 								p = ia_eje_cruzable(aa, bb, _tiles_usados)
-								if p < 0 or p = k
+								if p < 0 or p = k or (p > 2 and p - 3 != k)
 									break
 							}
 							_ca = aa + DESFACE_A[bb & 1, j]

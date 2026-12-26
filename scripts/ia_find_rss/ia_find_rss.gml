@@ -3,9 +3,10 @@ function ia_find_rss(_ore, _tiles_usados, _al_nucleo = true, _cerca = undefined)
 		var _rss = ore_recurso[_ore], _size = edificio_size[id_taladro], _ventaja = IA_TALADRO_PESO * IA_TALADRO_RESERVA, _vetas = ia_ordenar_vetas(_rss, _cerca, _ventaja), _corto = jugador_recursos[JUGADOR_IA, idr_hierro] < IA_PUENTE_HIERRO, _mejor = infinity, _espera = false, i, j, k, a, b, dir, s, _bono, _lejos, _reserva, _valor, _vecinos, _res = {a : 0, b : 0, dir : 0, flag : false, dis : 0, ta : 0, tb : 0, conectado : false}
 		if ia_fallos_version != ia_red_version{
 			ia_fallos_version = ia_red_version
-			ia_fallos = []
+			ia_fallos = array_create(0, 0)
 		}
-		for(i = 0; i < array_length(_vetas) and _vetas[i][0] < _mejor; i++){
+		var len_vetas = array_length(_vetas)
+		for(i = 0; i < len_vetas and _vetas[i][0] < _mejor; i++){
 			_bono = _vetas[i][3]
 			for(k = 0; k < CHUNK_WIDTH * CHUNK_HEIGHT; k++){
 				a = _vetas[i][1] + k mod CHUNK_WIDTH
@@ -22,7 +23,8 @@ function ia_find_rss(_ore, _tiles_usados, _al_nucleo = true, _cerca = undefined)
 				if _al_nucleo{
 					#region Fallos cercanos de este recurso
 						var _dc, _df
-						for(j = 0; j < array_length(ia_fallos); j += 4){
+						var len_ia_fallos = array_length(ia_fallos)
+						for(j = 0; j < len_ia_fallos; j += 4){
 							if ia_fallos[j] != _rss
 								continue
 							if ia_fallos[j + 3] != 0 and ia_isla[# a, b] = ia_fallos[j + 3]

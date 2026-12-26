@@ -1,7 +1,8 @@
 function panel_campanna_tecnologia(xpos = 0, ypos = 0, param = {cx : 0, y1 : 0, y2 : 0, marca : -1}){
 	with control{
 		var a, b, c, width, _x, _color, _capa = (mouse_y > param.y1 and mouse_y < param.y2) ? 0 : -1
-		for(a = 0; a < array_length(tecnologia_nivel_edificios); a++){
+		var len_tecnologia_nivel_edificios = array_length(tecnologia_nivel_edificios)
+		for(a = 0; a < len_tecnologia_nivel_edificios; a++){
 			ypos += 60
 			width = array_length(tecnologia_nivel_edificios[a])
 			for(b = 0; b < width; b++){

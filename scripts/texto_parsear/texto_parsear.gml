@@ -1,7 +1,7 @@
 function texto_parsear(texto){
 	static etiquetas = ["sprite{", "color{", "enlace", "fin_boton", "boton", "sprite_boton{"], largos = [7, 6, 6, 9, 5, 13]
 	with control{
-		var tokens = [], n = string_length(texto), inicio = 1, pos = string_pos("/", texto), trozo = "", j, k, etiqueta, arg = "", cierre, botones = 0, abierto = false, v, lineas
+		var tokens = array_create(0, 0), n = string_length(texto), inicio = 1, pos = string_pos("/", texto), trozo = "", j, k, etiqueta, arg = "", cierre, botones = 0, abierto = false, v, lineas
 		while true{
 			if pos = 0
 				trozo += string_copy(texto, inicio, n - inicio + 1)
@@ -38,7 +38,8 @@ function texto_parsear(texto){
 			}
 			if trozo != ""{
 				lineas = string_split(trozo, "\n")
-				for(k = 0; k < array_length(lineas); k++){
+				var len_lineas = array_length(lineas)
+				for(k = 0; k < len_lineas; k++){
 					if k > 0
 						array_push(tokens, TEXTO_SALTO, 0)
 					if lineas[k] != ""

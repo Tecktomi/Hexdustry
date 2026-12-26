@@ -8,7 +8,8 @@ function ia_agregar_anclas(_anclas, a, b, _obra, _tiles_usados){
 			v += IA_AGUA_PESO * ds_grid_get(ia_grid_liquido(p.liquido, not p.evaporar), a, b)
 		if is_infinity(v)
 			exit
-		for(i = 0; i < array_length(_obra.xy); i += 2)
+		var len_xy = array_length(_obra.xy)
+		for(i = 0; i < len_xy; i += 2)
 			v += point_distance(_obra.xy[i], _obra.xy[i + 1], _x, _y) / TILE_HEIGHT
 		for(m = 0; m < 2; m++)
 			if ia_solido_libre(a, b, m, _size, _tiles_usados)

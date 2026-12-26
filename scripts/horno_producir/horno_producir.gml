@@ -24,5 +24,11 @@ function horno_producir(edificio = control.null_edificio){
 			edificio.carga_total--
 			edificio.proceso -= proceso
 		}
+		else if carga[idr_alumina] > 1{
+			carga[idr_alumina] -= 2
+			carga[idr_aluminio]++
+			edificio.carga_total--
+			edificio.proceso -= proceso
+		}
 	}
 }

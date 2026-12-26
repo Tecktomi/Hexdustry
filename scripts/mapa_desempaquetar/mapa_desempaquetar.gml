@@ -14,7 +14,7 @@ function mapa_desempaquetar(){
 				ore_amount[# a, b] = c >= 0 ? real(buffer_read(buffer, buffer_u16)) : 0
 			}
 		buffer_delete(buffer)
-		generar_mapa(seed, [])
+		generar_mapa(seed, array_create(0, array_create(6, 0)))
 		carga_inicial = array_create(rss_max, 0)
 		carga_inicial[idr_cobre] = 100
 		return true

@@ -1,6 +1,6 @@
 function ia_medir_agua(){
 	with control{
-		var _agua = [], _dulce = [], _petroleo = [], _baja = false, a, b, t
+		var _agua = array_create(0, 0), _dulce = array_create(0, 0), _petroleo = array_create(0, 0), _baja = false, a, b, t
 		ds_grid_clear(ia_grid_agua, infinity)
 		ds_grid_clear(ia_grid_dulce, infinity)
 		ds_grid_clear(ia_grid_petroleo, infinity)

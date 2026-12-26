@@ -36,7 +36,7 @@ function scr_taladro(edificio = control.null_edificio){
 				for(i = 0; i < len;){
 					aa = edificio.coordenadas[(i++ + j) mod len]
 					bb = edificio.coordenadas[(i++ + j) mod len]
-					if in(ore[# aa, bb], ido_cobre, ido_hierro, ido_carbon){
+					if ore[# aa, bb] >= 0 and tag_ore_taladro[ore[# aa, bb]]{
 						carga[ore_recurso[ore[# aa, bb]]]++
 						edificio.carga_total++
 						if edificio.carga_total >= edificio_carga_max[index]

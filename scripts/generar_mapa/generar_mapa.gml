@@ -90,7 +90,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 			else if tipo = EDITOR_INSTRUCCION_BORDES{
 				temp_bool = usable_grid_bool
 				ds_grid_clear(temp_bool, false)
-				temp_list = []
+				temp_list = array_create(0, 0)
 				for(b = 0; b < ysize; b++){
 					bmod = b & 1
 					a = 0
@@ -170,7 +170,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 							}
 			}
 			else if tipo = EDITOR_INSTRUCCION_RELLENAR{
-				temp_list = []
+				temp_list = array_create(0, 0)
 				for(b = 0; b < ysize; b++){
 					bmod = b & 1
 					a = 0
@@ -233,14 +233,15 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 				temp_real = usable_grid_real
 				limite = 2 * max(200, floor(xsize * ysize / 50))
 				if extra > 0{
-					requeridos = []
+					requeridos = array_create(0, 0)
 					for(j = 0; j < size; j++)
 						if instrucciones[j][0] = EDITOR_INSTRUCCION_MENAS and array_contains(nucleo_ores, instrucciones[j][1]) and not array_contains(requeridos, instrucciones[j][1])
 							array_push(requeridos, instrucciones[j][1])
 					islas = indexar_islas(temp_real)
 					validas = array_create(array_length(islas), true)
-					for(j = 0; j < array_length(islas); j++)
-						for(k = 0; k < array_length(requeridos); k++)
+					var len_islas = array_length(islas), len_requeridos = array_length(requeridos)
+					for(j = 0; j < len_islas; j++)
+						for(k = 0; k < len_requeridos; k++)
 							if islas[j][requeridos[k]] < extra
 								validas[j] = false
 				}
@@ -263,16 +264,19 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 						y2 = round((lado = 2 ? 100 - dat2 : dat2 + 10) * (ysize - 1) / 100)
 					}
 					if extra > 0{
-						temp_list = []
+						temp_list = array_create(0, 0)
 						if lado < 2{
-							for(bb = round(ysize / 5); bb <= round(4 * ysize / 5); bb++)
+							var len_bb = round(4 * ysize / 5)
+							for(bb = round(ysize / 5); bb <= len_bb; bb++)
 								if temp_real[# a, bb] >= 0 and validas[temp_real[# a, bb]]
 									array_push(temp_list, bb)
 						}
-						else
-							for(aa = round(xsize / 5); aa <= round(4 * xsize / 5); aa++)
+						else{
+							var len_aa = round(4 * xsize / 5)
+							for(aa = round(xsize / 5); aa <= len_aa; aa++)
 								if temp_real[# aa, b] >= 0 and validas[temp_real[# aa, b]]
 									array_push(temp_list, aa)
+						}
 						if array_length(temp_list) = 0
 							continue
 						if lado < 2
@@ -299,7 +303,8 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 					}
 					if extra > 0{
 						encontrado = true
-						for(j = 0; j < array_length(requeridos); j++)
+						len_requeridos = array_length(requeridos)
+						for(j = 0; j < len_requeridos; j++)
 							if cuenta[requeridos[j]] < extra
 								encontrado = false
 						if encontrado
@@ -343,7 +348,7 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 							spawn_y = sy
 						}
 						else{
-							temp_list = []
+							temp_list = array_create(0, 0)
 							for(bb = y1; bb <= y2; bb++)
 								for(aa = x1; aa <= x2; aa++)
 									if temp_bool[# aa, bb]

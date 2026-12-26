@@ -25,7 +25,7 @@ function menu_campanna(){
 			deslizante[0] = 0
 			deslizante[1] = 0
 		}
-		if in(_paso, TUTORIAL_CAMPANNA_ABRIR, TUTORIAL_CAMPANNA_CERRAR)
+		if _paso = TUTORIAL_CAMPANNA_ABRIR or _paso = TUTORIAL_CAMPANNA_CERRAR
 			draw_resaltar(xpos, 110, xpos + text_x, 110 + text_y)
 		xpos += text_x + 20
 		if campanna_mensaje = CAMPANNA_MENSAJE_NINGUNO{
@@ -124,7 +124,8 @@ function menu_campanna(){
 							_texto += $"\n\n{L.campanna_costo}:" + campanna_texto_recursos(world_costo_id[a], world_costo_num[a],, true, campanna_costo_multiplicador(a))
 						if array_length(world_requisitos[a]) > 0{
 							_texto += $"\n\n{L.campanna_requisitos}:"
-							for(b = 0; b < array_length(world_requisitos[a]); b++)
+							var len_world_requisitos = array_length(world_requisitos[a])
+							for(b = 0; b < len_world_requisitos; b++)
 								_texto += $"\n  {texto_sprite(edificio_sprite[world_requisitos[a, b]])} {campanna_tecnologia[world_requisitos[a, b]] ? edificio_nombre[world_requisitos[a, b]] : texto_colorear(edificio_nombre[world_requisitos[a, b]], "red")}"
 						}
 					}
@@ -147,21 +148,47 @@ function menu_campanna(){
 			}
 		}
 		_texto = ""
+		var _cerrar = false
 		if campanna_mensaje = CAMPANNA_MENSAJE_NINGUNO{
+			#region Tips
+				if campanna_defensa = -1 and campanna_tip = -1{
+					if not tip_visto[TIP_CAMPANNA] and (world_nivel > 2 or _paso = TUTORIAL_CAMPANNA_ABRIR)
+						tip_marcar(TIP_CAMPANNA)
+					if not campanna_panel and not (tip_visto[TIP_IMPERIO] and tip_visto[TIP_CAPITAL])
+						for(a = array_length(world_enemigo) - 1; a >= 0; a--)
+							if world_enemigo[a] and world_visible[a] > 0 and icosaedro_z[a] > TIP_FRENTE{
+								if not tip_visto[TIP_IMPERIO]
+									campanna_tip = TIP_IMPERIO
+								else if a = CAMPANNA_CAPITAL_ENEMIGA
+									campanna_tip = TIP_CAPITAL
+								if campanna_tip != -1{
+									tip_marcar(campanna_tip)
+									break
+								}
+							}
+				}
+			#endregion
 			if campanna_defensa != -1
 				_texto = L.campanna_bajo_ataque
+			else if campanna_tip != -1{
+				_texto = consejos_texto[CONSEJOS_FIJOS + campanna_tip, 0]
+				_cerrar = true
+			}
 			else if _paso != TUTORIAL_CAMPANNA_NINGUNO
 				_texto = array_get([L.campanna_tutorial_abrir, L.campanna_tutorial_horno, L.campanna_tutorial_rifle, L.campanna_tutorial_turno, L.campanna_tutorial_cerrar, L.campanna_tutorial_atacar], _paso - 1)
 		}
 		if _texto != ""{
-			ypos = room_height - 120 - string_height_ext(_texto, -1, room_width - 260)
+			b = room_width - 260 - _cerrar * TIP_CERRAR
+			ypos = room_height - 120 - max(string_height_ext(_texto, -1, b), _cerrar * (ui_height + tip_boton))
 			draw_set_color(ui_fondo)
 			draw_set_alpha(0.85)
 			draw_rectangle(120, ypos - 10, room_width - 120, room_height - 110, false)
 			draw_set_alpha(1)
 			draw_set_color(ui_texto)
 			draw_rectangle(120, ypos - 10, room_width - 120, room_height - 110, true)
-			draw_text_ext(130, ypos, _texto, -1, room_width - 260)
+			draw_text_ext(130, ypos, _texto, -1, b)
+			if _cerrar and draw_boton_tip(room_width - 130, ypos)
+				campanna_tip = -1
 		}
 		if campanna_mensaje != CAMPANNA_MENSAJE_NINGUNO{
 			_texto = campanna_mensaje = CAMPANNA_MENSAJE_VICTORIA ? L.campanna_victoria : L.campanna_derrota

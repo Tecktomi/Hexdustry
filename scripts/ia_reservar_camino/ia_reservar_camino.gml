@@ -5,7 +5,8 @@ function ia_reservar_camino(_campo, a, b, _camino){
 			_camino[# a, b] = true
 			#region Reservar lo que no ocupa la IA
 				_celdas = get_size(a, b, 0, IA_RESERVA_ANCHO)
-				for(i = 0; i < array_length(_celdas); i += 2){
+				var len_celdas = array_length(_celdas)
+				for(i = 0; i < len_celdas; i += 2){
 					aa = _celdas[i]
 					bb = _celdas[i + 1]
 					if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ia_reservado[# aa, bb] or (edificio_bool[# aa, bb] and edificio_id[# aa, bb].jugador = JUGADOR_IA)

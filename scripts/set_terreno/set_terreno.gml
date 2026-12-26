@@ -57,9 +57,7 @@ function set_terreno(a, b, index){
 				for(i = 0; i < 3; i++){
 					aa = a + DESFACE_A[bmod, i + 3]
 					bb = b + DESFACE_B[bmod, i + 3]
-					if aa < 0 or aa >= xsize or bb >= ysize
-						continue
-					if terreno_pared[terreno[# aa, bb]]
+					if aa < 0 or aa >= xsize or bb >= ysize or terreno_pared[terreno[# aa, bb]]
 						c += 1 << (2 - i)
 				}
 				ds_grid_set(terreno_pared_index, a, b, c)
@@ -80,6 +78,40 @@ function set_terreno(a, b, index){
 				}
 				ds_grid_set(terreno_pared_index, a, b, d)
 			}
+			#region Sombra de las paredes cercanas
+				if terreno_pared[terreno_prev] != terreno_pared[index]{
+					var _cerca = get_size(a, b, 0, 5), _len = array_length(_cerca), _sombra, j, _aa, _bb
+					for(j = 0; j < _len; j += 2){
+						aa = _cerca[j]
+						bb = _cerca[j + 1]
+						if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
+							continue
+						_sombra = terreno_pared[terreno[# aa, bb]] ? 63 : 0
+						for(i = 0; i < 6 and _sombra > 0; i++){
+							_aa = aa + DESFACE_A[bb & 1, i]
+							_bb = bb + DESFACE_B[bb & 1, i]
+							if _aa >= 0 and _bb >= 0 and _aa < xsize and _bb < ysize and not terreno_pared[terreno[# _aa, _bb]]
+								_sombra = 0
+						}
+						pared_sombra[# aa, bb] = _sombra
+						update_background(aa, bb)
+					}
+					for(j = 0; j < _len; j += 2){
+						aa = _cerca[j]
+						bb = _cerca[j + 1]
+						if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or not terreno_pared[terreno[# aa, bb]] or pared_sombra[# aa, bb] = 63
+							continue
+						_sombra = 0
+						for(i = 0; i < 6; i++){
+							_aa = aa + DESFACE_A[bb & 1, i]
+							_bb = bb + DESFACE_B[bb & 1, i]
+							if _aa >= 0 and _bb >= 0 and _aa < xsize and _bb < ysize and pared_sombra[# _aa, _bb] = 63
+								_sombra += 1 << i
+						}
+						pared_sombra[# aa, bb] = _sombra
+					}
+				}
+			#endregion
 			update_background(a, b)
 		}
 	}

@@ -28,13 +28,12 @@ function delete_edificio_flujo(edificio = control.null_edificio, flujo = control
 				while array_length(flujo.edificios) > 0{
 					nodo = flujo.edificios[array_length(flujo.edificios) - 1]
 					if not visited[nodo.punteros[ptre_total]]{
-						isla = array_create(0)
+						isla = array_create(0, null_edificio)
 						isla_almacen = 0
-						pila = ds_stack_create()
-						ds_stack_push(pila, nodo)
+						pila = [nodo]
 						agregado[nodo.punteros[ptre_total]] = true
-						while not ds_stack_empty(pila){
-							nodo = ds_stack_pop(pila)
+						while array_length(pila) > 0{
+							nodo = array_pop(pila)
 							isla_almacen += edificio_flujo_almacen[nodo.index]
 							array_push(isla, nodo)
 							array_disorder_remove_flujo(flujo, nodo)
@@ -44,13 +43,12 @@ function delete_edificio_flujo(edificio = control.null_edificio, flujo = control
 								for(a = array_length(temp_flujo_link) - 1; a >= 0; a--){
 									temp_edificio = temp_flujo_link[a]
 									if not visited[temp_edificio.punteros[ptre_total]] and not agregado[temp_edificio.punteros[ptre_total]]{
-										ds_stack_push(pila, temp_edificio)
+										array_push(pila, temp_edificio)
 										agregado[temp_edificio.punteros[ptre_total]] = true
 									}
 								}
 							}
 						}
-						ds_stack_destroy(pila)
 						temp_flujo_2 = def_flujo()
 						temp_flujo_2.edificios = isla
 						temp_flujo_2.liquido = flujo.liquido
@@ -95,7 +93,8 @@ function delete_edificio_flujo(edificio = control.null_edificio, flujo = control
 		if index = id_tuberia_subterranea
 			edificio.link.link = null_edificio
 		var temp_list = get_arround(edificio.a, edificio.b, edificio.dir, edificio_size[index]), aaa, bbb
-		for(a = 0; a < array_length(temp_list);){
+		var len_temp_list = array_length(temp_list)
+		for(a = 0; a < len_temp_list;){
 			aaa = temp_list[a++]
 			bbb = temp_list[a++]
 			if aaa < 0 or bbb < 0 or aaa >= xsize or bbb >= ysize or not edificio_bool[# aaa, bbb]

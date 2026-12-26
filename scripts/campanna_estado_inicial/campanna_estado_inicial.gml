@@ -13,6 +13,7 @@ function campanna_estado_inicial(){
 		campanna_defensa = -1
 		campanna_defensa_iniciada = false
 		campanna_mensaje = CAMPANNA_MENSAJE_NINGUNO
+		campanna_tip = -1
 		campanna_recursos = array_create(rss_max, 0)
 		campanna_tecnologia = array_create(edificio_max, false)
 		for(a = array_length(tecnologia_nivel_edificios[0]) - 1; a >= 0; a--)

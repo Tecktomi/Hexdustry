@@ -10,22 +10,25 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 		ypos = draw_text_ypos(xpos + 10, ypos, $"{L.enciclopedia_size}: {edificio_size[ei]}")
 		if array_length(edificio_precio_id[ei]) > 0{
 			t = $"{L.enciclopedia_coste_construccion}:"
-			acciones = []
-			for(a = 0; a < array_length(edificio_precio_id[ei]); a++)
+			acciones = array_create(0, enciclopedia_link)
+			var len_edificio_precio_id = array_length(edificio_precio_id[ei])
+			for(a = 0; a < len_edificio_precio_id; a++)
 				t += "\n " + texto_item(3, edificio_precio_id[ei, a], acciones, false, $"{edificio_precio_num[ei, a]} ")
 			ypos = draw_texto(xpos + 10, ypos + 10, 0, t, _this_input_layer, acciones)
 		}
 		if array_length(edificio_input_id[ei]) > 0{
 			t = $"{L.enciclopedia_consume}:"
-			acciones = []
-			for(a = 0; a < array_length(edificio_input_id[ei]); a++)
+			acciones = array_create(0, enciclopedia_link)
+			var len_edificio_input_id = array_length(edificio_input_id[ei])
+			for(a = 0; a < len_edificio_input_id; a++)
 				t += "\n " + texto_item(3, edificio_input_id[ei, a], acciones, false)
 			ypos = draw_texto(xpos + 10, ypos + 10, 0, t, _this_input_layer, acciones)
 		}
 		if array_length(edificio_output_id[ei]) > 0 and not (edificio_input_all[ei] and edificio_output_all[ei]){
 			t = $"{L.enciclopedia_produce}:"
-			acciones = []
-			for(a = 0; a < array_length(edificio_output_id[ei]); a++)
+			acciones = array_create(0, enciclopedia_link)
+			var len_edificio_output_id = array_length(edificio_output_id[ei])
+			for(a = 0; a < len_edificio_output_id; a++)
 				t += "\n " + texto_item(3, edificio_output_id[ei, a], acciones, false)
 			ypos = draw_texto(xpos + 10, ypos + 10, 0, t, _this_input_layer, acciones)
 		}
@@ -37,7 +40,8 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 		if edificio_flujo[ei]{
 			ypos += 10
 			t = ""
-			for(a = 0; a < array_length(edificio_flujo_liquido[ei]); a++)
+			var len_edificio_flujo_liquido = array_length(edificio_flujo_liquido[ei])
+			for(a = 0; a < len_edificio_flujo_liquido; a++)
 				t += (t = "" ? "" : " & ") + texto_liquido(edificio_flujo_liquido[ei, a])
 			if t = ""
 				t = L.flujo_liquido
@@ -105,14 +109,16 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 				draw_set_color(ui_boton_verde)
 			else if edificio_tecnologia_desbloqueable[jugador, ei]{
 				var flag = true, temp_text = ""
-				if not cheat
-					for(a = 0; a < array_length(tecnologia_precio_id[ei]); a++){
+				if not cheat{
+					var len_tecnologia_precio_id = array_length(tecnologia_precio_id[ei])
+					for(a = 0; a < len_tecnologia_precio_id; a++){
 						temp_text += $"\n{recurso_nombre[tecnologia_precio_id[ei, a]]}: {round(tecnologia_precio_num[ei, a] * tecnologia_precio_multiplicador)}"
 						if jugador_recursos[jugador, tecnologia_precio_id[ei, a]] < round(tecnologia_precio_num[ei, a] * tecnologia_precio_multiplicador){
 							flag = false
 							temp_text += " !!"
 						}
 					}
+				}
 				draw_set_valign(fa_middle)
 				if draw_boton(xpos + 100, ypos + 100, (flag ? L.enciclopedia_investigar : L.almacen_sin_recursos) + temp_text, flag ? ui_verde : ui_rojo,,,, _this_input_layer) and flag
 					investigar(ei, true)

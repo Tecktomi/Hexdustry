@@ -1,27 +1,27 @@
 function ia_evaluar_linea(_camino){
 	with control{
-		var _k, _e, _a, _b, _objetivo = -1, _corte = false, _llenas = 0, _total = 0, _n = 0
-		for(_k = array_length(_camino) - 2; _k >= 0; _k -= 2){
-			_a = _camino[_k]
-			_b = _camino[_k + 1]
-			if not edificio_bool[# _a, _b]
+		var k, e, a, b, _objetivo = -1, _corte = false, _llenas = 0, _total = 0, n = 0
+		for(k = array_length(_camino) - 2; k >= 0; k -= 2){
+			a = _camino[k]
+			b = _camino[k + 1]
+			if not edificio_bool[# a, b]
 				return [-1, 0]
-			_e = edificio_id[# _a, _b]
-			if _e.jugador != JUGADOR_IA or not tag_edificio_cinta[_e.index]
+			e = edificio_id[# a, b]
+			if e.jugador != JUGADOR_IA or not tag_edificio_cinta[e.index]
 				return [-1, 0]
-			if in(_e.index, id_cinta_rapida, id_cinta_rapida_reforzada){
-				if array_length(_e.inputs) > 1 and _objetivo < 0
+			if tag_edificio_cinta_veloz[e.index]{
+				if array_length(e.inputs) > 1 and _objetivo < 0
 					_corte = true
 				continue
 			}
 			if _objetivo < 0 and not _corte
-				_objetivo = _k
+				_objetivo = k
 			_total++
-			if _e.carga_total >= edificio_carga_max[_e.index]
+			if e.carga_total >= edificio_carga_max[e.index]
 				_llenas++
 			if _llenas >= IA_SATURACION * _total
-				_n = _total
+				n = _total
 		}
-		return [_objetivo, _n]
+		return [_objetivo, n]
 	}
 }

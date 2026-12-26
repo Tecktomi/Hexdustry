@@ -1,12 +1,12 @@
-function grillas_iguales(_a, _b){
-	var _w = ds_grid_width(_a), _h = ds_grid_height(_a), _d, _r
-	if _w != ds_grid_width(_b) or _h != ds_grid_height(_b)
+function grillas_iguales(a, b){
+	var w = ds_grid_width(a), h = ds_grid_height(a), d, r
+	if w != ds_grid_width(b) or h != ds_grid_height(b)
 		return false
-	_d = ds_grid_create(_w, _h)
-	ds_grid_copy(_d, _b)
-	ds_grid_multiply_region(_d, 0, 0, _w - 1, _h - 1, -1)
-	ds_grid_add_grid_region(_d, _a, 0, 0, _w - 1, _h - 1, 0, 0)
-	_r = ds_grid_get_min(_d, 0, 0, _w - 1, _h - 1) = 0 and ds_grid_get_max(_d, 0, 0, _w - 1, _h - 1) = 0
-	ds_grid_destroy(_d)
-	return _r
+	d = ds_grid_create(w, h)
+	ds_grid_copy(d, b)
+	ds_grid_multiply_region(d, 0, 0, w - 1, h - 1, -1)
+	ds_grid_add_grid_region(d, a, 0, 0, w - 1, h - 1, 0, 0)
+	r = ds_grid_get_min(d, 0, 0, w - 1, h - 1) = 0 and ds_grid_get_max(d, 0, 0, w - 1, h - 1) = 0
+	ds_grid_destroy(d)
+	return r
 }

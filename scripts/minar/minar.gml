@@ -10,10 +10,8 @@ function minar(a, b){
 				aa = temp_beta.terrenos[c]
 				bb = temp_beta.terrenos[c + 1]
 				if aa = a and bb = b{
-					temp_beta.terrenos[c] = temp_beta.terrenos[len - 2]
-					temp_beta.terrenos[c + 1] = temp_beta.terrenos[len - 1]
-					array_pop(temp_beta.terrenos)
-					array_pop(temp_beta.terrenos)
+					swap_pop(temp_beta.terrenos, c + 1)
+					swap_pop(temp_beta.terrenos, c)
 					break
 				}
 			}

@@ -1,15 +1,17 @@
 function ia_evaluar_anclas(_anclas, _obra, _tiles_usados){
 	with control{
-		var _cands = [], i, j, k, c, e, p, v, oa, ob, _libres
+		var _cands = array_create(0, [0, null_plantilla, 0, 0, 0, 0]), i, j, k, c, e, p, v, oa, ob, _libres
 		array_sort(_anclas, ia_comparar)
-		for(i = 0; i < array_length(_anclas) and array_length(_cands) < IA_PLANTILLA_INTENTOS; i++){
+		var len_anclas = array_length(_anclas)
+		for(i = 0; i < len_anclas and array_length(_cands) < IA_PLANTILLA_INTENTOS; i++){
 			v = _anclas[i]
 			for(k = array_length(_cands) - 1; k >= 0; k--)
 				if ia_distancia_celdas(v[1], v[2], _cands[k][4], _cands[k][5]) < IA_PLANTILLA_SEPARACION
 					break
 			if k >= 0
 				continue
-			for(j = 0; j < array_length(_obra.plantillas); j++){
+			var len_plantillas = array_length(_obra.plantillas)
+			for(j = 0; j < len_plantillas; j++){
 				p = _obra.plantillas[j]
 				e = p.piezas[0]
 				if e[1] != v[3]
@@ -31,7 +33,8 @@ function ia_evaluar_anclas(_anclas, _obra, _tiles_usados){
 					c = ia_plantilla_celda(e[2], e[3], oa, ob)
 					c = get_arround(c[0], c[1], e[1], edificio_size[e[0]])
 					_libres = 0
-					for(k = 0; k < array_length(c); k += 2){
+					var len_c = array_length(c)
+					for(k = 0; k < len_c; k += 2){
 						if c[k] < 0 or c[k + 1] < 0 or c[k] >= xsize or c[k + 1] >= ysize
 							continue
 						if _tiles_usados[# c[k], c[k + 1]] = 1

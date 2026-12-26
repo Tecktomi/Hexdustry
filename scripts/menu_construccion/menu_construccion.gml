@@ -2,8 +2,10 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 	with control{
 		var a, b, aa, bb, temp_complex, temp_complex_2,temp_complex_3, len, flag, i, j, temp_array_real
 		var _parpadeo = abs(sin(image_index / 20))
-		var construible = true
+		var construible = true, _en_rueda = false
 		if just_pressed{
+			liquido_choose = 0
+			array_resize(liquido_choose_array, 0)
 			if not edificio_rotable[build_index]
 				build_dir = 0
 			if edificio_size[build_index] mod 2 = 0
@@ -36,11 +38,24 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 		//ANDROID
 		else{
 			var xpos = room_width - 160
-			if clicked and (edificio_camino[build_index] or in(build_index, id_tuberia, id_muro)) and draw_sprite_boton(spr_aceptar, 0, xpos, room_height - 80, 64, 56){
+			if clicked and (edificio_camino[build_index] or tag_edificio_arrastre[build_index] or build_index = id_deposito) and draw_sprite_boton(spr_aceptar, 0, xpos, room_height - 80, 64, 56){
 				construir(build_index, build_dir, mx_clic, my_clic, true)
+				array_resize(liquido_choose_array, 0)
 				clicked = false
 				android_clic = true
 			}
+			#region Elegir líquido
+				if clicked and array_length(liquido_choose_array) > 1{
+					temp_complex = abtoxy(mx_clic, my_clic)
+					aa = mouse_x - temp_complex[0] * zoom + camx
+					bb = mouse_y - temp_complex[1] * zoom + camy
+					_en_rueda = point_distance(0, 0, aa, bb) < RUEDA_LIQUIDO * zoom
+					if _en_rueda and toque_tap(){
+						len = array_length(liquido_choose_array)
+						liquido_choose = (round(arctan2(bb, aa) * len / (2 * pi)) + len) mod len
+					}
+				}
+			#endregion
 			xpos -= 80
 			if (edificio_rotable[build_index] or edificio_size[build_index] & 1 = 0){
 				if draw_sprite_boton(spr_rotar_antihorario, 0, xpos, room_height - 80, 64, 56){
@@ -63,8 +78,9 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 				xpos -= 80
 			}
 			if not (mouse_x > xpos - 80 and mouse_y > room_height - 120){
-				temp_mx = mx
-				temp_my = my
+				flag = _en_rueda or (clicked and build_index = id_deposito and (toque_movido or not mouse_check_button_released(mb_left)))
+				temp_mx = flag ? mx_clic : mx
+				temp_my = flag ? my_clic : my
 			}
 			else
 				construible = false
@@ -75,9 +91,9 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 		//Actualizar ante el movimiento
 		if _change{
 			build_list = get_size(temp_mx, temp_my, build_dir, edificio_size[build_index])
-			if in(build_index, id_taladro_de_explosion, id_deposito)
+			if tag_edificio_borde_ampliado[build_index]
 				build_list_arround = get_size(temp_mx, temp_my, build_dir, edificio_size[build_index] + 2)
-			else if in(build_index, id_fabrica_de_drones, id_ensambladora, id_planta_de_reciclaje, id_fabrica_de_drones_grande, id_cinta_grande)
+			else if tag_edificio_mira_alrededor[build_index]
 				build_list_arround = get_arround(temp_mx, temp_my, build_dir, edificio_size[build_index])
 			show_menu = false
 			if tag_dron_encima[build_index]{
@@ -89,7 +105,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 			if build_index = id_torre_reparadora
 				build_array_edificios = array_create(0, null_edificio)
 			comprable = true
-			if tag_edificio_tuberia[build_index] and not mouse_check_button(mb_left) and not mouse_check_button_released(mb_left){
+			if tag_edificio_tuberia[build_index] and (DEVISE or not clicked) and not mouse_check_button(mb_left) and not mouse_check_button_released(mb_left){
 				liquido_choose = 0
 				array_resize(liquido_choose_array, 0)
 			}
@@ -127,13 +143,13 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					if flag_2 and temp_edificio.jugador = jugador{
 						#region Efectos
 							//Más extracción
-							if in(index, id_taladro, id_taladro_electrico, id_taladro_de_explosion)
+							if tag_edificio_taladro[index]
 								temp_text = L.modulo_extraccion
 							//Mejor canalización
 							else if index = id_laser
 								temp_text = L.modulo_canalizar
 							//Más cadencia de fuego
-							else if in(index, id_torre_basica, id_rifle, id_mortero)
+							else if tag_modulo_cadencia[index]
 								temp_text = L.modulo_cadencia
 							//Más daño
 							else if index = id_lanzallamas
@@ -145,13 +161,13 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							else if index = id_bomba_hidraulica
 								temp_text = $"{L.modulo_mas_liquido} {texto_liquido(temp_edificio.fuel)}\n"
 							//Menos consumo electricidad
-							else if in(index, id_ensambladora, id_perforadora_de_petroleo, id_refineria_de_petroleo)
+							else if tag_modulo_electricidad[index]
 								temp_text = L.modulo_menos_electricidad
 							//Menos consumo líquido
-							else if in(index, id_fabrica_de_concreto, id_generador_geotermico, id_turbina)
+							else if tag_modulo_liquido[index]
 								temp_text = $"{L.modulo_menos_liquido} {texto_liquido(0)}\n"
 							//Velocidad
-							else if in(index, id_fabrica_de_drones, id_fabrica_de_drones_grande, id_planta_de_reciclaje, id_planta_de_enriquecimiento, id_planta_quimica, id_refineria_de_metales, id_triturador)
+							else if tag_modulo_produccion[index]
 								temp_text = L.modulo_produccion
 							//Más producción de sal
 							else if index = id_planta_desalinizadora
@@ -264,8 +280,8 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							bb = build_list[a++]
 							if terreno_liquido[terreno[# aa, bb]]{
 								flag = true
-								if in(terreno[# aa, bb], idt_agua, idt_agua_profunda){
-									if not in(liquido, -1, idl_agua){
+								if tag_agua_dulce[terreno[# aa, bb]]{
+									if liquido != -1 and liquido != idl_agua{
 										flag = false
 										comprable_texto += $"{L.construir_combinar_liquidos}\n"
 										break
@@ -276,7 +292,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 									liquido = idl_agua
 								}
 								else if terreno[# aa, bb] = idt_petroleo{
-									if not in(liquido, -1, idl_petroleo){
+									if liquido != -1 and liquido != idl_petroleo{
 										flag = false
 										comprable_texto += $"{L.construir_combinar_liquidos}\n"
 										break
@@ -285,7 +301,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 									liquido = idl_petroleo
 								}
 								else if terreno[# aa, bb] = idt_lava{
-									if not in(liquido, -1, idl_lava){
+									if liquido != -1 and liquido != idl_lava{
 										flag = false
 										comprable_texto += $"{L.construir_combinar_liquidos}\n"
 										break
@@ -294,7 +310,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 									liquido = idl_lava
 								}
 								else if tag_agua_salada[terreno[# aa, bb]]{
-									if not in(liquido, -1, idl_agua_salada){
+									if liquido != -1 and liquido != idl_agua_salada{
 										flag = false
 										comprable_texto += $"{L.construir_combinar_liquidos}\n"
 										break
@@ -347,7 +363,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						else
 							comprable_texto += $"{L.game_producira} {abs(edificio_flujo_consumo[build_index]) * i} {texto_liquido(0)}/s"
 					}
-					else if in(build_index, id_taladro, id_taladro_electrico){
+					else if tag_edificio_taladro_continuo[build_index]{
 						temp_array_real = array_create(rss_max, 0)
 						var temp_array_2 = array_create(rss_max, 0)
 						b = 0
@@ -357,7 +373,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						for(a = 0; a < len;){
 							aa = build_list[a++]
 							bb = build_list[a++]
-							if in(ore[# aa, bb], ido_cobre, ido_hierro, ido_carbon){
+							if ore[# aa, bb] >= 0 and tag_ore_taladro[ore[# aa, bb]]{
 								temp_array_real[ore_recurso[ore[# aa, bb]]]++
 								temp_array_2[ore_recurso[ore[# aa, bb]]] += ore_amount[# aa, bb]
 								b++
@@ -372,7 +388,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								bb = build_list[a++]
 								if terreno_recurso_bool[terreno[# aa, bb]]{
 									u += 0.05
-									if not in(ore[# aa, bb], ido_cobre, ido_hierro, ido_carbon){
+									if ore[# aa, bb] < 0 or not tag_ore_taladro[ore[# aa, bb]]{
 										temp_array_real[terreno_recurso_id[terreno[# aa, bb]]]++
 										temp_array_2[terreno_recurso_id[terreno[# aa, bb]]] = -1
 										b++
@@ -490,7 +506,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 				}
 				//Sí se puede construir
 				else if not just_pressed{
-					if not (mouse_check_button(mb_left) and (edificio_camino[build_index] or build_index = id_tuberia)) and not (not DEVISE and clicked and (edificio_camino[build_index] or in(build_index, id_tuberia, id_muro))){
+					if not (mouse_check_button(mb_left) and (edificio_camino[build_index] or build_index = id_tuberia)) and not (not DEVISE and clicked and (edificio_camino[build_index] or tag_edificio_arrastre[build_index])){
 						if build_index = id_mina
 							draw_sprite_off(tag_agua_profunda[terreno[# mx, my]] ? edificio_sprite_2[id_mina] : edificio_sprite[id_mina], 0, temp_complex[0], temp_complex[1],,,,, 0.5)
 						else
@@ -498,7 +514,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					}
 					var temp_array_2
 					//Vista previa caminos
-					if edificio_camino[build_index] or in(build_index, id_tuberia, id_muro){
+					if edificio_camino[build_index] or tag_edificio_arrastre[build_index]{
 						//WINDOWS
 						if DEVISE{
 							//Iniciar arrastre
@@ -531,7 +547,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 										temp_complex_3 = abtoxy(a, b)
 										aaa = temp_complex_3[0]
 										bbb = temp_complex_3[1]
-										if tag_edificio_cinta[build_index] and (a != temp_mx or b != temp_my) and (a != mx_clic or b != my_clic) and edificio_bool[# a, b] and not in(edificio_id[# a, b].dir, build_dir, (build_dir + 3) mod 6) and tag_edificio_cinta[edificio_id[# a, b].index]{
+										if tag_edificio_cinta[build_index] and (a != temp_mx or b != temp_my) and (a != mx_clic or b != my_clic) and edificio_bool[# a, b] and edificio_id[# a, b].dir mod 3 != build_dir mod 3 and tag_edificio_cinta[edificio_id[# a, b].index]{
 											draw_edificio(aaa, bbb, id_cruce, 0, 0.5)
 											array_push(pre_build_list_cruce, true)
 										}
@@ -550,11 +566,11 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								aa = temp_complex_2[0]
 								bb = temp_complex_2[1]
 								temp_complex_3 = abtoxy(temp_complex[0], temp_complex[1])
-								if not in(build_index, id_tuberia, id_muro){
+								if not tag_edificio_arrastre[build_index]{
 									draw_set_color(ui_fondo)
 									draw_arrow_off(aa, bb, temp_complex_3[0], temp_complex_3[1], 8)
 								}
-								if in(build_index, id_enrutador, id_selector, id_overflow){
+								if tag_edificio_entrada_triple[build_index]{
 									temp_complex = next_to(temp_mx, temp_my, (build_dir + 1) mod 6)
 									temp_complex_3 = abtoxy(temp_complex[0], temp_complex[1])
 									draw_arrow_off(aa, bb, temp_complex_3[0], temp_complex_3[1], 8)
@@ -572,11 +588,12 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							//Construir en cadena
 							if mouse_check_button_released(mb_left) and clicked and construible{
 								clicked = false
-								for(a = 0; a < array_length(pre_build_list); a++){
+								var len_pre_build_list = array_length(pre_build_list)
+								for(a = 0; a < len_pre_build_list; a++){
 									_comprable = true
 									if not cheat
 										_comprable = is_comprable(edificio_precio_id[build_index], edificio_precio_num[build_index])
-									if in(build_index, id_tuberia, id_muro)
+									if tag_edificio_arrastre[build_index]
 										build_dir = 0
 									if _comprable{
 										temp_complex_2 = pre_build_list[a]
@@ -592,7 +609,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						else{
 							//Confirmar
 							if clicked{
-								if mouse_check_button_released(mb_left) and not toque_ui and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10{
+								if not _en_rueda and mouse_check_button_released(mb_left) and not toque_ui and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10{
 									for(i = array_length(pre_build_list) - 1; i >= 0; i--){
 										temp_complex_2 = pre_build_list[i]
 										if mx = temp_complex_2[0] and my = temp_complex_2[1]{
@@ -608,6 +625,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 												a += DESFACE_A[b & 1, build_dir]
 												b += DESFACE_B[b & 1, build_dir]
 											}
+											array_resize(liquido_choose_array, 0)
 											clicked = false
 											android_clic = false
 											break
@@ -625,12 +643,19 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								}
 								var temp_complex3 = abtoxy(mx_clic, my_clic)
 								draw_edificio(temp_complex3[0], temp_complex3[1], build_index, build_dir, 0.5)
+								if build_index = id_tuberia
+									build_rueda_flujos(false, mx_clic, my_clic)
 							}
 							//Iniciar
 							else if mouse_check_button_released(mb_left) and android_clic and not toque_ui and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10{
 								mx_clic = mx
 								my_clic = my
 								clicked = true
+								if build_index = id_tuberia{
+									liquido_choose = 0
+									build_list_arround = get_arround(mx_clic, my_clic, 0, 1)
+									build_rueda_flujos(true, mx_clic, my_clic)
+								}
 								pre_build_list = array_create(0, array_create(4, 0))
 								for(i = 0; i < 6; i++){
 									a = mx_clic
@@ -688,7 +713,8 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								temp_complex_3 = abtoxy(temp_mx, temp_my)
 								var aaaa = temp_complex_3[0], bbbb = temp_complex_3[1]
 								var dir = (360 + point_direction(aa, bb, aaaa, bbbb)) mod 360, dis = point_distance(aa, bb, aaaa, bbbb), flag_2 = false
-								for(a = 0; a < floor(dis / 70); a++){
+								var len_a = floor(dis / 70)
+								for(a = 0; a < len_a; a++){
 									repeat(3){
 										var temp_complex_4 = next_to(mxc, myc, floor(dir / 60))
 										var temp_complex_6 = abtoxy(temp_complex_4[0], temp_complex_4[1])
@@ -729,7 +755,8 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						//Construir
 						if mouse_check_button_released(mb_left) and clicked and construible{
 							clicked = false
-							for(a = 0; a < array_length(pre_build_list); a++){
+							len_pre_build_list = array_length(pre_build_list)
+							for(a = 0; a < len_pre_build_list; a++){
 								_comprable = true
 								if not cheat
 									_comprable = is_comprable(edificio_precio_id[build_index], edificio_precio_num[build_index])
@@ -915,7 +942,18 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						//Construir
 						if ((DEVISE and mouse_check_button_pressed(mb_left)) or (not DEVISE and mouse_check_button_released(mb_left) and android_building and construible and not toque_ui and point_distance(mouse_x, mouse_y, android_mouse_x, android_mouse_y) < 10)) and _comprable and (not edificio_bool[# temp_mx, temp_my] or (build_index = id_cruce and edificio_camino[edificio_id[# temp_mx, temp_my].index])){
 							android_building = false
-							construir(build_index, build_dir, temp_mx, temp_my, true)
+							if DEVISE or build_index != id_deposito
+								construir(build_index, build_dir, temp_mx, temp_my, true)
+							else if array_length(liquido_choose_array) < 2{
+								construir(build_index, build_dir, temp_mx, temp_my, true)
+								clicked = false
+							}
+							else if not _en_rueda{
+								mx_clic = temp_mx
+								my_clic = temp_my
+								liquido_choose = 0
+								clicked = true
+							}
 						}
 					}
 					//Arcos eléctricos
@@ -934,8 +972,8 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 				draw_text_background(mouse_x + 20, mouse_y, temp_text)
 			}
 		}
-		last_mx = mx
-		last_my = my
+		last_mx = temp_mx
+		last_my = temp_my
 		if not DEVISE and mouse_check_button_released(mb_left)
 			android_clic = true
 	}

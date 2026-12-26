@@ -11,7 +11,7 @@ function set_idioma(){
 			categoria_nombre[6] = "Logic"
 			categoria_nombre[7] = "Drons"
 			#region Consejos
-				consejos_nombre = ["Camera Controls", "Construction", "Power Networks", "Pipelines", "Processors", "Uranium"]
+				consejos_nombre = ["Camera Controls", "Construction", "Power Networks", "Pipelines", "Processors", "Uranium", "Energy Balance", "Looping Belt", "Distant Generator", "Cable Losses", "Furnace without Fuel", "Blocked Belt", "Choosing a Liquid", "Plant without Cooling", "Producing Modules", "Rebuilding", "Mule Drone", "First Processor", "Resources Useless in the Core", "Naval Drones", "The Weather", "Nuclear Fuel", "Depleted Deposit", "Salt Water", "Oil Refinery", "Expanding Enemies", "Enemy Empire", "Enemy Capital"]
 				consejos_texto = [[
 					"Camera controls can be modified in the controls menu",
 					$"Access the menu by pressing Escape -> Controls",
@@ -32,7 +32,8 @@ function set_idioma(){
 					"Buildings that Produce energy are:",
 					"Buildings that Transport energy are:",
 					"Buildings that Store energy are:",
-					"Buildings that Consume energy are:"
+					"Buildings that Consume energy are:",
+					$"If a network generates more than {ENERGIA_LIBRE}, its cables waste part of the excess. The more cables it has, the more is lost; towers do not count."
 				],[
 					"Pipeline networks allow liquids to move between buildings.",
 					"Liquids can be produced in some buildings or extracted with",
@@ -61,6 +62,50 @@ function set_idioma(){
 					"Produce power in ",
 					"Produce Nuclear Weapons in ",
 					"Enrich Uranium in "
+				],[
+					"When a network consumes more energy than it produces, all of its buildings work slower. When it produces more than it needs, the excess is wasted unless you store it in Batteries."
+				],[
+					"A belt that runs next to a building picks up what it produces. If that same line ends in the building, those resources come back to it and can block the line. Change the route or use a Reinforced Conveyor Belt, which only takes resources from behind."
+				],[
+					"A generator far from the Core is harder to defend. Flying enemies can attack it and prefer generators over factories. Protect it with towers or build it closer."
+				],[
+					$"The cables of a network that generates more than {ENERGIA_LIBRE} waste part of the excess. Use fewer cables, connect it with High Voltage Towers or split it into several networks."
+				],[
+					"A Furnace needs fuel to work, besides the materials. Send it Coal or Incendiary Compound."
+				],[
+					"If the building at the end of a belt does not accept a resource, the whole line stops. Divert it earlier with a Sorter to a building that uses it."
+				],[
+					"This pipe touches systems with different liquids, which cannot be mixed. " + (DEVISE ? "Before building it, turn the Mouse Wheel to choose which one to connect it to." : "Before confirming it, tap in the circle the liquid to connect it to.")
+				],[
+					"While it burns fuel, a Nuclear Plant needs Water without interruption. If it runs short, for example because its pump lost power, it keeps losing health and, when destroyed, it explodes and devastates everything around it. Secure the power of its pumps and keep Water in Storages."
+				],[
+					"Two Assemblers built next to each other link together and produce Modules from Electronics, Plastic and Batteries. If you only want Electronics, keep them apart."
+				],[
+					"Destroyed buildings can be recovered. " + (DEVISE ? $"Hold {chr(CONTROL_REPARAR)} to see them and Left Click each one to rebuild it, or Right Click to discard it." : "Pick the rebuild tool to see them and tap each one to raise it again.")
+				],[
+					"The Mule carries resources, but it needs orders. Build a Cargo Port and tell it which resource to carry and between which buildings. Then select the Mule and " + (DEVISE ? "Right Click the Port to link it." : "tap the Port to link it.")
+				],[
+					"Click the Processor to add instructions and link it to the buildings you want to read or control. It only works when connected to a network with power."
+				],[
+					"Sand, Stone, Coal, Incendiary Compound and Sulfur are not used to build or research, so there is no point in taking them to the Core. Send them to the buildings that use them."
+				],[
+					"A drone factory next to water can also build naval drones: the Boat in the Drone Factory and the Destroyer in the Large Drone Factory. They only move on water."
+				],[
+					"The weather changes every few minutes. Rain and storms bring less light, so Solar Panels and Evaporation Pumps yield less. On grasslands and snow, the Atmospheric Extractor gives more Water. In the desert, towers and drones reach half as far."
+				],[
+					"Raw Uranium must be purified before it can be used as fuel. Take it to a Metal Refinery with Acid: about 1 in 100 comes out as Enriched Uranium, which the Nuclear Plant burns, and the rest as Depleted Uranium."
+				],[
+					"Surface deposits of Copper, Iron and Coal run out. An Electric Drill on Cupric or Ferric Stone, however, extracts without limit: crush that stone and take the sand to a Metal Refinery to get Copper or Iron."
+				],[
+					"Salt Water is no use in buildings that ask for Water, such as Turbines or Concrete Factories. Run it through a Desalination Plant first, which also produces Salt."
+				],[
+					"Click the Refinery and move the bar to set the temperature: at the minimum it only produces Sulfur, halfway only Plastic and at the maximum only Incendiary Compound. In between it produces a mix."
+				],[
+					""
+				],[
+					"Red territories belong to the enemy empire, which wants the whole planet for itself. Every turn it takes one more territory and, when it reaches yours, it will attack them."
+				],[
+					"This is the capital of the enemy empire. Conquer it and you will defeat the whole empire at once."
 				]]
 			#endregion
 			#region Drones
@@ -107,15 +152,15 @@ function set_idioma(){
 				edificio_descripcion[id_enrutador] = "Distributes resources in three directions"
 				edificio_descripcion[id_ensambladora] = "Uses Copper and Plastic to produce Electronics"
 				edificio_descripcion[id_extractor_atmosferico] = "Extracts Water from the atmosphere, ideal for terrain where it is hard to obtain"
-				edificio_descripcion[id_fabrica_de_concreto] = "Produces Concrete out of Sand, Stone and Water"
+				edificio_descripcion[id_fabrica_de_concreto] = "Produces Concrete out of Stone, Water and any type of Sand"
 				edificio_descripcion[id_fabrica_de_drones] = "Builds small drones using resources and energy"
 				edificio_descripcion[id_fabrica_de_drones_grande] = "Builds larger drones using Acid"
 				edificio_descripcion[id_fabrica_de_lubricante] = "Creates Lubricant out of Oil, useful for speeding up drills and turrets"
 				edificio_descripcion[id_generador] = "Generates energy by burning any fuel"
 				edificio_descripcion[id_generador_geotermico] = "Generates energy by evaporating Water, must be built on Lava"
-				edificio_descripcion[id_horno] = "Uses fuel and raw materials to produce Bronze, Steel and Glass"
+				edificio_descripcion[id_horno] = "Uses fuel and raw materials to produce Bronze, Steel, Glass and Aluminium"
 				edificio_descripcion[id_horno_de_lava] = "Like the regular Furnace, but uses the heat of Lava to smelt faster"
-				edificio_descripcion[id_horno_electrico] = "Smelts Copper, Iron or Sand using large amounts of energy"
+				edificio_descripcion[id_horno_electrico] = "Smelts Copper, Iron, Sand or Alumina using large amounts of energy"
 				edificio_descripcion[id_lanzallamas] = "Burns enemies using combustible resources. Can be boosted with Oil"
 				edificio_descripcion[id_laser] = "Fires a constant laser whose damage depends on the available energy"
 				edificio_descripcion[id_liquido_infinito] = "Generates the liquid of your choice out of magic"
@@ -140,7 +185,7 @@ function set_idioma(){
 				edificio_descripcion[id_procesador] = "Runs logic instructions"
 				edificio_descripcion[id_puerto_de_carga] = "Add transport instructions for Mule drones"
 				edificio_descripcion[id_recurso_infinito] = "Generates resources out of magic"
-				edificio_descripcion[id_refineria_de_metales] = "Refines Cupric Stone, Ferric Stone or Raw Uranium using Acid"
+				edificio_descripcion[id_refineria_de_metales] = "Refines Cupric Sand, Ferric Sand or Raw Uranium using Acid"
 				edificio_descripcion[id_refineria_de_petroleo] = "Uses fractional distillation to extract Plastic, Incendiary Compound and Sulfur from Oil"
 				edificio_descripcion[id_rifle] = "Armor-piercing defense that fires Bronze, Steel or Uranium"
 				edificio_descripcion[id_selector] = "Lets one specific resource through while diverting the rest to the sides"
@@ -151,7 +196,7 @@ function set_idioma(){
 				edificio_descripcion[id_torre_basica] = "Simple defense, can fire Copper, Iron or Plastic"
 				edificio_descripcion[id_torre_de_alta_tension] = "Connects power grids across long distances"
 				edificio_descripcion[id_torre_reparadora] = "Repairs nearby buildings using energy"
-				edificio_descripcion[id_triturador] = "Crushes Stone into Sand"
+				edificio_descripcion[id_triturador] = "Crushes each type of Stone into its own Sand, Sulfated Stone into Sulfur and Bauxite into Alumina. Lubricant makes it faster"
 				edificio_descripcion[id_tuberia] = "Connects structures to carry liquids between them"
 				edificio_descripcion[id_tuberia_subterranea] = "Connects liquid networks underground"
 				edificio_descripcion[id_tunel] = "Links underground with another Tunnel to pass resources between them"
@@ -248,7 +293,7 @@ function set_idioma(){
 			objetivos_nombre[idm_apretar_ADWS] = "press ADWS"
 			objetivos_nombre[idm_cargar_edificio] = "load building"
 			objetivos_nombre[idm_destruir_edificio] = "destroy building"
-			planta_quimica_descripcion[0] = "Consumes Sulfated Stone and energy to produce Acid"
+			planta_quimica_descripcion[0] = "Consumes Sulfur and energy to produce Acid"
 			planta_quimica_descripcion[1] = "Uses Incendiary Compound and Acid to produce Explosives"
 			planta_quimica_descripcion[2] = "Uses Acid, Copper, and energy to produce Batteries"
 			planta_quimica_receta[0] = "Acid"
@@ -284,6 +329,9 @@ function set_idioma(){
 			#region Recursos
 				recurso_descripcion[idr_acero] = "Useful resource for constructing mid-tier infrastructure"
 				recurso_descripcion[idr_arena] = "Resource required for producing refined goods such as Glass or Concrete"
+				recurso_descripcion[idr_arena_cuprica] = "Can be used as Sand to produce Concrete, or refined with Acid in a Metal Refinery to obtain Copper"
+				recurso_descripcion[idr_arena_ferrica] = "Can be used as Sand to produce Concrete, or refined with Acid in a Metal Refinery to obtain Iron"
+				recurso_descripcion[idr_azufre] = "Essential for producing Acid in a Chemical Plant"
 				recurso_descripcion[idr_bateria] = "Resource required for producing all types of Drones"
 				recurso_descripcion[idr_bronce] = "Useful resource for constructing mid-tier infrastructure"
 				recurso_descripcion[idr_carbon] = "Basic fuel, useful for operating Furnaces and Generators"
@@ -295,20 +343,23 @@ function set_idioma(){
 				recurso_descripcion[idr_hierro] = "Basic resource, essential for early buildings"
 				recurso_descripcion[idr_modulos] = "Research Modules and build two Assemblers next to each other to start producing them"
 				recurso_descripcion[idr_piedra] = "Resource required for producing Concrete. Can be transformed into Sand in a Crusher"
-				recurso_descripcion[idr_piedra_cuprica] = "Can be used as normal Stone or purified to obtain Copper"
-				recurso_descripcion[idr_piedra_ferrica] = "Can be used as normal Stone or purified to obtain Iron"
-				recurso_descripcion[idr_piedra_sulfatada] = "Can be used as normal Stone, but is essential for producing more refined goods"
+				recurso_descripcion[idr_piedra_cuprica] = "Can be used as normal Stone or crushed into Cupric Sand to obtain Copper"
+				recurso_descripcion[idr_piedra_ferrica] = "Can be used as normal Stone or crushed into Ferric Sand to obtain Iron"
+				recurso_descripcion[idr_piedra_sulfatada] = "Can be used as normal Stone or crushed to obtain Sulfur"
 				recurso_descripcion[idr_plastico] = "Lightweight material, useful for Drone production"
 				recurso_descripcion[idr_sal] = "Useful resource for improving other industrial processes such as the chemical plant, oil refinery, and glass production"
 				recurso_descripcion[idr_vidrio] = "Resource used in heavy infrastructure, optics and chemical processing"
 				recurso_descripcion[idr_uranio_bruto] = "Unrefined uranium, useful as ammunition. Can be refined to separate Depleted Uranium from Enriched Uranium"
 				recurso_descripcion[idr_uranio_empobrecido] = "Uranium-238, required to support energy production in Nuclear Plants and useful as ammunition"
 				recurso_descripcion[idr_uranio_enriquecido] = "Uranium-235, useful for power generation in Nuclear Plants"
-				recurso_descripcion[idr_bauxita] = "Stone that can be crushed with Water to produce Alumina"
-				recurso_descripcion[idr_alumina] = "Abrasive sand used in the Metal Refinery to produce Aluminium, or to improve Drill output"
+				recurso_descripcion[idr_bauxita] = "Stone that can be crushed to produce Alumina"
+				recurso_descripcion[idr_alumina] = "Abrasive sand that is smelted in a Furnace to produce Aluminium. It can also improve Drill output or be used as Sand to produce Concrete"
 				recurso_descripcion[idr_aluminio] = "Lightweight material used for high-tech structures and to build aerial and naval drones"
 				recurso_nombre[idr_acero] = "Steel"
 				recurso_nombre[idr_arena] = "Sand"
+				recurso_nombre[idr_arena_cuprica] = "Cupric Sand"
+				recurso_nombre[idr_arena_ferrica] = "Ferric Sand"
+				recurso_nombre[idr_azufre] = "Sulfur"
 				recurso_nombre[idr_bateria] = "Battery"
 				recurso_nombre[idr_bronce] = "Bronze"
 				recurso_nombre[idr_carbon] = "Coal"
@@ -650,6 +701,7 @@ function set_idioma(){
 			variable_struct_set(L, "red_consumo", "Consumption")
 			variable_struct_set(L, "red_energia", "energy")
 			variable_struct_set(L, "red_generacion", "Generation")
+			variable_struct_set(L, "red_perdida", "Cable loss")
 			variable_struct_set(L, "red_red", "Grid")
 			variable_struct_set(L, "salir", "Exit")
 			variable_struct_set(L, "server_desconectado", "Connection to the server has been lost")
@@ -703,7 +755,7 @@ function set_idioma(){
 			categoria_nombre[6] = "Lógica"
 			categoria_nombre[7] = "Drones"
 			#region Consejos
-				consejos_nombre = ["Control de Cámara", "Construcción", "Redes Eléctricas", "Tuberías", "Procesadores", "Uranio"]
+				consejos_nombre = ["Control de Cámara", "Construcción", "Redes Eléctricas", "Tuberías", "Procesadores", "Uranio", "Balance de Energía", "Cinta en Círculos", "Generador Lejano", "Pérdidas en Cables", "Horno sin Combustible", "Cinta Bloqueada", "Elegir un Líquido", "Planta sin Refrigeración", "Producir Módulos", "Reconstruir Edificios", "Dron Mula", "Primer Procesador", "Recursos sin Uso en el Núcleo", "Drones Acuáticos", "El Clima", "Combustible Nuclear", "Depósito Agotado", "Agua Salada", "Refinería de Petróleo", "Enemigos en Expansión", "Imperio Enemigo", "Capital Enemiga"]
 				consejos_texto = [[
 					"Los controles de cámara se puede modificar en el menú de controles",
 					$"Accede al menú presionando Escape -> Controles",
@@ -724,7 +776,8 @@ function set_idioma(){
 					"Los edificios que Producen energía son:",
 					"Los edificios que Transportan energía son:",
 					"Los edificios que Almacenan energía son:",
-					"Los edificios que Consumen energía son:"
+					"Los edificios que Consumen energía son:",
+					$"Si una red genera más de {ENERGIA_LIBRE}, sus cables desperdician parte del exceso. Cuantos más cables tiene, más se pierde; las torres no cuentan."
 				],[
 					"Las redes de tuberías permiten mover líquidos entre edificios.",
 					"Los líquidos se puede producir en algunos edificios o extraer con",
@@ -753,6 +806,50 @@ function set_idioma(){
 					"Producir energía en ",
 					"Producir Armas Nucleares en ",
 					"Enriquecer Uranio en "
+				],[
+					"Cuando una red consume más energía de la que produce, todos sus edificios trabajan más lento. Cuando produce de más, el excedente se desperdicia, a menos que lo guardes en Baterías."
+				],[
+					"Una cinta que pasa junto a un edificio recoge lo que este produce. Si esa misma línea termina en el edificio, los recursos vuelven a él y pueden bloquearla. Cambia el recorrido o usa una Cinta Transportadora Reforzada, que solo recibe desde atrás."
+				],[
+					"Un generador lejos del Núcleo es más difícil de defender. Los enemigos aéreos pueden atacarlo y prefieren los generadores a las fábricas. Protégelo con torres o constrúyelo más cerca."
+				],[
+					$"Los cables de una red que genera más de {ENERGIA_LIBRE} desperdician parte del exceso. Usa menos cables, conéctala con Torres de Alta Tensión o divídela en varias redes."
+				],[
+					"Un Horno necesita combustible para trabajar, además de los materiales. Llévale Carbón o Compuesto Incendiario."
+				],[
+					"Si el edificio al final de una cinta no acepta un recurso, toda la línea se detiene. Desvíalo antes con un Selector hacia un edificio que lo use."
+				],[
+					"Esta tubería toca sistemas con líquidos distintos, que no se pueden mezclar. " + (DEVISE ? "Antes de construirla, gira la Rueda del Mouse para elegir a cuál conectarla." : "Antes de confirmarla, toca en el círculo el líquido al que conectarla.")
+				],[
+					"Mientras quema combustible, una Planta Nuclear necesita Agua sin interrupción. Si le falta, por ejemplo porque su bomba se quedó sin energía, pierde vida sin parar y al destruirse explota arrasando todo a su alrededor. Asegura la energía de sus bombas y guarda Agua en Depósitos."
+				],[
+					"Dos Ensambladoras construidas una junto a la otra se enlazan y producen Módulos con Electrónicos, Plástico y Baterías. Si solo quieres Electrónicos, déjalas separadas."
+				],[
+					"Los edificios destruidos se pueden recuperar. " + (DEVISE ? $"Mantén {chr(CONTROL_REPARAR)} para verlos y haz Clic Izquierdo sobre cada uno para reconstruirlo, o Clic Derecho para descartarlo." : "Elige la herramienta de reconstruir para verlos y toca cada uno para levantarlo de nuevo.")
+				],[
+					"La Mula transporta recursos, pero necesita órdenes. Construye un Puerto de Carga e indícale qué recurso llevar y entre qué edificios. Luego selecciona la Mula y " + (DEVISE ? "haz Clic Derecho sobre el Puerto para vincularla." : "toca el Puerto para vincularla.")
+				],[
+					"Haz clic en el Procesador para añadirle instrucciones y vincularlo a los edificios que quieras leer o controlar. Solo funciona si está conectado a una red con energía."
+				],[
+					"La Arena, la Piedra, el Carbón, el Compuesto Incendiario y el Azufre no sirven para construir ni investigar, así que no tiene sentido llevarlos al Núcleo. Envíalos a los edificios que los usan."
+				],[
+					"Una fábrica de drones junto al agua también puede construir drones acuáticos: el Barco en la Fábrica de Drones y el Destructor en la Fábrica de Drones Grande. Solo se mueven por agua."
+				],[
+					"El clima cambia cada pocos minutos. Con lluvia o tormenta llega menos luz, así que los Paneles Solares y las Bombas de Evaporación rinden menos. En praderas y nieve, el Extractor Atmosférico da más Agua. En el desierto, las torres y los drones alcanzan la mitad de distancia."
+				],[
+					"El Uranio Bruto hay que purificarlo antes de usarlo como combustible. Llévalo a una Refinería de Metales con Ácido: cerca de 1 de cada 100 sale como Uranio Enriquecido, el que quema la Planta Nuclear, y el resto como Uranio Empobrecido."
+				],[
+					"Los depósitos superficiales de Cobre, Hierro y Carbón se agotan. En cambio, un Taladro Eléctrico sobre Piedra Cúprica o Férrica extrae sin límite: tritura esa piedra y lleva la arena a una Refinería de Metales para obtener Cobre o Hierro."
+				],[
+					"El Agua Salada no sirve en los edificios que piden Agua, como las Turbinas o las Fábricas de Concreto. Pásala antes por una Planta Desalinizadora, que además produce Sal."
+				],[
+					"Haz clic en la Refinería y mueve la barra para regular la temperatura: al mínimo solo produce Azufre, a la mitad solo Plástico y al máximo solo Compuesto Incendiario. En los puntos intermedios produce una mezcla."
+				],[
+					""
+				],[
+					"Los territorios rojos pertenecen al imperio enemigo, que quiere quedarse con todo el planeta. Cada turno ocupa un territorio más y, cuando llegue a los tuyos, los atacará."
+				],[
+					"Esta es la capital del imperio enemigo. Si la conquistas, derrotarás a todo su imperio de una vez."
 				]]
 			#endregion
 			#region Drones
@@ -792,9 +889,9 @@ function set_idioma(){
 				edificio_descripcion[id_selector] = "Permite el paso de un recurso específico mientras desvía al resto a los lados"
 				edificio_descripcion[id_overflow] = "Desvía los recursos a los lados una vez que no haya espcio adelante"
 				edificio_descripcion[id_tunel] = "Conecta bajo tierra con otro Túnel para pasar recursos entre ellos"
-				edificio_descripcion[id_horno] = "Utiliza algún combustible y materias primas para producir Bronce, Acero y Vidrio"
+				edificio_descripcion[id_horno] = "Utiliza algún combustible y materias primas para producir Bronce, Acero, Vidrio y Aluminio"
 				edificio_descripcion[id_taladro_electrico] = "Taladro mejorado que extrae Piedra y Arena del suelo pero consume energía. Puede potenciarse con Lubricante"
-				edificio_descripcion[id_triturador] = "Tritura la Piedra para hacerla Arena"
+				edificio_descripcion[id_triturador] = "Tritura cada tipo de Piedra para hacerla su propia Arena, la Piedra Sulfatada para obtener Azufre y la Bauxita para obtener Alumina. El Lubricante lo acelera"
 				edificio_descripcion[id_generador] = "Genera energía utlizando algún combustible"
 				edificio_descripcion[id_cable] = "Conecta edificios cercanos a la red de energía"
 				edificio_descripcion[id_bateria] = "Almacena el excedente de energía para usarlo más tarde"
@@ -812,7 +909,7 @@ function set_idioma(){
 				edificio_descripcion[id_deposito] = "Almacena grandes cantidades de líquidos"
 				edificio_descripcion[id_liquido_infinito] = "Genera el líquido a elección a partir de magia"
 				edificio_descripcion[id_turbina] = "Genera energía a partir de algún combustible y Agua"
-				edificio_descripcion[id_refineria_de_metales] = "Refina la Piedra Cúprica, Férrica o Uranio Bruto usando Ácido"
+				edificio_descripcion[id_refineria_de_metales] = "Refina la Arena Cúprica, Férrica o Uranio Bruto usando Ácido"
 				edificio_descripcion[id_fabrica_de_drones] = "Fabrica drones pequeños utilizando recursos y energía"
 				edificio_descripcion[id_recurso_infinito] = "Genera recursos a partir de magia"
 				edificio_descripcion[id_bomba_de_evaporacion] = "Extrae lentamente Agua por evaporación"
@@ -836,7 +933,7 @@ function set_idioma(){
 				edificio_descripcion[id_silo_de_misiles] = "Permite la creación y lanzamiento de misiles"
 				edificio_descripcion[id_planta_de_enriquecimiento] = "Permite reciclar el Uranio consumiendo grandes cantidades de Agua y energía"
 				edificio_descripcion[id_almacen] = "Almacena y distribuye recursos para usarlos más tarde"
-				edificio_descripcion[id_fabrica_de_concreto] = "Fabrica concreto a partir de Arena, Piedra y Agua"
+				edificio_descripcion[id_fabrica_de_concreto] = "Fabrica concreto a partir de Piedra, Agua y cualquier tipo de Arena"
 				edificio_descripcion[id_pantalla] = "Permite dibujar imágenes enviadas desde un procesador"
 				edificio_descripcion[id_refineria_de_petroleo] = "Mediante la destilación fraccionada permite extraer Plástico, Compuesto Incendiario y Azufre del Petróleo"
 				edificio_descripcion[id_planta_de_reciclaje] = "Permite reciclar parte de los recursos de los enemigos y edificios destruidos cercanos"
@@ -848,7 +945,7 @@ function set_idioma(){
 				edificio_descripcion[id_cinta_grande] = "Transporta drones entre fábricas"
 				edificio_descripcion[id_mina] = "Se coloca en un sitio y explota cuando los enemigos terrestres pasan encima"
 				edificio_descripcion[id_fabrica_de_lubricante] = "Crea Lubricante a partir del Petróleo, útil para acelerar taladros y torres"
-				edificio_descripcion[id_horno_electrico] = "Funde Cobre, Hierro o Arena utilizando grandes cantidades de energía"
+				edificio_descripcion[id_horno_electrico] = "Funde Cobre, Hierro, Arena o Alumina utilizando grandes cantidades de energía"
 				edificio_nombre[id_almacen] = "Almacén"
 				edificio_nombre[id_antena] = "Antena"
 				edificio_nombre[id_bateria] = "Batería"
@@ -940,7 +1037,7 @@ function set_idioma(){
 			objetivos_nombre[idm_apretar_ADWS] = "apretar ADWS"
 			objetivos_nombre[idm_cargar_edificio] = "cargar edificio"
 			objetivos_nombre[idm_destruir_edificio] = "destruir edificio"
-			planta_quimica_descripcion[0] = "Consume Piedra Sulfatada y energía para producir Ácido"
+			planta_quimica_descripcion[0] = "Consume Azufre y energía para producir Ácido"
 			planta_quimica_descripcion[1] = "Utiliza Compuesto Incendiario y Ácido para producir Explosivos"
 			planta_quimica_descripcion[2] = "Utiliza Ácido, Cobre y energía para producir Baterías"
 			planta_quimica_receta[0] = "Ácido"
@@ -976,6 +1073,9 @@ function set_idioma(){
 			#region Recursos
 				recurso_descripcion[idr_acero] = "Recurso útil para la construcción de infrastructura intermedia"
 				recurso_descripcion[idr_arena] = "Recurso necesario para la producción de bienes refinados como Vidrio o Concreto"
+				recurso_descripcion[idr_arena_cuprica] = "Puede ser utilizada como Arena para producir Concreto, o refinada con Ácido en una Refinería de Metales para obtener Cobre"
+				recurso_descripcion[idr_arena_ferrica] = "Puede ser utilizada como Arena para producir Concreto, o refinada con Ácido en una Refinería de Metales para obtener Hierro"
+				recurso_descripcion[idr_azufre] = "Recurso esencial para producir Ácido en una Planta Química"
 				recurso_descripcion[idr_bateria] = "Recurso necesario para la producción de todo tipo de Drones"
 				recurso_descripcion[idr_bronce] = "Recurso útil para la construcción de infrastructura intermedia"
 				recurso_descripcion[idr_carbon] = "Combustible básico, útil para el funcionamiento de Hornos y Generadores"
@@ -987,20 +1087,23 @@ function set_idioma(){
 				recurso_descripcion[idr_hierro] = "Recurso básico, escencial para los primeros edificios"
 				recurso_descripcion[idr_modulos] = "Investiga los Módulos y construye dos Ensambladores juntos para empezar a producirlos"
 				recurso_descripcion[idr_piedra] = "Recurso necesario para la producción de Concreto. Puede ser transformado en Arena en un Triturador"
-				recurso_descripcion[idr_piedra_cuprica] = "Puede ser utilizada como Piedra normal o purificada para obtener Cobre"
-				recurso_descripcion[idr_piedra_ferrica] = "Puede ser utilizada como Piedra normal o porificada para obtener Hierro"
-				recurso_descripcion[idr_piedra_sulfatada] = "Puede ser utilizada como Piedra normal. Pero es escencial en la producción de bienes más refinados"
+				recurso_descripcion[idr_piedra_cuprica] = "Puede ser utilizada como Piedra normal o triturada en Arena Cúprica para obtener Cobre"
+				recurso_descripcion[idr_piedra_ferrica] = "Puede ser utilizada como Piedra normal o triturada en Arena Férrica para obtener Hierro"
+				recurso_descripcion[idr_piedra_sulfatada] = "Puede ser utilizada como Piedra normal o triturada para obtener Azufre"
 				recurso_descripcion[idr_plastico] = "Material ligero, útil en la producción de Drones"
 				recurso_descripcion[idr_sal] = "Recurso útil para mejorar otros procesos industriales como la planta química, refinería de petróleo y producción de Vidrio"
 				recurso_descripcion[idr_vidrio] = "Recurso útil en infraestructura pesada, óptica y procesos químicos"
 				recurso_descripcion[idr_uranio_bruto] = "Uranio sin refinar, útil como munición. Puede ser refinado para dividir el Uranio Empobrecido del Enriquecido"
 				recurso_descripcion[idr_uranio_empobrecido] = "Uranio 238, necesario para acompañar la producción de energía en Plantas Nucleares. Y útil como munición"
 				recurso_descripcion[idr_uranio_enriquecido] = "Uranio 235, útil para la generación de energía en Plantas Nucleares"
-				recurso_descripcion[idr_bauxita] = "Piedra útil para triturar con Agua y producir Alumina"
-				recurso_descripcion[idr_alumina] = "Arena abrasiva que sirve en la Refinería de Metales para producir Aluminio o para mejorar la producción de Taladros"
+				recurso_descripcion[idr_bauxita] = "Piedra útil para triturar y producir Alumina"
+				recurso_descripcion[idr_alumina] = "Arena abrasiva que se funde en un Horno para producir Aluminio. También mejora la producción de Taladros y sirve como Arena para producir Concreto"
 				recurso_descripcion[idr_aluminio] = "Material ligero útil para estructuras tecnológicas y para la construcción de drones aéreos y marítimos"
 				recurso_nombre[idr_acero] = "Acero"
 				recurso_nombre[idr_arena] = "Arena"
+				recurso_nombre[idr_arena_cuprica] = "Arena Cúprica"
+				recurso_nombre[idr_arena_ferrica] = "Arena Férrica"
+				recurso_nombre[idr_azufre] = "Azufre"
 				recurso_nombre[idr_bateria] = "Batería"
 				recurso_nombre[idr_bronce] = "Bronce"
 				recurso_nombre[idr_carbon] = "Carbón"
@@ -1342,6 +1445,7 @@ function set_idioma(){
 			variable_struct_set(L, "red_consumo", "Consumo")
 			variable_struct_set(L, "red_energia", "energía")
 			variable_struct_set(L, "red_generacion", "Generación")
+			variable_struct_set(L, "red_perdida", "Pérdida por cables")
 			variable_struct_set(L, "red_red", "Red")
 			variable_struct_set(L, "salir", "Salir")
 			variable_struct_set(L, "server_desconectado", "Se ha perdido la conexión con el servidor")
@@ -1395,7 +1499,7 @@ function set_idioma(){
 			categoria_nombre[6] = "Логика"
 			categoria_nombre[7] = "Дронов"
 			#region Consejos
-				consejos_nombre = ["Управление камерой", "Строительство", "Электросети", "Трубопроводы", "Процессоры", "Уран"]
+				consejos_nombre = ["Управление камерой", "Строительство", "Электросети", "Трубопроводы", "Процессоры", "Уран", "Баланс энергии", "Конвейер по кругу", "Удалённый генератор", "Потери в кабелях", "Печь без топлива", "Застрявший конвейер", "Выбор жидкости", "Станция без охлаждения", "Производство модулей", "Восстановление зданий", "Дрон «Мул»", "Первый процессор", "Бесполезные в Ядре ресурсы", "Морские дроны", "Погода", "Ядерное топливо", "Истощённое месторождение", "Солёная вода", "Переработка нефти", "Враги расширяются", "Вражеская империя", "Вражеская столица"]
 				consejos_texto = [[
 					"Управление камерой можно изменить в меню управления",
 					$"Откройте меню, нажав Escape -> Элементы управления",
@@ -1416,7 +1520,8 @@ function set_idioma(){
 					"Здания, производящие энергию:",
 					"Здания, передающие энергию:",
 					"Здания, хранящие энергию:",
-					"Здания, потребляющие энергию:"
+					"Здания, потребляющие энергию:",
+					$"Если сеть вырабатывает больше {ENERGIA_LIBRE}, её кабели теряют часть избытка. Чем больше кабелей, тем выше потери; башни не учитываются."
 				],[
 					"Сети трубопроводов позволяют перемещать жидкости между зданиями.",
 					"Жидкости можно производить в некоторых зданиях или добывать с помощью",
@@ -1445,6 +1550,50 @@ function set_idioma(){
 					"Производства энергии в ",
 					"Производства ядерного оружия в ",
 					"Обогащения урана в "
+				],[
+					"Если сеть потребляет больше энергии, чем вырабатывает, все её здания работают медленнее. Если вырабатывает больше, излишек теряется, если не хранить его в батареях."
+				],[
+					"Конвейер, проходящий рядом со зданием, забирает его продукцию. Если эта же линия заканчивается в этом здании, ресурсы возвращаются к нему и могут остановить её. Измените маршрут или используйте укреплённый конвейер, который принимает ресурсы только сзади."
+				],[
+					"Генератор вдали от ядра труднее защитить. Воздушные враги могут атаковать его и предпочитают генераторы фабрикам. Защитите его башнями или стройте ближе."
+				],[
+					$"Кабели сети, которая вырабатывает больше {ENERGIA_LIBRE}, теряют часть избытка. Используйте меньше кабелей, соедините её высоковольтными башнями или разделите на несколько сетей."
+				],[
+					"Печи для работы нужно топливо, помимо материалов. Доставьте ей уголь или зажигательную смесь."
+				],[
+					"Если здание в конце конвейера не принимает ресурс, вся линия останавливается. Отведите его раньше селектором в здание, которое его использует."
+				],[
+					"Эта труба касается систем с разными жидкостями, а их нельзя смешивать. " + (DEVISE ? "Перед постройкой покрутите колесо мыши, чтобы выбрать, к какой из них подключиться." : "Перед подтверждением коснитесь в круге жидкости, к которой её подключить.")
+				],[
+					"Пока Атомная станция сжигает топливо, ей постоянно нужна вода. Если воды не хватает, например насос остался без энергии, станция непрерывно теряет прочность, а при разрушении взрывается и уничтожает всё вокруг. Обеспечьте насосы энергией и храните запас воды."
+				],[
+					"Два Сборщика, построенные рядом, соединяются и производят Модули из компонентов, пластика и батарей. Если нужны только компоненты, стройте их отдельно."
+				],[
+					"Разрушенные здания можно вернуть. " + (DEVISE ? $"Удерживайте {chr(CONTROL_REPARAR)}, чтобы увидеть их, и нажмите левой кнопкой, чтобы восстановить, или правой, чтобы отказаться." : "Выберите инструмент восстановления, чтобы увидеть их, и коснитесь каждого, чтобы отстроить заново.")
+				],[
+					"Мул перевозит ресурсы, но ему нужны указания. Постройте Порт погрузки и укажите, какой ресурс и между какими зданиями возить. Затем выберите Мула и " + (DEVISE ? "нажмите правой кнопкой на Порт, чтобы привязать его." : "коснитесь Порта, чтобы привязать его.")
+				],[
+					"Нажмите на Процессор, чтобы добавить инструкции и связать его со зданиями, которые нужно считывать или контролировать. Он работает, только если подключён к сети с энергией."
+				],[
+					"Песок, камень, уголь, зажигательная смесь и сера не нужны ни для строительства, ни для исследований, поэтому везти их в Ядро нет смысла. Отправляйте их в здания, которые их используют."
+				],[
+					"Фабрика дронов у воды может строить и морских дронов: Катер на Фабрике дронов и Эсминец на Крупном заводе дронов. Они передвигаются только по воде."
+				],[
+					"Погода меняется каждые несколько минут. В дождь и бурю света меньше, поэтому Солнечные панели и Испаряющие насосы дают меньше. На лугах и в снегах Атмосферный экстрактор даёт больше воды. В пустыне дальность башен и дронов сокращается вдвое."
+				],[
+					"Необработанный уран нужно очистить, прежде чем использовать как топливо. Отправьте его на Металлургический завод с кислотой: примерно 1 из 100 станет обогащённым ураном, который сжигает Атомная станция, а остальное — обеднённым."
+				],[
+					"Поверхностные месторождения меди, железа и угля истощаются. Зато Электрический бур на медной или железной породе добывает бесконечно: измельчите породу и отправьте песок на Металлургический завод, чтобы получить медь или железо."
+				],[
+					"Солёная вода не подходит зданиям, которым нужна вода, например Турбинам или бетонным заводам. Сначала пропустите её через Опреснительную установку, которая заодно даёт соль."
+				],[
+					"Нажмите на Нефтеперерабатывающий завод и двигайте ползунок температуры: на минимуме он даёт только серу, посередине только пластик, а на максимуме только зажигательную смесь. Между ними получается смесь двух ресурсов."
+				],[
+					""
+				],[
+					"Красные территории принадлежат вражеской империи, которая хочет захватить всю планету. Каждый ход она занимает ещё одну территорию, а добравшись до ваших, нападёт на них."
+				],[
+					"Это столица вражеской империи. Захватите её, и вся империя падёт сразу."
 				]]
 			#endregion
 			#region DRON
@@ -1491,15 +1640,15 @@ function set_idioma(){
 				edificio_descripcion[id_enrutador] = "Распределяет ресурсы в трёх направлениях"
 				edificio_descripcion[id_ensambladora] = "Использует медь и пластик для производства Компонентов"
 				edificio_descripcion[id_extractor_atmosferico] = "Добывает воду из атмосферы, идеально для местности, где её трудно достать"
-				edificio_descripcion[id_fabrica_de_concreto] = "Производит бетон из песка, камня и воды"
+				edificio_descripcion[id_fabrica_de_concreto] = "Производит бетон из камня, воды и любого песка"
 				edificio_descripcion[id_fabrica_de_drones] = "Создаёт небольших дронов, используя ресурсы и энергию"
 				edificio_descripcion[id_fabrica_de_drones_grande] = "Позволяет создавать более крупных дронов, используя кислоту"
 				edificio_descripcion[id_fabrica_de_lubricante] = "Создаёт смазку из нефти, полезна для ускорения буров и турелей"
 				edificio_descripcion[id_generador] = "Производит энергию, сжигая любое топливо"
 				edificio_descripcion[id_generador_geotermico] = "Производит энергию, испаряя воду. Должен быть построен на лаве"
-				edificio_descripcion[id_horno] = "Использует топливо и сырьё для производства бронзы, стали и стекла"
+				edificio_descripcion[id_horno] = "Использует топливо и сырьё для производства бронзы, стали, стекла и алюминия"
 				edificio_descripcion[id_horno_de_lava] = "Похожа на обычную печь, но использует жар лавы для более быстрой плавки"
-				edificio_descripcion[id_horno_electrico] = "Плавит медь, железо или песок, потребляя большое количество энергии"
+				edificio_descripcion[id_horno_electrico] = "Плавит медь, железо, песок или глинозём, потребляя большое количество энергии"
 				edificio_descripcion[id_lanzallamas] = "Сжигает врагов, используя горючие ресурсы. Можно усилить нефтью"
 				edificio_descripcion[id_laser] = "Стреляет постоянным лазером, урон которого зависит от доступной энергии"
 				edificio_descripcion[id_liquido_infinito] = "Производит выбранную жидкость с помощью магии"
@@ -1524,7 +1673,7 @@ function set_idioma(){
 				edificio_descripcion[id_procesador] = "Выполняет логические инструкции"
 				edificio_descripcion[id_puerto_de_carga] = "Добавляет инструкции перевозки для дронов-мулов"
 				edificio_descripcion[id_recurso_infinito] = "Производит ресурсы с помощью магии"
-				edificio_descripcion[id_refineria_de_metales] = "Перерабатывает медную породу, железную породу или необработанный уран с помощью кислоты"
+				edificio_descripcion[id_refineria_de_metales] = "Перерабатывает медный песок, железный песок или необработанный уран с помощью кислоты"
 				edificio_descripcion[id_refineria_de_petroleo] = "С помощью фракционной перегонки извлекает из нефти пластик, зажигательную смесь и серу"
 				edificio_descripcion[id_rifle] = "Бронебойная оборона, стреляет бронзой, сталью или ураном"
 				edificio_descripcion[id_selector] = "Пропускает один определённый ресурс, отводя остальные в стороны"
@@ -1535,7 +1684,7 @@ function set_idioma(){
 				edificio_descripcion[id_torre_basica] = "Простая оборона, может стрелять медью, железом или пластиком"
 				edificio_descripcion[id_torre_de_alta_tension] = "Соединяет энергосети на больших расстояниях"
 				edificio_descripcion[id_torre_reparadora] = "Ремонтирует соседние здания, используя энергию"
-				edificio_descripcion[id_triturador] = "Дробит камень в песок"
+				edificio_descripcion[id_triturador] = "Дробит каждый вид камня в свой песок, сульфатную породу — в серу, а боксит — в глинозём. Смазка ускоряет работу"
 				edificio_descripcion[id_tuberia] = "Соединяет строения, чтобы переносить между ними жидкости"
 				edificio_descripcion[id_tuberia_subterranea] = "Соединяет сети жидкостей под землёй"
 				edificio_descripcion[id_tunel] = "Соединяется под землёй с другим тоннелем, чтобы передавать ресурсы между ними"
@@ -1632,7 +1781,7 @@ function set_idioma(){
 			objetivos_nombre[idm_apretar_ADWS] = "нажать ADWS"
 			objetivos_nombre[idm_cargar_edificio] = "загрузить здание"
 			objetivos_nombre[idm_destruir_edificio] = "уничтожить здание"
-			planta_quimica_descripcion[0] = "Потребляет сульфатированный камень и энергию для производства кислоты"
+			planta_quimica_descripcion[0] = "Потребляет серу и энергию для производства кислоты"
 			planta_quimica_descripcion[1] = "Использует зажигательный состав и кислоту для производства взрывчатки"
 			planta_quimica_descripcion[2] = "Использует кислоту, медь и энергию для производства батарей"
 			planta_quimica_receta[0] = "Кислота"
@@ -1668,6 +1817,9 @@ function set_idioma(){
 			#region RECURSOS
 				recurso_descripcion[idr_acero] = "Полезный ресурс для строительства средней инфраструктуры."
 				recurso_descripcion[idr_arena] = "Необходима для производства стекла и бетона."
+				recurso_descripcion[idr_arena_cuprica] = "Можно использовать как песок для производства бетона или переработать кислотой в металлургическом заводе для получения меди."
+				recurso_descripcion[idr_arena_ferrica] = "Можно использовать как песок для производства бетона или переработать кислотой в металлургическом заводе для получения железа."
+				recurso_descripcion[idr_azufre] = "Незаменима для производства кислоты в химическом заводе."
 				recurso_descripcion[idr_bateria] = "Необходима для производства всех типов дронов."
 				recurso_descripcion[idr_bronce] = "Полезный ресурс для строительства средней инфраструктуры."
 				recurso_descripcion[idr_carbon] = "Базовое топливо. Используется в печах и генераторах."
@@ -1679,20 +1831,23 @@ function set_idioma(){
 				recurso_descripcion[idr_hierro] = "Базовый ресурс, необходимый для ранних зданий."
 				recurso_descripcion[idr_modulos] = "Исследуйте модули и постройте два сборщика рядом, чтобы начать их производство"
 				recurso_descripcion[idr_piedra] = "Необходима для производства бетона. Может быть измельчена в песок."
-				recurso_descripcion[idr_piedra_cuprica] = "Можно использовать как обычный камень или очистить для получения меди."
-				recurso_descripcion[idr_piedra_ferrica] = "Можно использовать как камень или очистить для получения железа."
-				recurso_descripcion[idr_piedra_sulfatada] = "Можно использовать как камень, но незаменима в продвинутом производстве."
+				recurso_descripcion[idr_piedra_cuprica] = "Можно использовать как обычный камень или измельчить в медный песок для получения меди."
+				recurso_descripcion[idr_piedra_ferrica] = "Можно использовать как камень или измельчить в железный песок для получения железа."
+				recurso_descripcion[idr_piedra_sulfatada] = "Можно использовать как камень или измельчить для получения серы."
 				recurso_descripcion[idr_plastico] = "Лёгкий материал, используется в производстве дронов."
 				recurso_descripcion[idr_sal] = "Полезный ресурс для улучшения других промышленных процессов, таких как химический завод, нефтепереработка и производство стекла"
 				recurso_descripcion[idr_vidrio] = "Используется в тяжёлой инфраструктуре, оптике и химических процессах"
 				recurso_descripcion[idr_uranio_bruto] = "Необработанный уран. Можно переработать на обогащённый и обеднённый."
 				recurso_descripcion[idr_uranio_empobrecido] = "Уран-238. Используется на АЭС и как боеприпас."
 				recurso_descripcion[idr_uranio_enriquecido] = "Уран-235. Используется для производства энергии на АЭС."
-				recurso_descripcion[idr_bauxita] = "Порода, которую можно измельчить с водой для получения глинозёма."
-				recurso_descripcion[idr_alumina] = "Абразивный песок. В металлургическом заводе даёт алюминий, а в бурах повышает добычу."
+				recurso_descripcion[idr_bauxita] = "Порода, которую можно измельчить для получения глинозёма."
+				recurso_descripcion[idr_alumina] = "Абразивный песок. В печи даёт алюминий, в бурах повышает добычу, а также подходит как песок для бетона."
 				recurso_descripcion[idr_aluminio] = "Лёгкий материал для высокотехнологичных конструкций и постройки воздушных и морских дронов"
 				recurso_nombre[idr_acero] = "Сталь"
 				recurso_nombre[idr_arena] = "Песок"
+				recurso_nombre[idr_arena_cuprica] = "Медный песок"
+				recurso_nombre[idr_arena_ferrica] = "Железный песок"
+				recurso_nombre[idr_azufre] = "Сера"
 				recurso_nombre[idr_bateria] = "Батарея"
 				recurso_nombre[idr_bronce] = "Бронза"
 				recurso_nombre[idr_carbon] = "Уголь"
@@ -2034,6 +2189,7 @@ function set_idioma(){
 			variable_struct_set(L, "red_consumo", "Потребление")
 			variable_struct_set(L, "red_energia", "энергия")
 			variable_struct_set(L, "red_generacion", "Генерация")
+			variable_struct_set(L, "red_perdida", "Потери в кабелях")
 			variable_struct_set(L, "red_red", "Сеть")
 			variable_struct_set(L, "salir", "Выходить")
 			variable_struct_set(L, "server_desconectado", "Соединение с сервером потеряно")
@@ -2085,9 +2241,13 @@ function set_idioma(){
 			dron_descripcion[a] = string_trim(text_wrap(dron_descripcion[a], 400))
 		for(var a = 0; a < edificio_max; a++)
 			edificio_descripcion[a] = string_trim(text_wrap(edificio_descripcion[a], 400))
-		for(var a = 0; a < array_length(consejos_texto); a++)
-			for(var b = 0; b < array_length(consejos_texto[a]); b++)
+		array_set(consejos_texto[CONSEJOS_FIJOS + TIP_CAMPANNA], 0, L.campanna_tutorial_abrir)
+		var len_consejos_texto_2 = array_length(consejos_texto)
+		for(var a = 0; a < len_consejos_texto_2; a++){
+			var len_consejos_texto = array_length(consejos_texto[a])
+			for(var b = 0; b < len_consejos_texto; b++)
 				array_set(consejos_texto[a], b, string_trim(consejos_texto[a, b]))
+		}
 		texto_limpiar_cache()
 	}
 }

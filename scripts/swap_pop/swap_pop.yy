@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"swap_pop",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"swap_pop",
+  "parent":{
+    "name":"GENERAL",
+    "path":"folders/SCRIPTS/CORE/GENERAL.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

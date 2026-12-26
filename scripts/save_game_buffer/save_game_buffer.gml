@@ -122,9 +122,10 @@ function save_game_buffer(buffer){
 		for(a = 0; a < len; a++)
 			buffer_write(buffer, buffer_u32, real(edificios_totales[a].edificio_index))
 		buffer_write(buffer, buffer_u32, real(edificio_count))
+		var len_orden_punteros = array_length(orden_punteros)
 		for(a = 0; a < len; a++){
 			edificio = edificios_totales[a]
-			for(b = 0; b < array_length(orden_punteros); b++)
+			for(b = 0; b < len_orden_punteros; b++)
 				buffer_write(buffer, buffer_s32, real(edificio.punteros[orden_punteros[b]]))
 			len_2 = array_length(edificio.inputs)
 			buffer_write(buffer, buffer_u8, len_2)
@@ -305,14 +306,16 @@ function save_game_buffer(buffer){
 				buffer_write(buffer, buffer_u32, ia_ingreso[a])
 				buffer_write(buffer, buffer_u32, ia_stock[a])
 			}
-			for(a = 0; a < array_length(ia_orden_espera); a++){
+			var len_ia_orden_espera = array_length(ia_orden_espera)
+			for(a = 0; a < len_ia_orden_espera; a++){
 				buffer_write(buffer, buffer_u32, ia_orden_espera[a])
 				buffer_write(buffer, buffer_u8, ia_orden_fallos[a])
 			}
 			buffer_write(buffer, buffer_s16, real(ia_build_rss))
 			buffer_write(buffer, buffer_u16, real(ia_temporizador))
 			buffer_write(buffer, buffer_u16, array_length(ia_mejorar_camino))
-			for(a = 0; a < array_length(ia_mejorar_camino); a++)
+			var len_ia_mejorar_camino = array_length(ia_mejorar_camino)
+			for(a = 0; a < len_ia_mejorar_camino; a++)
 				buffer_write(buffer, buffer_u16, ia_mejorar_camino[a])
 			len = array_length(ia_build_queue)
 			buffer_write(buffer, buffer_u16, len)
@@ -320,7 +323,8 @@ function save_game_buffer(buffer){
 			for(a = 0; a < len; a++){
 				temp_array = ia_build_queue[a]
 				buffer_write(buffer, buffer_u8, array_length(temp_array))
-				for(b = 0; b < array_length(temp_array); b++)
+				var len_temp_array = array_length(temp_array)
+				for(b = 0; b < len_temp_array; b++)
 					buffer_write(buffer, buffer_s32, real(temp_array[b]))
 			}
 			len = array_length(ia_chunk_construidos_array)
@@ -376,18 +380,21 @@ function save_game_buffer(buffer){
 			#region Líneas de taladros
 				var j, d, l, q
 				buffer_write(buffer, buffer_u16, array_length(ia_yacimientos))
-				for(i = 0; i < array_length(ia_yacimientos); i++){
+				var len_ia_yacimientos = array_length(ia_yacimientos)
+				for(i = 0; i < len_ia_yacimientos; i++){
 					d = ia_yacimientos[i]
 					buffer_write(buffer, buffer_u8, d.ore)
 					buffer_write(buffer, buffer_bool, d.trazado)
 					buffer_write(buffer, buffer_f64, d.valor)
 					buffer_write(buffer, buffer_u16, d.dis)
 					buffer_write(buffer, buffer_u32, array_length(d.celdas))
-					for(j = 0; j < array_length(d.celdas); j++)
+					var len_celdas = array_length(d.celdas)
+					for(j = 0; j < len_celdas; j++)
 						buffer_write(buffer, buffer_u16, d.celdas[j])
 				}
 				buffer_write(buffer, buffer_u16, array_length(ia_lineas))
-				for(i = 0; i < array_length(ia_lineas); i++){
+				var len_ia_lineas = array_length(ia_lineas)
+				for(i = 0; i < len_ia_lineas; i++){
 					l = ia_lineas[i]
 					buffer_write(buffer, buffer_s16, l.suministro ? -1 : array_get_index(ia_yacimientos, l.yacimiento))
 					buffer_write(buffer, buffer_u8, l.rss)
@@ -404,12 +411,14 @@ function save_game_buffer(buffer){
 					buffer_write(buffer, buffer_u16, l.fa)
 					buffer_write(buffer, buffer_u16, l.fb)
 					buffer_write(buffer, buffer_u8, array_length(l.activos))
-					for(j = 0; j < array_length(l.activos); j++){
+					var len_activos = array_length(l.activos)
+					for(j = 0; j < len_activos; j++){
 						buffer_write(buffer, buffer_u16, l.activos[j][0])
 						buffer_write(buffer, buffer_u16, l.activos[j][1])
 					}
 					buffer_write(buffer, buffer_u16, array_length(l.cola))
-					for(j = 0; j < array_length(l.cola); j++){
+					var len_cola = array_length(l.cola)
+					for(j = 0; j < len_cola; j++){
 						q = l.cola[j]
 						buffer_write(buffer, buffer_u8, q[0])
 						buffer_write(buffer, buffer_u8, q[1])

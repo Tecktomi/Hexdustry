@@ -1,8 +1,8 @@
 function mision_sprite(){
 	with control{
-		if in(mision.objetivo, idm_conseguir, idm_tener_acumulado)
+		if tag_mision_recurso[mision.objetivo]
 			return recurso_sprite[mision.target_id]
-		if in(mision.objetivo, idm_construir, idm_tener_construido, idm_cargar_edificio, idm_destruir_edificio)
+		if tag_mision_edificio[mision.objetivo]
 			return edificio_sprite[mision.target_id]
 		return -1
 	}

@@ -6,7 +6,7 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 			return ""
 		var _version = buffer_read(buffer, buffer_u32)
 		if _version != ESCENARIO_VERSION{
-			show_debug_message($"ERROR AL ABRIR {filename}\nVersión del archivo: {_version}\nVersión del juego: {ESCENARIO_VERSION}")
+			show_message($"ERROR AL ABRIR {filename}\nVersión del archivo: {_version}\nVersión del juego: {ESCENARIO_VERSION}")
 			buffer_delete(buffer)
 			return ""
 		}
@@ -22,7 +22,9 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 		//Config
 		var seek_config = real(buffer_read(buffer, buffer_u32)), a, b, c, d
 		if _misiones{
-			for(a = 0; a < rss_max; a++)
+			carga_inicial = array_create(rss_max, 0)
+			var _len = real(buffer_read(buffer, buffer_u8))
+			for(a = 0; a < _len; a++)
 				carga_inicial[a] = real(buffer_read(buffer, buffer_u16))
 			cargar_bits(buffer, mision_edificios, edificio_tecnologia[0])
 			for(a = 1; a < EQUIPOS; a++)
@@ -78,11 +80,13 @@ function load_escenario_buffer(filename, _misiones = true, _edificios = true){
 			for(c = 0; c < IDIOMAS; c++){
 				if ini_key_exists(IDIOMA_NAME[c], "Victoria")
 					mision_texto_victoria_idioma[c] = ini_read_string(IDIOMA_NAME[c], "Victoria", "")
-				for(a = 0; a < array_length(misiones); a++){
+				var len_misiones = array_length(misiones)
+				for(a = 0; a < len_misiones; a++){
 					var mision = misiones[a]
 					if ini_key_exists(IDIOMA_NAME[c], $"M{a} nombre")
 						mision.nombre_idioma[c] = ini_read_string(IDIOMA_NAME[c], $"M{a} nombre", "")
-					for(b = 0; b < array_length(mision.texto); b++)
+					var len_texto = array_length(mision.texto)
+					for(b = 0; b < len_texto; b++)
 						if ini_key_exists(IDIOMA_NAME[c], $"M{a} T{b}")
 							array_set(mision.texto[b], c, ini_read_string(IDIOMA_NAME[c], $"M{a} T{b}", ""))
 				}

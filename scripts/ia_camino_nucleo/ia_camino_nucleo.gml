@@ -1,12 +1,13 @@
 function ia_camino_nucleo(a, b, rss, _tiles_usados, _ruta = undefined){
 	with control{
-		var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0], _destino = [], _costes = array_create(array_length(ia_tiles_nucleo) div 2, 0), i, j, k, aa, bb, _struct, _ok = false, _marca, _coste, e, _inicio = array_length(ia_build_queue), _puentes = (ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA), _mineral = array_contains(ore_recurso, rss)
+		var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0], _destino = array_create(0, 0), _costes = array_create(array_length(ia_tiles_nucleo) div 2, 0), i, j, k, aa, bb, _struct, _ok = false, _marca, _coste, e, _inicio = array_length(ia_build_queue), _puentes = (ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA), _mineral = array_contains(ore_recurso, rss)
 		if is_undefined(_ruta) or not _ruta.activa{
 			array_copy(_destino, 0, ia_tiles_nucleo, 0, array_length(ia_tiles_nucleo))
 			ia_puente_espera = false
 			ia_isla_cerrada = 0
 			ia_red_destinos()
-			for(i = 0; i < array_length(ia_red_salidas); i += 2){
+			var len_ia_red_salidas = array_length(ia_red_salidas)
+			for(i = 0; i < len_ia_red_salidas; i += 2){
 				aa = ia_red_salidas[i]
 				bb = ia_red_salidas[i + 1]
 				_marca = ia_grid_camino[# aa, bb]
@@ -27,13 +28,15 @@ function ia_camino_nucleo(a, b, rss, _tiles_usados, _ruta = undefined){
 			if _puentes{
 				#region Comprobar que la isla se puede conectar
 					var _estado = array_create(array_length(ia_isla_pasos), 0), _islas = [ia_isla[# a, b]], _pasos, _conecta
-					for(i = 0; i < array_length(_destino); i += 2)
+					var len_destino = array_length(_destino)
+					for(i = 0; i < len_destino; i += 2)
 						_estado[ia_isla[# _destino[i], _destino[i + 1]]] = 1
 					_conecta = (_estado[_islas[0]] = 1)
 					_estado[_islas[0]] = 2
 					for(i = 0; i < array_length(_islas) and not _conecta; i++){
 						_pasos = ia_isla_pasos[_islas[i]]
-						for(j = 0; j < array_length(_pasos) and not _conecta; j++){
+						var len_pasos = array_length(_pasos)
+						for(j = 0; j < len_pasos and not _conecta; j++){
 							k = ia_isla[# _pasos[j].a, _pasos[j].b]
 							if _estado[k] = 2 or not ia_puente_libre(_pasos[j], _tiles_usados, rss)
 								continue
@@ -64,7 +67,7 @@ function ia_camino_nucleo(a, b, rss, _tiles_usados, _ruta = undefined){
 			#region Conversiones a lo largo de la línea
 				a = ia_atob_fin_a
 				b = ia_atob_fin_b
-				var _cola = [], _pos, _conversion
+				var _cola = array_create(0, array_create(5, 0)), _pos, _conversion
 				for(i = xsize * ysize; i > 0; i--){
 					if a < 0 or b < 0 or a >= xsize or b >= ysize or not edificio_bool[# a, b] or ia_grid_camino[# a, b] & (1 << rss)
 						break
@@ -85,7 +88,8 @@ function ia_camino_nucleo(a, b, rss, _tiles_usados, _ruta = undefined){
 					b = _pos[1]
 				}
 			#endregion
-			for(i = 0; i < array_length(_cola); i++)
+			var len_cola = array_length(_cola)
+			for(i = 0; i < len_cola; i++)
 				array_insert(ia_build_queue, _inicio + i, _cola[i])
 			array_push(ia_build_queue, [-3, rss, ia_atob_fin_a, ia_atob_fin_b])
 		}

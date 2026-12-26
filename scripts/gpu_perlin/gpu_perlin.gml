@@ -1,15 +1,15 @@
 function gpu_perlin(_instruccion, _indice){
 	with control{
-		var _contorno = _instruccion[0] = EDITOR_INSTRUCCION_CONTORNO, _octava = _contorno ? 0 : _instruccion[2], _escala = power(4, _octava), _xs = 2 * xsize + 2, _ys = ysize + 1, _dims = [], _bits = [], _k, _prev = -1, _sup, _campo, _sw = xsize, _sh = ysize, _nw, _nh, _r = 0
-		for(_k = 0; _k <= _octava; _k++){
+		var _contorno = _instruccion[0] = EDITOR_INSTRUCCION_CONTORNO, _octava = _contorno ? 0 : _instruccion[2], _escala = power(4, _octava), _xs = 2 * xsize + 2, _ys = ysize + 1, _dims = array_create(0, array_create(2, 0)), _bits = array_create(0, null_surface), k, _prev = -1, _sup, _campo, _sw = xsize, _sh = ysize, _nw, _nh, r = 0
+		for(k = 0; k <= _octava; k++){
 			_xs = ceil(_xs / 2) + 1
 			_ys = ceil(_ys / 2) + 1
 			array_push(_dims, [_xs, _ys])
-			array_push(_bits, gpu_bits(_xs, _ys, false, $"perlin{_indice}_{_k}"))
+			array_push(_bits, gpu_bits(_xs, _ys, false, $"perlin{_indice}_{k}"))
 		}
-		for(_k = _octava; _k >= 0; _k--){
-			_sup = gpu_superficie(_dims[_k][0], _dims[_k][1], $"perlin{_indice}_nivel{_k}")
-			gpu_pasada(sh_gen_perlin_nivel, _bits[_k], _sup, _dims[_k][0], _dims[_k][1], {u_escala : _escala, u_hay_prev : _prev != -1}, _prev = -1 ? {} : {u_prev : _prev})
+		for(k = _octava; k >= 0; k--){
+			_sup = gpu_superficie(_dims[k][0], _dims[k][1], $"perlin{_indice}_nivel{k}")
+			gpu_pasada(sh_gen_perlin_nivel, _bits[k], _sup, _dims[k][0], _dims[k][1], {u_escala : _escala, u_hay_prev : _prev != -1}, _prev = -1 ? {} : {u_prev : _prev})
 			_prev = _sup
 		}
 		_campo = gpu_superficie(xsize, ysize, $"perlin{_indice}_campo")
@@ -18,7 +18,7 @@ function gpu_perlin(_instruccion, _indice){
 		while _sw > 1 or _sh > 1{
 			_nw = ceil(_sw / 4)
 			_nh = ceil(_sh / 4)
-			_sup = gpu_superficie(_nw, _nh, $"perlin{_indice}_max{_r++}")
+			_sup = gpu_superficie(_nw, _nh, $"perlin{_indice}_max{r++}")
 			gpu_pasada(sh_gen_max, _prev, _sup, _nw, _nh, {u_dims_in : [_sw, _sh]})
 			_prev = _sup
 			_sw = _nw

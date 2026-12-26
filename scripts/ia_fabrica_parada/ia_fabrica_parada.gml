@@ -1,24 +1,27 @@
 function ia_fabrica_parada(f, r){
 	with control{
-		var c, i, j, _tiene, _linea, _cola, _visitado, _clave, _taladro, _propia = (array_length(ia_nodos[f.index].procesos) = 1), _res = {fabrica : f, faltan : [], lineas : []}
+		var c, i, j, _tiene, _linea, _cola, _visitado, _clave, _taladro, _propia = (array_length(ia_nodos[f.index].procesos) = 1), _res = {fabrica : f, faltan : array_create(0, 0), lineas : array_create(0, array_create(0, 0))}
 		for(i = array_length(f.outputs) - 1; i >= 0 and not _propia; i--)
 			_propia = tag_edificio_cinta[f.outputs[i].index] and (ia_grid_camino[# f.outputs[i].a, f.outputs[i].b] & (1 << r.rss)) != 0
 		if not _propia or ia_fallo_horno(f.a, f.b, IA_FABRICA + f.index)
 			return undefined
-		for(i = 0; i < array_length(r.entradas); i++){
+		var len_entradas_2 = array_length(r.entradas)
+		for(i = 0; i < len_entradas_2; i++){
 			_tiene = 0
-			for(j = 0; j < array_length(r.entradas[i]); j++)
+			var len_entradas = array_length(r.entradas[i])
+			for(j = 0; j < len_entradas; j++)
 				_tiene += f.carga[r.entradas[i][j]]
 			if _tiene < 2
 				array_push(_res.faltan, i)
 		}
 		if array_length(_res.faltan) = 0
 			return undefined
-		for(i = 0; i < array_length(f.inputs); i++){
+		var len_inputs = array_length(f.inputs)
+		for(i = 0; i < len_inputs; i++){
 			if not tag_edificio_cinta[f.inputs[i].index]
 				continue
 			#region Celdas de la línea si está seca
-				_linea = []
+				_linea = array_create(0, 0)
 				_cola = [f.inputs[i]]
 				_visitado = {}
 				while array_length(_cola) > 0{
@@ -27,9 +30,9 @@ function ia_fabrica_parada(f, r){
 					if not is_undefined(_visitado[$ _clave])
 						continue
 					_visitado[$ _clave] = true
-					_taladro = (c.index = id_taladro or c.index = id_taladro_electrico)
+					_taladro = tag_edificio_taladro_continuo[c.index]
 					if c.jugador != JUGADOR_IA or (_taladro ? ia_taladro_rss(c.a, c.b, c.dir, c.index) >= 0 : c.carga_total > 0) or (tag_edificio_cinta[c.index] and ia_grid_camino[# c.a, c.b] != 0){
-						_linea = []
+						_linea = array_create(0, 0)
 						break
 					}
 					if tag_edificio_cinta[c.index]

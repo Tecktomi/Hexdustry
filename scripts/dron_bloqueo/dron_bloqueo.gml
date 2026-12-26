@@ -1,5 +1,5 @@
-function dron_bloqueo(dron, _a, _b){
+function dron_bloqueo(dron, a, b){
 	with control{
-		return edificio_id[# _a + DESFACE_A[_b & 1, dron.move_dir], _b + DESFACE_B[_b & 1, dron.move_dir]]
+		return edificio_id[# a + DESFACE_A[b & 1, dron.move_dir], b + DESFACE_B[b & 1, dron.move_dir]]
 	}
 }

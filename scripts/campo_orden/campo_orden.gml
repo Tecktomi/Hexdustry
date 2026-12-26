@@ -1,16 +1,17 @@
-function campo_orden(_equipo, _agua, _a, _b){
+function campo_orden(_equipo, _agua, a, b){
 	with control{
-		var _i, _campo
-		_a = clamp(_a, 0, xsize - 1)
-		_b = clamp(_b, 0, ysize - 1)
-		for(_i = 0; _i < array_length(campos); _i++){
-			_campo = campos[_i]
-			if _campo.a = _a and _campo.b = _b and _campo.equipo = _equipo and _campo.agua = _agua{
+		var i, _campo
+		a = clamp(a, 0, xsize - 1)
+		b = clamp(b, 0, ysize - 1)
+		var len_campos = array_length(campos)
+		for(i = 0; i < len_campos; i++){
+			_campo = campos[i]
+			if _campo.a = a and _campo.b = b and _campo.equipo = _equipo and _campo.agua = _agua{
 				_campo.usos++
 				return _campo
 			}
 		}
-		_campo = campo_crear(_equipo, _agua, _a, _b)
+		_campo = campo_crear(_equipo, _agua, a, b)
 		_campo.usos++
 		return _campo
 	}

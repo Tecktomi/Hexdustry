@@ -74,7 +74,8 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 				edificios_perdidos++
 		}
 		desactivar_edificio(edificio)
-		for(a = real(index = id_procesador); a < array_length(edificio.procesador_link); a++)
+		var len_procesador_link = array_length(edificio.procesador_link)
+		for(a = real(index = id_procesador); a < len_procesador_link; a++)
 			array_remove(edificio.procesador_link[a].procesador_link, edificio)
 		#region Torres reparadoras
 			if index = id_torre_reparadora{
@@ -224,13 +225,12 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 				while array_length(temp_red.edificios) > 0{
 					nodo = temp_red.edificios[array_length(temp_red.edificios) - 1]
 					if not visitado[nodo.punteros[ptre_total]]{
-						isla = array_create(0)
+						isla = array_create(0, null_edificio)
 						isla_bateria = 0
-						pila = ds_stack_create()
-						ds_stack_push(pila, nodo)
+						pila = [nodo]
 						agregado[nodo.punteros[ptre_total]] = true
-						while not ds_stack_empty(pila){
-							nodo = ds_stack_pop(pila)
+						while array_length(pila) > 0{
+							nodo = array_pop(pila)
 							if nodo.index = id_bateria
 								isla_bateria++
 							array_push(isla, nodo)
@@ -240,13 +240,12 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 								for(a = array_length(nodo.energia_link) - 1; a >= 0; a--){
 									temp_edificio = nodo.energia_link[a]
 									if not visitado[temp_edificio.punteros[ptre_total]] and not agregado[temp_edificio.punteros[ptre_total]]{
-										ds_stack_push(pila, temp_edificio)
+										array_push(pila, temp_edificio)
 										agregado[temp_edificio.punteros[ptre_total]] = true
 									}
 								}
 							}
 						}
-						ds_stack_destroy(pila)
 						temp_red_2 = def_red()
 						temp_red_2.edificios = isla
 						if red_bateria > 0
@@ -261,6 +260,8 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 								temp_red_2.generacion += abs(temp_edificio.energia_consumo)
 							if temp_edificio.index = id_bateria
 								temp_red_2.bateria_max += 2500
+							else if temp_edificio.index = id_cable
+								temp_red_2.cables++
 						}
 						array_disorder_push(redes, temp_red_2, 0)
 					}

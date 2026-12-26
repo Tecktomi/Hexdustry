@@ -11,7 +11,7 @@ function ia_indexar_pasos(_agua){
 					if is_undefined(_paso)
 						continue
 					if not is_array(_lista)
-						_lista = []
+						_lista = array_create(0, null_paso)
 					array_push(_lista, _paso)
 				}
 				if is_array(_lista){

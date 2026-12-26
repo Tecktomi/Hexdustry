@@ -8,14 +8,14 @@ function ia_iniciar_plan(r, _obra, _ma, _mb, _tiles_usados){
 			mb : _mb,
 			fase : IA_FASE_BUSCAR,
 			sitio : false,
-			cands : [],
+			cands : array_create(0, [0, null_plantilla, 0, 0, 0, 0]),
 			prueba : {paso : -1, activa : false},
 			central : undefined,
 			pos : 0,
 			cola : ia_build_queue,
 			version : ia_red_version,
 			recuerdos : array_length(ia_fallos_horno)}
-		ia_build_queue = []
+		ia_build_queue = array_create(0, array_create(0, 0))
 		return true
 	}
 }

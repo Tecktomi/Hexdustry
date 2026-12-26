@@ -4,7 +4,8 @@ function ia_cancelar_proyecto(_exito = false){
 		#region Registrar suministros
 			if _exito and array_length(ia_queue) > 0 and ia_queue[0][0] = ia_queue_producir{
 				r = ia_receta(ia_queue[0][1])
-				for(i = 0; i < array_length(ia_build_queue) and r.fabrica >= 0; i++){
+				var len_ia_build_queue = array_length(ia_build_queue)
+				for(i = 0; i < len_ia_build_queue and r.fabrica >= 0; i++){
 					q = ia_build_queue[i]
 					if q[0] != id_taladro
 						continue
@@ -12,7 +13,8 @@ function ia_cancelar_proyecto(_exito = false){
 					if e.index != id_taladro or e.jugador != JUGADOR_IA
 						continue
 					_rss = ia_taladro_rss(e.a, e.b, e.dir)
-					for(j = 0; j < array_length(e.outputs) and _rss >= 0; j++){
+					var len_outputs = array_length(e.outputs)
+					for(j = 0; j < len_outputs and _rss >= 0; j++){
 						o = e.outputs[j]
 						if not tag_edificio_cinta[o.index] or ia_grid_camino[# o.a, o.b] != 0
 							continue
@@ -26,7 +28,7 @@ function ia_cancelar_proyecto(_exito = false){
 									array_delete(ia_lineas, k, 1)
 							}
 						#endregion
-						l = ia_crear_linea(undefined, _rss, [], 0, max(1, ceil(ia_demanda_taladros(f, _rss, r.rss) - IA_DEMANDA_MARGEN)), o.a, o.b, f.a, f.b)
+						l = ia_crear_linea(undefined, _rss, array_create(0, array_create(0, 0)), 0, max(1, ceil(ia_demanda_taladros(f, _rss, r.rss) - IA_DEMANDA_MARGEN)), o.a, o.b, f.a, f.b)
 						l.pedidos = l.limite
 						l.activos = [[e.a, e.b]]
 						l.abierta = true

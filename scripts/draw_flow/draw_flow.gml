@@ -7,7 +7,7 @@ function draw_flow(){
 		draw_text(0, 0, _titulo[flow])
 		draw_set_halign(fa_center)
 		draw_set_valign(fa_middle)
-		if in(flow, 2, 3)
+		if flow = 2 or flow = 3
 			for(a = min_chunka; a < max_chunka; a++) for(b = min_chunkb; b < max_chunkb; b++){
 				if flow = 2{
 					temp_text = string(array_length(chunk_dron[# a, b]))
@@ -19,13 +19,14 @@ function draw_flow(){
 				temp_complex = abtoxy(a * CHUNK_WIDTH, b * CHUNK_HEIGHT)
 				draw_text_off(temp_complex[0], temp_complex[1], temp_text)
 			}
-		else if in(flow, 4, 6){
+		else if flow = 4 or flow = 6{
 			var _zonas = flow = 4 ? betas : lagos, _zona
 			len = array_length(_zonas)
 			for(a = 0; a < len; a++){
 				_zona = _zonas[a]
 				color = make_color_hsv(255 * a / len, 127, 127)
-				for(b = 0; b < array_length(_zona.terrenos); b += 2){
+				var len_terrenos = array_length(_zona.terrenos)
+				for(b = 0; b < len_terrenos; b += 2){
 					temp_complex = abtoxy(_zona.terrenos[b], _zona.terrenos[b + 1])
 					draw_sprite_off(spr_hexagono, 0, temp_complex[0], temp_complex[1],,,, color, 0.5)
 				}

@@ -6,7 +6,8 @@ function categorias_disponibles(){
 		categoria_edificios_disponible = array_create(len)
 		for(a = 0; a < len - 1; a++){
 			categoria_edificios_disponible[a] = array_create(0, 0)
-			for(b = 0; b < array_length(categoria_edificios[a]); b++)
+			var len_categoria_edificios = array_length(categoria_edificios[a])
+			for(b = 0; b < len_categoria_edificios; b++)
 				if mision_edificios[categoria_edificios[a, b]]
 					array_push(categoria_edificios_disponible[a], categoria_edificios[a, b])
 			if array_length(categoria_edificios_disponible[a]) > 0{

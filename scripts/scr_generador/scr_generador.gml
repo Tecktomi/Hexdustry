@@ -8,7 +8,7 @@ function scr_generador(edificio = control.null_edificio){
 		}
 		if edificio.fuel <= 0{
 			//Encender
-			if carga[idr_carbon] > 0 or carga[idr_compuesto_incendiario] > 0{
+			if not edificio.eliminar and (carga[idr_carbon] > 0 or carga[idr_compuesto_incendiario] > 0){
 				if carga[idr_compuesto_incendiario] > 0{
 					edificio.fuel = recurso_combustion[idr_compuesto_incendiario]
 					carga[idr_compuesto_incendiario]--

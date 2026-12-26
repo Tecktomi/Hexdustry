@@ -1,7 +1,8 @@
 function ia_sumar_precio(r, index, _veces){
 	with control{
 		var i, k
-		for(i = 0; i < array_length(edificio_precio_id[index]); i++){
+		var len_edificio_precio_id = array_length(edificio_precio_id[index])
+		for(i = 0; i < len_edificio_precio_id; i++){
 			if ia_etapa_rss[edificio_precio_id[index, i]] < 1
 				continue
 			k = array_get_index(r.previo_id, edificio_precio_id[index, i])

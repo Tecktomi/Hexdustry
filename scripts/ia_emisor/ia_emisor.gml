@@ -16,7 +16,7 @@ function ia_emisor(a, b, dir, _tiles_usados){
 		until e.index != id_cruce
 		if e.jugador != JUGADOR_IA or not ia_emite[e.index]
 			return -1
-		_rss = in(e.index, id_taladro, id_taladro_electrico) ? ia_taladro_rss(e.a, e.b, e.dir, e.index) : ia_edificio_sale[e.index]
+		_rss = tag_edificio_taladro_continuo[e.index] ? ia_taladro_rss(e.a, e.b, e.dir, e.index) : ia_edificio_sale[e.index]
 		return (_rss >= 0) ? _rss : rss_max
 	}
 }

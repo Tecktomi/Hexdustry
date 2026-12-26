@@ -12,6 +12,7 @@ function save_escenario_buffer(filename){
 		//Config
 		var seek_config = buffer_tell(buffer), a, b, c
 		buffer_write(buffer, buffer_u32, 0) //Placeholder
+		buffer_write(buffer, buffer_u8, rss_max)
 		for(a = 0; a < rss_max; a++)
 			buffer_write(buffer, buffer_u16, carga_inicial[a])
 		guardar_bits(buffer, mision_edificios, edificio_tecnologia[jugador])
@@ -72,7 +73,8 @@ function save_escenario_buffer(filename){
 			for(a = 0; a < len_mis; a++){
 				var mision = misiones[a]
 				ini_write_string(IDIOMA_NAME[c], $"M{a} nombre", mision.nombre_idioma[c])
-				for(b = 0; b < array_length(mision.texto); b++)
+				var len_texto = array_length(mision.texto)
+				for(b = 0; b < len_texto; b++)
 					ini_write_string(IDIOMA_NAME[c], $"M{a} T{b}", mision.texto[b, c])
 			}
 		}

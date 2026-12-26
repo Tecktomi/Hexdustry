@@ -18,7 +18,8 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 			mapa = -1
 		}
 		_xpos += 120
-		for(a = 0; a < array_length(DEFAULT_MAPS); a++){
+		var len_DEFAULT_MAPS = array_length(DEFAULT_MAPS)
+		for(a = 0; a < len_DEFAULT_MAPS; a++){
 			if mapa = a{
 				draw_set_color(ui_boton_azul)
 				draw_rectangle(_xpos - 2, ypos - 2, _xpos + 97, ypos + 97, false)

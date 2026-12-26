@@ -1,6 +1,6 @@
 function gpu_bloque(_instrucciones, _desde, _hasta){
 	with control{
-		var _size = array_length(_instrucciones), _olas = _hasta = _size, _i, _ins
+		var _size = array_length(_instrucciones), _olas = _hasta = _size, i, _ins
 		gpu_push_state()
 		gpu_set_blendenable(false)
 		gpu_set_tex_filter(false)
@@ -9,8 +9,8 @@ function gpu_bloque(_instrucciones, _desde, _hasta){
 		gpu_gen_t1 = gpu_superficie(xsize, ysize, "terreno_b")
 		if _desde = _size or _instrucciones[_desde][0] != EDITOR_INSTRUCCION_CLEAR or _instrucciones[_desde][4] != -1
 			gpu_subir()
-		for(_i = _desde; _i <= _hasta and _i < _size; _i++){
-			_ins = _instrucciones[_i]
+		for(i = _desde; i <= _hasta and i < _size; i++){
+			_ins = _instrucciones[i]
 			switch _ins[0]{
 				case EDITOR_INSTRUCCION_CLEAR:
 					if _ins[4] = -1{
@@ -25,7 +25,7 @@ function gpu_bloque(_instrucciones, _desde, _hasta){
 					break
 				case EDITOR_INSTRUCCION_PERLIN:
 				case EDITOR_INSTRUCCION_CONTORNO:
-					gpu_perlin(_ins, _i)
+					gpu_perlin(_ins, i)
 					break
 				case EDITOR_INSTRUCCION_BORDES:
 					gpu_terreno_pasada(sh_gen_bordes, {u_dat1 : _ins[1], u_dat3 : _ins[3], u_filtro : _ins[4]})
@@ -34,14 +34,14 @@ function gpu_bloque(_instrucciones, _desde, _hasta){
 					gpu_terreno_pasada(sh_gen_rellenar, {u_dat1 : _ins[1], u_dat2 : _ins[2]})
 					break
 				case EDITOR_INSTRUCCION_MANCHAS:
-					gpu_manchas(_ins, _i)
+					gpu_manchas(_ins, i)
 					break
 				case EDITOR_INSTRUCCION_AUTOMATA:
-					gpu_automata(_ins, _i)
+					gpu_automata(_ins, i)
 					break
 				case EDITOR_INSTRUCCION_APERTURA:
 				case EDITOR_INSTRUCCION_CIERRE:
-					gpu_morfologia(_ins, _i)
+					gpu_morfologia(_ins, i)
 					break
 			}
 		}

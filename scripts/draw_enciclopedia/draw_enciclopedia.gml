@@ -25,7 +25,7 @@ function draw_enciclopedia(_tecnologia = true, _this_input_layer = 0){
 			enciclopedia_link(8, 0)
 		draw_set_halign(fa_right)
 		if draw_boton_volver(room_width - 140, ypos, L.volver, _this_input_layer, -1){
-			if in(enciclopedia, 3, 4, 6, 9)
+			if enciclopedia = 3 or enciclopedia = 4 or enciclopedia = 6 or enciclopedia = 9
 				enciclopedia_link(enciclopedia = 3 ? 1 : (enciclopedia = 4 ? 2 : (enciclopedia = 6 ? 5 : 8)), 0)
 			else{
 				input_layer = 0
@@ -57,7 +57,7 @@ function draw_enciclopedia(_tecnologia = true, _this_input_layer = 0){
 			draw_panel(120, ypos, room_width - 240, room_height - 120 - ypos, 0, 1, 1, panel_enciclopedia_tecnologia, {_this_input_layer : _this_input_layer})
 		//Menú Consejos
 		else if enciclopedia = 8
-			scroll(120, ypos, array_length(consejos_nombre), lista_filas, editor_item_size, scroll_enciclopedia_categoria, {xpos : 140, ypos : ypos, _this_input_layer : _this_input_layer, orden : undefined, nombres : consejos_nombre, sprites : undefined, link : 9, icono_y : 0}, 0)
+			scroll(120, ypos, array_length(consejos_orden), lista_filas, editor_item_size, scroll_enciclopedia_categoria, {xpos : 140, ypos : ypos, _this_input_layer : _this_input_layer, orden : consejos_orden, nombres : consejos_nombre, sprites : undefined, link : 9, icono_y : 0}, 0)
 		//Detalle Consejo
 		else if enciclopedia = 9
 			draw_panel(120, ypos, room_width - 240, room_height - 120 - ypos, 0, 1, 1, panel_enciclopedia_consejo, {_this_input_layer : _this_input_layer})

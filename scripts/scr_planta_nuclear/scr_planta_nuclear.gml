@@ -29,7 +29,7 @@ function scr_planta_nuclear(edificio = control.null_edificio){
 		}
 		else if flujo.liquido != -1 and tag_liquido_agua[flujo.liquido]{
 			//Encender
-			if edificio.carga[idr_uranio_enriquecido] >= 1 and flujo_power > 0{
+			if not edificio.eliminar and edificio.carga[idr_uranio_enriquecido] >= 1 and flujo_power > 0{
 				edificio.fuel = 3000
 				edificio.carga[idr_uranio_enriquecido]--
 				change_energia(edificio_energia_consumo[index] * flujo_power, edificio)

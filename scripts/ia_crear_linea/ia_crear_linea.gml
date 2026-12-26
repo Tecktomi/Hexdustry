@@ -9,7 +9,7 @@ function ia_crear_linea(_yacimiento, _rss, _cola, _tronco, _limite, _sa, _sb, _f
 		hasta : 0,
 		limite : _limite,
 		pedidos : 0,
-		activos : [],
+		activos : array_create(0, array_create(2, 0)),
 		sa : _sa,
 		sb : _sb,
 		fa : _fa,

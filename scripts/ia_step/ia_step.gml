@@ -17,7 +17,8 @@ function ia_step(){
 		#region Vender taladros agotados
 			if timer mod IA_ESTRATEGIA_ESPERA = 0{
 				_lista = array_concat(edificios_jugador_index[JUGADOR_IA, id_taladro], edificios_jugador_index[JUGADOR_IA, id_taladro_electrico])
-				for(i = 0; i < array_length(_lista); i++){
+				var len_lista = array_length(_lista)
+				for(i = 0; i < len_lista; i++){
 					e = _lista[i]
 					if ia_taladro_rss(e.a, e.b, e.dir, e.index) = -1
 						ia_vender(e)
@@ -31,16 +32,18 @@ function ia_step(){
 				_activa = false
 			}
 			if array_length(ia_queue) = 0 or timer mod IA_ESTRATEGIA_ESPERA = 0{
-				var _ordenes = [], _demanda = array_create(rss_max, 0), _libre, _parada, _listo = true, _alguno = false, _salud = 1
+				var _ordenes = array_create(0, array_create(3, 0)), _demanda = array_create(rss_max, 0), _libre, _parada, _listo = true, _alguno = false, _salud = 1
 				array_resize(ia_queue, _activa ? 1 : 0)
-				for(i = 0; i < array_length(ia_recetas); i++)
+				var len_ia_recetas = array_length(ia_recetas)
+				for(i = 0; i < len_ia_recetas; i++)
 					if ia_recetas[i].fabrica < 0
 						_salud = min(_salud, ia_ritmo[ia_recetas[i].rss] / (ia_recetas[i].meta * IA_SALUD_META))
 				#region Proponer la fábrica de drones
 					var _mejoras = ia_mejoras
 					_libre = array_contains(ia_tacticas, id_fabrica_de_drones) and terreno_caminable[terreno[# spawn_x, spawn_y]] and not is_infinity(campo_de_equipo(JUGADOR_IA, false).dis[# spawn_x, spawn_y]) and array_length(edificios_jugador_index[JUGADOR_IA, id_fabrica_de_drones]) = 0
 					_lista = repair_array[JUGADOR_IA]
-					for(k = 0; k < array_length(_lista) and _libre; k += REPAIR_SIZE)
+					len_lista = array_length(_lista)
+					for(k = 0; k < len_lista and _libre; k += REPAIR_SIZE)
 						_libre = (_lista[k + 2] != id_fabrica_de_drones)
 					for(k = array_length(dron_precio_id[ia_dron]) - 1; k >= 0 and _libre; k--)
 						_libre = (ia_ritmo[dron_precio_id[ia_dron, k]] >= dron_precio_num[ia_dron, k] * IA_EJERCITO_RITMO)
@@ -56,7 +59,8 @@ function ia_step(){
 					if not r.posible
 						continue
 					_libre = true
-					for(j = 0; j < array_length(r.edificios) and _libre; j++)
+					var len_edificios = array_length(r.edificios)
+					for(j = 0; j < len_edificios and _libre; j++)
 						if not ia_desbloqueado(r.edificios[j]){
 							_libre = false
 							t = ia_tecnologia_siguiente(r.edificios[j])
@@ -78,7 +82,8 @@ function ia_step(){
 						_parada = false
 						if r.fabrica >= 0 and array_length(r.entradas) > 0{
 							_lista = edificios_jugador_index[JUGADOR_IA, r.fabrica]
-							for(j = 0; j < array_length(_lista) and not _parada; j++)
+							len_lista = array_length(_lista)
+							for(j = 0; j < len_lista and not _parada; j++)
 								_parada = not is_undefined(ia_fabrica_parada(_lista[j], r))
 						}
 					#endregion
@@ -90,7 +95,8 @@ function ia_step(){
 						continue
 					ia_proponer(_ordenes, ia_queue_producir, r.rss, d * (r.peso + _demanda[r.rss]) * (r.fabrica < 0 ? 1 : _salud))
 				}
-				for(i = 0; i < array_length(_mejoras); i++)
+				var len_mejoras = array_length(_mejoras)
+				for(i = 0; i < len_mejoras; i++)
 					if not ia_desbloqueado(_mejoras[i][0]){
 						t = ia_tecnologia_siguiente(_mejoras[i][0])
 						if is_comprable(tecnologia_precio_id[t], ia_tecnologia_precio(t), JUGADOR_IA, false)
@@ -122,7 +128,8 @@ function ia_step(){
 				array_sort(_ordenes, function(p, q){
 					return p[2] = q[2] ? (p[0] * 100 + p[1]) - (q[0] * 100 + q[1]) : sign(q[2] - p[2])
 				})
-				for(i = 0; i < array_length(_ordenes) and array_length(ia_queue) < IA_ORDENES_MAX; i++)
+				var len_ordenes = array_length(_ordenes)
+				for(i = 0; i < len_ordenes and array_length(ia_queue) < IA_ORDENES_MAX; i++)
 					array_push(ia_queue, [_ordenes[i][0], _ordenes[i][1]])
 			}
 		#endregion
@@ -150,7 +157,8 @@ function ia_step(){
 		#region Relevar los taladros agotados
 			if is_undefined(ia_plan){
 				#region Quitar de las líneas los taladros perdidos
-					for(i = 0; i < array_length(ia_lineas); i++){
+					var len_ia_lineas = array_length(ia_lineas)
+					for(i = 0; i < len_ia_lineas; i++){
 						l = ia_lineas[i]
 						for(j = array_length(l.activos) - 1; j >= 0; j--){
 							a = l.activos[j][0]
@@ -158,7 +166,8 @@ function ia_step(){
 							e = edificio_id[# a, b]
 							if e.index != id_taladro or e.jugador != JUGADOR_IA{
 								_lista = repair_array[JUGADOR_IA]
-								for(k = 0; k < array_length(_lista); k += REPAIR_SIZE)
+								len_lista = array_length(_lista)
+								for(k = 0; k < len_lista; k += REPAIR_SIZE)
 									if _lista[k] = a and _lista[k + 1] = b and _lista[k + 2] = id_taladro
 										break
 								if k < array_length(_lista)
@@ -169,16 +178,18 @@ function ia_step(){
 									continue
 								ia_vender(e)
 							}
-							array_delete(l.activos, j, 1)
+							swap_pop(l.activos, j)
 						}
 					}
 				#endregion
 				#region Colocar la siguiente pieza de una línea
-					for(i = 0; i < array_length(ia_lineas); i++){
+					len_ia_lineas = array_length(ia_lineas)
+					for(i = 0; i < len_ia_lineas; i++){
 						l = ia_lineas[i]
 						if not l.abierta or l = ia_linea_activa or array_length(l.activos) >= l.pedidos
 							continue
-						for(; l.pos < array_length(l.cola); l.pos++){
+						var len_cola = array_length(l.cola)
+						for(; l.pos < len_cola; l.pos++){
 							q = l.cola[l.pos]
 							index = q[0]
 							if index = id_taladro{
@@ -209,7 +220,8 @@ function ia_step(){
 						}
 					}
 				#endregion
-				for(i = 0; i < array_length(ia_lineas); i++){
+				var len_ia_lineas_2 = array_length(ia_lineas)
+				for(i = 0; i < len_ia_lineas_2; i++){
 					l = ia_lineas[i]
 					if not l.abierta or l = ia_linea_activa or array_length(l.activos) >= max(1, l.pedidos) or timer < l.espera or ia_taladros_quedan(l) > 0
 						continue
@@ -223,7 +235,7 @@ function ia_step(){
 							l.espera = timer + IA_SUMINISTRO_ESPERA
 							if edificio_id[# l.fa, l.fb].jugador != JUGADOR_IA
 								exit
-							var _tramo = [], _min = IA_SUMINISTRO_RADIO + 1
+							var _tramo = array_create(0, 0), _min = IA_SUMINISTRO_RADIO + 1
 							repeat(IA_SUMINISTRO_TRAMO){
 								array_push(_tramo, e.a, e.b)
 								p = ia_avanzar(e)
@@ -235,8 +247,9 @@ function ia_step(){
 							}
 							o = array_get_index(ore_recurso, l.rss)
 							aa = -1
-							for(a = max(0, l.sa - IA_SUMINISTRO_RADIO); a <= min(xsize - 1, l.sa + IA_SUMINISTRO_RADIO); a++)
-								for(b = max(0, l.sb - 2 * IA_SUMINISTRO_RADIO); b <= min(ysize - 1, l.sb + 2 * IA_SUMINISTRO_RADIO); b++){
+							var len_a = min(xsize - 1, l.sa + IA_SUMINISTRO_RADIO), len_b = min(ysize - 1, l.sb + 2 * IA_SUMINISTRO_RADIO)
+							for(a = max(0, l.sa - IA_SUMINISTRO_RADIO); a <= len_a; a++)
+								for(b = max(0, l.sb - 2 * IA_SUMINISTRO_RADIO); b <= len_b; b++){
 									if ore[# a, b] != o or edificio_bool[# a, b] or ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA
 										continue
 									n = ia_distancia_celdas(a, b, l.sa, l.sb)
@@ -254,7 +267,8 @@ function ia_step(){
 								exit
 							p = _res[0]
 							n = 0
-							for(k = 0; k < array_length(p.cola) and n < IA_SUMINISTRO_RELEVOS * l.limite; k++)
+							len_cola = array_length(p.cola)
+							for(k = 0; k < len_cola and n < IA_SUMINISTRO_RELEVOS * l.limite; k++)
 								n += (p.cola[k][0] = id_taladro)
 							array_resize(p.cola, k)
 							l.cola = p.cola
@@ -271,7 +285,8 @@ function ia_step(){
 						continue
 					#region Volver a trazar un yacimiento agotado
 						d = l.yacimiento
-						for(j = 0; j < array_length(ia_lineas); j++)
+						len_ia_lineas = array_length(ia_lineas)
+						for(j = 0; j < len_ia_lineas; j++)
 							if ia_lineas[j].yacimiento = d and (array_length(ia_lineas[j].activos) > 0 or ia_taladros_quedan(ia_lineas[j]) > 0)
 								break
 						if j < array_length(ia_lineas)
@@ -297,8 +312,9 @@ function ia_step(){
 						ia_preparar_recalculo(_tiles_usados)
 						_res = ia_trazar_lineas(d, _tiles_usados)
 						if array_length(_res) = 0
-							array_delete(ia_yacimientos, array_get_index(ia_yacimientos, d), 1)
-						for(j = 0; j < array_length(_res); j++){
+							swap_pop(ia_yacimientos, array_get_index(ia_yacimientos, d))
+						var len_res = array_length(_res)
+						for(j = 0; j < len_res; j++){
 							l = _res[j]
 							l.pedidos = min(l.limite, n)
 							l.abierta = l.pedidos > 0
@@ -337,15 +353,18 @@ function ia_step(){
 				b = floor(e.b / CHUNK_HEIGHT)
 				ds_grid_set_region(ia_chunk_extrae, max(0, a - 1), max(0, b - 1), min(chunk_xsize - 1, a + 1), min(chunk_ysize - 1, b + 1), -1)
 				_lista = array_concat(edificios_jugador_index[JUGADOR_IA, id_taladro], edificios_jugador_index[JUGADOR_IA, id_taladro_electrico])
-				for(i = 0; i < array_length(_lista); i++){
+				len_lista = array_length(_lista)
+				for(i = 0; i < len_lista; i++){
 					e = _lista[i]
 					k = ia_taladro_rss(e.a, e.b, e.dir, e.index)
 					if k >= 0
 						ia_reclamar_chunk(e.a, e.b, k + 1)
 				}
-				for(i = 0; i < array_length(ia_industrias); i++){
+				var len_ia_industrias = array_length(ia_industrias)
+				for(i = 0; i < len_ia_industrias; i++){
 					_lista = edificios_jugador_index[JUGADOR_IA, ia_industrias[i]]
-					for(j = 0; j < array_length(_lista); j++){
+					len_lista = array_length(_lista)
+					for(j = 0; j < len_lista; j++){
 						e = _lista[j]
 						k = ia_chunk_rss[# floor(e.a / CHUNK_WIDTH), floor(e.b / CHUNK_HEIGHT)]
 						if k >= 0 and (k & ~IA_ZONA_ARENA) = 0
@@ -361,13 +380,15 @@ function ia_step(){
 						}
 			#endregion
 			#region Medir las redes eléctricas con energía de sobra
-				ia_centrales = []
-				for(i = 0; i < array_length(redes); i++){
+				ia_centrales = array_create(0, null_central)
+				var len_redes = array_length(redes)
+				for(i = 0; i < len_redes; i++){
 					r = redes[i]
 					if array_length(r.edificios) = 0 or r.edificios[0].jugador != JUGADOR_IA or r.generacion <= 0
 						continue
-					c = {fuentes : [], sobra : r.generacion}
-					for(j = 0; j < array_length(r.edificios); j++){
+					c = {fuentes : array_create(0, 0), sobra : red_produccion(r)}
+					len_edificios = array_length(r.edificios)
+					for(j = 0; j < len_edificios; j++){
 						e = r.edificios[j]
 						c.sobra -= max(0, edificio_energia_consumo[e.index])
 						if e.index = id_cable or tag_edificio_generador[e.index]
@@ -386,15 +407,17 @@ function ia_step(){
 				ia_build_rss = _dato
 				#region Ampliar una línea o abrir otra
 					ia_linea_activa = undefined
-					for(i = 0; i < array_length(ia_lineas); i++){
+					len_ia_lineas = array_length(ia_lineas)
+					for(i = 0; i < len_ia_lineas; i++){
 						l = ia_lineas[i]
 						if l.abierta and not l.suministro and l.rss = _receta.rss and l.pedidos < l.limite and array_length(l.activos) >= l.pedidos and ia_tomar_piezas(l)
 							exit
 					}
 					repeat(IA_LINEA_INTENTOS){
 						#region Elegir la más barata
-							_lista = []
-							for(i = 0; i < array_length(ia_lineas); i++){
+							_lista = array_create(0, [0, 0, 0, null_linea])
+							len_ia_lineas = array_length(ia_lineas)
+							for(i = 0; i < len_ia_lineas; i++){
 								l = ia_lineas[i]
 								if l.abierta or l.rss != _receta.rss
 									continue
@@ -402,7 +425,8 @@ function ia_step(){
 								if n > 0
 									array_push(_lista, [ia_coste_taladro(l.tronco, n), i, l.tronco, l])
 							}
-							for(i = 0; i < array_length(ia_yacimientos); i++){
+							var len_ia_yacimientos = array_length(ia_yacimientos)
+							for(i = 0; i < len_ia_yacimientos; i++){
 								d = ia_yacimientos[i]
 								if d.ore = _receta.ore and not d.trazado
 									array_push(_lista, [d.valor, IA_YACIMIENTO + i, d.dis, d])
@@ -410,7 +434,8 @@ function ia_step(){
 							array_sort(_lista, ia_comparar)
 							l = undefined
 							n = jugador_recursos[JUGADOR_IA, idr_cobre] - edificio_precio_num[id_taladro, 0] - (_receta.rss = idr_cobre ? 0 : IA_RESERVA_COBRE)
-							for(i = 0; i < min(IA_YACIMIENTO_INTENTOS, array_length(_lista)); i++){
+							len_lista = min(IA_YACIMIENTO_INTENTOS, array_length(_lista))
+							for(i = 0; i < len_lista; i++){
 								if _lista[i][2] > n
 									continue
 								d = _lista[i][3]
@@ -426,7 +451,7 @@ function ia_step(){
 									l = _res[0]
 									break
 								}
-								array_delete(ia_yacimientos, array_get_index(ia_yacimientos, d), 1)
+								swap_pop(ia_yacimientos, array_get_index(ia_yacimientos, d))
 								ds_grid_copy(_tiles_usados, ia_tiles_copia)
 							}
 						#endregion
@@ -477,7 +502,8 @@ function ia_step(){
 					m = ceil(IA_TORRE_DISTANCIA / CHUNK_WIDTH)
 					n = ceil(IA_TORRE_DISTANCIA / CHUNK_HEIGHT)
 					ds_grid_clear(ia_chunk_municion, 0)
-					for(k = 0; k < array_length(ia_torres); k++){
+					var len_ia_torres = array_length(ia_torres)
+					for(k = 0; k < len_ia_torres; k++){
 						v = ia_torres[k].procesos[0].usa[0]
 						t = 0
 						for(i = array_length(v) - 1; i >= 0; i--)
@@ -494,17 +520,20 @@ function ia_step(){
 				#endregion
 				#region Colocar una torre
 					var _fallos = 0, _chunks = array_barajar(ia_chunk_construidos_array), _celdas, _huella, _intentos
-					for(i = 0; i < array_length(_chunks) and _fallos < IA_TORRE_INTENTOS; i++){
+					var len_chunks = array_length(_chunks)
+					for(i = 0; i < len_chunks and _fallos < IA_TORRE_INTENTOS; i++){
 						a = _chunks[i, 0]
 						b = _chunks[i, 1]
 						if ia_chunk_defendidos[# a, b]
 							continue
-						_celdas = []
-						for(aa = a * CHUNK_WIDTH; aa < min(xsize, (a + 1) * CHUNK_WIDTH); aa++)
-							for(bb = b * CHUNK_HEIGHT; bb < min(ysize, (b + 1) * CHUNK_HEIGHT); bb++)
+						_celdas = array_create(0, array_create(2, 0))
+						var len_aa = min(xsize, (a + 1) * CHUNK_WIDTH), len_bb = min(ysize, (b + 1) * CHUNK_HEIGHT)
+						for(aa = a * CHUNK_WIDTH; aa < len_aa; aa++)
+							for(bb = b * CHUNK_HEIGHT; bb < len_bb; bb++)
 								array_push(_celdas, [aa, bb])
 						_celdas = array_barajar(_celdas)
-						for(k = 0; k < array_length(ia_torres) and _fallos < IA_TORRE_INTENTOS; k++){
+						len_ia_torres = array_length(ia_torres)
+						for(k = 0; k < len_ia_torres and _fallos < IA_TORRE_INTENTOS; k++){
 							t = ia_torres[k]
 							if (ia_chunk_municion[# a, b] & (1 << k)) = 0 or (t.index != id_torre_basica and (not ia_desbloqueado(t.index) or not is_comprable(t.construir_id, t.construir_num, JUGADOR_IA, false)))
 								continue
@@ -515,7 +544,8 @@ function ia_step(){
 								if ia_grid_real[# aa, bb] >= IA_PUENTE_DISTANCIA or not ia_permitido(t.index, 0, aa, bb) or not check_colision(aa, bb, t.index, 0)
 									continue
 								_huella = get_size(aa, bb, 0, edificio_size[t.index])
-								for(m = 0; m < array_length(_huella); m += 2)
+								var len_huella = array_length(_huella)
+								for(m = 0; m < len_huella; m += 2)
 									if _tiles_usados[# _huella[m], _huella[m + 1]]
 										break
 								if m < array_length(_huella)
@@ -531,7 +561,8 @@ function ia_step(){
 								else{
 									#region Entrar por una celda vecina libre
 										v = get_arround(aa, bb, 0, edificio_size[t.index])
-										for(m = 0; m < array_length(v); m += 2){
+										var len_v = array_length(v)
+										for(m = 0; m < len_v; m += 2){
 											aa = v[m]
 											bb = v[m + 1]
 											if aa >= 0 and bb >= 0 and aa < xsize and bb < ysize and not _tiles_usados[# aa, bb] and not edificio_bool[# aa, bb] and not ia_contacto_ajeno(aa, bb, -1, _tiles_usados) and terreno_cinta[terreno[# aa, bb]]
@@ -585,7 +616,8 @@ function ia_step(){
 				#region Reabastecer una fábrica parada
 					var _intentos = 0, _centrales, _linea
 					_lista = edificios_jugador_index[JUGADOR_IA, _receta.fabrica]
-					for(i = 0; i < array_length(_lista) and _intentos < IA_REABASTECER_INTENTOS; i++){
+					len_lista = array_length(_lista)
+					for(i = 0; i < len_lista and _intentos < IA_REABASTECER_INTENTOS; i++){
 						p = ia_fabrica_parada(_lista[i], _receta)
 						if is_undefined(p)
 							continue
@@ -593,10 +625,11 @@ function ia_step(){
 							_centrales = variable_clone(ia_centrales)
 							ds_grid_copy(ia_tiles_copia, _tiles_usados)
 						}
-						ia_plan_fuentes = [[], []]
+						ia_plan_fuentes = [array_create(0, 0), array_create(0, 0)]
 						array_push(ia_build_queue, [-1, -1])
 						_ok = true
-						for(j = 0; j < array_length(p.faltan) and _ok; j++){
+						var len_faltan = array_length(p.faltan)
+						for(j = 0; j < len_faltan and _ok; j++){
 							k = p.faltan[j]
 							_linea = p.lineas[j]
 							m = 2 * (array_length(_linea) div 4)
@@ -643,13 +676,14 @@ function ia_step(){
 				if _ok and array_length(_receta.entradas) = 0{
 					#region Planear junto a un depósito
 						v = ia_orillas[_receta.liquido]
-						for(i = 0; i < array_length(v); i++){
+						len_v = array_length(v)
+						for(i = 0; i < len_v; i++){
 							a = v[i][1]
 							b = v[i][2]
 							if ia_fallo_horno(a, b, IA_DEPOSITO + _receta.liquido)
 								continue
-							ia_plan_fuentes = [[IA_DEPOSITO + _receta.liquido, a, b], []]
-							ia_iniciar_plan(_receta, ia_crear_obra(_receta.plantillas, [], _receta.rss, _receta.extras,, [{a : a, b : b}]), a, b, _tiles_usados)
+							ia_plan_fuentes = [[IA_DEPOSITO + _receta.liquido, a, b], array_create(0, 0)]
+							ia_iniciar_plan(_receta, ia_crear_obra(_receta.plantillas, array_create(0, {a : 0, b : 0, rss : 0}), _receta.rss, _receta.extras,, [{a : a, b : b}]), a, b, _tiles_usados)
 							exit
 						}
 					#endregion
@@ -675,7 +709,7 @@ function ia_step(){
 							if _ok{
 								f.sale = f.rss
 								f.index = -1
-								ia_plan_fuentes[k] = []
+								ia_plan_fuentes[k] = array_create(0, 0)
 							}
 							else{
 								f = ia_find_fuente(_receta.entradas[k], _tiles_usados)
@@ -727,17 +761,19 @@ function ia_step(){
 				}
 				else if _dato = IA_MEJORAR_EJERCITO{
 					#region Planear la fábrica de drones
-						var _pide = variable_clone(dron_precio_id[ia_dron]), _tomas = array_create(array_length(_pide)), _centros = [], _fuentes = [], _min, _marca
+						var _pide = variable_clone(dron_precio_id[ia_dron]), _tomas = array_create(array_length(_pide)), _centros = array_create(0, array_create(3, 0)), _fuentes = array_create(0, {a : 0, b : 0, rss : 0}), _min, _marca
 						m = 0
 						#region Reunir las celdas donde se puede abrir una toma de cada material
 							_lista = ia_cintas()
 							ia_version_destinos = -1
 							ds_grid_copy(ia_tiles_copia, _tiles_usados)
 							ds_grid_clear(usable_grid_real, infinity)
-							for(k = 0; k < array_length(_pide); k++){
-								_tomas[k] = []
+							var len_pide = array_length(_pide)
+							for(k = 0; k < len_pide; k++){
+								_tomas[k] = array_create(0, {a : 0, b : 0, oa : 0, ob : 0, ca : 0, cb : 0})
 								_marca = ia_nueva_marca()
-								for(i = 0; i < array_length(_lista); i++){
+								len_lista = array_length(_lista)
+								for(i = 0; i < len_lista; i++){
 									e = _lista[i]
 									for(j = 0; j < 6 and ia_grid_camino[# e.a, e.b] & (1 << _pide[k]); j++){
 										p = next_to(e.a, e.b, j)
@@ -760,12 +796,12 @@ function ia_step(){
 							}
 						#endregion
 						#region Buscar dónde pasan más juntas
-							_lista = []
+							_lista = array_create(0, array_create(3, 0))
 							n = array_length(_tomas[m])
 							for(i = 0; i < n; i += max(1, n div IA_EJERCITO_MUESTRAS)){
 								e = _tomas[m][i]
 								d = 0
-								for(k = 0; k < array_length(_pide); k++){
+								for(k = 0; k < len_pide; k++){
 									_min = infinity
 									for(j = array_length(_tomas[k]) - 1; j >= 0 and k != m; j--)
 										_min = min(_min, ia_distancia_celdas(e.a, e.b, _tomas[k][j].a, _tomas[k][j].b))
@@ -775,11 +811,13 @@ function ia_step(){
 								array_push(_lista, [d, e.ca, e.cb])
 							}
 							array_sort(_lista, ia_comparar)
-							for(i = 0; i < array_length(_lista); i++){
-								for(j = 0; j < array_length(_centros); j++)
+							len_lista = array_length(_lista)
+							for(i = 0; i < len_lista; i++){
+								var len_centros = array_length(_centros)
+								for(j = 0; j < len_centros; j++)
 									if ia_distancia_celdas(_lista[i][1], _lista[i][2], _centros[j][1], _centros[j][2]) < IA_EJERCITO_SEPARACION
 										break
-								if j = array_length(_centros)
+								if j = len_centros
 									array_push(_centros, _lista[i])
 							}
 						#endregion
@@ -789,10 +827,11 @@ function ia_step(){
 							array_push(_pide, _pide[m])
 							array_delete(_tomas, m, 1)
 							array_delete(_pide, m, 1)
-							for(k = 0; k < array_length(_pide); k++)
+							len_pide = array_length(_pide)
+							for(k = 0; k < len_pide; k++)
 								array_push(_fuentes, {a : c[1], b : c[2], rss : _pide[k]})
 							ia_plan_culpa = -1
-							ia_plan_fuentes = [[], []]
+							ia_plan_fuentes = [array_create(0, 0), array_create(0, 0)]
 							ia_iniciar_plan({zonas : IA_ZONA_CARBON, liquido : -1}, ia_crear_obra(ia_plantillas_ejercito, _fuentes, -1,,,, _tomas), c[1], c[2], _tiles_usados)
 							exit
 						}
@@ -807,7 +846,7 @@ function ia_step(){
 								exit
 							}
 							#region Elegir la línea
-								ia_mejorar_camino = []
+								ia_mejorar_camino = array_create(0, 0)
 								k = 0
 								_lista = edificios_jugador_index[JUGADOR_IA, id_taladro]
 								for(i = array_length(_lista) - 1; i >= 0; i--){
@@ -916,7 +955,8 @@ function ia_step(){
 						set_edificio(true, ia_dron, edificio)
 						#region Reservar la salida hasta el spawn
 							var _campo = campo_orden(JUGADOR_IA, false, spawn_x, spawn_y), _borde = get_arround(a, b, temp_complex[1], edificio_size[index]), _dis = infinity, _salida = undefined
-							for(i = 0; i < array_length(_borde); i += 2){
+							var len_borde = array_length(_borde)
+							for(i = 0; i < len_borde; i += 2){
 								aa = _borde[i]
 								bb = _borde[i + 1]
 								if aa >= 0 and bb >= 0 and aa < xsize and bb < ysize and _campo.dis[# aa, bb] < _dis{

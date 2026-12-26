@@ -3,7 +3,8 @@ function cinta_grande_check(a, b, dir, index, _jugador = jugador){
 		var build_size = get_size(a, b, dir, edificio_size[index]), build_arround = get_arround(a, b, dir, edificio_size[index]), inputs = array_create(0, null_edificio), outputs = array_create(0, null_edificio)
 		var c, aa, bb, flag, flag_2, edificio, d, e, aaa, bbb, aaaa, bbbb, agua = false, agua_x = -1, agua_y = -1, len = array_length(build_size), prev_build
 		//INPUTS
-		for(c = 0; c < array_length(build_arround);){
+		var len_build_arround = array_length(build_arround)
+		for(c = 0; c < len_build_arround;){
 			aa = build_arround[c++]
 			bb = build_arround[c++]
 			flag = false
@@ -12,7 +13,7 @@ function cinta_grande_check(a, b, dir, index, _jugador = jugador){
 				continue
 			if edificio_bool[# aa, bb]{
 				edificio = edificio_id[# aa, bb]
-				if _jugador = edificio.jugador and in(edificio.index, id_fabrica_de_drones, id_cinta_grande) and not array_contains(inputs, edificio){
+				if _jugador = edificio.jugador and tag_edificio_entrega_drones[edificio.index] and not array_contains(inputs, edificio){
 					for(d = 0; d < 8;){
 						aaa = edificio.a + next_to_cinta_grande[edificio.b & 1, edificio.dir][d++]
 						bbb = edificio.b + next_to_cinta_grande[edificio.b & 1, edificio.dir][d++]
@@ -36,7 +37,7 @@ function cinta_grande_check(a, b, dir, index, _jugador = jugador){
 			}
 		}
 		//OUTPUTS
-		if in(index, id_fabrica_de_drones, id_cinta_grande){
+		if tag_edificio_entrega_drones[index]{
 			prev_build = null_edificio
 			for(c = 0; c < 8;){
 				aa = a + next_to_cinta_grande[b & 1, dir][c++]

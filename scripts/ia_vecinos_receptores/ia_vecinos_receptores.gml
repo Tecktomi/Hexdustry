@@ -1,7 +1,8 @@
 function ia_vecinos_receptores(_celdas, _rss){
 	with control{
 		var _res = 0, i, j, a, b, _aa, _bb, _pos, e
-		for(i = 0; i < array_length(_celdas); i += 2){
+		var len_celdas = array_length(_celdas)
+		for(i = 0; i < len_celdas; i += 2){
 			a = _celdas[i]
 			b = _celdas[i + 1]
 			for(j = 0; j < 6; j++){

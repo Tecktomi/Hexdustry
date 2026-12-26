@@ -10,7 +10,8 @@ function scroll(xpos, ypos, variable, cantidad_elementos, altura, funcion = null
 				deslizante[_deslizante]--
 		}
 		var out = -1, a
-		for(a = deslizante[_deslizante]; a < min(deslizante[_deslizante] + cantidad_elementos, variable); a++){
+		var len_a = min(deslizante[_deslizante] + cantidad_elementos, variable)
+		for(a = deslizante[_deslizante]; a < len_a; a++){
 			out = max(out, funcion(a, param))
 			if out = infinity
 				break

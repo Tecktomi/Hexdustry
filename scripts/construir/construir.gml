@@ -150,10 +150,11 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 		}
 		//Actualizar recursos
 		if not _cheat{
-			for(a = 0; a < array_length(edificio_precio_id[index]); a++)
+			var len_edificio_precio_id = array_length(edificio_precio_id[index])
+			for(a = 0; a < len_edificio_precio_id; a++)
 				array_set(jugador_recursos[_jugador], edificio_precio_id[index, a], jugador_recursos[_jugador, edificio_precio_id[index, a]] - edificio_precio_num[index, a])
 		}
-		if manual and in(index, id_planta_quimica, id_fabrica_de_drones, id_silo_de_misiles, id_fabrica_de_drones_grande){
+		if manual and tag_edificio_menu_al_construir[index]{
 			clear_edit()
 			show_menu = true
 			show_menu_build = edificio

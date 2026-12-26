@@ -24,16 +24,10 @@ function scr_refineria_petroleo(edificio = control.null_edificio){
 			edificio.proceso += min(flujo_power, red_power)
 			//Producir / Apagar
 			if edificio.proceso >= edificio_proceso[index]{
-				var a = random(1)
-				if a < edificio.select / 100
-					carga[idr_compuesto_incendiario]++
-				else{
-					a = random(1)
-					if a < sqr(1 - abs(edificio.select - 50) / 100)
-						carga[idr_plastico]++
-					else
-						carga[idr_piedra_sulfatada]++
-				}
+				if random(REFINERIA_PLASTICO) < abs(edificio.select - REFINERIA_PLASTICO)
+					carga[edificio.select < REFINERIA_PLASTICO ? idr_azufre : idr_compuesto_incendiario]++
+				else
+					carga[idr_plastico]++
 				edificio.carga_total++
 				edificio_encender(edificio, false)
 				edificio.proceso -= edificio_proceso[index]

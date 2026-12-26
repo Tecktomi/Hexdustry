@@ -1,6 +1,6 @@
 function panel_enciclopedia_consejo(xpos = 0, ypos = 0, param = {_this_input_layer : 0}){
 	with control{
-		var ei = enciclopedia_item, _input_layer = param._this_input_layer, c = consejos_texto[ei], acciones = [], t = "", a, b
+		var ei = enciclopedia_item, _input_layer = param._this_input_layer, c = consejos_texto[ei], acciones = array_create(0, enciclopedia_link), t = "", a, b
 		draw_set_font(font_titulo)
 		ypos = draw_text_ypos(xpos + 10, ypos, consejos_nombre[ei])
 		draw_set_font(font_normal)
@@ -10,7 +10,8 @@ function panel_enciclopedia_consejo(xpos = 0, ypos = 0, param = {_this_input_lay
 			t = $"{c[0]}\n{c[1]}\n\n{c[2]}\n{c[3]}\n{c[4]}\n{c[5]}"
 		//Construcción
 		else if ei = 1{
-			for(a = 0; a < array_length(c); a++)
+			var len_c = array_length(c)
+			for(a = 0; a < len_c; a++)
 				t += (a > 0 ? "\n" : "") + c[a]
 			t += " " + texto_item(4, id_tunel, acciones)
 		}
@@ -23,6 +24,7 @@ function panel_enciclopedia_consejo(xpos = 0, ypos = 0, param = {_this_input_lay
 			t += $"\n{c[2]}\n- "
 			t += texto_item(4, id_cable, acciones)
 			t += "\n- " + texto_item(4, id_torre_de_alta_tension, acciones)
+			t += $"\n{c[5]}"
 			t += $"\n{c[3]}\n- "
 			t += texto_item(4, id_bateria, acciones)
 			t += $"\n{c[4]}"
@@ -58,7 +60,8 @@ function panel_enciclopedia_consejo(xpos = 0, ypos = 0, param = {_this_input_lay
 			t += $" {c[4]}\n"
 			t += texto_item(4, id_pantalla, acciones)
 			t += $" {c[5]}\n\n{c[2]}"
-			for(a = 0; a < array_length(procesador_instrucciones_nombre); a++)
+			var len_procesador_instrucciones_nombre = array_length(procesador_instrucciones_nombre)
+			for(a = 0; a < len_procesador_instrucciones_nombre; a++)
 				t += $"\n- {texto_colorear(procesador_instrucciones_nombre[a], "ui_color_procesador")}: {procesador_instrucciones_descripcion[a]}"
 		}
 		//Uranio
@@ -88,6 +91,8 @@ function panel_enciclopedia_consejo(xpos = 0, ypos = 0, param = {_this_input_lay
 			t += $"\n- {c[12]} "
 			t += texto_item(4, id_planta_de_enriquecimiento, acciones)
 		}
+		else
+			t = c[0]
 		ypos = draw_texto(xpos, ypos, room_width - xpos - 120, t, _input_layer, acciones)
 		return [xpos + text_x, ypos]
 	}

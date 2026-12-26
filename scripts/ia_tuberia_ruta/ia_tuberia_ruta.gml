@@ -1,6 +1,6 @@
 function ia_tuberia_ruta(_padre, p){
 	with control{
-		var _ruta = [], q, _salto = false, n = xsize * ysize, c
+		var _ruta = array_create(0, 0), q, _salto = false, n = xsize * ysize, c
 		while p >= 0{
 			q = _padre[p div n][# (p mod n) mod xsize, (p mod n) div xsize]
 			c = p mod n

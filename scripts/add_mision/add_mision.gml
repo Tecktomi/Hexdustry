@@ -6,7 +6,7 @@ function add_mision(){
 		if a = 0{
 			mision.objetivo = idm_conseguir
 			do b = irandom(rss_max - 1)
-			until recurso_tier[b] <= floor((misiones_pasadas + 2) / 3) and not in(b, idr_piedra_sulfatada, idr_piedra_cuprica, idr_piedra_ferrica, idr_uranio_enriquecido, idr_uranio_empobrecido)
+			until recurso_tier[b] <= floor((misiones_pasadas + 2) / 3) and not tag_recurso_sin_mision[b]
 			mision.target_id = b
 			mision.target_num = irandom_range(min(20, 200 * (1 + misiones_pasadas) / (2 + recurso_tier[b])), max(10, 100 * (1 + misiones_pasadas) / (2 + recurso_tier[b])))
 		}

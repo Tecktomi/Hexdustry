@@ -8,5 +8,7 @@ function clear_edit(){
 		show_menu = false
 		flow = 0
 		android_hovering = false
+		liquido_choose = 0
+		array_resize(liquido_choose_array, 0)
 	}
 }

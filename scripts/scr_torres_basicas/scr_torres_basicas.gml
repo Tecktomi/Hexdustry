@@ -67,7 +67,8 @@ function scr_torres_basicas(edificio = control.null_edificio){
 					continue
 				}
 				var tiro = -1, arma = edificio_arma[index], b, tiro_struct
-				for(b = 0; b < array_length(armas[arma]); b++){
+				var len_armas = array_length(armas[arma])
+				for(b = 0; b < len_armas; b++){
 					tiro_struct = armas[arma, b]
 					if edificio.carga[tiro_struct.recurso] >= tiro_struct.cantidad{
 						tiro = b

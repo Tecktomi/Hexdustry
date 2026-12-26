@@ -5,7 +5,8 @@ function panel_enciclopedia_tecnologia(xpos = 0, ypos = 0, param = {_this_input_
 		draw_set_font(font_titulo)
 		ypos = draw_text_ypos(120, ypos, L.enciclopedia_tecnologia)
 		draw_set_font(font_normal)
-		for(a = 0; a < array_length(tecnologia_nivel_edificios); a++){
+		var len_tecnologia_nivel_edificios = array_length(tecnologia_nivel_edificios)
+		for(a = 0; a < len_tecnologia_nivel_edificios; a++){
 			ypos += 60
 			width = array_length(tecnologia_nivel_edificios[a])
 			for(b = 0; b < width; b++){

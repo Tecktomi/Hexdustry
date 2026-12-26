@@ -9,8 +9,9 @@ function panel_enciclopedia_dron(xpos = 0, ypos = 0, param = {_this_input_layer 
 		if dron_aereo[ei]
 			ypos = draw_text_ypos(140, ypos, L.enciclopedia_aerea)
 		if array_length(dron_precio_id[ei]) > 0{
-			var t = $"{L.enciclopedia_coste_construccion}:", acciones = []
-			for(var a = 0; a < array_length(dron_precio_id[ei]); a++)
+			var t = $"{L.enciclopedia_coste_construccion}:", acciones = array_create(0, enciclopedia_link)
+			var len_dron_precio_id = array_length(dron_precio_id[ei])
+			for(var a = 0; a < len_dron_precio_id; a++)
 				t += "\n  " + texto_item(3, dron_precio_id[ei, a], acciones, false, $"{dron_precio_num[ei, a]} ")
 			ypos = draw_texto(120, ypos + 10, 0, t, _this_input_layer, acciones)
 		}

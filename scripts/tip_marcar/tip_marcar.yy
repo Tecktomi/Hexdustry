@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"tip_marcar",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"tip_marcar",
+  "parent":{
+    "name":"CORE",
+    "path":"folders/SCRIPTS/CORE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

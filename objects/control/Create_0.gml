@@ -6,10 +6,10 @@ var a, b, c, flag
 #endregion
 #region MACROS
 	#region VERSION
-		#macro ESCENARIO_VERSION 2026_12_23
-		#macro FILE_VERSION 2026_12_24
+		#macro ESCENARIO_VERSION 2026_12_26
+		#macro FILE_VERSION 2026_12_26
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_12_27
+		#macro GRABACION_VERSION 2026_12_30
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -19,6 +19,13 @@ var a, b, c, flag
 		#macro PUERTO_CARGA_RANGE 500
 		#macro ENEMIGO_CERCA 100
 		#macro MORTERO_MIN_RANGE 100
+	#endregion
+	#region REFINERIA
+		#macro REFINERIA_PLASTICO 50
+	#endregion
+	#region ENERGIA
+		#macro ENERGIA_LIBRE 1000
+		#macro ENERGIA_CABLES 100
 	#endregion
 	#region MUNICION
 		#macro municion_tipo_normal 0
@@ -109,6 +116,43 @@ var a, b, c, flag
 		#macro pausa_online 1
 		#macro pausa_ajuste 2
 		#macro pausa_control 3
+	#endregion
+	#region TIPS
+		#macro TIP_ENERGIA 0
+		#macro TIP_CINTA 1
+		#macro TIP_GENERADOR 2
+		#macro TIP_CABLES 3
+		#macro TIP_HORNO 4
+		#macro TIP_ATASCO 5
+		#macro TIP_LIQUIDO 6
+		#macro TIP_NUCLEAR 7
+		#macro TIP_MODULOS 8
+		#macro TIP_RECONSTRUIR 9
+		#macro TIP_MULA 10
+		#macro TIP_PROCESADOR 11
+		#macro TIP_INUTIL 12
+		#macro TIP_ACUATICOS 13
+		#macro TIP_CLIMA 14
+		#macro TIP_URANIO 15
+		#macro TIP_AGOTADO 16
+		#macro TIP_AGUA_SALADA 17
+		#macro TIP_REFINERIA 18
+		#macro TIP_CAMPANNA 19
+		#macro TIP_IMPERIO 20
+		#macro TIP_CAPITAL 21
+		#macro TIP_MAX 22
+		#macro TIP_EDIFICIOS 10
+		#macro TIP_ESPERA 300
+		#macro TIP_LEJOS 800
+		#macro TIP_LINEA 200
+		#macro TIP_ANCHO 500
+		#macro TIP_MARGEN 10
+		#macro TIP_X 80
+		#macro TIP_ALTURA 110
+		#macro TIP_OPACIDAD 0.9
+		#macro TIP_CERRAR 120
+		#macro TIP_FRENTE 0.3
+		#macro CONSEJOS_FIJOS 6
 	#endregion
 	#region CIERRE
 		#macro fin_salir 0
@@ -259,7 +303,7 @@ var a, b, c, flag
 	grabacion_pos = 0
 	grabacion_size = 0
 #endregion
-DEVISE = in(os_type, os_windows, os_macosx, os_linux)
+DEVISE = (os_type = os_windows or os_type = os_macosx or os_type = os_linux)
 #region GET_SIZE
 	GET_SIZE = [
 		[//bmod = 0
@@ -434,8 +478,28 @@ ini_open("settings.ini")
 	window_set_fullscreen(bool(ini_read_real("", "fullscreen", 1)))
 	grafic_hideui = false
 #endregion
+#region Tips
+	tip_visto = array_create(TIP_MAX, false)
+	tip_pendientes = TIP_MAX
+	tip_actual = -1
+	campanna_tip = -1
+	tip_espera = 0
+	tip_indice = 0
+	tip_inicio = 0
+	tip_boton = DEVISE ? 8 : 32
+	consejos_orden = array_create(CONSEJOS_FIJOS, 0)
+	for(a = CONSEJOS_FIJOS - 1; a >= 0; a--)
+		consejos_orden[a] = a
+	for(a = 0; a < TIP_MAX; a++)
+		if bool(ini_read_real("Tips", string(a), 0)){
+			tip_visto[a] = true
+			tip_pendientes--
+			array_push(consejos_orden, CONSEJOS_FIJOS + a)
+		}
+#endregion
 medallas = array_create(6)
-for(a = 0; a < array_length(DEFAULT_MAPS); a++){
+var len_DEFAULT_MAPS = array_length(DEFAULT_MAPS)
+for(a = 0; a < len_DEFAULT_MAPS; a++){
 	medallas[a] = array_create(3, false)
 	for(b = 0; b < 3; b++){
 		c = ini_read_real("Medallas", $"{a},{b}", 0)
@@ -446,8 +510,8 @@ for(a = 0; a < array_length(DEFAULT_MAPS); a++){
 		default_maps_image[a] = sprite_add($"{DEFAULT_MAPS[a]}.png", 1, false, false, 0, 0)
 }
 ini_close()
-save_files = []
-save_files_png = []
+save_files = array_create(0, "")
+save_files_png = array_create(0, spr_hexagono)
 if BROWSER{
 	if not directory_exists("Saves")
 		directory_create("Saves")
@@ -464,7 +528,7 @@ if BROWSER{
 }
 else
 	default_maps_image = [spr_preset_maps_pradera, spr_preset_maps_cuevas, spr_preset_maps_desierto, spr_preset_maps_nieve, spr_preset_maps_islas]
-save_codes = []
+save_codes = array_create(0, "")
 L = {}
 #region Metadatos
 	menu = MENU_PRINCIPAL
@@ -496,9 +560,6 @@ L = {}
 	last_my = -1
 	build_list = array_create(0, 0)
 	build_list_arround = array_create(0, 0)
-	build_array_edificios = []
-	build_array_edificios_input = []
-	build_array_edificios_output = []
 	build_menu = 0
 	build_agua = false
 	build_agua_x = -1
@@ -506,7 +567,7 @@ L = {}
 	menu_x = 0
 	menu_y = 0
 	clicked = false
-	menu_array = []
+	menu_array = array_create(0, 0)
 	cheat = false
 	zoom = 1
 	zooming = 1
@@ -727,7 +788,8 @@ L = {}
 		"Esta instrucción permite leer una variable de otro procesador o memoria",
 		"Esta instrucción permite escribir una variable a otro procesador, mensaje o memoria",
 		"Esta instrucción permite entregar comandos de dibujo a una pantalla vinculada"]
-	for(a = 0; a < array_length(procesador_instrucciones_descripcion); a++)
+	var len_procesador_instrucciones_descripcion = array_length(procesador_instrucciones_descripcion)
+	for(a = 0; a < len_procesador_instrucciones_descripcion; a++)
 		procesador_instrucciones_descripcion[a] = text_wrap(procesador_instrucciones_descripcion[a], 400)
 	procesador_add = false
 	procesador_move = -1
@@ -816,7 +878,8 @@ L = {}
 	texto_cache_previa = ds_map_create()
 	texto_sprites = ds_map_create()
 	var _sprites = asset_get_ids(asset_sprite)
-	for(a = 0; a < array_length(_sprites); a++)
+	var len_sprites = array_length(_sprites)
+	for(a = 0; a < len_sprites; a++)
 		texto_sprites[? sprite_get_name(_sprites[a])] = _sprites[a]
 	texto_colores = ds_map_create()
 	var _nombres = ["red", "white", "black", "gray", "ltgray", "dkgray", "silver", "yellow", "orange", "green", "lime", "olive", "blue", "navy", "aqua", "teal", "fuchsia", "purple", "maroon",
@@ -825,7 +888,8 @@ L = {}
 	var _valores = [c_red, c_white, c_black, c_gray, c_ltgray, c_dkgray, c_silver, c_yellow, c_orange, c_green, c_lime, c_olive, c_blue, c_navy, c_aqua, c_teal, c_fuchsia, c_purple, c_maroon,
 		ui_fondo, ui_panel_secundario, ui_borde, ui_sombra, ui_texto, ui_boton_verde, ui_boton_azul, ui_boton_gris, ui_boton_rojo,
 		ui_color_energia, ui_color_flujo, ui_color_reciclaje, ui_color_reparadora, ui_color_lava, ui_color_nuclear, ui_color_procesador]
-	for(a = 0; a < array_length(_nombres); a++)
+	var len_nombres = array_length(_nombres)
+	for(a = 0; a < len_nombres; a++)
 		texto_colores[? _nombres[a]] = _valores[a]
 #endregion
 #region Blueprint
@@ -846,7 +910,7 @@ L = {}
 		rot5 : 0
 	}
 	blueprint = array_create(0, null_blueprint)
-	blueprints_image = array_create(0)
+	blueprints_image = array_create(0, spr_hexagono)
 #endregion
 #region Android
 	android_mouse_x = -1
@@ -861,6 +925,7 @@ L = {}
 	android_clic = false
 	#macro TOQUE_UMBRAL 20
 	#macro RUEDA_CENTRO 50
+	#macro RUEDA_LIQUIDO 60
 	#macro HERRAMIENTA_CERRADA -1
 	#macro HERRAMIENTA_BARRA 0
 	#macro HERRAMIENTA_DEMOLER 1
@@ -885,13 +950,83 @@ L = {}
 	editor_panel_filas = DEVISE ? 8 : 6
 	editor_panel_scroll = 0
 	herramienta = HERRAMIENTA_CERRADA
-	demoler_marcados = []
 	rueda_toque = false
 	scroll_inicio = 0
 	reparando = false
 	planeando = false
 #endregion
 #region IA
+	#region Structs
+		null_linea = ia_crear_linea(undefined, 0, array_create(0, array_create(0, 0)), 0, 0, 0, 0, 0, 0)
+		null_yacimiento = ia_crear_yacimiento(0, array_create(0, 0))
+		null_paso = {
+			dir : 0,
+			ea : 0,
+			eb : 0,
+			sa : 0,
+			sb : 0,
+			a : 0,
+			b : 0,
+			largo : 0
+		}
+		null_central = {
+			fuentes : array_create(0, 0),
+			sobra : 0
+		}
+		null_zona = {
+			t : 0,
+			c : array_create(0, 0),
+			d : 0,
+			fin : -1
+		}
+		null_proceso = {
+			usa : array_create(0, array_create(0, 0)),
+			da : array_create(0, 0)
+		}
+		null_plantilla = {
+			piezas : array_create(0, array_create(4, 0)),
+			boca : 0,
+			toma : 0,
+			liquido : -1,
+			bombas : 0,
+			evaporar : false
+		}
+		null_nodo = {
+			index : 0,
+			grupo : 0,
+			tactica : false,
+			construir_id : array_create(0, 0),
+			construir_num : array_create(0, 0),
+			previo : array_create(0, 0),
+			energia : 0,
+			alcance : 0,
+			liquido : -1,
+			liquido_num : 0,
+			sale_liquidos : array_create(0, 0),
+			procesos : array_create(0, null_proceso)
+		}
+		null_receta = {
+			rss : 0,
+			etapa : 0,
+			meta : 0,
+			peso : 0,
+			credito : 0,
+			ore : -1,
+			zonas : 0,
+			posible : true,
+			edificios : array_create(0, 0),
+			fabrica : -1,
+			plantillas : array_create(0, null_plantilla),
+			entradas : array_create(0, array_create(0, 0)),
+			primero : 0,
+			desviar : false,
+			liquido : -1,
+			extras : array_create(0, 0),
+			espera : -1,
+			previo_id : array_create(0, 0),
+			previo_num : array_create(0, 0)
+		}
+	#endregion
 	IA = false
 	ia_spawn_preparado = false
 	ia_grid_real = ds_grid_create(xsize, ysize)
@@ -910,10 +1045,10 @@ L = {}
 	ia_visitas = ds_grid_create(xsize, ysize)
 	ia_visita_marca = 0
 	#macro IA_VETA_RADIO 6
-	ia_vetas = []
-	ia_veta_agua = []
-	ia_orillas = []
-	ia_chunks_zona = []
+	ia_vetas = array_create(0, array_create(0, array_create(3, 0)))
+	ia_veta_agua = array_create(0, false)
+	ia_orillas = array_create(0, array_create(0, array_create(3, 0)))
+	ia_chunks_zona = array_create(0, array_create(5, 0))
 	ia_grid_camino = ds_grid_create(xsize, ysize)
 	ia_build_queue = array_create(0, array_create(0, 0))
 	ia_build_pos = 0
@@ -936,13 +1071,13 @@ L = {}
 	#macro IA_NIVEL_META 0.5
 	#macro IA_MEJORAR_BRONCE 30
 	#macro IA_ATAQUE_MEMORIA 3600
-	ia_queue = []
+	ia_queue = array_create(0, array_create(2, 0))
 	ia_orden_activa = false
 	ia_orden_tiempo = 0
 	ia_nivel = 0
-	ia_ritmo = []
-	ia_ingreso = []
-	ia_stock = []
+	ia_ritmo = array_create(0, 0)
+	ia_ingreso = array_create(0, 0)
+	ia_stock = array_create(0, 0)
 	ia_orden_espera = array_create(400, 0)
 	ia_orden_fallos = array_create(400, 0)
 	ia_ataque_visto = 0
@@ -1001,7 +1136,7 @@ L = {}
 	#macro IA_TORRE_INTENTOS 3
 	ia_chunk_municion = ds_grid_create(chunk_xsize, chunk_ysize)
 	ia_grid_municion = ds_grid_create(chunk_xsize, chunk_ysize)
-	ia_centrales = []
+	ia_centrales = array_create(0, null_central)
 	ia_hay_deposito = false
 	ia_grid_petroleo = ds_grid_create(xsize, ysize)
 	ia_grid_agua = ds_grid_create(xsize, ysize)
@@ -1035,14 +1170,14 @@ L = {}
 	ia_puente_espera = false
 	ia_pasos = ds_grid_create(xsize, ysize)
 	ia_isla = ds_grid_create(xsize, ysize)
-	ia_pasos_celdas = []
-	ia_isla_pasos = []
+	ia_pasos_celdas = array_create(0, 0)
+	ia_isla_pasos = array_create(0, array_create(0, null_paso))
 	#macro IA_FALLO_RADIO 4
-	ia_fallos = []
+	ia_fallos = array_create(0, 0)
 	#macro IA_FALLO_HORNO_RADIO 3
 	#macro IA_OLVIDO_RADIO 15
-	ia_fallos_horno = []
-	ia_plan_fuentes = [[], []]
+	ia_fallos_horno = array_create(0, 0)
+	ia_plan_fuentes = [array_create(0, 0), array_create(0, 0)]
 	ia_plan_culpa = -1
 	ia_fallos_version = -1
 	ia_isla_cerrada = 0
@@ -1084,8 +1219,8 @@ L = {}
 	ia_red_version = 0
 	ia_version_cruzables = -1
 	ia_version_destinos = -1
-	ia_red_salidas = []
-	ia_mejorar_camino = []
+	ia_red_salidas = array_create(0, 0)
+	ia_mejorar_camino = array_create(0, 0)
 	#macro IA_LINEA_FIJA -1
 	#macro IA_LINEA_MUERTA -2
 	ia_mezclable = ds_grid_create(xsize, ysize)
@@ -1108,7 +1243,7 @@ L = {}
 	#macro IA_DESEMPATE 1000000
 	#macro IA_CABLE_BUSQUEDA 1500
 	#macro IA_CABLE_PESO 1.5
-	ia_cable_saltos = [[], []]
+	ia_cable_saltos = [array_create(0, 0), array_create(0, 0)]
 	ia_cable_largo = 0
 	#macro IA_REFERENCIA_MARGEN 2
 	#macro IA_ATAQUE_ESPERA 900
@@ -1147,13 +1282,13 @@ L = {}
 	#macro IA_SUMINISTRO_ESPERA 1200
 	#macro IA_SUMINISTRO_INTENTOS 4
 	#macro IA_SUMINISTRO_RELEVOS 3
-	ia_yacimientos = []
-	ia_lineas = []
+	ia_yacimientos = array_create(0, null_yacimiento)
+	ia_lineas = array_create(0, null_linea)
 	ia_linea_activa = undefined
-	ia_linea_carga = []
-	ia_linea_extra = []
+	ia_linea_carga = array_create(0, 0)
+	ia_linea_extra = array_create(0, 0)
 	ia_version_lineas = -1
-	ia_contactos_celda = [[], []]
+	ia_contactos_celda = [array_create(0, 0), array_create(0, 0)]
 	ia_grid_yacimiento = ds_grid_create(xsize, ysize)
 	ia_grid_borde = ds_grid_create(xsize, ysize)
 	ia_grid_contorno = ds_grid_create(xsize, ysize)
@@ -1187,7 +1322,7 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 	var punto = array_create(12)
 	for(a = 0; a < 12; a++)
 		punto[a] = array_create(12, -1)
-	icosaedro_vertice = []
+	icosaedro_vertice = array_create(0, array_create(3, 0))
 	for(a = 0; a < 12; a++){
 		var a1 = ico[a, 0], a2 = ico[a, 1], a3 = ico[a, 2]
 		for(b = a + 1; b < 12; b++){
@@ -1200,9 +1335,9 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 			array_push(icosaedro_vertice, [(a1 + 2 * b1) / 3, (a2 + 2 * b2) / 3, (a3 + 2 * b3) / 3])
 		}
 	}
-	icosaedro_cara = []
+	icosaedro_cara = array_create(0, array_create(0, 0))
 	for(a = 0; a < 12; a++){
-		var vecinos = []
+		var vecinos = array_create(0, 0)
 		for(b = 0; b < 12; b++)
 			if punto[a][b] != -1
 				array_push(vecinos, b)
@@ -1228,7 +1363,7 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 	for(a = array_length(icosaedro_vertice) - 1; a >= 0; a--)
 		for(b = 0; b < 3; b++)
 			icosaedro_vertice[a][b] /= radio
-	icosaedro_normal = []
+	icosaedro_normal = array_create(0, array_create(3, 0))
 	for(a = 0; a < len; a++){
 		var cara = icosaedro_cara[a], nx = 0, ny = 0, nz = 0
 		for(b = array_length(cara) - 1; b >= 0; b--){
@@ -1244,7 +1379,7 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 	}
 	icosaedro_vecino = array_create(len)
 	for(a = 0; a < len; a++)
-		icosaedro_vecino[a] = []
+		icosaedro_vecino[a] = array_create(0, 0)
 	for(a = 0; a < len; a++)
 		for(b = a + 1; b < len; b++){
 			var comunes = 0
@@ -1269,7 +1404,7 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 	icosaedro_hover = -1
 	icosaedro_textura = array_create(len, -1)
 	icosaedro_atlas = -1
-	icosaedro_atlas_sprites = []
+	icosaedro_atlas_sprites = array_create(0, spr_hexagono)
 	icosaedro_z = array_create(len, 0)
 	icosaedro_cx = array_create(len, 0)
 	icosaedro_cy = array_create(len, 0)
@@ -1285,6 +1420,7 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 		}
 	}
 #endregion
+null_edificio = undefined
 null_edificio = add_edificio(-1, 0, 0, 0, -1, true)
 #region PUNTEROS
 	#macro ptre_jugador 0
@@ -1308,6 +1444,7 @@ null_edificio = add_edificio(-1, 0, 0, 0, -1, true)
 orden_punteros = [ptre_index, ptre_activo, ptre_jugador, ptre_jugador_index, ptre_chunk, ptre_chunk_jugador, ptre_cargando]
 escala_exacta = power(2, 1000)
 null_edificio.link = null_edificio
+tip_edificio = null_edificio
 null_edificio.energia_link = array_create(0, null_edificio)
 null_edificio.flujo_link = array_create(0, null_edificio)
 null_edificio.flujo_2_link = array_create(0, null_edificio)
@@ -1323,6 +1460,10 @@ edificios_pendientes = array_create(0, null_edificio)
 edificios_totales = array_create(0, null_edificio)
 nucleos = array_create(EQUIPOS, null_edificio)
 edificios_fuego = array_create(0, null_edificio)
+build_array_edificios = array_create(0, null_edificio)
+build_array_edificios_input = array_create(0, null_edificio)
+build_array_edificios_output = array_create(0, null_edificio)
+demoler_marcados = array_create(0, null_edificio)
 show_menu_build = null_edificio
 luces = array_create(0, {a : 0, b : 0, x : 0, y : 0, r : 0, source : null_edificio})
 //Puertos de Carga
@@ -1402,7 +1543,7 @@ null_explosion_mark = {
 	camino_cola = ds_priority_create()
 	campo_marca = ds_grid_create(xsize, ysize)
 	campo_stamp = 0
-	campos = []
+	campos = array_create(0, {dis : -1, lab : -1, equipo : 0, agua : false, a : -1, b : -1, usos : 0})
 	campo_previo = undefined
 	campo_equipo = array_create(EQUIPOS, -1)
 	campo_equipo_agua = array_create(EQUIPOS, -1)
@@ -1472,10 +1613,11 @@ function def_recurso(name, sprite = spr_item_hierro, color = c_black, tier = 0){
 	idr_bauxita = def_recurso("Bauxita", spr_item_bauxita, #EE8E61, 2)
 	idr_alumina = def_recurso("Alumina", spr_item_alumina, #ECECEC, 2)
 	idr_aluminio = def_recurso("Aluminio", spr_item_aluminio, #DCDEE0, 2)
+	idr_arena_cuprica = def_recurso("Arena Cúprica", spr_item_arena_cuprica, #8CC9C4, 2)
+	idr_arena_ferrica = def_recurso("Arena Férrica", spr_item_arena_ferrica, #D9A27C, 2)
+	idr_azufre = def_recurso("Azufre", spr_item_azufre, #DFC840, 2)
 #endregion
 rss_max = array_length(recurso_nombre)
-if rss_max >= 38
-	show_error("OJO CON LOS RSS_MAX", true)
 recurso_combustion = array_create(rss_max, 0)
 recurso_combustion[idr_carbon] = 300
 recurso_combustion[idr_compuesto_incendiario] = 900
@@ -1498,14 +1640,14 @@ municiones = array_create(0, null_municion)
 #endregion
 //Terrenos
 #region Arreglos
-	terreno_nombre = []
-	terreno_sprite = []
-	terreno_recurso_bool = []
-	terreno_recurso_id = []
-	terreno_caminable = []
-	terreno_liquido = []
-	terreno_pared = []
-	terreno_color = []
+	terreno_nombre = array_create(0, "")
+	terreno_sprite = array_create(0, spr_hexagono)
+	terreno_recurso_bool = array_create(0, false)
+	terreno_recurso_id = array_create(0, 0)
+	terreno_caminable = array_create(0, false)
+	terreno_liquido = array_create(0, false)
+	terreno_pared = array_create(0, false)
+	terreno_color = array_create(0, c_black)
 #endregion
 function def_terreno(nombre, sprite = spr_piedra, color = c_black, recurso = -1, caminable = true, liquido = false, pared = false){
 	array_push(terreno_nombre, string(nombre))
@@ -1548,9 +1690,9 @@ terreno_max = array_length(terreno_nombre)
 build_ignore = array_create(terreno_max, false)
 //Ores
 #region Arreglos
-	ore_sprite = []
-	ore_recurso = []
-	ore_size = []
+	ore_sprite = array_create(0, spr_hexagono)
+	ore_recurso = array_create(0, 0)
+	ore_size = array_create(0, 0)
 #endregion
 function def_ore(recurso, sprite = spr_cobre, cantidad = 50){
 	array_push(ore_recurso, real(recurso))
@@ -1578,7 +1720,8 @@ for(a = 0; a < ore_max; a++)
 	pincel_h = [0, 0]
 	for(a = 0; a < 2; a++){
 		var pincel_src = GET_SIZE[a, 0][2], pincel_minx = 0, pincel_maxx = 0, pincel_miny = 0, pincel_maxy = 0
-		for(b = 0; b < array_length(pincel_src); b += 2){
+		var len_pincel_src = array_length(pincel_src)
+		for(b = 0; b < len_pincel_src; b += 2){
 			pincel_minx = min(pincel_minx, pincel_src[b])
 			pincel_maxx = max(pincel_maxx, pincel_src[b])
 			pincel_miny = min(pincel_miny, pincel_src[b + 1])
@@ -1593,12 +1736,12 @@ for(a = 0; a < ore_max; a++)
 		pincel_inverso[a] = ds_grid_create(pincel_w[a], pincel_h[a])
 		ds_grid_clear(pincel_inverso[a], 1)
 		var pincel_g = pincel[a], pincel_gi = pincel_inverso[a]
-		for(b = 0; b < array_length(pincel_src); b += 2){
+		for(b = 0; b < len_pincel_src; b += 2){
 			pincel_g[# pincel_src[b] - pincel_minx, pincel_src[b + 1] - pincel_miny] = 1
 			pincel_gi[# pincel_src[b] - pincel_minx, pincel_src[b + 1] - pincel_miny] = 0
 		}
 	}
-	terreno_paredes = []
+	terreno_paredes = array_create(0, 0)
 	for(a = 0; a < terreno_max; a++)
 		if terreno_pared[a]
 			array_push(terreno_paredes, a)
@@ -1971,9 +2114,9 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 	id_selector = def_edificio("Selector", 1, spr_selector, spr_selector_color, 60, 10, scr_caminos, scr_draw_selector, false, true, [idr_cobre], [4], 1, true,,,, true); def_edificio_2()
 	id_overflow = def_edificio("Overflow", 1, spr_overflow,, 60, 10, scr_caminos, scr_draw_overflow, false, true, [idr_cobre], [4], 1, true,,,, true); def_edificio_2()
 	id_tunel = def_edificio("Túnel", 1, spr_tunel,, 60, 10, scr_caminos, scr_draw_camino, false,, [idr_cobre, idr_hierro], [4, 4], 1, true, true,,, true, true); def_edificio_2()
-	id_horno = def_edificio("Horno", 2, spr_horno, spr_horno_encendido, 250, 150, scr_horno, scr_draw_hornos, false,, [idr_cobre, idr_hierro], [10, 20], 90, true, false, [idr_cobre, idr_carbon, idr_hierro, idr_arena, idr_compuesto_incendiario, idr_sal], [10, 10, 10, 10, 10, 10], true, false, [idr_bronce, idr_acero, idr_vidrio]); def_edificio_2(,,,,,,, 1)
+	id_horno = def_edificio("Horno", 2, spr_horno, spr_horno_encendido, 250, 150, scr_horno, scr_draw_hornos, false,, [idr_cobre, idr_hierro], [10, 20], 90, true, false, [idr_cobre, idr_carbon, idr_hierro, idr_arena, idr_alumina, idr_compuesto_incendiario, idr_sal], [10, 10, 10, 10, 10, 10, 10], true, false, [idr_bronce, idr_acero, idr_vidrio, idr_aluminio]); def_edificio_2(,,,,,,, 1)
 	id_taladro_electrico = def_edificio("Taladro Eléctrico", 3, spr_taladro_electrico,, 400, 45, scr_taladro,,,, [idr_bronce, idr_acero], [20, 10], 20, true, false, [idr_alumina], [10], true, false, [idr_cobre, idr_carbon, idr_hierro, idr_arena, idr_piedra, idr_piedra_cuprica, idr_piedra_ferrica, idr_piedra_sulfatada, idr_sal, idr_bauxita]); def_edificio_2(50, 10, 10, [idl_lubricante],,,, 1)
-	id_triturador = def_edificio("Triturador", 2, spr_triturador,, 250, 20, scr_triturador,, false,, [idr_cobre, idr_bronce, idr_acero], [10, 10, 15], 70, true, false, [idr_piedra, idr_piedra_cuprica, idr_piedra_ferrica, idr_piedra_sulfatada, idr_bauxita], [10, 10, 10, 10, 10], true, false, [idr_arena, idr_alumina]); def_edificio_2(30, 10, 10, [idl_agua, idl_lubricante],,,, 1, 10)
+	id_triturador = def_edificio("Triturador", 2, spr_triturador,, 250, 20, scr_triturador,, false,, [idr_cobre, idr_bronce, idr_acero], [10, 10, 15], 70, true, false, [idr_piedra, idr_piedra_cuprica, idr_piedra_ferrica, idr_piedra_sulfatada, idr_bauxita], [10, 10, 10, 10, 10], true, false, [idr_arena, idr_arena_cuprica, idr_arena_ferrica, idr_azufre, idr_alumina]); def_edificio_2(30, 10, 10, [idl_lubricante],,,, 1)
 	//10
 	id_generador = def_edificio("Generador", 1, spr_generador, spr_generador_encendido, 100,, scr_generador, scr_draw_hornos, false,, [idr_cobre, idr_hierro], [20, 5], 20, true, false, [idr_carbon, idr_compuesto_incendiario], [10, 10], false); def_edificio_2(-30,,,,,,, 2)
 	id_cable = def_edificio("Cable", 1, spr_cable,, 30,,,,,, [idr_cobre, idr_hierro], [5, 1]); def_edificio_2(,,,,,, true)
@@ -1988,17 +2131,17 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 	//20
 	id_rifle = def_edificio("Rifle", 2, spr_rifle, spr_rifle_2, 400, 30, scr_torres_basicas, scr_draw_armas_no_laser, false,, [idr_bronce, idr_hierro, idr_acero], [10, 40, 10], 30, true, false, [idr_bronce, idr_acero, idr_uranio_bruto, idr_uranio_enriquecido, idr_uranio_empobrecido], [10, 10, 10, 10, 10]); def_edificio_2(, 10, 10, [idl_lubricante], 1, 300,, 3)
 	id_lanzallamas = def_edificio("Lanzallamas", 2, spr_lanzallamas, spr_lanzallamas_2, 400, 1, scr_torres_basicas, scr_draw_armas_no_laser, false,, [idr_bronce, idr_hierro, idr_acero], [25, 10, 10], 20, true, false, [idr_carbon, idr_compuesto_incendiario], [10, 10]); def_edificio_2(, 10, 30, [idl_petroleo], 3, 130,, 3)
-	id_planta_quimica = def_edificio("Planta Química", 3, spr_planta_quimica,, 200, 60, scr_planta_quimica,,,, [idr_bronce, idr_hierro, idr_vidrio], [30, 30, 10], 30, true, false, [idr_cobre, idr_piedra_sulfatada, idr_compuesto_incendiario, idr_sal], [0, 0, 0, 10], true, false, [idr_explosivo, idr_bateria]); def_edificio_2(50, 10,, [idl_acido],,,, 1)
+	id_planta_quimica = def_edificio("Planta Química", 3, spr_planta_quimica,, 200, 60, scr_planta_quimica,,,, [idr_bronce, idr_hierro, idr_vidrio], [30, 30, 10], 30, true, false, [idr_cobre, idr_azufre, idr_compuesto_incendiario, idr_sal], [0, 0, 0, 10], true, false, [idr_explosivo, idr_bateria]); def_edificio_2(50, 10,, [idl_acido],,,, 1)
 	id_laser = def_edificio("Láser", 2.5, spr_laser, spr_laser_2, 400, 1, scr_laser,, false,, [idr_cobre, idr_acero, idr_vidrio, idr_aluminio], [30, 10, 25, 20]); def_edificio_2(200,,,, 0, 320,, 3)
 	id_deposito = def_edificio("Depósito", 3, spr_deposito, spr_deposito_color, 200,,, scr_draw_liquido_sin_bomba, false,, [idr_bronce, idr_acero], [20, 10]); def_edificio_2(, 1000,,,,, true, 1)
 	id_liquido_infinito = def_edificio("Líquido Infinito", 1, spr_liquido_infinito, spr_tuberia_color, 100,,, scr_draw_liquido_sin_bomba); def_edificio_2(, 10, -999_999,,,, true, 99)
 	id_turbina = def_edificio("Turbina", 2, spr_turbina,, 160,, scr_turbina, scr_draw_bomba_par, false,, [idr_cobre, idr_bronce, idr_acero], [50, 20, 10], 20, true, false, [idr_carbon, idr_compuesto_incendiario], [10, 10]); def_edificio_2(-120, 10, 40, [idl_agua],,,, 2)
-	id_refineria_de_metales = def_edificio("Refinería de Metales", 3, spr_refineria_minerales,, 150, 80, scr_refineria_metales,,,, [idr_bronce, idr_acero, idr_vidrio], [25, 15, 10], 90, true, false, [idr_piedra_cuprica, idr_piedra_ferrica, idr_uranio_bruto, idr_alumina, idr_sal], [10, 10, 10, 10, 10], true, false, [idr_cobre, idr_hierro, idr_uranio_enriquecido, idr_uranio_empobrecido, idr_aluminio]); def_edificio_2(50, 10, 20, [idl_acido],,,, 1)
-	id_fabrica_de_drones = def_edificio("Fábrica de Drones", 2, spr_fabrica_drones, spr_fabrica_drones_diagonal, 200,, scr_fabrica_drones,,,, [idr_cobre, idr_bronce, idr_acero, idr_vidrio], [30, 10, 10, 20], 20, true, false, [], []); def_edificio_2(120, 10, 10, [idl_lubricante],,,, 3)
+	id_refineria_de_metales = def_edificio("Refinería de Metales", 3, spr_refineria_minerales,, 150, 80, scr_refineria_metales,,,, [idr_bronce, idr_acero, idr_vidrio], [25, 15, 10], 90, true, false, [idr_arena_cuprica, idr_arena_ferrica, idr_uranio_bruto, idr_sal], [10, 10, 10, 10], true, false, [idr_cobre, idr_hierro, idr_uranio_enriquecido, idr_uranio_empobrecido]); def_edificio_2(50, 10, 20, [idl_acido],,,, 1)
+	id_fabrica_de_drones = def_edificio("Fábrica de Drones", 2, spr_fabrica_drones, spr_fabrica_drones_diagonal, 200,, scr_fabrica_drones,,,, [idr_cobre, idr_bronce, idr_acero, idr_vidrio], [30, 10, 10, 20], 20, true, false, array_create(0, 0), array_create(0, 0)); def_edificio_2(120, 10, 10, [idl_lubricante],,,, 3)
 	id_recurso_infinito = def_edificio("Recurso Infinito", 1, spr_recurso_infinito, spr_selector_color, 100,, scr_recurso_infinito, scr_draw_recurso_infinito,,,,,,,,,, true, true); def_edificio_2(,,,,,,, 99)
 	//30
 	id_bomba_de_evaporacion = def_edificio("Bomba de Evaporación", 1, spr_bomba_evaporacion, spr_tuberia_color, 30,, scr_bomba_evaporacion, scr_draw_liquido_sin_bomba, false,, [idr_bronce, idr_hierro], [10, 15]); def_edificio_2(, 10, -5, [idl_agua],,,, 2)
-	id_horno_de_lava = def_edificio("Horno de Lava", 2.5, spr_horno_lava, spr_horno_lava_encendido, 400, 70, scr_horno_lava,,,, [idr_acero, idr_concreto], [20, 15], 70, true, false, [idr_cobre, idr_hierro, idr_arena, idr_sal], [10, 10, 10, 10], true, false, [idr_bronce, idr_acero, idr_vidrio]); def_edificio_2(, 10, 45, [idl_lava],,,, 1)
+	id_horno_de_lava = def_edificio("Horno de Lava", 2.5, spr_horno_lava, spr_horno_lava_encendido, 400, 70, scr_horno_lava,,,, [idr_acero, idr_concreto], [20, 15], 70, true, false, [idr_cobre, idr_hierro, idr_arena, idr_alumina, idr_sal], [10, 10, 10, 10, 10], true, false, [idr_bronce, idr_acero, idr_vidrio, idr_aluminio]); def_edificio_2(, 10, 45, [idl_lava],,,, 1)
 	id_generador_geotermico = def_edificio("Generador Geotérmico", 2, spr_generador_geotermico,, 200,, scr_generador_geotermico, scr_draw_bomba_par, false,, [idr_cobre, idr_acero, idr_concreto], [50, 20, 20]); def_edificio_2(-90, 10, 30, [idl_agua, idl_agua_salada],,,, 2)
 	id_taladro_de_explosion = def_edificio("Taladro de Explosión", 3, spr_taladro_explosivo,, 300, 300, scr_taladro_explosion,,,, [idr_hierro, idr_acero, idr_concreto], [100, 40, 30], 40, true, false, [idr_explosivo], [10], true, false, [idr_cobre, idr_carbon, idr_hierro, idr_piedra, idr_arena, idr_piedra_cuprica, idr_piedra_ferrica, idr_piedra_sulfatada, idr_uranio_bruto, idr_sal, idr_bauxita]); def_edificio_2(,,,,,,, 1)
 	id_muro = def_edificio("Muro", 1, spr_muro,, 500,,,,,, [idr_concreto], [2]); def_edificio_2(,,,,,, true, -1)
@@ -2020,21 +2163,21 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 	id_planta_de_enriquecimiento = def_edificio("Planta de Enriquecimiento", 4, spr_planta_breeding,, 600, 600, scr_planta_enriquecimiento,,,, [idr_cobre, idr_acero, idr_concreto, idr_electronicos, idr_uranio_bruto], [250, 80, 120, 50, 100], 21, true, false, [idr_uranio_enriquecido, idr_uranio_empobrecido], [20, 1], true, false, [idr_uranio_enriquecido]); def_edificio_2(200, 10, 150, [idl_agua, idl_agua_salada],,,, 2)
 	//50
 	id_almacen = def_edificio("Almacén", 2, spr_almacen,, 400,, scr_almacen,,,, [idr_hierro, idr_acero], [20, 10], 100, true, true,,, true, true); def_edificio_2(,,,,,,, 1)
-	id_fabrica_de_concreto = def_edificio("Fábrica de Concreto", 3, spr_fabrica_de_concreto,, 300, 60, scr_fabrica_de_concreto, scr_draw_bomba_impar, false,, [idr_hierro, idr_bronce, idr_acero], [40, 25, 10], 60, true, false, [idr_arena, idr_piedra, idr_piedra_cuprica, idr_piedra_ferrica, idr_piedra_sulfatada], [10, 10, 10, 10, 10], true, false, [idr_concreto]); def_edificio_2(, 10, 30, [idl_agua],,,, 1)
+	id_fabrica_de_concreto = def_edificio("Fábrica de Concreto", 3, spr_fabrica_de_concreto,, 300, 60, scr_fabrica_de_concreto, scr_draw_bomba_impar, false,, [idr_hierro, idr_bronce, idr_acero], [40, 25, 10], 60, true, false, [idr_arena, idr_arena_cuprica, idr_arena_ferrica, idr_alumina, idr_piedra, idr_piedra_cuprica, idr_piedra_ferrica, idr_piedra_sulfatada], [10, 10, 10, 10, 10, 10, 10, 10], true, false, [idr_concreto]); def_edificio_2(, 10, 30, [idl_agua],,,, 1)
 	id_pantalla = def_edificio("Pantalla", 3, spr_pantalla,, 100,,, scr_draw_pantalla, false,, [idr_cobre, idr_vidrio, idr_plastico, idr_electronicos], [40, 15, 10, 20]); def_edificio_2()
-	id_refineria_de_petroleo = def_edificio("Refinería de Petróleo", 4, spr_refineria_de_petroleo,, 400, 50, scr_refineria_petroleo,,,, [idr_cobre, idr_bronce, idr_acero, idr_concreto, idr_vidrio], [50, 30, 20, 40, 50], 40, true, false, [idr_sal], [10], true, false, [idr_piedra_sulfatada, idr_compuesto_incendiario, idr_plastico]); def_edificio_2(240, 10, 125, [idl_petroleo],,,, 2)
+	id_refineria_de_petroleo = def_edificio("Refinería de Petróleo", 4, spr_refineria_de_petroleo,, 400, 50, scr_refineria_petroleo,,,, [idr_cobre, idr_bronce, idr_acero, idr_concreto, idr_vidrio], [50, 30, 20, 40, 50], 40, true, false, [idr_sal], [10], true, false, [idr_azufre, idr_compuesto_incendiario, idr_plastico]); def_edificio_2(240, 10, 125, [idl_petroleo],,,, 2)
 	id_planta_de_reciclaje = def_edificio("Planta de Reciclaje", 3, spr_planta_de_reciclaje,, 300,, scr_planta_de_reciclaje,,,, [idr_bronce, idr_hierro, idr_vidrio, idr_concreto], [20, 50, 15, 15], 100,,,,, true, true); def_edificio_2(60, 10, 20, [idl_acido],,,, 1)
 	id_planta_desalinizadora = def_edificio("Planta Desalinizadora", 2, spr_planta_desalinizadora,, 200, 60, scr_planta_desalinizadora, scr_draw_bomba_par, false,, [idr_cobre, idr_bronce, idr_vidrio], [40, 10, 15], 10,,,,, true, false, [idr_sal]); def_edificio_2(20, 10, 30, [idl_agua_salada, idl_agua],,,, 1, -30)
 	id_extractor_atmosferico = def_edificio("Extractor Atmosférico", 2.5, spr_extractor_atmosferico,, 200,, scr_extractor_agua,,, false, [idr_cobre, idr_bronce, idr_vidrio, idr_electronicos], [30, 15, 10, 5]); def_edificio_2(40, 10, -6, [idl_agua],,,, 1)
-	id_cruce = def_edificio("Cruce", 1, spr_cruce,,,,,,,, [idr_cobre, idr_hierro], [4, 4]); def_edificio_2(,,,,,, true)
+	id_cruce = def_edificio("Cruce", 1, spr_cruce,,,,,,,, [idr_cobre], [4]); def_edificio_2(,,,,,, true)
 	id_modulo = def_edificio("Módulo", 1, spr_item_modulo,,,,,,,, [idr_modulos], [1]); def_edificio_2(,,,,,, true)
-	id_fabrica_de_drones_grande = def_edificio("Fábrica de Drones Grande", 3, spr_fabrica_drones_grande,, 400,, scr_fabrica_drones,,,, [idr_cobre, idr_hierro, idr_acero, idr_electronicos, idr_uranio_bruto], [200, 150, 40, 100, 40], 20, true, false, [], []); def_edificio_2(250, 10, 10, [idl_acido],,,, 3)
+	id_fabrica_de_drones_grande = def_edificio("Fábrica de Drones Grande", 3, spr_fabrica_drones_grande,, 400,, scr_fabrica_drones,,,, [idr_cobre, idr_hierro, idr_acero, idr_electronicos, idr_uranio_bruto], [200, 150, 40, 100, 40], 20, true, false, array_create(0, 0), array_create(0, 0)); def_edificio_2(250, 10, 10, [idl_acido],,,, 3)
 	//60
 	id_cinta_grande = def_edificio("Cinta Grande", 2, spr_cinta_grande, spr_cinta_grande_diagonal, 80, 30, scr_cinta_grande,,,, [idr_bronce, idr_hierro], [5, 15]); def_edificio_2()
 	id_mina = def_edificio("Mina", 1, spr_mina, spr_mina_naval,,,, scr_draw_mina, false,, [idr_hierro, idr_explosivo], [5, 2]); def_edificio_2(,,,,,, true, -2)
 	id_fabrica_de_lubricante = def_edificio("Fábrica de Lubricante", 3, spr_fabrica_de_lubricante,, 200, 30, scr_fabrica_de_lubricante, scr_draw_bomba_impar, false,, [idr_acero, idr_vidrio, idr_bronce], [20, 20, 30]); def_edificio_2(50, 10, 30, [idl_petroleo, idl_lubricante],,,,, -30)
 	id_antena = def_edificio("Antena", 1, spr_antena,, 80,,,,,, [idr_cobre, idr_hierro, idr_electronicos], [20, 10, 5]); def_edificio_2()
-	id_horno_electrico = def_edificio("Horno eléctrico", 3, spr_horno_electrico, spr_horno_electrico_encendido, 500, 90, scr_horno_electrico, scr_draw_horno_electrico, false,, [idr_acero, idr_concreto, idr_electronicos], [40, 30, 20], 50, true, false, [idr_cobre, idr_hierro, idr_arena], [10, 10, 10], true, false, [idr_bronce, idr_acero, idr_vidrio]); def_edificio_2(80,,,,,,, 1)
+	id_horno_electrico = def_edificio("Horno eléctrico", 3, spr_horno_electrico, spr_horno_electrico_encendido, 500, 90, scr_horno_electrico, scr_draw_horno_electrico, false,, [idr_acero, idr_concreto, idr_electronicos], [40, 30, 20], 50, true, false, [idr_cobre, idr_hierro, idr_arena, idr_alumina], [10, 10, 10, 10], true, false, [idr_bronce, idr_acero, idr_vidrio, idr_aluminio]); def_edificio_2(80,,,,,,, 1)
 	id_cinta_reforzada = def_edificio("Cinta Transportadora Reforzada", 1, spr_camino, spr_camino_diagonal, 90, 20, scr_caminos, scr_draw_cinta_transportadora, false, true, [idr_cobre], [2], 1, true,,,, true); def_edificio_2()
 	id_cinta_rapida_reforzada = def_edificio("Cinta Rápida Reforzada", 1, spr_camino_rapido, spr_camino_rapido_diagonal, 180, 10, scr_caminos, scr_draw_enrutador, false, true, [idr_bronce, idr_hierro], [2, 4], 1, true,,,, true); def_edificio_2()
 #endregion
@@ -2049,24 +2192,35 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 		[id_procesador, id_mensaje, id_memoria, id_pantalla, id_antena, id_modulo],
 		[id_fabrica_de_drones, id_fabrica_de_drones_grande, id_cinta_grande, id_puerto_de_carga, id_planta_de_reciclaje],
 		[id_nucleo, id_recurso_infinito, id_energia_infinita, id_liquido_infinito]]
-	for(a = 0; a < array_length(categoria_edificios); a++)
-		for(b = 0; b < array_length(categoria_edificios[a]); b++){
+	var len_categoria_edificios_2 = array_length(categoria_edificios)
+	for(a = 0; a < len_categoria_edificios_2; a++){
+		var len_categoria_edificios = array_length(categoria_edificios[a])
+		for(b = 0; b < len_categoria_edificios; b++){
 			if b < 10
 				edificio_key[categoria_edificios[a, b]] = $"{a + 1}{(b + 1) mod 10}"
 			else
 				edificio_key[categoria_edificios[a, b]] = $"{a + 1}{chr(ord("A") + b - 10)}"
 		}
+	}
 	categoria_nombre = ["Transporte", "Extracción", "Producción", "Electricidad", "Líquidos", "Defensa", "Lógica", "Drones", "Especial"]
 #endregion
 #region Planta Quimica
 	planta_quimica_receta = ["Ácido", "Explosivos", "Baterías"]
 	planta_quimica_sprite = [spr_item_acido, spr_item_explosivos, spr_item_bateria]
 	planta_quimica_descripcion = [
-		"Utiliza Piedra Sulfatada y energía para producir Ácido",
+		"Utiliza Azufre y energía para producir Ácido",
 		"Utiliza Ácido y Compuesto incendiario para producir Explosivos",
 		"Utiliza Ácido, Cobre y energía para producir Baterías"]
 	for(a = array_length(planta_quimica_descripcion) - 1; a >= 0; a--)
 		planta_quimica_descripcion[a] = text_wrap(planta_quimica_descripcion[a], 300)
+#endregion
+#region Triturador
+	triturador_receta = [
+		[idr_piedra, idr_arena],
+		[idr_piedra_cuprica, idr_arena_cuprica],
+		[idr_piedra_ferrica, idr_arena_ferrica],
+		[idr_piedra_sulfatada, idr_azufre],
+		[idr_bauxita, idr_alumina]]
 #endregion
 edificio_max = array_length(edificio_nombre)
 edificio_descripcion = array_create(edificio_max, "")
@@ -2089,290 +2243,520 @@ edificio_key[id_energia_infinita] = "4z"
 edificio_key[id_liquido_infinito] = "5z"
 edificio_key[id_recurso_infinito] = "1z"
 #region Arreglos de optimización
-	#region camino_o_tunel
-		tag_camino_o_tunel = array_create(edificio_max, false)
-		tag_camino_o_tunel[id_cinta_transportadora] = true
-		tag_camino_o_tunel[id_enrutador] = true
-		tag_camino_o_tunel[id_selector] = true
-		tag_camino_o_tunel[id_overflow] = true
-		tag_camino_o_tunel[id_cinta_rapida] = true
-		tag_camino_o_tunel[id_tunel] = true
-		tag_camino_o_tunel[id_tunel_salida] = true
-		tag_camino_o_tunel[id_cinta_reforzada] = true
-		tag_camino_o_tunel[id_cinta_rapida_reforzada] = true
+	#region Tags de terrenos
+		#region terreno_piedras
+			tag_terreno_piedras = array_create(terreno_max, false)
+			tag_terreno_piedras[idt_piedra] = true
+			tag_terreno_piedras[idt_piedra_cuprica] = true
+			tag_terreno_piedras[idt_piedra_ferrica] = true
+		#endregion
+		#region terreno_liquido
+			tag_terreno_liquido = array_create(terreno_max, -1)
+			tag_terreno_liquido[idt_agua] = idl_agua
+			tag_terreno_liquido[idt_agua_profunda] = idl_agua
+			tag_terreno_liquido[idt_agua_salada] = idl_agua_salada
+			tag_terreno_liquido[idt_agua_salada_profunda] = idl_agua_salada
+			tag_terreno_liquido[idt_petroleo] = idl_petroleo
+			tag_terreno_liquido[idt_lava] = idl_lava
+		#endregion
+		#region agua
+			tag_agua = array_create(terreno_max, false)
+			tag_agua[idt_agua] = true
+			tag_agua[idt_agua_profunda] = true
+			tag_agua[idt_agua_salada] = true
+			tag_agua[idt_agua_salada_profunda] = true
+		#endregion
+		#region agua_dulce
+			tag_agua_dulce = array_create(terreno_max, false)
+			tag_agua_dulce[idt_agua] = true
+			tag_agua_dulce[idt_agua_profunda] = true
+		#endregion
+		#region agua_salada
+			tag_agua_salada = array_create(terreno_max, false)
+			tag_agua_salada[idt_agua_salada] = true
+			tag_agua_salada[idt_agua_salada_profunda] = true
+		#endregion
+		#region agua_baja
+			tag_agua_baja = array_create(terreno_max, false)
+			tag_agua_baja[idt_agua] = true
+			tag_agua_baja[idt_agua_salada] = true
+		#endregion
+		#region agua_profunda
+			tag_agua_profunda = array_create(terreno_max, false)
+			tag_agua_profunda[idt_agua_profunda] = true
+			tag_agua_profunda[idt_agua_salada_profunda] = true
+		#endregion
 	#endregion
-	#region municion_armas
-		tag_municion_armas = array_create(edificio_max, false)
-		tag_municion_armas[id_torre_basica] = true
-		tag_municion_armas[id_rifle] = true
-		tag_municion_armas[id_lanzallamas] = true
-		tag_municion_armas[id_mortero] = true
+	#region Tags de ores
+		#region ore_piedras
+			tag_ore_piedras = array_create(ore_max, false)
+			tag_ore_piedras[ido_cobre] = true
+			tag_ore_piedras[ido_hierro] = true
+		#endregion
+		#region ore_taladro
+			tag_ore_taladro = array_create(ore_max, false)
+			tag_ore_taladro[ido_cobre] = true
+			tag_ore_taladro[ido_hierro] = true
+			tag_ore_taladro[ido_carbon] = true
+		#endregion
 	#endregion
-	#region generadores_de_humo
-		tag_generadores_de_humo = array_create(edificio_max, false)
-		tag_generadores_de_humo[id_generador] = true
-		tag_generadores_de_humo[id_turbina] = true
-		tag_generadores_de_humo[id_planta_nuclear] = true
-		tag_generadores_de_humo[id_horno] = true
-		tag_generadores_de_humo[id_generador_geotermico] = true
-		tag_generadores_de_humo[id_refineria_de_petroleo] = true
+	#region Tags de recursos
+		#region recurso_piedra
+			tag_recurso_piedra = array_create(rss_max, false)
+			tag_recurso_piedra[idr_piedra] = true
+			tag_recurso_piedra[idr_piedra_cuprica] = true
+			tag_recurso_piedra[idr_piedra_ferrica] = true
+			tag_recurso_piedra[idr_piedra_sulfatada] = true
+		#endregion
+		#region recurso_arena
+			tag_recurso_arena = array_create(rss_max, false)
+			tag_recurso_arena[idr_arena] = true
+			tag_recurso_arena[idr_arena_cuprica] = true
+			tag_recurso_arena[idr_arena_ferrica] = true
+			tag_recurso_arena[idr_alumina] = true
+		#endregion
+		#region recurso_sin_mision
+			tag_recurso_sin_mision = array_create(rss_max, false)
+			tag_recurso_sin_mision[idr_piedra_sulfatada] = true
+			tag_recurso_sin_mision[idr_piedra_cuprica] = true
+			tag_recurso_sin_mision[idr_piedra_ferrica] = true
+			tag_recurso_sin_mision[idr_arena_cuprica] = true
+			tag_recurso_sin_mision[idr_arena_ferrica] = true
+			tag_recurso_sin_mision[idr_alumina] = true
+			tag_recurso_sin_mision[idr_uranio_enriquecido] = true
+			tag_recurso_sin_mision[idr_uranio_empobrecido] = true
+		#endregion
+		#region recurso_inutil
+			tag_recurso_inutil = array_create(rss_max, false)
+			tag_recurso_inutil[idr_arena] = true
+			tag_recurso_inutil[idr_arena_cuprica] = true
+			tag_recurso_inutil[idr_arena_ferrica] = true
+			tag_recurso_inutil[idr_piedra] = true
+			tag_recurso_inutil[idr_piedra_cuprica] = true
+			tag_recurso_inutil[idr_piedra_ferrica] = true
+			tag_recurso_inutil[idr_piedra_sulfatada] = true
+			tag_recurso_inutil[idr_carbon] = true
+			tag_recurso_inutil[idr_compuesto_incendiario] = true
+			tag_recurso_inutil[idr_azufre] = true
+		#endregion
+		#region recurso_uranio
+			tag_recurso_uranio = array_create(rss_max, false)
+			tag_recurso_uranio[idr_uranio_bruto] = true
+			tag_recurso_uranio[idr_uranio_empobrecido] = true
+			tag_recurso_uranio[idr_uranio_enriquecido] = true
+		#endregion
 	#endregion
-	#region dron_encima
-		tag_dron_encima = array_create(edificio_max, false)
-		tag_dron_encima[id_fabrica_de_drones] = true
-		tag_dron_encima[id_planta_de_reciclaje] = true
-		tag_dron_encima[id_fabrica_de_drones_grande] = true
-		tag_dron_encima[id_cinta_grande] = true
+	#region Tags de líquidos
+		#region liquido_agua
+			tag_liquido_agua = array_create(liquido_max, false)
+			tag_liquido_agua[idl_agua] = true
+			tag_liquido_agua[idl_agua_salada] = true
+		#endregion
 	#endregion
-	#region drones_terrestres
-		tag_drones_terrestres = array_create(dron_max, false)
-		tag_drones_terrestres[idd_arana] = true
-		tag_drones_terrestres[idd_tanque] = true
-		tag_drones_terrestres[idd_titan] = true
+	#region Tags de drones
+		#region drones_terrestres
+			tag_drones_terrestres = array_create(dron_max, false)
+			tag_drones_terrestres[idd_arana] = true
+			tag_drones_terrestres[idd_tanque] = true
+			tag_drones_terrestres[idd_titan] = true
+		#endregion
+		#region drones_de_ataque
+			tag_drones_de_ataque = array_create(dron_max, false)
+			tag_drones_de_ataque[idd_arana] = true
+			tag_drones_de_ataque[idd_kamikaze] = true
+			tag_drones_de_ataque[idd_tanque] = true
+			tag_drones_de_ataque[idd_helicoptero] = true
+			tag_drones_de_ataque[idd_titan] = true
+			tag_drones_de_ataque[idd_bombardero] = true
+		#endregion
+		#region dron_marino
+			tag_dron_marino = array_create(dron_max, false)
+			tag_dron_marino[idd_barco] = true
+			tag_dron_marino[idd_destructor] = true
+		#endregion
+		#region dron_seleccionable
+			tag_dron_seleccionable = array_create(dron_max, false)
+			tag_dron_seleccionable[idd_arana] = true
+			tag_dron_seleccionable[idd_kamikaze] = true
+			tag_dron_seleccionable[idd_helicoptero] = true
+			tag_dron_seleccionable[idd_bombardero] = true
+			tag_dron_seleccionable[idd_minero] = true
+			tag_dron_seleccionable[idd_tanque] = true
+			tag_dron_seleccionable[idd_titan] = true
+			tag_dron_seleccionable[idd_barco] = true
+			tag_dron_seleccionable[idd_destructor] = true
+			tag_dron_seleccionable[idd_mula] = true
+		#endregion
 	#endregion
-	#region agua_salada
-		tag_agua_salada = array_create(terreno_max, false)
-		tag_agua_salada[idt_agua_salada] = true
-		tag_agua_salada[idt_agua_salada_profunda] = true
+	#region Tags de edificios
+		#region camino_o_tunel
+			tag_camino_o_tunel = array_create(edificio_max, false)
+			tag_camino_o_tunel[id_cinta_transportadora] = true
+			tag_camino_o_tunel[id_enrutador] = true
+			tag_camino_o_tunel[id_selector] = true
+			tag_camino_o_tunel[id_overflow] = true
+			tag_camino_o_tunel[id_cinta_rapida] = true
+			tag_camino_o_tunel[id_tunel] = true
+			tag_camino_o_tunel[id_tunel_salida] = true
+			tag_camino_o_tunel[id_cinta_reforzada] = true
+			tag_camino_o_tunel[id_cinta_rapida_reforzada] = true
+		#endregion
+		#region municion_armas
+			tag_municion_armas = array_create(edificio_max, false)
+			tag_municion_armas[id_torre_basica] = true
+			tag_municion_armas[id_rifle] = true
+			tag_municion_armas[id_lanzallamas] = true
+			tag_municion_armas[id_mortero] = true
+		#endregion
+		#region generadores_de_humo
+			tag_generadores_de_humo = array_create(edificio_max, false)
+			tag_generadores_de_humo[id_generador] = true
+			tag_generadores_de_humo[id_turbina] = true
+			tag_generadores_de_humo[id_planta_nuclear] = true
+			tag_generadores_de_humo[id_horno] = true
+			tag_generadores_de_humo[id_generador_geotermico] = true
+			tag_generadores_de_humo[id_refineria_de_petroleo] = true
+		#endregion
+		#region dron_encima
+			tag_dron_encima = array_create(edificio_max, false)
+			tag_dron_encima[id_fabrica_de_drones] = true
+			tag_dron_encima[id_planta_de_reciclaje] = true
+			tag_dron_encima[id_fabrica_de_drones_grande] = true
+			tag_dron_encima[id_cinta_grande] = true
+		#endregion
+		#region mostrar_combustion
+			tag_mostrar_combustion = array_create(edificio_max, false)
+			tag_mostrar_combustion[id_generador] = true
+			tag_mostrar_combustion[id_turbina] = true
+			tag_mostrar_combustion[id_planta_nuclear] = true
+		#endregion
+		#region apagado_gradual
+			tag_apagado_gradual = array_create(edificio_max, false)
+			tag_apagado_gradual[id_horno] = true
+			tag_apagado_gradual[id_generador] = true
+			tag_apagado_gradual[id_turbina] = true
+			tag_apagado_gradual[id_planta_nuclear] = true
+			tag_apagado_gradual[id_planta_quimica] = true
+		#endregion
+		#region liquido_obligatorio
+			tag_liquido_obligatorio = array_create(edificio_max, false)
+			tag_liquido_obligatorio[id_planta_quimica] = true
+			tag_liquido_obligatorio[id_turbina] = true
+			tag_liquido_obligatorio[id_refineria_de_metales] = true
+			tag_liquido_obligatorio[id_horno_de_lava] = true
+			tag_liquido_obligatorio[id_generador_geotermico] = true
+			tag_liquido_obligatorio[id_planta_nuclear] = true
+			tag_liquido_obligatorio[id_silo_de_misiles] = true
+			tag_liquido_obligatorio[id_planta_de_enriquecimiento] = true
+			tag_liquido_obligatorio[id_fabrica_de_concreto] = true
+			tag_liquido_obligatorio[id_refineria_de_petroleo] = true
+			tag_liquido_obligatorio[id_planta_de_reciclaje] = true
+			tag_liquido_obligatorio[id_planta_desalinizadora] = true
+			tag_liquido_obligatorio[id_fabrica_de_drones_grande] = true
+		#endregion
+		#region construible_en_liquido
+			tag_construible_en_liquido = array_create(edificio_max, false)
+			tag_construible_en_liquido[id_bomba_hidraulica] = true
+			tag_construible_en_liquido[id_bomba_de_evaporacion] = true
+			tag_construible_en_liquido[id_tuberia] = true
+			tag_construible_en_liquido[id_generador_geotermico] = true
+			tag_construible_en_liquido[id_tuberia_subterranea] = true
+			tag_construible_en_liquido[id_mina] = true
+		#endregion
+		#region generadores_de_humo_combustion
+			tag_generadores_de_humo_combustion = array_create(edificio_max, false)
+			tag_generadores_de_humo_combustion[id_generador] = true
+			tag_generadores_de_humo_combustion[id_turbina] = true
+			tag_generadores_de_humo_combustion[id_planta_nuclear] = true
+			tag_generadores_de_humo_combustion[id_horno] = true
+		#endregion
+		#region edificio_seteable
+			tag_edificio_seteable = array_create(edificio_max, false)
+			tag_edificio_seteable[id_selector] = true
+			tag_edificio_seteable[id_overflow] = true
+			tag_edificio_seteable[id_recurso_infinito] = true
+			tag_edificio_seteable[id_liquido_infinito] = true
+			tag_edificio_seteable[id_planta_quimica] = true
+			tag_edificio_seteable[id_refineria_de_petroleo] = true
+			tag_edificio_seteable[id_fabrica_de_drones] = true
+			tag_edificio_seteable[id_silo_de_misiles] = true
+			tag_edificio_seteable[id_fabrica_de_drones_grande] = true
+			tag_edificio_seteable[id_antena] = true
+			tag_edificio_seteable[id_puerto_de_carga] = true
+		#endregion
+		#region edificio_construible
+			tag_edificio_construible = array_create(edificio_max, true)
+			tag_edificio_construible[id_nucleo] = false
+			tag_edificio_construible[id_tunel_salida] = false
+			tag_edificio_construible[id_energia_infinita] = false
+			tag_edificio_construible[id_liquido_infinito] = false
+			tag_edificio_construible[id_recurso_infinito] = false
+		#endregion
+		#region edificio_piedra
+			tag_edificio_piedra = array_create(edificio_max, false)
+			tag_edificio_piedra[id_nucleo] = true
+			tag_edificio_piedra[id_fabrica_de_concreto] = true
+		#endregion
+		#region edificio_uranio
+			tag_edificio_uranio = array_create(edificio_max, false)
+			tag_edificio_uranio[id_nucleo] = true
+			tag_edificio_uranio[id_rifle] = true
+			tag_edificio_uranio[id_mortero] = true
+			tag_edificio_uranio[id_fabrica_de_drones_grande] = true
+		#endregion
+		#region edificio_generador
+			tag_edificio_generador = array_create(edificio_max, false)
+			tag_edificio_generador[id_generador] = true
+			tag_edificio_generador[id_bateria] = true
+			tag_edificio_generador[id_panel_solar] = true
+			tag_edificio_generador[id_energia_infinita] = true
+			tag_edificio_generador[id_turbina] = true
+			tag_edificio_generador[id_generador_geotermico] = true
+			tag_edificio_generador[id_planta_nuclear] = true
+			tag_edificio_generador[id_torre_de_alta_tension] = true
+		#endregion
+		#region edificio_tuberia
+			tag_edificio_tuberia = array_create(edificio_max, false)
+			tag_edificio_tuberia[id_tuberia] = true
+			tag_edificio_tuberia[id_deposito] = true
+			tag_edificio_tuberia[id_liquido_infinito] = true
+			tag_edificio_tuberia[id_tuberia_subterranea] = true
+		#endregion
+		#region edificio_liquido_seleccionable
+			tag_edificio_liquido_seleccionable = array_create(edificio_max, false)
+			tag_edificio_liquido_seleccionable[id_tuberia] = true
+			tag_edificio_liquido_seleccionable[id_deposito] = true
+			tag_edificio_liquido_seleccionable[id_tuberia_subterranea] = true
+			tag_edificio_liquido_seleccionable[id_liquido_infinito] = true
+		#endregion
+		#region edificio_salida_triple
+			tag_edificio_salida_triple = array_create(edificio_max, false)
+			tag_edificio_salida_triple[id_enrutador] = true
+			tag_edificio_salida_triple[id_selector] = true
+			tag_edificio_salida_triple[id_overflow] = true
+			tag_edificio_salida_triple[id_tunel_salida] = true
+		#endregion
+		#region edificio_entrada_triple
+			tag_edificio_entrada_triple = array_create(edificio_max, false)
+			tag_edificio_entrada_triple[id_enrutador] = true
+			tag_edificio_entrada_triple[id_selector] = true
+			tag_edificio_entrada_triple[id_overflow] = true
+		#endregion
+		#region edificio_cinta
+			tag_edificio_cinta = array_create(edificio_max, false)
+			tag_edificio_cinta[id_cinta_rapida] = true
+			tag_edificio_cinta[id_cinta_transportadora] = true
+			tag_edificio_cinta[id_cinta_reforzada] = true
+			tag_edificio_cinta[id_cinta_rapida_reforzada] = true
+		#endregion
+		#region edificio_cinta_reforzada
+			tag_edificio_cinta_reforzada = array_create(edificio_max, false)
+			tag_edificio_cinta_reforzada[id_cinta_reforzada] = true
+			tag_edificio_cinta_reforzada[id_cinta_rapida_reforzada] = true
+		#endregion
+		#region edificio_tunel
+			tag_edificio_tunel = array_create(edificio_max, false)
+			tag_edificio_tunel[id_tunel] = true
+			tag_edificio_tunel[id_tunel_salida] = true
+		#endregion
+		#region edificio_solido
+			tag_edificio_solido = array_create(edificio_max, true)
+			tag_edificio_solido[id_cinta_transportadora] = false
+			tag_edificio_solido[id_cinta_rapida] = false
+			tag_edificio_solido[id_cinta_reforzada] = false
+			tag_edificio_solido[id_cinta_rapida_reforzada] = false
+			tag_edificio_solido[id_cinta_grande] = false
+			tag_edificio_solido[id_cable] = false
+			tag_edificio_solido[id_tuberia] = false
+			tag_edificio_solido[id_tuberia_subterranea] = false
+			tag_edificio_solido[id_tunel] = false
+			tag_edificio_solido[id_tunel_salida] = false
+			tag_edificio_solido[id_enrutador] = false
+			tag_edificio_solido[id_selector] = false
+			tag_edificio_solido[id_overflow] = false
+			tag_edificio_solido[id_cruce] = false
+			tag_edificio_solido[id_mina] = false
+		#endregion
+		#region edificio_fabrica_drones
+			tag_edificio_fabrica_drones = array_create(edificio_max, false)
+			tag_edificio_fabrica_drones[id_fabrica_de_drones] = true
+			tag_edificio_fabrica_drones[id_fabrica_de_drones_grande] = true
+		#endregion
+		#region edificio_taladro
+			tag_edificio_taladro = array_create(edificio_max, false)
+			tag_edificio_taladro[id_taladro] = true
+			tag_edificio_taladro[id_taladro_electrico] = true
+			tag_edificio_taladro[id_taladro_de_explosion] = true
+		#endregion
+		#region edificio_taladro_continuo
+			tag_edificio_taladro_continuo = array_create(edificio_max, false)
+			tag_edificio_taladro_continuo[id_taladro] = true
+			tag_edificio_taladro_continuo[id_taladro_electrico] = true
+		#endregion
+		#region edificio_taladro_pesado
+			tag_edificio_taladro_pesado = array_create(edificio_max, false)
+			tag_edificio_taladro_pesado[id_taladro_electrico] = true
+			tag_edificio_taladro_pesado[id_taladro_de_explosion] = true
+		#endregion
+		#region edificio_requiere_terreno
+			tag_edificio_requiere_terreno = array_create(edificio_max, false)
+			tag_edificio_requiere_terreno[id_bomba_hidraulica] = true
+			tag_edificio_requiere_terreno[id_bomba_de_evaporacion] = true
+			tag_edificio_requiere_terreno[id_generador_geotermico] = true
+		#endregion
+		#region edificio_cinta_veloz
+			tag_edificio_cinta_veloz = array_create(edificio_max, false)
+			tag_edificio_cinta_veloz[id_cinta_rapida] = true
+			tag_edificio_cinta_veloz[id_cinta_rapida_reforzada] = true
+		#endregion
+		#region edificio_entrega_drones
+			tag_edificio_entrega_drones = array_create(edificio_max, false)
+			tag_edificio_entrega_drones[id_fabrica_de_drones] = true
+			tag_edificio_entrega_drones[id_cinta_grande] = true
+		#endregion
+		#region edificio_menu_al_construir
+			tag_edificio_menu_al_construir = array_create(edificio_max, false)
+			tag_edificio_menu_al_construir[id_planta_quimica] = true
+			tag_edificio_menu_al_construir[id_fabrica_de_drones] = true
+			tag_edificio_menu_al_construir[id_silo_de_misiles] = true
+			tag_edificio_menu_al_construir[id_fabrica_de_drones_grande] = true
+		#endregion
+		#region edificio_borde_ampliado
+			tag_edificio_borde_ampliado = array_create(edificio_max, false)
+			tag_edificio_borde_ampliado[id_taladro_de_explosion] = true
+			tag_edificio_borde_ampliado[id_deposito] = true
+		#endregion
+		#region edificio_mira_alrededor
+			tag_edificio_mira_alrededor = array_create(edificio_max, false)
+			tag_edificio_mira_alrededor[id_fabrica_de_drones] = true
+			tag_edificio_mira_alrededor[id_ensambladora] = true
+			tag_edificio_mira_alrededor[id_planta_de_reciclaje] = true
+			tag_edificio_mira_alrededor[id_fabrica_de_drones_grande] = true
+			tag_edificio_mira_alrededor[id_cinta_grande] = true
+		#endregion
+		#region edificio_arrastre
+			tag_edificio_arrastre = array_create(edificio_max, false)
+			tag_edificio_arrastre[id_tuberia] = true
+			tag_edificio_arrastre[id_muro] = true
+		#endregion
+		#region edificio_invertible
+			tag_edificio_invertible = array_create(edificio_max, false)
+			tag_edificio_invertible[id_selector] = true
+			tag_edificio_invertible[id_overflow] = true
+		#endregion
+		#region edificio_elige_recurso
+			tag_edificio_elige_recurso = array_create(edificio_max, false)
+			tag_edificio_elige_recurso[id_selector] = true
+			tag_edificio_elige_recurso[id_recurso_infinito] = true
+		#endregion
+		#region edificio_con_modo
+			tag_edificio_con_modo = array_create(edificio_max, false)
+			tag_edificio_con_modo[id_selector] = true
+			tag_edificio_con_modo[id_overflow] = true
+			tag_edificio_con_modo[id_planta_de_reciclaje] = true
+		#endregion
+		#region edificio_con_seleccion
+			tag_edificio_con_seleccion = array_create(edificio_max, false)
+			tag_edificio_con_seleccion[id_selector] = true
+			tag_edificio_con_seleccion[id_recurso_infinito] = true
+			tag_edificio_con_seleccion[id_planta_de_reciclaje] = true
+			tag_edificio_con_seleccion[id_antena] = true
+		#endregion
+		#region edificio_menu_propio
+			tag_edificio_menu_propio = array_create(edificio_max, false)
+			tag_edificio_menu_propio[id_procesador] = true
+			tag_edificio_menu_propio[id_memoria] = true
+			tag_edificio_menu_propio[id_deposito] = true
+		#endregion
+		#region edificio_escribible
+			tag_edificio_escribible = array_create(edificio_max, false)
+			tag_edificio_escribible[id_mensaje] = true
+			tag_edificio_escribible[id_procesador] = true
+			tag_edificio_escribible[id_memoria] = true
+			tag_edificio_escribible[id_antena] = true
+		#endregion
 	#endregion
-	#region agua
-		tag_agua = array_create(terreno_max, false)
-		tag_agua[idt_agua] = true
-		tag_agua[idt_agua_profunda] = true
-		tag_agua[idt_agua_salada] = true
-		tag_agua[idt_agua_salada_profunda] = true
+	#region Tags de módulos
+		#region modulo_cadencia
+			tag_modulo_cadencia = array_create(edificio_max, false)
+			tag_modulo_cadencia[id_torre_basica] = true
+			tag_modulo_cadencia[id_rifle] = true
+			tag_modulo_cadencia[id_mortero] = true
+		#endregion
+		#region modulo_electricidad
+			tag_modulo_electricidad = array_create(edificio_max, false)
+			tag_modulo_electricidad[id_ensambladora] = true
+			tag_modulo_electricidad[id_perforadora_de_petroleo] = true
+			tag_modulo_electricidad[id_refineria_de_petroleo] = true
+		#endregion
+		#region modulo_liquido
+			tag_modulo_liquido = array_create(edificio_max, false)
+			tag_modulo_liquido[id_fabrica_de_concreto] = true
+			tag_modulo_liquido[id_generador_geotermico] = true
+			tag_modulo_liquido[id_turbina] = true
+		#endregion
+		#region modulo_produccion
+			tag_modulo_produccion = array_create(edificio_max, false)
+			tag_modulo_produccion[id_fabrica_de_drones] = true
+			tag_modulo_produccion[id_fabrica_de_drones_grande] = true
+			tag_modulo_produccion[id_planta_de_reciclaje] = true
+			tag_modulo_produccion[id_planta_de_enriquecimiento] = true
+			tag_modulo_produccion[id_planta_quimica] = true
+			tag_modulo_produccion[id_refineria_de_metales] = true
+			tag_modulo_produccion[id_triturador] = true
+		#endregion
 	#endregion
-	#region mostrar_combustion
-		tag_mostrar_combustion = array_create(edificio_max, false)
-		tag_mostrar_combustion[id_generador] = true
-		tag_mostrar_combustion[id_turbina] = true
-		tag_mostrar_combustion[id_planta_nuclear] = true
+	#region Tags de objetivos de misión
+		#region mision_continuar
+			tag_mision_continuar = array_create(array_length(objetivos_nombre), false)
+			tag_mision_continuar[idm_sin_objetivo] = true
+			tag_mision_continuar[idm_cargar_edificio] = true
+		#endregion
+		#region mision_recurso
+			tag_mision_recurso = array_create(array_length(objetivos_nombre), false)
+			tag_mision_recurso[idm_conseguir] = true
+			tag_mision_recurso[idm_tener_acumulado] = true
+		#endregion
+		#region mision_edificio
+			tag_mision_edificio = array_create(array_length(objetivos_nombre), false)
+			tag_mision_edificio[idm_construir] = true
+			tag_mision_edificio[idm_tener_construido] = true
+			tag_mision_edificio[idm_cargar_edificio] = true
+			tag_mision_edificio[idm_destruir_edificio] = true
+		#endregion
+		#region mision_construir
+			tag_mision_construir = array_create(array_length(objetivos_nombre), false)
+			tag_mision_construir[idm_construir] = true
+			tag_mision_construir[idm_tener_construido] = true
+		#endregion
+		#region mision_sin_nombre
+			tag_mision_sin_nombre = array_create(array_length(objetivos_nombre), false)
+			tag_mision_sin_nombre[idm_sin_objetivo] = true
+			tag_mision_sin_nombre[idm_apretar_ADWS] = true
+		#endregion
+		#region mision_sin_cantidad
+			tag_mision_sin_cantidad = array_create(array_length(objetivos_nombre), false)
+			tag_mision_sin_cantidad[idm_sin_objetivo] = true
+			tag_mision_sin_cantidad[idm_apretar_ADWS] = true
+			tag_mision_sin_cantidad[idm_cargar_edificio] = true
+		#endregion
 	#endregion
-	#region liquido_obligatorio
-		tag_liquido_obligatorio = array_create(edificio_max, false)
-		tag_liquido_obligatorio[id_planta_quimica] = true
-		tag_liquido_obligatorio[id_turbina] = true
-		tag_liquido_obligatorio[id_refineria_de_metales] = true
-		tag_liquido_obligatorio[id_horno_de_lava] = true
-		tag_liquido_obligatorio[id_generador_geotermico] = true
-		tag_liquido_obligatorio[id_planta_nuclear] = true
-		tag_liquido_obligatorio[id_silo_de_misiles] = true
-		tag_liquido_obligatorio[id_planta_de_enriquecimiento] = true
-		tag_liquido_obligatorio[id_fabrica_de_concreto] = true
-		tag_liquido_obligatorio[id_refineria_de_petroleo] = true
-		tag_liquido_obligatorio[id_planta_de_reciclaje] = true
-		tag_liquido_obligatorio[id_planta_desalinizadora] = true
-		tag_liquido_obligatorio[id_fabrica_de_drones_grande] = true
+	#region Tags de instrucciones del editor
+		#region instruccion_sin_terreno
+			tag_instruccion_sin_terreno = array_create(EDITOR_INSTRUCCION_CIERRE + 1, false)
+			tag_instruccion_sin_terreno[EDITOR_INSTRUCCION_SCCR] = true
+			tag_instruccion_sin_terreno[EDITOR_INSTRUCCION_RELLENAR] = true
+			tag_instruccion_sin_terreno[EDITOR_INSTRUCCION_NUCLEO] = true
+			tag_instruccion_sin_terreno[EDITOR_INSTRUCCION_APERTURA] = true
+		#endregion
 	#endregion
-	#region terreno_piedras
-		tag_terreno_piedras = array_create(terreno_max, false)
-		tag_terreno_piedras[idt_piedra] = true
-		tag_terreno_piedras[idt_piedra_cuprica] = true
-		tag_terreno_piedras[idt_piedra_ferrica] = true
-	#endregion
-	#region ore_piedras
-		tag_ore_piedras = array_create(ore_max, false)
-		tag_ore_piedras[ido_cobre] = true
-		tag_ore_piedras[ido_hierro] = true
-	#endregion
-	#region agua_baja
-		tag_agua_baja = array_create(terreno_max, false)
-		tag_agua_baja[idt_agua] = true
-		tag_agua_baja[idt_agua_salada] = true
-	#endregion
-	#region agua_profunda
-		tag_agua_profunda = array_create(terreno_max, false)
-		tag_agua_profunda[idt_agua_profunda] = true
-		tag_agua_profunda[idt_agua_salada_profunda] = true
-	#endregion
-	#region construible_en_liquido
-		tag_construible_en_liquido = array_create(edificio_max, false)
-		tag_construible_en_liquido[id_bomba_hidraulica] = true
-		tag_construible_en_liquido[id_bomba_de_evaporacion] = true
-		tag_construible_en_liquido[id_tuberia] = true
-		tag_construible_en_liquido[id_generador_geotermico] = true
-		tag_construible_en_liquido[id_tuberia_subterranea] = true
-		tag_construible_en_liquido[id_mina] = true
-	#endregion
-	#region generadores_de_humo_combustión
-		tag_generadores_de_humo_combustion = array_create(edificio_max, false)
-		tag_generadores_de_humo_combustion[id_generador] = true
-		tag_generadores_de_humo_combustion[id_turbina] = true
-		tag_generadores_de_humo_combustion[id_planta_nuclear] = true
-		tag_generadores_de_humo_combustion[id_horno] = true
-	#endregion
-	#region drones_de_ataque
-		tag_drones_de_ataque = array_create(dron_max, false)
-		tag_drones_de_ataque[idd_arana] = true
-		tag_drones_de_ataque[idd_kamikaze] = true
-		tag_drones_de_ataque[idd_tanque] = true
-		tag_drones_de_ataque[idd_helicoptero] = true
-		tag_drones_de_ataque[idd_titan] = true
-		tag_drones_de_ataque[idd_bombardero] = true
-	#endregion
-	#region edificio_seteable
-		tag_edificio_seteable = array_create(edificio_max, false)
-		tag_edificio_seteable[id_selector] = true
-		tag_edificio_seteable[id_overflow] = true
-		tag_edificio_seteable[id_recurso_infinito] = true
-		tag_edificio_seteable[id_liquido_infinito] = true
-		tag_edificio_seteable[id_planta_quimica] = true
-		tag_edificio_seteable[id_refineria_de_petroleo] = true
-		tag_edificio_seteable[id_fabrica_de_drones] = true
-		tag_edificio_seteable[id_silo_de_misiles] = true
-		tag_edificio_seteable[id_fabrica_de_drones_grande] = true
-		tag_edificio_seteable[id_antena] = true
-		tag_edificio_seteable[id_puerto_de_carga] = true
-	#endregion
-	#region edificio_construible
-		tag_edificio_construible = array_create(edificio_max, true)
-		tag_edificio_construible[id_nucleo] = false
-		tag_edificio_construible[id_tunel_salida] = false
-		tag_edificio_construible[id_energia_infinita] = false
-		tag_edificio_construible[id_liquido_infinito] = false
-		tag_edificio_construible[id_recurso_infinito] = false
-	#endregion
-	#region edificio_piedra
-		tag_edificio_piedra = array_create(edificio_max, false)
-		tag_edificio_piedra[id_nucleo] = true
-		tag_edificio_piedra[id_triturador] = true
-		tag_edificio_piedra[id_fabrica_de_concreto] = true
-	#endregion
-	#region edificio_uranio
-		tag_edificio_uranio = array_create(edificio_max, false)
-		tag_edificio_uranio[id_nucleo] = true
-		tag_edificio_uranio[id_rifle] = true
-		tag_edificio_uranio[id_mortero] = true
-		tag_edificio_uranio[id_fabrica_de_drones_grande] = true
-	#endregion
-	#region recurso_piedra
-		tag_recurso_piedra = array_create(rss_max, false)
-		tag_recurso_piedra[idr_piedra] = true
-		tag_recurso_piedra[idr_piedra_cuprica] = true
-		tag_recurso_piedra[idr_piedra_ferrica] = true
-		tag_recurso_piedra[idr_piedra_sulfatada] = true
-	#endregion
-	#region recurso_uranios
-		tag_recurso_uranio = array_create(rss_max, false)
-		tag_recurso_uranio[idr_uranio_bruto] = true
-		tag_recurso_uranio[idr_uranio_empobrecido] = true
-		tag_recurso_uranio[idr_uranio_enriquecido] = true
-	#endregion
-	#region edificio_generador
-		tag_edificio_generador = array_create(edificio_max, false)
-		tag_edificio_generador[id_generador] = true
-		tag_edificio_generador[id_bateria] = true
-		tag_edificio_generador[id_panel_solar] = true
-		tag_edificio_generador[id_energia_infinita] = true
-		tag_edificio_generador[id_turbina] = true
-		tag_edificio_generador[id_generador_geotermico] = true
-		tag_edificio_generador[id_planta_nuclear] = true
-		tag_edificio_generador[id_torre_de_alta_tension] = true
-	#endregion
-	#region edificio_tuberia
-		tag_edificio_tuberia = array_create(edificio_max, false)
-		tag_edificio_tuberia[id_tuberia] = true
-		tag_edificio_tuberia[id_deposito] = true
-		tag_edificio_tuberia[id_liquido_infinito] = true
-		tag_edificio_tuberia[id_tuberia_subterranea] = true
-	#endregion
-	#region edificio_liquido_seleccionable
-		tag_edificio_liquido_seleccionable = array_create(edificio_max, false)
-		tag_edificio_liquido_seleccionable[id_tuberia] = true
-		tag_edificio_liquido_seleccionable[id_deposito] = true
-		tag_edificio_liquido_seleccionable[id_tuberia_subterranea] = true
-		tag_edificio_liquido_seleccionable[id_liquido_infinito] = true
-	#endregion
-	#region edificio_salida_triple
-		tag_edificio_salida_triple = array_create(edificio_max, false)
-		tag_edificio_salida_triple[id_enrutador] = true
-		tag_edificio_salida_triple[id_selector] = true
-		tag_edificio_salida_triple[id_overflow] = true
-		tag_edificio_salida_triple[id_tunel_salida] = true
-	#endregion
-	#region edificio_entrada_triple
-		tag_edificio_entrada_triple = array_create(edificio_max, false)
-		tag_edificio_entrada_triple[id_enrutador] = true
-		tag_edificio_entrada_triple[id_selector] = true
-		tag_edificio_entrada_triple[id_overflow] = true
-	#endregion
-	#region dron_marino
-		tag_dron_marino = array_create(dron_max, false)
-		tag_dron_marino[idd_barco] = true
-		tag_dron_marino[idd_destructor] = true
-	#endregion
-	#region dron_seleccionable
-		tag_dron_seleccionable = array_create(dron_max, false)
-		tag_dron_seleccionable[idd_arana] = true
-		tag_dron_seleccionable[idd_kamikaze] = true
-		tag_dron_seleccionable[idd_helicoptero] = true
-		tag_dron_seleccionable[idd_bombardero] = true
-		tag_dron_seleccionable[idd_minero] = true
-		tag_dron_seleccionable[idd_tanque] = true
-		tag_dron_seleccionable[idd_titan] = true
-		tag_dron_seleccionable[idd_barco] = true
-		tag_dron_seleccionable[idd_destructor] = true
-		tag_dron_seleccionable[idd_mula] = true
-	#endregion
-	#region edificio_cinta
-		tag_edificio_cinta = array_create(edificio_max, false)
-		tag_edificio_cinta[id_cinta_rapida] = true
-		tag_edificio_cinta[id_cinta_transportadora] = true
-		tag_edificio_cinta[id_cinta_reforzada] = true
-		tag_edificio_cinta[id_cinta_rapida_reforzada] = true
-	#endregion
-	#region edificio_cinta_reforzada
-		tag_edificio_cinta_reforzada = array_create(edificio_max, false)
-		tag_edificio_cinta_reforzada[id_cinta_reforzada] = true
-		tag_edificio_cinta_reforzada[id_cinta_rapida_reforzada] = true
-	#endregion
-	#region edificio_tunel
-		tag_edificio_tunel = array_create(edificio_max, false)
-		tag_edificio_tunel[id_tunel] = true
-		tag_edificio_tunel[id_tunel_salida] = true
-	#endregion
-	#region edificio_solido
-		tag_edificio_solido = array_create(edificio_max, true)
-		tag_edificio_solido[id_cinta_transportadora] = false
-		tag_edificio_solido[id_cinta_rapida] = false
-		tag_edificio_solido[id_cinta_reforzada] = false
-		tag_edificio_solido[id_cinta_rapida_reforzada] = false
-		tag_edificio_solido[id_cinta_grande] = false
-		tag_edificio_solido[id_cable] = false
-		tag_edificio_solido[id_tuberia] = false
-		tag_edificio_solido[id_tuberia_subterranea] = false
-		tag_edificio_solido[id_tunel] = false
-		tag_edificio_solido[id_tunel_salida] = false
-		tag_edificio_solido[id_enrutador] = false
-		tag_edificio_solido[id_selector] = false
-		tag_edificio_solido[id_overflow] = false
-		tag_edificio_solido[id_cruce] = false
-		tag_edificio_solido[id_mina] = false
+	#region Otros arreglos
 		edificio_costo_paso = array_create(edificio_max, 1)
 		for(a = 0; a < edificio_max; a++)
 			edificio_costo_paso[a] = 1 + ceil(edificio_vida[a] / CAMPO_VIDA_POR_PASO)
+		fabrica_de_drones_array = [idd_mula, idd_kamikaze, idd_arana, idd_barco]
+		fabrica_de_drones_grande_array = [idd_tanque, idd_titan, idd_reparador, idd_helicoptero, idd_bombardero, idd_reconstructor, idd_minero, idd_destructor]
 	#endregion
-	#region edificio_fabrica_drones
-		tag_edificio_fabrica_drones = array_create(edificio_max, false)
-		tag_edificio_fabrica_drones[id_fabrica_de_drones] = true
-		tag_edificio_fabrica_drones[id_fabrica_de_drones_grande] = true
-	#endregion
-	#region agua
-		tag_liquido_agua = array_create(liquido_max, false)
-		tag_liquido_agua[idl_agua] = true
-		tag_liquido_agua[idl_agua_salada] = true
-	#endregion
-	#region terreno_liquido
-		tag_terreno_liquido = array_create(terreno_max, -1)
-		tag_terreno_liquido[idt_agua] = idl_agua
-		tag_terreno_liquido[idt_agua_profunda] = idl_agua
-		tag_terreno_liquido[idt_agua_salada] = idl_agua_salada
-		tag_terreno_liquido[idt_agua_salada_profunda] = idl_agua_salada
-		tag_terreno_liquido[idt_petroleo] = idl_petroleo
-		tag_terreno_liquido[idt_lava] = idl_lava
-	#endregion
-	fabrica_de_drones_array = [idd_mula, idd_kamikaze, idd_arana, idd_barco]
-	fabrica_de_drones_grande_array = [idd_tanque, idd_titan, idd_reparador, idd_helicoptero, idd_bombardero, idd_reconstructor, idd_minero, idd_destructor]
 #endregion
 //Inputs y outputs de fábrica de drones y planta de reciclaje
 for(a = 0; a < dron_max; a++){
@@ -2389,9 +2773,11 @@ edificios_cargando = array_create(0, null_edificio)
 for(a = 0; a < edificio_max; a++){
 	edificios_activos[a] = array_create(0, null_edificio)
 	edificio_precio[a] = 0
-	if tag_edificio_construible[a]
-		for(b = 0; b < array_length(edificio_precio_id[a]); b++)
+	if tag_edificio_construible[a]{
+		var len_edificio_precio_id = array_length(edificio_precio_id[a])
+		for(b = 0; b < len_edificio_precio_id; b++)
 			edificio_precio[a] += edificio_precio_num[a, b] * (1 + recurso_tier[edificio_precio_id[a, b]])
+	}
 }
 size_fx = [fx_construir_1, fx_construir_2, fx_construir_3, fx_construir_4, spr_hexagono_5]
 misiles_nombre = ["Misil de Crucero", "Misil de Racimo", "Misil Nuclear"]
@@ -2416,9 +2802,12 @@ var modulo_edificios = [[id_taladro, id_torre_basica, id_bomba_hidraulica],
 	[id_onda_de_choque, id_fabrica_de_drones, id_fabrica_de_drones_grande, id_planta_de_enriquecimiento, id_planta_nuclear, id_refineria_de_petroleo, id_taladro_de_explosion],
 	[id_nucleo]]
 edificio_modulo_tier = array_create(edificio_max, -1)
-for(a = 0; a < array_length(modulo_edificios); a++)
-	for(b = 0; b < array_length(modulo_edificios[a]); b++)
+var len_modulo_edificios_2 = array_length(modulo_edificios)
+for(a = 0; a < len_modulo_edificios_2; a++){
+	var len_modulo_edificios = array_length(modulo_edificios[a])
+	for(b = 0; b < len_modulo_edificios; b++)
 		edificio_modulo_tier[modulo_edificios[a, b]] = a
+}
 edificios_jugador = array_create(EQUIPOS)
 edificios_jugador_index = array_create(EQUIPOS)
 for(a = 0; a < EQUIPOS; a++){
@@ -2571,7 +2960,8 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		tecnologia_precio_id[edificio] = array_create(0, 0)
 		tecnologia_precio_num[edificio] = array_create(0, 0)
 		tecnologia_mision[edificio] = mision
-		for(var a = 0; a < array_length(edificio_precio_id[edificio]); a++){
+		var len_edificio_precio_id = array_length(edificio_precio_id[edificio])
+		for(var a = 0; a < len_edificio_precio_id; a++){
 			array_push(tecnologia_precio_id[edificio], edificio_precio_id[edificio, a])
 			array_push(tecnologia_precio_num[edificio], 5 + edificio_precio_num[edificio, a])
 			array_push(tecnologia_campanna_num[edificio], ceil(edificio_precio_num[edificio, a] / 10))
@@ -2599,7 +2989,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 	def_tecnologia(id_cinta_rapida, 1, id_cinta_transportadora)
 	def_tecnologia(id_rifle, 1, id_torre_basica)
 	def_tecnologia(id_lanzallamas, 2, id_rifle)
-	def_tecnologia(id_planta_quimica, 4, id_horno, id_bomba_hidraulica)
+	def_tecnologia(id_planta_quimica, 4, id_horno, id_bomba_hidraulica, id_triturador)
 	def_tecnologia(id_laser, 5, id_rifle, id_refineria_de_metales)
 	def_tecnologia(id_deposito, 3, id_tuberia)
 	def_tecnologia(id_turbina, 3, id_generador, id_bomba_hidraulica)
@@ -2646,7 +3036,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		var d, e, i, j, k, m, n, p, q, r, t, v
 		#region Saltos de cable
 			var _base, _xy
-			ia_cable_saltos = [[], []]
+			ia_cable_saltos = [array_create(0, 0), array_create(0, 0)]
 			ia_cable_largo = 0
 			for(p = 0; p < 2; p++){
 				_base = abtoxy(4, 8 + p)
@@ -2662,11 +3052,12 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			}
 		#endregion
 		#region Contactos de taladro
-			ia_contactos_celda = [[], []]
+			ia_contactos_celda = [array_create(0, 0), array_create(0, 0)]
 			for(q = 0; q < 2; q++)
 				for(t = 0; t < 2; t++){
 					v = GET_ARROUND[q, t][edificio_size[id_taladro] - 1]
-					for(i = 0; i < array_length(v); i += 2)
+					var len_v = array_length(v)
+					for(i = 0; i < len_v; i += 2)
 						array_push(ia_contactos_celda[(q + v[i + 1]) & 1], [((100 - v[i + 1]) * 100 - v[i] + 50) * 2 + t, -v[i], -v[i + 1], t])
 				}
 			for(q = 0; q < 2; q++)
@@ -2681,13 +3072,14 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			ia_transformaciones[id_horno] = [[idr_cobre, idr_bronce], [idr_hierro, idr_acero], [idr_arena, idr_vidrio]]
 			ia_transformaciones[id_horno_de_lava] = ia_transformaciones[id_horno]
 			ia_transformaciones[id_horno_electrico] = ia_transformaciones[id_horno]
-			ia_transformaciones[id_triturador] = [[idr_piedra, idr_arena], [idr_bauxita, idr_alumina]]
+			ia_transformaciones[id_triturador] = triturador_receta
 			ia_transformaciones[id_planta_quimica] = [[idr_cobre, idr_bateria], [idr_compuesto_incendiario, idr_explosivo]]
-			ia_transformaciones[id_refineria_de_metales] = [[idr_piedra_cuprica, idr_cobre], [idr_piedra_ferrica, idr_hierro], [idr_uranio_bruto, idr_uranio_enriquecido], [idr_alumina, idr_aluminio]]
-			ia_arbol = []
+			ia_transformaciones[id_refineria_de_metales] = [[idr_arena_cuprica, idr_cobre], [idr_arena_ferrica, idr_hierro], [idr_uranio_bruto, idr_uranio_enriquecido]]
+			ia_arbol = array_create(0, null_nodo)
 			ia_nodos = array_create(edificio_max, undefined)
-			for(_grupo = IA_GRUPO_EXTRACCION; _grupo <= IA_GRUPO_DEFENSA; _grupo++)
-				for(j = 0; j < array_length(categoria_edificios[_grupo]); j++){
+			for(_grupo = IA_GRUPO_EXTRACCION; _grupo <= IA_GRUPO_DEFENSA; _grupo++){
+				len_categoria_edificios = array_length(categoria_edificios[_grupo])
+				for(j = 0; j < len_categoria_edificios; j++){
 					index = categoria_edificios[_grupo, j]
 					#region Crear nodo
 						n = {
@@ -2701,9 +3093,9 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							alcance : edificio_alcance[index],
 							liquido : -1,
 							liquido_num : 0,
-							sale_liquidos : [],
-							procesos : []}
-						var _liquidos = edificio_flujo_liquido[index], _entra = [], _combustible = [], _sale = edificio_output_id[index]
+							sale_liquidos : array_create(0, 0),
+							procesos : array_create(0, null_proceso)}
+						var _liquidos = edificio_flujo_liquido[index], _entra = array_create(0, array_create(0, 0)), _combustible = array_create(0, 0), _sale = index = id_refineria_de_petroleo ? array_create(1, idr_plastico) : edificio_output_id[index]
 						if edificio_flujo_2_consumo[index] < 0 and array_length(_liquidos) > 1{
 							n.liquido = _liquidos[0]
 							n.liquido_num = edificio_flujo_consumo[index]
@@ -2722,7 +3114,8 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							n.liquido = _liquidos[0]
 							n.liquido_num = edificio_flujo_consumo[index]
 						}
-						for(i = 0; i < array_length(edificio_input_id[index]); i++){
+						var len_edificio_input_id = array_length(edificio_input_id[index])
+						for(i = 0; i < len_edificio_input_id; i++){
 							r = edificio_input_id[index, i]
 							if array_contains(ia_opcionales, r)
 								continue
@@ -2731,26 +3124,31 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 						if _grupo = IA_GRUPO_INDUSTRIA{
 							if is_undefined(ia_transformaciones[index])
 								array_push(n.procesos, {usa : ia_agrupar_entradas(_entra), da : _sale})
-							else
-								for(i = 0; i < array_length(ia_transformaciones[index]); i++){
+							else{
+								var len_ia_transformaciones = array_length(ia_transformaciones[index])
+								for(i = 0; i < len_ia_transformaciones; i++){
 									r = ia_transformaciones[index][i]
-									array_push(n.procesos, {usa : ia_agrupar_entradas(tag_recurso_piedra[r[0]] ? array_filter(_entra, function(p){
-										return tag_recurso_piedra[p]
-									}) : [r[0]]), da : [r[1]]})
+									array_push(n.procesos, {usa : ia_agrupar_entradas([r[0]]), da : [r[1]]})
 								}
-							if array_length(_combustible) > 0
-								for(i = 0; i < array_length(n.procesos); i++)
+							}
+							if array_length(_combustible) > 0{
+								var len_procesos = array_length(n.procesos)
+								for(i = 0; i < len_procesos; i++)
 									array_push(n.procesos[i].usa, _combustible)
+							}
 						}
-						else if _grupo = IA_GRUPO_EXTRACCION
-							for(i = 0; i < array_length(_sale); i++)
-								array_push(n.procesos, {usa : [], da : [_sale[i]]})
+						else if _grupo = IA_GRUPO_EXTRACCION{
+							var len_sale = array_length(_sale)
+							for(i = 0; i < len_sale; i++)
+								array_push(n.procesos, {usa : array_create(0, array_create(0, 0)), da : [_sale[i]]})
+						}
 						else if array_length(_entra) > 0 or array_length(n.sale_liquidos) > 0 or n.energia < 0
-							array_push(n.procesos, {usa : (array_length(_entra) > 0) ? [_entra] : [], da : _sale})
+							array_push(n.procesos, {usa : (array_length(_entra) > 0) ? [_entra] : array_create(0, array_create(0, 0)), da : _sale})
 					#endregion
 					ia_nodos[index] = n
 					array_push(ia_arbol, n)
 				}
+			}
 			#region Medir etapas
 				var _cambio = true
 				ia_etapa_rss = array_create(rss_max, infinity)
@@ -2759,31 +3157,38 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 				ia_etapa_rss[idr_cobre] = 0
 				while _cambio{
 					_cambio = false
-					for(i = 0; i < array_length(ia_arbol); i++){
+					var len_ia_arbol = array_length(ia_arbol)
+					for(i = 0; i < len_ia_arbol; i++){
 						n = ia_arbol[i]
 						if not n.tactica
 							continue
-						for(j = 0; j < array_length(n.procesos); j++){
+						len_procesos = array_length(n.procesos)
+						for(j = 0; j < len_procesos; j++){
 							p = n.procesos[j]
 							e = (n.liquido >= 0) ? ia_etapa_liquido[n.liquido] : 0
-							for(k = 0; k < array_length(n.construir_id); k++)
+							var len_construir_id = array_length(n.construir_id)
+							for(k = 0; k < len_construir_id; k++)
 								e = max(e, ia_etapa_rss[n.construir_id[k]])
-							for(k = 0; k < array_length(p.usa); k++){
+							var len_usa_2 = array_length(p.usa)
+							for(k = 0; k < len_usa_2; k++){
 								m = infinity
-								for(var u = 0; u < array_length(p.usa[k]); u++)
+								var len_usa = array_length(p.usa[k])
+								for(var u = 0; u < len_usa; u++)
 									m = min(m, ia_etapa_rss[p.usa[k][u]])
 								e = max(e, m)
 							}
 							if is_infinity(e)
 								continue
 							e += (n.grupo = IA_GRUPO_INDUSTRIA) + ((n.liquido >= 0) ? 0.5 : 0)
-							for(k = 0; k < array_length(p.da); k++)
+							var len_da = array_length(p.da)
+							for(k = 0; k < len_da; k++)
 								if e < ia_etapa_rss[p.da[k]] or (e = ia_etapa_rss[p.da[k]] and is_undefined(ia_productor[p.da[k]])){
 									ia_etapa_rss[p.da[k]] = e
 									ia_productor[p.da[k]] = {nodo : n, proceso : p}
 									_cambio = true
 								}
-							for(k = 0; k < array_length(n.sale_liquidos); k++)
+							var len_sale_liquidos = array_length(n.sale_liquidos)
+							for(k = 0; k < len_sale_liquidos; k++)
 								if e < ia_etapa_liquido[n.sale_liquidos[k]]{
 									ia_etapa_liquido[n.sale_liquidos[k]] = e
 									_cambio = true
@@ -2794,18 +3199,21 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			#endregion
 		#endregion
 		#region Procesos
-			ia_procesos = []
+			ia_procesos = array_create(0, array_create(0, array_create(2, 0)))
 			for(i = 0; i < rss_max; i++)
-				array_push(ia_procesos, [])
-			for(i = 0; i < array_length(ia_arbol); i++){
+				array_push(ia_procesos, array_create(0, array_create(2, 0)))
+			len_ia_arbol = array_length(ia_arbol)
+			for(i = 0; i < len_ia_arbol; i++){
 				n = ia_arbol[i]
 				if not n.tactica or n.grupo != IA_GRUPO_INDUSTRIA or n.liquido >= 0
 					continue
-				for(j = 0; j < array_length(n.procesos); j++){
+				len_procesos = array_length(n.procesos)
+				for(j = 0; j < len_procesos; j++){
 					p = n.procesos[j]
 					if array_length(p.usa) != 1 or is_undefined(ia_productor[p.usa[0][0]])
 						continue
-					for(k = 0; k < array_length(p.da); k++)
+					len_da = array_length(p.da)
+					for(k = 0; k < len_da; k++)
 						array_push(ia_procesos[p.da[k]], [p.usa[0][0], n.index])
 				}
 			}
@@ -2814,12 +3222,14 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			var _rss, _pedidos = array_create(rss_max, false), _lista
 			ia_etapa_meta = [130, 15, 10, 8, 5]
 			ia_etapa_credito = [12, 8, 5, 5, 3]
-			ia_recetas = []
+			ia_recetas = array_create(0, null_receta)
 			ia_subproducto = array_create(rss_max, -1)
 			for(i = 0; i < edificio_max; i++)
-				if tag_edificio_construible[i]
-					for(j = 0; j < array_length(edificio_precio_id[i]); j++)
+				if tag_edificio_construible[i]{
+					len_edificio_precio_id = array_length(edificio_precio_id[i])
+					for(j = 0; j < len_edificio_precio_id; j++)
 						_pedidos[edificio_precio_id[i, j]] = true
+				}
 			for(_rss = 0; _rss < rss_max; _rss++)
 				if _pedidos[_rss] and not is_undefined(ia_productor[_rss]){
 					#region Crear receta
@@ -2837,15 +3247,15 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							posible : true,
 							edificios : [n.index],
 							fabrica : -1,
-							plantillas : [],
+							plantillas : array_create(0, null_plantilla),
 							entradas : p.usa,
 							primero : 0,
 							desviar : false,
 							liquido : n.liquido,
-							extras : [],
+							extras : array_create(0, 0),
 							espera : -1,
-							previo_id : [],
-							previo_num : []}
+							previo_id : array_create(0, 0),
+							previo_num : array_create(0, 0)}
 						if n.grupo = IA_GRUPO_EXTRACCION{
 							r.ore = _ore
 							r.zonas = ia_zona_recurso(_rss)
@@ -2853,7 +3263,8 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 						else{
 							r.fabrica = n.index
 							ia_sumar_precio(r, n.index, 1)
-							for(i = 0; i < array_length(p.usa); i++){
+							len_usa = array_length(p.usa)
+							for(i = 0; i < len_usa; i++){
 								_tipo = p.usa[i][0]
 								r.zonas |= ia_zona_recurso(_tipo)
 								if ia_productor[_tipo].nodo.index = id_taladro_electrico
@@ -2885,7 +3296,8 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							}
 							if n.liquido >= 0
 								array_push(r.edificios, id_tuberia)
-							for(i = 0; i < array_length(p.da); i++)
+							len_da = array_length(p.da)
+							for(i = 0; i < len_da; i++)
 								if p.da[i] != _rss
 									array_push(r.extras, p.da[i])
 							for(i = 0; i < 2; i++)
@@ -2897,15 +3309,19 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			array_sort(ia_recetas, function(p, q){
 				return p.etapa = q.etapa ? p.rss - q.rss : sign(p.etapa - q.etapa)
 			})
-			for(i = 0; i < array_length(ia_recetas); i++)
-				for(j = 0; j < array_length(ia_recetas[i].extras); j++)
+			var len_ia_recetas = array_length(ia_recetas)
+			for(i = 0; i < len_ia_recetas; i++){
+				var len_extras = array_length(ia_recetas[i].extras)
+				for(j = 0; j < len_extras; j++)
 					ia_subproducto[ia_recetas[i].extras[j]] = ia_recetas[i].fabrica
+			}
 			_lista = [[id_cinta_rapida_reforzada, 0.4], [id_rifle, 0.35], [id_triturador, 0.3], [id_turbina, 0.25], [id_tuberia_subterranea, 0.2]]
 			ia_mejoras = array_filter(_lista, function(p){
 				return p[0] = control.id_cinta_rapida_reforzada or array_contains(control.ia_tacticas, p[0])
 			})
-			ia_torres = []
-			for(i = 0; i < array_length(ia_arbol); i++)
+			ia_torres = array_create(0, null_nodo)
+			len_ia_arbol = array_length(ia_arbol)
+			for(i = 0; i < len_ia_arbol; i++)
 				if ia_arbol[i].tactica and ia_arbol[i].grupo = IA_GRUPO_DEFENSA
 					array_push(ia_torres, ia_arbol[i])
 			array_sort(ia_torres, function(p, q){
@@ -2913,16 +3329,19 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			})
 		#endregion
 		#region Industrias
-			ia_industrias = []
+			ia_industrias = array_create(0, 0)
 			ia_es_industria = array_create(edificio_max, false)
 			ia_edificio_sale = array_create(edificio_max, -1)
 			ia_emisores = [id_enrutador, id_selector, id_taladro, id_taladro_electrico, id_tunel, id_tunel_salida]
-			for(i = 0; i < rss_max; i++)
-				for(j = 0; j < array_length(ia_procesos[i]); j++){
+			for(i = 0; i < rss_max; i++){
+				var len_ia_procesos = array_length(ia_procesos[i])
+				for(j = 0; j < len_ia_procesos; j++){
 					ia_edificio_sale[ia_procesos[i][j][1]] = i
 					array_push(ia_emisores, ia_procesos[i][j][1])
 				}
-			for(i = 0; i < array_length(ia_recetas); i++){
+			}
+			len_ia_recetas = array_length(ia_recetas)
+			for(i = 0; i < len_ia_recetas; i++){
 				r = ia_recetas[i]
 				if r.fabrica < 0
 					continue
@@ -2936,28 +3355,31 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 				array_push(ia_emisores, r.fabrica)
 			}
 			ia_emite = array_create(edificio_max, false)
-			for(i = 0; i < array_length(ia_emisores); i++)
+			var len_ia_emisores = array_length(ia_emisores)
+			for(i = 0; i < len_ia_emisores; i++)
 				ia_emite[ia_emisores[i]] = true
 			_lista = [id_turbina, id_fabrica_de_drones]
-			for(i = 0; i < array_length(_lista); i++)
+			var len_lista = array_length(_lista)
+			for(i = 0; i < len_lista; i++)
 				if array_contains(ia_tacticas, _lista[i]){
 					ia_es_industria[_lista[i]] = true
 					array_push(ia_industrias, _lista[i])
 				}
-			ia_plantillas_ejercito = []
+			ia_plantillas_ejercito = array_create(0, null_plantilla)
 			for(i = 0; i < 2; i++)
 				array_push(ia_plantillas_ejercito, {piezas : [[id_fabrica_de_drones, i, 0, 0]], boca : 0, toma : 0, liquido : -1, bombas : 0, evaporar : false})
 		#endregion
 		#region Plantillas de central
-			var _size = edificio_size[id_turbina], _entrada, _frente, _lados, _pipa, _usadas
-			ia_plantillas_energia = []
+			var _size = edificio_size[id_turbina], _entrada, _frente, _lados, _pipa, _usadas, _lado = {dir : 0, a : 0, b : 0, c : array_create(0, 0)}
+			ia_plantillas_energia = array_create(0, null_plantilla)
 			for(d = 0; d < 6; d++){
 				_entrada = next_to(0, 0, (d + 3) mod 6)
 				_frente = [next_to(0, 0, (d + 1) mod 6), next_to(0, 0, (d + 5) mod 6)]
-				_lados = [[], []]
+				_lados = [array_create(0, _lado), array_create(0, _lado)]
 				for(i = 0; i < 2; i++){
 					v = get_size(_frente[i][0], _frente[i][1], 0, 3)
-					for(j = 0; j < array_length(v); j += 2)
+					len_v = array_length(v)
+					for(j = 0; j < len_v; j += 2)
 						for(m = 0; m < 2; m++){
 							c = get_size(v[j], v[j + 1], m, _size)
 							if check_tile_usado(_frente[i][0], _frente[i][1], c) and not check_tile_usado(0, 0, c) and not check_tile_usado(_entrada[0], _entrada[1], c)
@@ -2966,14 +3388,16 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 				}
 				for(m = 0; m < 2; m++){
 					p = undefined
-					for(i = 0; i < array_length(_lados[0]) and is_undefined(p); i++)
-						for(j = 0; j < array_length(_lados[1]) and is_undefined(p); j++){
+					var len_lados = array_length(_lados[0]), len_lados_2 = array_length(_lados[1])
+					for(i = 0; i < len_lados and is_undefined(p); i++)
+						for(j = 0; j < len_lados_2 and is_undefined(p); j++){
 							if _lados[0][i].dir != m or ia_celdas_comunes(_lados[0, i].c, _lados[1, j].c)
 								continue
 							_usadas = array_concat([0, 0, _entrada[0], _entrada[1]], _lados[0, i].c, _lados[1, j].c)
 							v = get_arround(_lados[0, i].a, _lados[0, i].b, m, _size)
 							_pipa = undefined
-							for(k = 0; k < array_length(v); k += 2)
+							len_v = array_length(v)
+							for(k = 0; k < len_v; k += 2)
 								if not check_tile_usado(v[k], v[k + 1], _usadas) and ia_contactos(v[k], v[k + 1], _lados[1, j].c) > 0 and ia_contactos(v[k], v[k + 1], [0, 0]) = 0
 									_pipa = [v[k], v[k + 1]]
 							if is_undefined(_pipa)
@@ -3017,7 +3441,8 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		for(b = 0; b < edificio_max; b++)
 			if tag_edificio_construible[b] and edificio_tecnologia_nivel[b] = -1{
 				flag = true
-				for(c = 0; c < array_length(tecnologia_prev[b]); c++)
+				var len_tecnologia_prev = array_length(tecnologia_prev[b])
+				for(c = 0; c < len_tecnologia_prev; c++)
 					if edificio_tecnologia_nivel[tecnologia_prev[b, c]] = -1 or edificio_tecnologia_nivel[tecnologia_prev[b, c]] = array_length(tecnologia_nivel_edificios){
 						flag = false
 						break
@@ -3035,10 +3460,12 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		}
 	}
 	//Desbloquear_los edificios básicos
-	for(a = 0; a < array_length(tecnologia_nivel_edificios[1]); a++){
+	var len_tecnologia_nivel_edificios = array_length(tecnologia_nivel_edificios[1])
+	for(a = 0; a < len_tecnologia_nivel_edificios; a++){
 		b = tecnologia_nivel_edificios[1, a]
 		flag = true
-		for(c = 0; c < array_length(tecnologia_prev[b]); c++)
+		len_tecnologia_prev = array_length(tecnologia_prev[b])
+		for(c = 0; c < len_tecnologia_prev; c++)
 			if not edificio_tecnologia[jugador, tecnologia_prev[b, c]]{
 				flag = false
 				break
@@ -3113,7 +3540,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 	set_territorio(2, [idr_cobre, idr_hierro, idr_electronicos], [2, 2, 1], [idr_vidrio, idr_concreto], [3, 2], 3, 2, 3)
 	set_territorio(3, [idr_acero, idr_hierro, idr_uranio_bruto], [2, 2, 1], [idr_concreto, idr_acero], [4, 4], 1, 3, 3, 3)
 	set_territorio(4, [idr_bronce, idr_concreto], [1, 1], [idr_bronce, idr_acero], [2, 1], 3, 3)
-	set_territorio(5, [idr_cobre, idr_hierro], [2, 1], [], [])
+	set_territorio(5, [idr_cobre, idr_hierro], [2, 1], array_create(0, 0), array_create(0, 0))
 	set_territorio(6, [idr_aluminio, idr_bronce, idr_plastico], [2, 2, 1], [idr_vidrio, idr_concreto], [3, 2], 2, 2, 2, 2, 3, 3)
 	set_territorio(7, [idr_plastico, idr_electronicos], [1, 1], [idr_concreto, idr_vidrio, idr_acero], [4, 4, 3])
 	set_territorio(8, [idr_cobre, idr_hierro, idr_electronicos], [2, 2, 1], [idr_concreto, idr_acero], [4, 4], 3, 2, 3)
@@ -3144,12 +3571,13 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		var latitud = abs(darctan2(icosaedro_normal[a][1], point_distance(0, 0, icosaedro_normal[a][0], icosaedro_normal[a][2]))), longitud = floor(((darctan2(icosaedro_normal[a][0], icosaedro_normal[a][2]) + 360) mod 360) / 72)
 		world_bioma[a] = latitud > 70 ? bioma_nieve : world_franja[latitud > 40 ? 0 : (latitud > 20 ? 1 : 2)][longitud]
 	}
-	var cola = [], pila
-	for(a = 1; a <= array_length(tutorial_nombre); a++){
+	var cola = array_create(0, 0), pila
+	var len_tutorial_nombre = array_length(tutorial_nombre)
+	for(a = 1; a <= len_tutorial_nombre; a++){
 		b = array_get_index(world_tutorial, a)
 		world_nivel_territorio[b] = a
 		array_push(cola, b)
-		pila = array_concat([], world_requisitos[b])
+		pila = array_concat(array_create(0, 0), world_requisitos[b])
 		while array_length(pila) > 0{
 			c = array_pop(pila)
 			if tecnologia_mision[c] >= a

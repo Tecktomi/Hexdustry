@@ -1,11 +1,12 @@
 function texto_maquetar(p, ancho, halign = fa_left, valign = fa_top){
 	with control{
-		var tokens = p.tokens, h = string_height("M"), margen = p.botones > 0 ? TEXTO_PAD : 0, lh = h + margen, esp = string_width(" "), cmds = [], rects = array_create(p.botones), fondos = array_create(p.botones, true), anchos = [0], linea = 0, cx = 0, cy = 0, color = -1, boton = -1, pad = 0, abierto = false, x1 = 0, x2 = 0, espacios = 0, fusionable = false, ancho_max = 0, alto, filas = [], escala, dx, dy, i, j, k, r, tipo, v, w, px, largo, izq, der, piezas
+		var tokens = p.tokens, h = string_height("M"), margen = p.botones > 0 ? TEXTO_PAD : 0, lh = h + margen, esp = string_width(" "), cmds = array_create(0, 0), rects = array_create(p.botones), fondos = array_create(p.botones, true), anchos = [0], linea = 0, cx = 0, cy = 0, color = -1, boton = -1, pad = 0, abierto = false, x1 = 0, x2 = 0, espacios = 0, fusionable = false, ancho_max = 0, alto, filas = array_create(0, 0), escala, dx, dy, i, j, k, r, tipo, v, w, px, largo, izq, der, piezas
 		for(i = 0; i < p.botones; i++)
-			rects[i] = []
+			rects[i] = array_create(0, 0)
 		if ancho <= 0
 			ancho = infinity
-		for(i = 0; i < array_length(tokens); i += 2){
+		var len_tokens = array_length(tokens)
+		for(i = 0; i < len_tokens; i += 2){
 			tipo = tokens[i]
 			v = tokens[i + 1]
 			if tipo = TEXTO_COLOR{
@@ -59,7 +60,8 @@ function texto_maquetar(p, ancho, halign = fa_left, valign = fa_top){
 					w = string_width(v)
 				}
 				piezas = (tipo = TEXTO_PALABRA and cx + espacios * esp + (abierto ? pad : 2 * pad) + w > ancho) ? string_split(v, " ") : [v]
-				for(k = 0; k < array_length(piezas); k++){
+				var len_piezas = array_length(piezas)
+				for(k = 0; k < len_piezas; k++){
 					if k > 0
 						espacios++
 					v = piezas[k]
@@ -112,13 +114,15 @@ function texto_maquetar(p, ancho, halign = fa_left, valign = fa_top){
 		alto = array_length(tokens) > 0 ? cy + lh : 0
 		dy = valign = fa_top ? 0 : -round(valign = fa_middle ? alto / 2 : alto)
 		if halign != fa_left or valign != fa_top{
-			for(i = 0; i < array_length(cmds); i += 5){
+			var len_cmds = array_length(cmds)
+			for(i = 0; i < len_cmds; i += 5){
 				cmds[i + 1] += anchos[filas[i div 5]]
 				cmds[i + 2] += dy
 			}
 			for(i = 0; i < p.botones; i++){
 				r = rects[i]
-				for(j = 0; j < array_length(r); j += 4){
+				var len_r = array_length(r)
+				for(j = 0; j < len_r; j += 4){
 					dx = anchos[r[j + 1] div lh]
 					r[j] += dx
 					r[j + 1] += dy

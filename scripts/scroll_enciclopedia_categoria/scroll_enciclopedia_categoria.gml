@@ -1,4 +1,4 @@
-function scroll_enciclopedia_categoria(a = 0, param = {xpos : 140, ypos : 0, _this_input_layer : 0, orden : undefined, nombres : [], sprites : undefined, link : 0, icono_y : 0}){
+function scroll_enciclopedia_categoria(a = 0, param = {xpos : 140, ypos : 0, _this_input_layer : 0, orden : undefined, nombres : array_create(0, ""), sprites : undefined, link : 0, icono_y : 0}){
 	with control{
 		var i = is_undefined(param.orden) ? a : param.orden[a], _xpos = param.xpos
 		if not is_undefined(param.sprites){

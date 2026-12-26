@@ -46,7 +46,8 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 								_libre = ia_desvio_posible(edificio.a, edificio.b, dir, _lado, k)
 								if is_undefined(_libre)
 									continue
-								for(n = 0; n < array_length(rss); n++)
+								var len_rss = array_length(rss)
+								for(n = 0; n < len_rss; n++)
 									if _marca & (1 << rss[n]) and not ia_contacto_ajeno(a, b, rss[n], _tiles_usados)
 										break
 								if n = array_length(rss)
@@ -62,13 +63,20 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 						}
 						if j = edificio.dir or ia_vecinos_receptores([aa, bb], round(log2(_marca))) < 0 or not ia_sigue_aceptando(edificio)
 							continue
-						ia_marcar_celdas([aa, bb], _tiles_usados, IA_USADO_EMISOR + round(log2(_marca)))
 						if j = (edificio.dir + 5) mod 6
 							j = (edificio.dir + 1) mod 6
 						else if j = (edificio.dir + 1) mod 6
 							j = (edificio.dir + 5) mod 6
 						else
 							j = edificio.dir
+						#region Comprobar que ninguna entrada se queda fuera
+							for(k = 5; k < 8; k++)
+								if array_contains(edificio.inputs, edificio_tras_cruces(aa, bb, (j + k) mod 6, JUGADOR_IA))
+									break
+							if k < 8
+								continue
+						#endregion
+						ia_marcar_celdas([aa, bb], _tiles_usados, IA_USADO_EMISOR + round(log2(_marca)))
 						array_push(ia_build_queue, [id_enrutador, j, aa, bb])
 						for(k = 5; k < 8; k++){
 							_pos = next_to(aa, bb, j + k)

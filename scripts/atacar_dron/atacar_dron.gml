@@ -29,7 +29,8 @@ function atacar_dron(dron = control.null_dron, edificio = control.null_edificio,
 		}
 		//Ataque Helicoptero
 		else if index = idd_helicoptero{
-			if in(dron.step - dron_step[index], 0, 30){
+			var _fase = dron.step - dron_step[index]
+			if _fase = 0 or _fase = 30{
 				if dron.step++ = dron_step[index] + 30
 					dron.step = 0
 				disparar = true
@@ -45,7 +46,8 @@ function atacar_dron(dron = control.null_dron, edificio = control.null_edificio,
 		}
 		//Ataque Titán
 		else if index = idd_titan{
-			if in(dron.step - dron_step[index], 0, 15, 30, 45){
+			var _fase = dron.step - dron_step[index]
+			if _fase >= 0 and _fase <= 45 and _fase mod 15 = 0{
 				if dron.step++ = dron_step[index] + 45
 					dron.step = 0
 				disparar = true
@@ -59,7 +61,8 @@ function atacar_dron(dron = control.null_dron, edificio = control.null_edificio,
 		}
 		//Ataque Bombardero
 		else if index = idd_bombardero{
-			if in(dron.step - dron_step[index], 0, 15, 30, 45, 60, 75){
+			var _fase = dron.step - dron_step[index]
+			if _fase >= 0 and _fase <= 75 and _fase mod 15 = 0{
 				dron.step++
 				explosion(dron.x + random_range(-5, 5), dron.y + random_range(-5, 5), edificio, 100, 500, true, _jugador)
 			}
@@ -78,7 +81,7 @@ function atacar_dron(dron = control.null_dron, edificio = control.null_edificio,
 		}
 		//Ataque Destructor
 		else if index = idd_destructor{
-			if in(dron.step, 0, 20, 40, 60, 80){
+			if dron.step <= 80 and dron.step mod 20 = 0{
 				disparar = true
 				vel = 20
 				tipo = municion_tipo_misil

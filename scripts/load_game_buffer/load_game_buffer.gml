@@ -141,16 +141,18 @@ function load_game_buffer(buffer){
 		for(a = 0; a < len; a++)
 			edificios_totales[a].edificio_index = real(buffer_read(buffer, buffer_u32))
 		edificio_count = real(buffer_read(buffer, buffer_u32))
+		tip_inicio = edificio_count
+		var len_orden_punteros = array_length(orden_punteros)
 		for(a = 0; a < len; a++){
 			edificio = edificios_totales[a]
-			for(b = 0; b < array_length(orden_punteros); b++)
+			for(b = 0; b < len_orden_punteros; b++)
 				edificio.punteros[orden_punteros[b]] = real(buffer_read(buffer, buffer_s32))
 			c = real(buffer_read(buffer, buffer_u8))
-			edificio.inputs = []
+			edificio.inputs = array_create(0, null_edificio)
 			repeat(c)
 				array_push(edificio.inputs, edificios_totales[real(buffer_read(buffer, buffer_u16))])
 			c = real(buffer_read(buffer, buffer_u8))
-			edificio.outputs = []
+			edificio.outputs = array_create(0, null_edificio)
 			repeat(c)
 				array_push(edificio.outputs, edificios_totales[real(buffer_read(buffer, buffer_u16))])
 		}
@@ -255,7 +257,8 @@ function load_game_buffer(buffer){
 				array_disorder_push(dron.torres, edificio, ptre_torre_dron)
 				edificio.target = dron
 			}
-		for(a = 0; a < array_length(edificios_totales); a++){
+		var len_edificios_totales = array_length(edificios_totales)
+		for(a = 0; a < len_edificios_totales; a++){
 			edificio = edificios_totales[a]
 			if edificio.target_edificio != null_edificio
 				array_disorder_push(edificio.target_edificio.torres, edificio, ptre_torre_edificio)
@@ -307,7 +310,8 @@ function load_game_buffer(buffer){
 			if IA{
 				ia_build_pos = real(buffer_read(buffer, buffer_u16))
 				ia_queue = array_create(real(buffer_read(buffer, buffer_u8)), 0)
-				for(a = 0; a < array_length(ia_queue); a++){
+				var len_ia_queue = array_length(ia_queue)
+				for(a = 0; a < len_ia_queue; a++){
 					b = real(buffer_read(buffer, buffer_u8))
 					ia_queue[a] = [b, real(buffer_read(buffer, buffer_u8))]
 				}
@@ -321,14 +325,16 @@ function load_game_buffer(buffer){
 					ia_ingreso[a] = real(buffer_read(buffer, buffer_u32))
 					ia_stock[a] = real(buffer_read(buffer, buffer_u32))
 				}
-				for(a = 0; a < array_length(ia_orden_espera); a++){
+				var len_ia_orden_espera = array_length(ia_orden_espera)
+				for(a = 0; a < len_ia_orden_espera; a++){
 					ia_orden_espera[a] = real(buffer_read(buffer, buffer_u32))
 					ia_orden_fallos[a] = real(buffer_read(buffer, buffer_u8))
 				}
 				ia_build_rss = real(buffer_read(buffer, buffer_s16))
 				ia_temporizador = real(buffer_read(buffer, buffer_u16))
 				ia_mejorar_camino = array_create(real(buffer_read(buffer, buffer_u16)), 0)
-				for(a = 0; a < array_length(ia_mejorar_camino); a++)
+				var len_ia_mejorar_camino = array_length(ia_mejorar_camino)
+				for(a = 0; a < len_ia_mejorar_camino; a++)
 					ia_mejorar_camino[a] = real(buffer_read(buffer, buffer_u16))
 				len = real(buffer_read(buffer, buffer_u16))
 				ia_build_queue = array_create(len, 0)
@@ -368,10 +374,12 @@ function load_game_buffer(buffer){
 				}
 				ia_fallos_version = ia_red_version
 				ia_fallos = array_create(real(buffer_read(buffer, buffer_u16)), 0)
-				for(a = 0; a < array_length(ia_fallos); a++)
+				var len_ia_fallos = array_length(ia_fallos)
+				for(a = 0; a < len_ia_fallos; a++)
 					ia_fallos[a] = real(buffer_read(buffer, buffer_u16))
 				ia_fallos_horno = array_create(real(buffer_read(buffer, buffer_u16)), 0)
-				for(a = 0; a < array_length(ia_fallos_horno); a++)
+				var len_ia_fallos_horno = array_length(ia_fallos_horno)
+				for(a = 0; a < len_ia_fallos_horno; a++)
 					ia_fallos_horno[a] = real(buffer_read(buffer, buffer_u16))
 				#region Pasos de puente
 					var _agua = usable_grid_real, _lejos = false
@@ -398,20 +406,23 @@ function load_game_buffer(buffer){
 				#region Líneas de taladros
 					var i, j, l, n
 					ia_yacimientos = array_create(buffer_read(buffer, buffer_u16), undefined)
-					for(i = 0; i < array_length(ia_yacimientos); i++){
-						d = ia_crear_yacimiento(real(buffer_read(buffer, buffer_u8)), [])
+					var len_ia_yacimientos = array_length(ia_yacimientos)
+					for(i = 0; i < len_ia_yacimientos; i++){
+						d = ia_crear_yacimiento(real(buffer_read(buffer, buffer_u8)), array_create(0, 0))
 						d.trazado = bool(buffer_read(buffer, buffer_bool))
 						d.valor = real(buffer_read(buffer, buffer_f64))
 						d.dis = real(buffer_read(buffer, buffer_u16))
 						d.celdas = array_create(buffer_read(buffer, buffer_u32), 0)
-						for(j = 0; j < array_length(d.celdas); j++)
+						var len_celdas = array_length(d.celdas)
+						for(j = 0; j < len_celdas; j++)
 							d.celdas[j] = real(buffer_read(buffer, buffer_u16))
 						ia_yacimientos[i] = d
 					}
 					ia_lineas = array_create(buffer_read(buffer, buffer_u16), undefined)
-					for(i = 0; i < array_length(ia_lineas); i++){
+					var len_ia_lineas = array_length(ia_lineas)
+					for(i = 0; i < len_ia_lineas; i++){
 						n = buffer_read(buffer, buffer_s16)
-						l = ia_crear_linea(n < 0 ? undefined : ia_yacimientos[n], real(buffer_read(buffer, buffer_u8)), [], 0, 0, 0, 0, 0, 0)
+						l = ia_crear_linea(n < 0 ? undefined : ia_yacimientos[n], real(buffer_read(buffer, buffer_u8)), array_create(0, array_create(0, 0)), 0, 0, 0, 0, 0, 0)
 						l.limite = real(buffer_read(buffer, buffer_u8))
 						l.pedidos = real(buffer_read(buffer, buffer_u8))
 						l.intentos = real(buffer_read(buffer, buffer_u8))
@@ -425,12 +436,14 @@ function load_game_buffer(buffer){
 						l.fa = real(buffer_read(buffer, buffer_u16))
 						l.fb = real(buffer_read(buffer, buffer_u16))
 						l.activos = array_create(buffer_read(buffer, buffer_u8), undefined)
-						for(j = 0; j < array_length(l.activos); j++){
+						var len_activos = array_length(l.activos)
+						for(j = 0; j < len_activos; j++){
 							a = real(buffer_read(buffer, buffer_u16))
 							l.activos[j] = [a, real(buffer_read(buffer, buffer_u16))]
 						}
 						l.cola = array_create(buffer_read(buffer, buffer_u16), undefined)
-						for(j = 0; j < array_length(l.cola); j++){
+						var len_cola = array_length(l.cola)
+						for(j = 0; j < len_cola; j++){
 							a = real(buffer_read(buffer, buffer_u8))
 							b = real(buffer_read(buffer, buffer_u8))
 							c = real(buffer_read(buffer, buffer_u16))

@@ -11,6 +11,8 @@ function equipo_abandonar(_equipo){
 				else{
 					edificio.jugador = JUGADOR_SALVAJE
 					desactivar_edificio(edificio)
+					if tag_apagado_gradual[edificio.index]
+						edificio.fuel = 0
 					array_disorder_remove(edificios_jugador[_equipo], edificio, ptre_jugador)
 					array_disorder_remove(edificios_jugador_index[_equipo, edificio.index], edificio, ptre_jugador_index)
 					array_disorder_remove(chunk_edificios_jugador[_equipo][# edificio.chunk_x, edificio.chunk_y], edificio, ptre_chunk_jugador)

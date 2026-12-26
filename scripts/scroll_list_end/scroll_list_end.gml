@@ -6,10 +6,11 @@ function scroll_list_end(){
 			var max_width = 0, size = array_length(editor_array_name), a
 			if array_length(editor_array) = 0{
 				editor_array = array_create(size)
-				for(a = 0; a < array_length(editor_array_name); a++)
+				for(a = 0; a < size; a++)
 					editor_array[a] = a
 			}
-			for(a = 0; a < min(editor_max_height, size); a++)
+			var len_a = min(editor_max_height, size)
+			for(a = 0; a < len_a; a++)
 				max_width = max(max_width, string_width(editor_array_name[deslizante[get_keyboard_string] + a]))
 			var color = draw_get_color(), item_height = editor_item_size
 			draw_set_color(ui_fondo)

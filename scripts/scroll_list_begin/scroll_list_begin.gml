@@ -13,11 +13,12 @@ function scroll_list_begin(xpos, ypos, variable = 0, array_name = array_create(0
 			var max_width = 0, size = array_length(array_name), des_index = draw_boton_text_counter - 1, i
 			if array_length(array) = 0{
 				array = array_create(size)
-				for(i = 0; i < array_length(array_name); i++)
+				for(i = 0; i < size; i++)
 					array[i] = i
 			}
 			var color = draw_get_color(), item_height = editor_item_size
-			for(i = 0; i < min(max_height, size); i++)
+			var len_i = min(max_height, size)
+			for(i = 0; i < len_i; i++)
 				max_width = max(max_width, string_width(array_name[deslizante[des_index] + i]))
 			xpos = clamp(xpos, 0, room_width - max_width - item_height)
 			ypos = clamp(ypos, 0, room_height - item_height * (min(max_height, size) + 1))

@@ -10,7 +10,8 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 					_prueba.centrales = variable_clone(ia_centrales)
 					_prueba.paso = array_length(_fuentes) + 1
 					ds_grid_copy(ia_tiles_prueba, _tiles_usados)
-					for(i = 0; i < array_length(_pl.piezas); i++){
+					var len_piezas = array_length(_pl.piezas)
+					for(i = 0; i < len_piezas; i++){
 						e = _pl.piezas[i]
 						p = ia_plantilla_celda(e[2], e[3], c[2], c[3])
 						e = [e[0], e[1], p[0], p[1]]
@@ -28,7 +29,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 						_tiles_usados[# _fuentes[i].a, _fuentes[i].b] = true
 					_prueba.boca = _boca
 					_prueba.toma = _toma
-					_prueba.fallidas = []
+					_prueba.fallidas = array_create(0, 0)
 					_prueba.intentos = 0
 					_prueba.bombas = _pl.bombas
 					_prueba.puestas = 0
@@ -47,7 +48,8 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 						_ok = r.a >= 0 and ia_camino_nucleo(r.a, r.b, _obra.producto, _tiles_usados, _seguido ? undefined : _prueba)
 						if _prueba.activa
 							return false
-						for(i = 0; i < array_length(_obra.extras); i++)
+						var len_extras = array_length(_obra.extras)
+						for(i = 0; i < len_extras; i++)
 							array_push(ia_build_queue, [-3, _obra.extras[i], r.a, r.b])
 					}
 					array_push(ia_build_queue, [-1, -1])
@@ -137,7 +139,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 								ds_grid_clear(ia_eje_plan, -1)
 								continue
 							}
-							_prueba.fallidas = []
+							_prueba.fallidas = array_create(0, 0)
 							_prueba.intentos = 0
 						#endregion
 					}
@@ -169,7 +171,8 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 										_prueba.tubo = e
 									}
 									else{
-										for(i = k; i < array_length(ia_build_queue); i++){
+										var len_ia_build_queue = array_length(ia_build_queue)
+										for(i = k; i < len_ia_build_queue; i++){
 											q = ia_build_queue[i]
 											if q[0] >= 0
 												ia_marcar_celdas(get_size(q[2], q[3], q[1], edificio_size[q[0]]), _tiles_usados, false)
@@ -187,7 +190,8 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 							r = ia_buscar_liquido(e[0], e[1], e[2], e[3], _pl.liquido, false, _tiles_usados)
 							if not is_undefined(r){
 								ia_colocar_tuberia(r.ruta, _pl.liquido, _tiles_usados)
-								for(i = 0; i < array_length(r.bombas); i += 2)
+								var len_bombas = array_length(r.bombas)
+								for(i = 0; i < len_bombas; i += 2)
 									array_push(ia_build_queue, [id_bomba_de_evaporacion, 0, r.bombas[i], r.bombas[i + 1]])
 								ia_marcar_celdas(r.bombas, _tiles_usados, true)
 								_ok = true
