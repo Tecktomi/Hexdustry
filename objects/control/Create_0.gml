@@ -9,7 +9,7 @@ var a, b, c, flag
 		#macro ESCENARIO_VERSION 2026_12_26
 		#macro FILE_VERSION 2026_12_26
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2026_12_30
+		#macro GRABACION_VERSION 2027_01_05
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -1185,6 +1185,7 @@ L = {}
 	ia_eje_cruce = ds_grid_create(xsize, ysize)
 	ia_eje_plan = ds_grid_create(xsize, ysize)
 	#macro IA_USADO_EMISOR 2
+	#macro IA_USADO_PENDIENTE -1
 	#macro IA_HORNO_DISTANCIA 30
 	#macro IA_REABASTECER_DISTANCIA 40
 	#macro IA_REABASTECER_INTENTOS 3
@@ -1243,6 +1244,9 @@ L = {}
 	#macro IA_DESEMPATE 1000000
 	#macro IA_CABLE_BUSQUEDA 1500
 	#macro IA_CABLE_PESO 1.5
+	#macro IA_CABLE_TRAMO 100000
+	#macro IA_CABLE_PLANEADO -2
+	#macro IA_CABLE_VISTO -3
 	ia_cable_saltos = [array_create(0, 0), array_create(0, 0)]
 	ia_cable_largo = 0
 	#macro IA_REFERENCIA_MARGEN 2
@@ -3064,7 +3068,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 				array_sort(ia_contactos_celda[q], ia_comparar)
 		#endregion
 		#region Árbol de necesidades
-			var _grupo, index
+			var _grupo, index, len_categoria_edificios
 			ia_tacticas = [id_taladro, id_taladro_electrico, id_horno, id_triturador, id_fabrica_de_concreto, id_refineria_de_petroleo, id_cable, id_generador, id_turbina, id_tuberia, id_tuberia_subterranea, id_bomba_de_evaporacion, id_bomba_hidraulica, id_torre_basica, id_rifle, id_fabrica_de_drones]
 			ia_dron = idd_arana
 			ia_opcionales = [idr_sal, idr_alumina]
@@ -3157,7 +3161,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 				ia_etapa_rss[idr_cobre] = 0
 				while _cambio{
 					_cambio = false
-					var len_ia_arbol = array_length(ia_arbol)
+					var len_ia_arbol = array_length(ia_arbol), len_procesos
 					for(i = 0; i < len_ia_arbol; i++){
 						n = ia_arbol[i]
 						if not n.tactica
@@ -3199,6 +3203,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			#endregion
 		#endregion
 		#region Procesos
+			var len_ia_arbol, len_procesos, len_da
 			ia_procesos = array_create(0, array_create(0, array_create(2, 0)))
 			for(i = 0; i < rss_max; i++)
 				array_push(ia_procesos, array_create(0, array_create(2, 0)))
@@ -3219,7 +3224,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			}
 		#endregion
 		#region Recetas
-			var _rss, _pedidos = array_create(rss_max, false), _lista
+			var _rss, _pedidos = array_create(rss_max, false), _lista, len_edificio_precio_id
 			ia_etapa_meta = [130, 15, 10, 8, 5]
 			ia_etapa_credito = [12, 8, 5, 5, 3]
 			ia_recetas = array_create(0, null_receta)
@@ -3235,7 +3240,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 					#region Crear receta
 						n = ia_productor[_rss].nodo
 						p = ia_productor[_rss].proceso
-						var _etapa = ia_etapa_rss[_rss], _nivel = min(ceil(_etapa), array_length(ia_etapa_meta) - 1), _tipo, _terrenos = 0, _bombas = 0, _ore = array_get_index(ore_recurso, _rss)
+						var _etapa = ia_etapa_rss[_rss], _nivel = min(ceil(_etapa), array_length(ia_etapa_meta) - 1), _tipo, _terrenos = 0, _bombas = 0, _ore = array_get_index(ore_recurso, _rss), len_usa
 						r = {
 							rss : _rss,
 							etapa : _etapa,
@@ -3370,7 +3375,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 				array_push(ia_plantillas_ejercito, {piezas : [[id_fabrica_de_drones, i, 0, 0]], boca : 0, toma : 0, liquido : -1, bombas : 0, evaporar : false})
 		#endregion
 		#region Plantillas de central
-			var _size = edificio_size[id_turbina], _entrada, _frente, _lados, _pipa, _usadas, _lado = {dir : 0, a : 0, b : 0, c : array_create(0, 0)}
+			var _size = edificio_size[id_turbina], _entrada, _frente, _lados, _pipa, _usadas, _lado = {dir : 0, a : 0, b : 0, c : array_create(0, 0)}, len_v
 			ia_plantillas_energia = array_create(0, null_plantilla)
 			for(d = 0; d < 6; d++){
 				_entrada = next_to(0, 0, (d + 3) mod 6)
@@ -3460,7 +3465,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		}
 	}
 	//Desbloquear_los edificios básicos
-	var len_tecnologia_nivel_edificios = array_length(tecnologia_nivel_edificios[1])
+	var len_tecnologia_nivel_edificios = array_length(tecnologia_nivel_edificios[1]), len_tecnologia_prev
 	for(a = 0; a < len_tecnologia_nivel_edificios; a++){
 		b = tecnologia_nivel_edificios[1, a]
 		flag = true

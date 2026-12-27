@@ -1,4 +1,4 @@
-function ia_vecinos_receptores(_celdas, _rss){
+function ia_vecinos_receptores(_celdas, _rss, _tiles_usados = undefined){
 	with control{
 		var _res = 0, i, j, a, b, _aa, _bb, _pos, e
 		var len_celdas = array_length(_celdas)
@@ -11,8 +11,13 @@ function ia_vecinos_receptores(_celdas, _rss){
 				_pos = ia_saltar_cruces(a, b, j)
 				_aa = _pos[0]
 				_bb = _pos[1]
-				if _aa < 0 or _bb < 0 or _aa >= xsize or _bb >= ysize or not edificio_bool[# _aa, _bb]
+				if _aa < 0 or _bb < 0 or _aa >= xsize or _bb >= ysize
 					continue
+				if not edificio_bool[# _aa, _bb]{
+					if not is_undefined(_tiles_usados) and _tiles_usados[# _aa, _bb] = true
+						return -1
+					continue
+				}
 				e = edificio_id[# _aa, _bb]
 				if e.jugador != JUGADOR_IA
 					continue

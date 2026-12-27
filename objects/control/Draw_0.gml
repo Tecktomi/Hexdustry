@@ -1089,7 +1089,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 	}
 	//Reconstruir edificios
 	else if reparando and input_layer = 0{
-		var _repair_array = repair_array[jugador]
+		var _repair_array = repair_array[jugador], len_repair_array
 		len_repair_array = array_length(_repair_array)
 		for(a = 0; a < len_repair_array; a += REPAIR_SIZE)
 			if _repair_array[a] = mx and _repair_array[a + 1] = my{

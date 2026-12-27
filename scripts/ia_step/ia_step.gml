@@ -14,7 +14,7 @@ function ia_step(){
 			IA = false
 			exit
 		}
-		#region Vender taladros agotados
+		#region Vender taladros agotados y rutas obsoletas
 			if timer mod IA_ESTRATEGIA_ESPERA = 0{
 				_lista = array_concat(edificios_jugador_index[JUGADOR_IA, id_taladro], edificios_jugador_index[JUGADOR_IA, id_taladro_electrico])
 				var len_lista = array_length(_lista)
@@ -23,6 +23,8 @@ function ia_step(){
 					if ia_taladro_rss(e.a, e.b, e.dir, e.index) = -1
 						ia_vender(e)
 				}
+				if is_undefined(ia_plan)
+					remove_ruta_obsoleta(_tiles_usados)
 			}
 		#endregion
 		#region Elegir las próximas órdenes
@@ -614,13 +616,34 @@ function ia_step(){
 				ia_temporizador = 0
 				ia_plan_culpa = -1
 				#region Reabastecer una fábrica parada
-					var _intentos = 0, _centrales, _linea
+					var _intentos = 0, _centrales, _linea, _relevo
 					_lista = edificios_jugador_index[JUGADOR_IA, _receta.fabrica]
 					len_lista = array_length(_lista)
 					for(i = 0; i < len_lista and _intentos < IA_REABASTECER_INTENTOS; i++){
 						p = ia_fabrica_parada(_lista[i], _receta)
 						if is_undefined(p)
 							continue
+						var len_faltan = array_length(p.faltan)
+						#region Ver si queda algún relevo de lo que falta
+							for(j = array_length(ia_lineas) - 1; j >= 0; j--){
+								l = ia_lineas[j]
+								if not l.suministro or l.fa != p.fabrica.a or l.fb != p.fabrica.b
+									continue
+								for(k = len_faltan - 1; k >= 0; k--)
+									if array_contains(_receta.entradas[p.faltan[k]], l.rss)
+										break
+								if k >= 0
+									break
+							}
+							_relevo = (j >= 0)
+						#endregion
+						if array_length(p.lineas) < len_faltan{
+							if _relevo
+								continue
+							ia_vender(p.fabrica)
+							ia_cancelar_proyecto()
+							exit
+						}
 						if _intentos++ = 0{
 							_centrales = variable_clone(ia_centrales)
 							ds_grid_copy(ia_tiles_copia, _tiles_usados)
@@ -628,7 +651,6 @@ function ia_step(){
 						ia_plan_fuentes = [array_create(0, 0), array_create(0, 0)]
 						array_push(ia_build_queue, [-1, -1])
 						_ok = true
-						var len_faltan = array_length(p.faltan)
 						for(j = 0; j < len_faltan and _ok; j++){
 							k = p.faltan[j]
 							_linea = p.lineas[j]
@@ -668,6 +690,11 @@ function ia_step(){
 						array_resize(ia_build_queue, 0)
 						ds_grid_copy(_tiles_usados, ia_tiles_copia)
 						ia_centrales = variable_clone(_centrales)
+						if not _relevo{
+							ia_vender(p.fabrica)
+							ia_cancelar_proyecto()
+							exit
+						}
 						array_push(ia_fallos_horno, IA_FABRICA + _receta.fabrica, p.fabrica.a, p.fabrica.b)
 					}
 					ia_plan_culpa = -1

@@ -35,7 +35,7 @@ function ia_find_terreno(_rss, _tiles_usados, _procesador = -1, _tope = infinity
 				if j >= 0 or _cuenta = 0 or _valor >= _mejor or ia_fallo_horno(a, b, _rss)
 					continue
 				s = ia_salida_libre(a, b, 0, id_taladro_electrico, _rss, false, _tiles_usados)
-				if s.vecinos and ia_vecinos_receptores(get_size(a, b, 0, _size), _rss) != 0
+				if s.vecinos and ia_vecinos_receptores(get_size(a, b, 0, _size), _rss, _tiles_usados) != 0
 					continue
 				if _procesador >= 0{
 					#region Buscar sitio para el procesador

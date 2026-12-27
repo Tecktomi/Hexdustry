@@ -44,7 +44,7 @@ function ia_find_rss(_ore, _tiles_usados, _al_nucleo = true, _cerca = undefined)
 					if _reserva <= 0 or _valor >= _mejor or not ia_solido_libre(a, b, dir, _size, _tiles_usados, IA_SUELO_OBRA)
 						continue
 					s = ia_salida_libre(a, b, dir, id_taladro, _rss, _al_nucleo, _tiles_usados)
-					_vecinos = s.vecinos ? ia_vecinos_receptores(get_size(a, b, dir, _size), _rss) : 0
+					_vecinos = s.vecinos ? ia_vecinos_receptores(get_size(a, b, dir, _size), _rss, _tiles_usados) : 0
 					if _vecinos < 0 or (s.a < 0 and not (_al_nucleo and _vecinos = 1))
 						continue
 					if s.a < 0
