@@ -1,9 +1,10 @@
 function campo_quitar_fuente(_campo, _nucleo){
 	with control{
-		var g = _campo.dis, l = _campo.lab, _clave = _nucleo.a + _nucleo.b * xsize, _fuentes = campo_fuentes_nucleo(_campo, _nucleo, array_create(0, 0)), s = array_create(0, 0), i, k, a, b, j, _aa, _bb
+		var g = _campo.dis, l = _campo.lab, _clave = _nucleo.a + _nucleo.b * xsize, _fuentes = campo_fuentes_nucleo(_campo, _nucleo, array_create(0, 0)), s = array_create(0, 0), i = 0, k = 0, a = 0, b = 0, j = 0, _aa = 0, _bb = 0
+		var len = 0
 		campo_stamp++
-		var len_fuentes = array_length(_fuentes)
-		for(i = 0; i < len_fuentes; i += FUENTE_SIZE){
+		len = array_length(_fuentes)
+		for(i = 0; i < len; i += FUENTE_SIZE){
 			a = _fuentes[i]
 			b = _fuentes[i + 1]
 			if l[# a, b] != _clave or is_infinity(g[# a, b]) or campo_marca[# a, b] = campo_stamp

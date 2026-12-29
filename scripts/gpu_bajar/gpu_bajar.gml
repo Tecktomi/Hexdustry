@@ -1,6 +1,6 @@
 function gpu_bajar(_superficie, _grillas){
 	with control{
-		var n = array_length(_grillas), _g0 = _grillas[0], _g1 = _grillas[n - 1], i, k, v, a, b, o, _buf, _sup, _cab, _hex = "0123456789ABCDEF"
+		var n = array_length(_grillas), _g0 = _grillas[0], _g1 = _grillas[n - 1], i = 0, k = 0, v = 0, a = 0, b = 0, o = 0, _buf = 0, _sup = 0, _cab = "", _hex = "0123456789ABCDEF"
 		if gpu_gen_metodo = GPU_METODO_HEX{
 			_buf = gpu_buffer(24 * xsize * ysize + 1, "hex_bajada")
 			_sup = gpu_superficie(6 * ysize, xsize, "hex")

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"recurso_comun",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"recurso_comun",
+  "parent":{
+    "name":"DRONES",
+    "path":"folders/SCRIPTS/DRONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

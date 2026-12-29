@@ -12,6 +12,7 @@ function handle_set_instrucciones(buffer){
 			edificio_index : _edificio_index,
 			cambio : cambio
 		}
+		var edificio = null_edificio
 		if cambio = cambio_edificio_modo{
 			data.mode = bool(buffer_read(buffer, buffer_bool))
 			data.select = real(buffer_read(buffer, buffer_f64))
@@ -78,7 +79,7 @@ function handle_set_instrucciones(buffer){
 		if servidor{
 			if not edificio_bool[# a, b]
 				exit
-			var edificio = edificio_id[# a, b]
+			edificio = edificio_id[# a, b]
 			if edificio.edificio_index != _edificio_index
 				exit
 			server_set_instrucciones(edificio, cambio, data)

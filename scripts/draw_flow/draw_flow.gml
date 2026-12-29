@@ -1,7 +1,8 @@
 function draw_flow(){
 	with control{
-		var h = draw_get_halign(), v = draw_get_valign(), a, b, c, len, color, temp_complex, temp_text
+		var h = draw_get_halign(), v = draw_get_valign(), a = 0, b = 0, c = 0, len = 0, color = 0, temp_complex = array_create(0, 0), temp_text = ""
 		var _titulo = ["", "ia_grid_real", "chunk_dron_jugador", "chunk_edificios_estatico, chunk_edificios_dinamico, chunk_edificios_draw", $"betas: {array_length(betas)}", "campo_equipo_agua", $"lagos: {array_length(lagos)}", "pared_sombra"]
+		var len_2 = 0, temp_valor = 0, _zonas = array_create(0, null_beta), _zona = null_lago
 		draw_set_halign(fa_left)
 		draw_set_valign(fa_top)
 		draw_text(0, 0, _titulo[flow])
@@ -20,13 +21,13 @@ function draw_flow(){
 				draw_text_off(temp_complex[0], temp_complex[1], temp_text)
 			}
 		else if flow = 4 or flow = 6{
-			var _zonas = flow = 4 ? betas : lagos, _zona
+			_zonas = flow = 4 ? betas : lagos
 			len = array_length(_zonas)
 			for(a = 0; a < len; a++){
 				_zona = _zonas[a]
 				color = make_color_hsv(255 * a / len, 127, 127)
-				var len_terrenos = array_length(_zona.terrenos)
-				for(b = 0; b < len_terrenos; b += 2){
+				len_2 = array_length(_zona.terrenos)
+				for(b = 0; b < len_2; b += 2){
 					temp_complex = abtoxy(_zona.terrenos[b], _zona.terrenos[b + 1])
 					draw_sprite_off(spr_hexagono, 0, temp_complex[0], temp_complex[1],,,, color, 0.5)
 				}
@@ -37,15 +38,15 @@ function draw_flow(){
 		}
 		else for(a = mina; a < maxa; a++) for(b = minb; b < maxb; b++){
 			if flow = 1
-				temp_text = ia_grid_real[# a, b]
+				temp_valor = ia_grid_real[# a, b]
 			else if flow = 5 and tag_agua[terreno[# a, b]]
-				temp_text = campo_de_equipo(JUGADOR_IA, true).dis[# a, b]
+				temp_valor = campo_de_equipo(JUGADOR_IA, true).dis[# a, b]
 			else if flow = 7 and terreno_pared[terreno[# a, b]]
-				temp_text = pared_sombra[# a, b]
+				temp_valor = pared_sombra[# a, b]
 			else
 				continue
 			temp_complex = abtoxy(a, b)
-			draw_text_off(temp_complex[0], temp_complex[1], temp_text)
+			draw_text_off(temp_complex[0], temp_complex[1], temp_valor)
 		}
 		if flow = 1 and IA and array_length(ia_build_queue) > ia_build_pos and ia_build_queue[ia_build_pos, 0] >= 0{
 			temp_complex = abtoxy(ia_build_queue[ia_build_pos, 2], ia_build_queue[ia_build_pos, 3])

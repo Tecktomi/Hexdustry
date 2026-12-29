@@ -1,8 +1,9 @@
 function set_edificio(mode = false, select = 0, edificio = control.null_edificio, manual = false, force = false){
 	with control{
+		var index = 0, a = 0, b = 0, c = 0, temp_edificio = null_edificio
 		if edificio = null_edificio or edificio.vida <= 0
 			exit
-		var index = edificio.index, a, b, c, temp_edificio
+		index = edificio.index
 		if (GRABANDO or online) and manual{
 			server_set_instrucciones(edificio, cambio_edificio_modo, {mode : mode, select : select})
 			if online and not servidor
@@ -50,7 +51,7 @@ function set_edificio(mode = false, select = 0, edificio = control.null_edificio
 				exit
 			change_flujo(0, edificio)
 			if edificio.flujo.almacen = 0 and edificio.flujo.generacion = 0
-				edificio.flujo.liquido = -1
+				edificio.flujo.liquido = idl_acido
 			for(c = 0; c < rss_max; c++){
 				if c = idr_sal
 					continue
@@ -109,7 +110,7 @@ function set_edificio(mode = false, select = 0, edificio = control.null_edificio
 			edificio.proceso = 0
 			edificio.start = false
 			for(b = array_length(dron_precio_id[select]) - 1; b >= 0; b--){
-				c = 2 * dron_precio_num[select, b]
+				c = 2 * equipo_dron_precio_num[edificio.jugador][select, b]
 				edificio.carga_max[dron_precio_id[select, b]] = c
 				edificio.carga_input[dron_precio_id[select, b]] = true
 				if dron_precio_id[select, b] = idr_uranio_bruto{

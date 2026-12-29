@@ -1,6 +1,8 @@
 function ia_medir_linea(a, b){
 	with control{
-		var _camino = array_create(0, 0), _estado = IA_LINEA_MUERTA, i, e, _pos, _valor, _sigue, _rama, _llegan
+		var _camino = array_create(0, 0), _estado = IA_LINEA_MUERTA, i = 0, e = null_edificio, _pos = array_create(0, 0), _valor = 0, _sigue = null_edificio, _rama = null_edificio, _llegan = 0
+		var ca = 0, cb = 0, dir = 0, _marca = 0, _salida = 0, _giro = 0, _lado = 0, _rss = 0, len = 0, _previo = false, _libre = array_create(0, 0)
+		var _cola = array_create(0, array_create(0, 0)), o = null_edificio
 		while a >= 0 and b >= 0 and a < xsize and b < ysize and edificio_bool[# a, b]{
 			e = edificio_id[# a, b]
 			if e.jugador != JUGADOR_IA
@@ -18,7 +20,7 @@ function ia_medir_linea(a, b){
 			}
 			ia_mezclable[# a, b] = IA_LINEA_MUERTA
 			array_push(_camino, a, b)
-			if e.index = id_enrutador{
+			if e.index = id_enrutador and not ia_pegado(e){
 				_llegan = 0
 				_sigue = null_edificio
 				_rama = null_edificio
@@ -39,7 +41,14 @@ function ia_medir_linea(a, b){
 				if _valor = IA_LINEA_FIJA or _llegan > 1 or array_length(e.outputs) != 2
 					break
 				#region Convertir el enrutador en desvío
-					var ca = a, cb = b, o, dir = -1, _marca = ia_grid_camino[# a, b], _salida = -1, _giro, _lado, _previo = false, _libre, _cola = array_create(0, array_create(5, 0)), _rss = 0
+					ca = a
+					cb = b
+					dir = -1
+					_marca = ia_grid_camino[# a, b]
+					_salida = -1
+					_previo = false
+					_cola = array_create(0, array_create(5, 0))
+					_rss = 0
 					if _marca = 0 or (_marca & (_marca - 1)) != 0 or not tag_edificio_cinta[_sigue.index] or not tag_edificio_cinta[_rama.index] or array_length(_rama.inputs) != 1
 						break
 					for(i = 0; i < 6; i++){
@@ -82,8 +91,8 @@ function ia_medir_linea(a, b){
 			a = _pos[0]
 			b = _pos[1]
 		}
-		var len_camino = array_length(_camino)
-		for(i = 0; i < len_camino; i += 2)
+		len = array_length(_camino)
+		for(i = 0; i < len; i += 2)
 			ia_mezclable[# _camino[i], _camino[i + 1]] = _estado
 		return _estado
 	}

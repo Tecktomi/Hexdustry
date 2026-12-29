@@ -1,6 +1,6 @@
 function aplicar_tecnologia_campanna(){
 	with control{
-		var a, b
+		var a = 0, b = 0
 		tecnologia = true
 		for(a = 0; a < edificio_max; a++){
 			mision_edificios[a] = campanna_tecnologia[a] or not tag_edificio_construible[a]

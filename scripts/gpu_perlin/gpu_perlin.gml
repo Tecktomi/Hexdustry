@@ -1,6 +1,6 @@
 function gpu_perlin(_instruccion, _indice){
 	with control{
-		var _contorno = _instruccion[0] = EDITOR_INSTRUCCION_CONTORNO, _octava = _contorno ? 0 : _instruccion[2], _escala = power(4, _octava), _xs = 2 * xsize + 2, _ys = ysize + 1, _dims = array_create(0, array_create(2, 0)), _bits = array_create(0, null_surface), k, _prev = -1, _sup, _campo, _sw = xsize, _sh = ysize, _nw, _nh, r = 0
+		var _contorno = _instruccion[0] = EDITOR_INSTRUCCION_CONTORNO, _octava = _contorno ? 0 : _instruccion[2], _escala = power(4, _octava), _xs = 2 * xsize + 2, _ys = ysize + 1, _dims = array_create(0, array_create(2, 0)), _bits = array_create(0, null_surface), k = 0, _prev = -1, _sup = 0, _campo = 0, _sw = xsize, _sh = ysize, _nw = 0, _nh = 0, r = 0
 		for(k = 0; k <= _octava; k++){
 			_xs = ceil(_xs / 2) + 1
 			_ys = ceil(_ys / 2) + 1

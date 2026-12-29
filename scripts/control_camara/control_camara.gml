@@ -1,8 +1,8 @@
 function control_camara(min_camx = 0){
 	with control{
+		var cam_vel = 8, centro_x = 0, centro_y = 0
 		//WINDOWS
 		if DEVISE{
-			var cam_vel = 8
 			if keyboard_check(vk_lcontrol) and mouse_wheel_up() and zooming < 4
 				zooming *= power(2, 0.2)
 			if keyboard_check(vk_lcontrol) and mouse_wheel_down() and zooming > 0.5
@@ -22,7 +22,8 @@ function control_camara(min_camx = 0){
 		else if not (pausa = 1 or enciclopedia > 0 or input_layer != 0 or (show_menu and show_menu_build.index = id_procesador)){
 			//ZOOM
 			if (device_mouse_check_button(0, mb_left) and device_mouse_check_button(1, mb_left)){
-				var centro_x = (device_mouse_x(0) + device_mouse_x(1)) / 2, centro_y = (device_mouse_y(0) + device_mouse_y(1)) / 2
+				centro_x = (device_mouse_x(0) + device_mouse_x(1)) / 2
+				centro_y = (device_mouse_y(0) + device_mouse_y(1)) / 2
 				if (device_mouse_check_button(0, mb_left) and device_mouse_check_button_pressed(1, mb_left)){
 					android_mouse_x = centro_x
 					android_mouse_y = centro_y

@@ -1,6 +1,7 @@
 function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _rss = -1, _costes = undefined, _puentes = false, _contorno = false, _ruta = undefined){
 	with control{
-		var _entera = is_undefined(_ruta), _cola = _entera ? camino_cola : ia_ruta_cola, _distancia = _entera ? ds_grid_create(xsize, ysize) : ia_ruta_distancia, _cerrado = _entera ? ds_grid_create(xsize, ysize) : ia_ruta_cerrado, n = xsize * ysize, _cx = 2 * _oa + (_ob & 1), _resta = _puentes ? IA_PUENTE_DISTANCIA : 0, _ro = ia_grid_real[# _oa, _ob], _ajeno = not _contorno and ia_contacto_ajeno(_oa, _ob, _rss, _tiles_usados), _expandidos = 0, _pasos = 0, _saltos = 0, i, j, k, p, v, a, b, aa, bb, c, g, h, _idx, _ca, _cb, _dc, _df, _puente
+		var _entera = is_undefined(_ruta), _cola = _entera ? camino_cola : ia_ruta_cola, _distancia = _entera ? ds_grid_create(xsize, ysize) : ia_ruta_distancia, _cerrado = _entera ? ds_grid_create(xsize, ysize) : ia_ruta_cerrado, n = xsize * ysize, _cx = 2 * _oa + (_ob & 1), _resta = _puentes ? IA_PUENTE_DISTANCIA : 0, _ro = ia_grid_real[# _oa, _ob], _ajeno = not _contorno and ia_contacto_ajeno(_oa, _ob, _rss, _tiles_usados), _expandidos = 0, _pasos = array_create(0, null_paso), _saltos = 0, i = 0, j = 0, k = 0, p = 0, v = 0, a = 0, b = 0, aa = 0, bb = 0, c = 0, g = 0, h = 0, _idx = 0, _ca = 0, _cb = 0, _dc = 0, _df = 0, _puente = null_paso
+		var len = 0, _marca = 0, _pausa = 0, _encerrado = true, _bolsa = array_create(0, 0)
 		if _ro >= _resta
 			_ro -= _resta
 		if _entera or not _ruta.activa{
@@ -12,8 +13,8 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 				ia_version_cruzables = ia_red_version
 				ds_grid_clear(ia_eje_cruce, IA_EJE_PENDIENTE)
 			}
-			var len_destino = array_length(_destino)
-			for(i = 0; i < len_destino; i += 2){
+			len = array_length(_destino)
+			for(i = 0; i < len; i += 2){
 				aa = _destino[i]
 				bb = _destino[i + 1]
 				if _tiles_usados[# aa, bb] and edificio_bool[# aa, bb] and tag_edificio_cinta[edificio_id[# aa, bb].index]
@@ -32,7 +33,8 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 			}
 			if not _puentes and not _contorno{
 				#region Comprobar que el origen no está encerrado
-					var _bolsa = [_oa, _ob], _marca = ia_nueva_marca(), _encerrado = true
+					_bolsa = [_oa, _ob]
+					_marca = ia_nueva_marca()
 					ia_visitas[# _oa, _ob] = _marca
 					for(i = 0; i < array_length(_bolsa) and _encerrado; i += 2){
 						if i >= 2 * IA_BOLSA_MAX{
@@ -86,7 +88,7 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 				if _encerrado{
 					if _entera
 						ds_grid_destroy(_cerrado)
-					return {done : false, bfs : _distancia}
+					return {done : false, bfs : _distancia, encerrado : true}
 				}
 			}
 		}
@@ -94,7 +96,7 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 			_expandidos = _ruta.activa ? _ruta.expandidos : 0
 			_ruta.activa = true
 		}
-		var _pausa = _entera ? infinity : _expandidos + IA_BFS_PASO
+		_pausa = _entera ? infinity : _expandidos + IA_BFS_PASO
 		while not ds_priority_empty(_cola){
 			if _expandidos >= _pausa{
 				_ruta.expandidos = _expandidos
@@ -108,7 +110,7 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 			if ++_expandidos > _max_expandidos
 				break
 			_cerrado[# a, b] = true
-			if (a = _oa and b = _ob) or (_contorno and ia_grid_contorno[# a, b] > 0){
+			if (a = _oa and b = _ob and _contorno != IA_CONTORNO_ENTERO) or (_contorno and ia_grid_contorno[# a, b] > 0){
 				if _entera
 					ds_grid_destroy(_cerrado)
 				else
@@ -200,6 +202,6 @@ function ia_bfs(_oa, _ob, _destino, _tiles_usados, _max_expandidos = infinity, _
 			ds_grid_destroy(_cerrado)
 		else
 			_ruta.activa = false
-		return {done : false, bfs : _distancia}
+		return {done : false, bfs : _distancia, encerrado : false}
 	}
 }

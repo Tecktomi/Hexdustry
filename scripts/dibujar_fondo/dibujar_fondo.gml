@@ -1,7 +1,8 @@
 function dibujar_fondo(){
 	with control{
-		var a, b, c, d, e, f, CHUNK_WIDTH_48 = CHUNK_WIDTH * 48, CHUNK_HEIGHT_14 = CHUNK_HEIGHT * 14
-		var xpos = CHUNK_WIDTH_48 * zoom, ypos = CHUNK_HEIGHT_14 * zoom, maxd, des_a, des_b, cplus, surf, temp_step
+		var a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, CHUNK_WIDTH_48 = CHUNK_WIDTH * 48, CHUNK_HEIGHT_14 = CHUNK_HEIGHT * 14
+		var xpos = CHUNK_WIDTH_48 * zoom, ypos = CHUNK_HEIGHT_14 * zoom, maxd = 0, des_a = 0, des_b = 0, cplus = 0, surf = -1, temp_step = 0
+		var len = 0
 		for(a = min_chunka; a < max_chunka; a++)
 			for(b = min_chunkb; b < max_chunkb; b++){
 				surf = background[# a, b]
@@ -18,8 +19,8 @@ function dibujar_fondo(){
 					maxd = min((b + 1) * CHUNK_HEIGHT, ysize)
 					des_a = a * CHUNK_WIDTH_48
 					des_b = b * CHUNK_HEIGHT_14
-					var len_c = min((a + 1) * CHUNK_WIDTH, xsize)
-					for(c = a * CHUNK_WIDTH; c < len_c; c++){
+					len = min((a + 1) * CHUNK_WIDTH, xsize)
+					for(c = a * CHUNK_WIDTH; c < len; c++){
 						cplus = c + 1
 						for(d = b * CHUNK_HEIGHT; d < maxd; d++){
 							f = terreno[# c, d]
@@ -53,8 +54,8 @@ function dibujar_fondo(){
 				for(b = min_chunkb; b < max_chunkb; b++)
 					if tile_animado_chunk[# a, b] > 0{
 						maxd = min((b + 1) * CHUNK_HEIGHT, ysize)
-						len_c = min((a + 1) * CHUNK_WIDTH, xsize)
-						for(c = a * CHUNK_WIDTH; c < len_c; c++)
+						len = min((a + 1) * CHUNK_WIDTH, xsize)
+						for(c = a * CHUNK_WIDTH; c < len; c++)
 							for(d = b * CHUNK_HEIGHT; d < maxd; d++){
 								if terreno[# c, d] = idt_agua_salada
 									draw_sprite_off(olas[terreno_pared_index[# c, d]], temp_step + 16 * ore_random[# c, d], pre_abtox[# c + 1, d + 1], pre_abtoy[# c + 1, d + 1])

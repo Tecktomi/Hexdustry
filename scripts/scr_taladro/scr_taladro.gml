@@ -1,12 +1,14 @@
 function scr_taladro(edificio = control.null_edificio){
 	with control{
 		var index = edificio.index
-		if edificio_energia[index]
-			var red = edificio.red, red_power = red.eficiencia
-		var carga = edificio.carga
-		var flujo = edificio.flujo, aa, bb, flag, i, j, len
+		var red_power = 0, aa = 0, bb = 0, i = 0, j = 0, len = 0, temp_progreso = 0, flag = false, carga = array_create(0, 0), red = null_red, flujo = null_flujo
+		if edificio_energia[index]{
+			red = edificio.red
+			red_power = red.eficiencia
+		}
+		carga = edificio.carga
+		flujo = edificio.flujo
 		if edificio.carga_total < edificio_carga_max[index]{
-			var temp_progreso = 0
 			if index = id_taladro_electrico{
 				change_energia(edificio_energia_consumo[index], edificio)
 				if red_power > 0 and flujo.liquido = idl_lubricante
@@ -38,6 +40,7 @@ function scr_taladro(edificio = control.null_edificio){
 					bb = edificio.coordenadas[(i++ + j) mod len]
 					if ore[# aa, bb] >= 0 and tag_ore_taladro[ore[# aa, bb]]{
 						carga[ore_recurso[ore[# aa, bb]]]++
+						jugador_producido[# edificio.jugador, ore_recurso[ore[# aa, bb]]]++
 						edificio.carga_total++
 						if edificio.carga_total >= edificio_carga_max[index]
 							edificio_encender(edificio, false,,, false)
@@ -48,6 +51,7 @@ function scr_taladro(edificio = control.null_edificio){
 					}
 					else if terreno_recurso_bool[terreno[# aa, bb]] and index = id_taladro_electrico{
 						carga[terreno_recurso_id[terreno[# aa, bb]]]++
+						jugador_producido[# edificio.jugador, terreno_recurso_id[terreno[# aa, bb]]]++
 						edificio.carga_total++
 						if edificio.carga_total >= edificio_carga_max[index]
 							edificio_encender(edificio, false,,, false)

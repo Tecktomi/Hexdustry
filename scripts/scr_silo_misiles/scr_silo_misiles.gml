@@ -1,17 +1,19 @@
 function scr_silo_misiles(edificio = control.null_edificio){
 	with control{
+		var index = 0, red_power = 0, flujo_power = 0, tiempo_max = 0, a = 0, dir = 0, len = 0, flag = true, red = null_red, flujo = null_flujo
 		if edificio.select = -1
 			exit
-		var index = edificio.index
-		var red = edificio.red, red_power = red.eficiencia
-		var flujo = edificio.flujo, flujo_power = flujo.eficiencia
-		var tiempo_max = edificio.array_real[1], a, dir
+		index = edificio.index
+		red = edificio.red
+		red_power = red.eficiencia
+		flujo = edificio.flujo
+		flujo_power = flujo.eficiencia
+		tiempo_max = edificio.array_real[1]
 		if not edificio.mode{
 			//Cargar materiales y energía
 			if edificio.proceso < tiempo_max{
-				var flag = true
-				var len_misiles_precio_id = array_length(misiles_precio_id[edificio.select])
-				for(a = 0; a < len_misiles_precio_id; a++)
+				len = array_length(misiles_precio_id[edificio.select])
+				for(a = 0; a < len; a++)
 					if edificio.carga[misiles_precio_id[edificio.select, a]] < misiles_precio_num[edificio.select, a]{
 						flag = false
 						break

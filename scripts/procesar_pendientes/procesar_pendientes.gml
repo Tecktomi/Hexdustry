@@ -1,6 +1,6 @@
 function procesar_pendientes(){
 	with control{
-		var a, edificio, _pareja
+		var a = 0, edificio = null_edificio, _pareja = null_edificio
 		for(a = array_length(edificios_pendientes) - 1; a >= 0; a--){
 			edificio = array_pop(edificios_pendientes)
 			if edificio.agregar and edificio.vida > 0{

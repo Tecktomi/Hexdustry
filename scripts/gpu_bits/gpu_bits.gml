@@ -1,5 +1,5 @@
 function gpu_bits(w, h, _brandom, _clave){
-	var _ph = ceil(ceil(w * h / 24) / GPU_BITS_ANCHO), _buf = gpu_buffer(4 * GPU_BITS_ANCHO * _ph, _clave), _empaque = gpu_superficie(GPU_BITS_ANCHO, _ph, _clave), _salida = gpu_superficie(w, h, _clave + "_bits"), a, b, v = 0, k = 0
+	var _ph = ceil(ceil(w * h / 24) / GPU_BITS_ANCHO), _buf = gpu_buffer(4 * GPU_BITS_ANCHO * _ph, _clave), _empaque = gpu_superficie(GPU_BITS_ANCHO, _ph, _clave), _salida = gpu_superficie(w, h, _clave + "_bits"), a = 0, b = 0, v = 0, k = 0
 	buffer_seek(_buf, buffer_seek_start, 0)
 	for(a = 0; a < w; a++)
 		for(b = 0; b < h; b++){

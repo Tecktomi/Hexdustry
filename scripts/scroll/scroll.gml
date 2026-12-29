@@ -1,5 +1,6 @@
 function scroll(xpos, ypos, variable, cantidad_elementos, altura, funcion = null_function_scroll, param = {}, _deslizante = 0, _input_layer = 0){
 	with control{
+		var out = -1, a = 0, len = 0
 		deslizante[_deslizante] = clamp(deslizante[_deslizante], 0, max(0, variable - cantidad_elementos))
 		if DEVISE{
 			if variable > cantidad_elementos
@@ -9,9 +10,8 @@ function scroll(xpos, ypos, variable, cantidad_elementos, altura, funcion = null
 			if deslizante[_deslizante] > 0 and mouse_wheel_up()
 				deslizante[_deslizante]--
 		}
-		var out = -1, a
-		var len_a = min(deslizante[_deslizante] + cantidad_elementos, variable)
-		for(a = deslizante[_deslizante]; a < len_a; a++){
+		len = min(deslizante[_deslizante] + cantidad_elementos, variable)
+		for(a = deslizante[_deslizante]; a < len; a++){
 			out = max(out, funcion(a, param))
 			if out = infinity
 				break

@@ -1,5 +1,18 @@
+var a = 0, b = 0, c = 0, len = 0, phi = 0, giro_cos = 0, giro_sin = 0, giro_x = 0, a1 = 0, a2 = 0, a3 = 0, b1 = 0, b2 = 0, b3 = 0, actual = 0, radio = 0
+var nx = 0, ny = 0, nz = 0, largo = 0, comunes = 0, pincel_minx = 0, pincel_maxx = 0, pincel_miny = 0, pincel_maxy = 0, len_2 = 0, pincel_g = -1
+var pincel_gi = -1, len_3 = 0, d = 0, e = 0, i = 0, j = 0, k = 0, m = 0, p = 0, q = 0, t = 0, _grupo = 0, index = 0, len_4 = 0, len_5 = 0, u = 0, _rss = 0
+var _etapa = 0, _nivel = 0, _tipo = 0, _terrenos = 0, _bombas = 0, _ore = 0, _planta = 0, _comun = 0, _size = 0, edi_count = 0, latitud = 0, longitud = 0
+var _insumo = 0, flag = false, _cambio = true, _toca = false, stable = false, angle_dir = array_create(0, 0), _sprites = array_create(0, 0)
+var _nombres = array_create(0, ""), _valores = array_create(0, 0), ico = array_create(0, array_create(0, 0)), punto = array_create(0, array_create(0, 0))
+var vecinos = array_create(0, 0), cara = array_create(0, 0), v0 = array_create(0, 0), v1 = array_create(0, 0), v2 = array_create(0, 0)
+var pincel_src = array_create(0, 0), modulo_edificios = array_create(0, array_create(0, 0)), v = array_create(0, 0), _base = array_create(0, 0)
+var _xy = array_create(0, 0), _liquidos = array_create(0, 0), _entra = array_create(0, array_create(0, 0)), _combustible = array_create(0, 0)
+var _sale = array_create(0, 0), _pedidos = array_create(0, false), _basicos = array_create(0, false), _lista = array_create(0, 0)
+var _huella = array_create(0, 0), _anillo = array_create(0, 0), _celdas = array_create(0, 0), _borde = array_create(0, 0), _entrada = array_create(0, 0)
+var _frente = array_create(0, array_create(0, 0)), _lados = array_create(0, {}), _pipa = array_create(0, 0), _usadas = array_create(0, 0)
+var cola = array_create(0, 0), pila = array_create(0, 0), _transformacion = array_create(0, 0), _mejoras = array_create(0, array_create(0, 0))
+var _pie = array_create(0, 0), n = {}, _lado = {}, _proceso = {}, _receta = {}, _plantilla = {}
 randomize()
-var a, b, c, flag
 #region xytoab
 	array_xytoa = [[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,-1,-1],[-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1],[-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1],[-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
 	array_xytob = [[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1],[-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1],[-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1],[-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1,1,1,1,1,1,1]]
@@ -7,21 +20,22 @@ var a, b, c, flag
 #region MACROS
 	#region VERSION
 		#macro ESCENARIO_VERSION 2026_12_26
-		#macro FILE_VERSION 2026_12_26
+		#macro FILE_VERSION 2027_01_01
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2027_01_05
+		#macro GRABACION_VERSION 2027_01_11
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
 		#macro TORRE_TENSION_RANGE 1000
 		#macro PLANTA_NUCLEAR_RANGE 400
 		#macro PLANTA_RECICLAJE_RANGE 250
-		#macro PUERTO_CARGA_RANGE 500
+		#macro PUERTO_CARGA_INSTRUCCIONES 3
 		#macro ENEMIGO_CERCA 100
 		#macro MORTERO_MIN_RANGE 100
 	#endregion
 	#region REFINERIA
 		#macro REFINERIA_PLASTICO 50
+		#macro BATERIA_CAPACIDAD 2500
 	#endregion
 	#region ENERGIA
 		#macro ENERGIA_LIBRE 1000
@@ -171,6 +185,8 @@ var a, b, c, flag
 		#macro DRON_REPARAR 8
 		#macro DRON_RECONSTRUIR 9
 		#macro DRON_CARGA_MAX 10
+		#macro DRONES_TIPO 8
+		#macro DRONES_MODULO 2
 	#endregion
 	#region NET
 		#macro net_hello 0
@@ -248,6 +264,7 @@ var a, b, c, flag
 		#macro bioma_nieve 2
 		#macro bioma_cueva 3
 		#macro bioma_archipielago 4
+		#macro CLIMA_ALPHA_ARCHIPIELAGO 0.3
 		bioma = bioma_pradera
 		bioma_list = ["Pradera", "Desierto", "Nieve", "Cueva", "Archipiélago"]
 	#endregion
@@ -265,7 +282,7 @@ var a, b, c, flag
 	DEFAULT_MAPS_L = ["praderas", "cuevas", "desierto", "nieve", "islas"]
 	#macro IDIOMAS 3
 	IDIOMA_NAME = ["en", "es", "ru"]
-	var angle_dir = [pi / 6, pi / 2, 5 * pi / 6, 7 * pi / 6, 3 * pi / 2, 11 * pi / 6]
+	angle_dir = [pi / 6, pi / 2, 5 * pi / 6, 7 * pi / 6, 3 * pi / 2, 11 * pi / 6]
 	for(a = 0; a < 6; a++){
 		COS_ANGLE_DIR[a] = cos(angle_dir[a])
 		SIN_ANGLE_DIR[a] = sin(angle_dir[a])
@@ -498,8 +515,8 @@ ini_open("settings.ini")
 		}
 #endregion
 medallas = array_create(6)
-var len_DEFAULT_MAPS = array_length(DEFAULT_MAPS)
-for(a = 0; a < len_DEFAULT_MAPS; a++){
+len = array_length(DEFAULT_MAPS)
+for(a = 0; a < len; a++){
 	medallas[a] = array_create(3, false)
 	for(b = 0; b < 3; b++){
 		c = ini_read_real("Medallas", $"{a},{b}", 0)
@@ -646,7 +663,6 @@ L = {}
 	win = 0
 	win_step = 0
 	timer = 0
-	tecnologias_estudiadas = 0
 	misiones_pasadas = 0
 	recursos_obtenidos = array_create(0, 0)
 	recursos_obtenidos_time = array_create(0, array_create(0, 0))
@@ -657,15 +673,41 @@ L = {}
 	energia_consumida_time = 0
 	energia_perdida = array_create(0, 0)
 	energia_perdida_time = 0
-	edificios_construidos = 0
-	edificios_destruidos = 0
-	edificios_perdidos = 0
-	drones_construidos = 0
-	drones_perdidos = 0
-	enemigos_eliminados = 0
-	dmg_curado = 0
-	dmg_causado = 0
-	dmg_recibido = 0
+	#region Conteo y puntaje de cada equipo
+		#macro CONTEO_EDIFICIOS 0
+		#macro CONTEO_EDIFICIOS_PERDIDOS 1
+		#macro CONTEO_DRONES 2
+		#macro CONTEO_DRONES_PERDIDOS 3
+		#macro CONTEO_DMG 4
+		#macro CONTEO_CURADO 5
+		#macro CONTEO_TECNOLOGIAS 6
+		#macro CONTEO_ENERGIA 7
+		#macro CONTEO_ENERGIA_PERDIDA 8
+		#macro CONTEO_MAX 9
+		jugador_conteo = ds_grid_create(EQUIPOS, CONTEO_MAX)
+		ds_grid_clear(jugador_conteo, 0)
+		jugador_producido = -1
+		#macro PUNTAJE_ECONOMIA 0
+		#macro PUNTAJE_TECNOLOGIA 1
+		#macro PUNTAJE_TERRITORIO 2
+		#macro PUNTAJE_MILITAR 3
+		#macro PUNTAJE_TOTAL 4
+		#macro PUNTAJE_MAX 5
+		#macro PUNTAJE_ESPERA 60
+		#macro PUNTAJE_EXPONENTE 1.2
+		#macro PUNTOS_RECURSO 0.1
+		#macro PUNTOS_PRIMERO 100
+		#macro PUNTOS_ENERGIA 20
+		#macro PUNTOS_TECNOLOGIA 10
+		#macro PUNTOS_CHUNK 10
+		#macro PUNTOS_DMG 100
+		#macro PUNTOS_EDIFICIOS 200
+		#macro PUNTOS_DRONES 200
+		#macro MISION_TIEMPO_ALERTA 18000
+		puntaje = array_create(EQUIPOS, array_create(PUNTAJE_MAX, 0))
+		for(a = 0; a < EQUIPOS; a++)
+			puntaje[a] = array_create(PUNTAJE_MAX, 0)
+	#endregion
 	tutorial = 0
 	get_file = 0
 	tecnologia = true
@@ -788,8 +830,8 @@ L = {}
 		"Esta instrucción permite leer una variable de otro procesador o memoria",
 		"Esta instrucción permite escribir una variable a otro procesador, mensaje o memoria",
 		"Esta instrucción permite entregar comandos de dibujo a una pantalla vinculada"]
-	var len_procesador_instrucciones_descripcion = array_length(procesador_instrucciones_descripcion)
-	for(a = 0; a < len_procesador_instrucciones_descripcion; a++)
+	len = array_length(procesador_instrucciones_descripcion)
+	for(a = 0; a < len; a++)
 		procesador_instrucciones_descripcion[a] = text_wrap(procesador_instrucciones_descripcion[a], 400)
 	procesador_add = false
 	procesador_move = -1
@@ -877,19 +919,19 @@ L = {}
 	texto_cache = ds_map_create()
 	texto_cache_previa = ds_map_create()
 	texto_sprites = ds_map_create()
-	var _sprites = asset_get_ids(asset_sprite)
-	var len_sprites = array_length(_sprites)
-	for(a = 0; a < len_sprites; a++)
+	_sprites = asset_get_ids(asset_sprite)
+	len = array_length(_sprites)
+	for(a = 0; a < len; a++)
 		texto_sprites[? sprite_get_name(_sprites[a])] = _sprites[a]
 	texto_colores = ds_map_create()
-	var _nombres = ["red", "white", "black", "gray", "ltgray", "dkgray", "silver", "yellow", "orange", "green", "lime", "olive", "blue", "navy", "aqua", "teal", "fuchsia", "purple", "maroon",
+	_nombres = ["red", "white", "black", "gray", "ltgray", "dkgray", "silver", "yellow", "orange", "green", "lime", "olive", "blue", "navy", "aqua", "teal", "fuchsia", "purple", "maroon",
 		"ui_fondo", "ui_panel_secundario", "ui_borde", "ui_sombra", "ui_texto", "ui_boton_verde", "ui_boton_azul", "ui_boton_gris", "ui_boton_rojo",
 		"ui_color_energia", "ui_color_flujo", "ui_color_reciclaje", "ui_color_reparadora", "ui_color_lava", "ui_color_nuclear", "ui_color_procesador"]
-	var _valores = [c_red, c_white, c_black, c_gray, c_ltgray, c_dkgray, c_silver, c_yellow, c_orange, c_green, c_lime, c_olive, c_blue, c_navy, c_aqua, c_teal, c_fuchsia, c_purple, c_maroon,
+	_valores = [c_red, c_white, c_black, c_gray, c_ltgray, c_dkgray, c_silver, c_yellow, c_orange, c_green, c_lime, c_olive, c_blue, c_navy, c_aqua, c_teal, c_fuchsia, c_purple, c_maroon,
 		ui_fondo, ui_panel_secundario, ui_borde, ui_sombra, ui_texto, ui_boton_verde, ui_boton_azul, ui_boton_gris, ui_boton_rojo,
 		ui_color_energia, ui_color_flujo, ui_color_reciclaje, ui_color_reparadora, ui_color_lava, ui_color_nuclear, ui_color_procesador]
-	var len_nombres = array_length(_nombres)
-	for(a = 0; a < len_nombres; a++)
+	len = array_length(_nombres)
+	for(a = 0; a < len; a++)
 		texto_colores[? _nombres[a]] = _valores[a]
 #endregion
 #region Blueprint
@@ -981,12 +1023,25 @@ L = {}
 		}
 		null_proceso = {
 			usa : array_create(0, array_create(0, 0)),
-			da : array_create(0, 0)
+			da : array_create(0, 0),
+			modo : -1,
+			liquido : -1
+		}
+		null_sitio = {
+			a : 0,
+			b : 0,
+			dir : 0,
+			ea : 0,
+			eb : 0,
+			edir : 0,
+			salidas : array_create(0, 0)
 		}
 		null_plantilla = {
 			piezas : array_create(0, array_create(4, 0)),
 			boca : 0,
 			toma : 0,
+			desecho : -1,
+			salida : array_create(0, 0),
 			liquido : -1,
 			bombas : 0,
 			evaporar : false
@@ -1005,6 +1060,81 @@ L = {}
 			sale_liquidos : array_create(0, 0),
 			procesos : array_create(0, null_proceso)
 		}
+		null_fuente = {
+			flag : false,
+			a : 0,
+			b : 0,
+			dir : 0,
+			ta : 0,
+			tb : 0,
+			dis : 0,
+			conectado : false,
+			rss : 0,
+			sale : 0,
+			index : -1,
+			orig : undefined
+		}
+		null_camino = {
+			a : 0,
+			b : 0,
+			done : false,
+			rss : 0
+		}
+		null_ruta = {
+			a : 0,
+			b : 0,
+			done : false,
+			bfs : -1
+		}
+		null_toma = {
+			a : 0,
+			b : 0,
+			oa : -1,
+			ob : -1,
+			ca : 0,
+			cb : 0,
+			pieza : array_create(0, 0)
+		}
+		null_campo = {
+			dis : -1,
+			lab : -1,
+			equipo : 0,
+			agua : false,
+			a : 0,
+			b : 0,
+			usos : 0
+		}
+		null_obra = ia_crear_obra(array_create(0, null_plantilla), array_create(0, null_fuente), -1)
+		null_personalidad = {
+			indice : 0,
+			nombre : "Economista",
+			basicos : 1,
+			avance : 0,
+			curiosidad : 0,
+			investigar : 1,
+			defensa : 1,
+			ejercito : 1,
+			meta : 1,
+			alcance : 1,
+			torres : 1,
+			salud : 0,
+			material : 1,
+			grupo : 6,
+			precio_torres : 1,
+			precio_drones : 1,
+			precio_tecnologia : 1,
+			precio_taladro : 1,
+			cobre : 0,
+			hierro : 0
+		}
+		null_dificultad = {
+			indice : 0,
+			construir : 0,
+			planificar : 0,
+			segunda : false,
+			ventaja : false,
+			tiempo : 0
+		}
 		null_receta = {
 			rss : 0,
 			etapa : 0,
@@ -1017,6 +1147,10 @@ L = {}
 			edificios : array_create(0, 0),
 			fabrica : -1,
 			plantillas : array_create(0, null_plantilla),
+			saladas : array_create(0, null_plantilla),
+			opcional : false,
+			prioritaria : false,
+			modo : -1,
 			entradas : array_create(0, array_create(0, 0)),
 			primero : 0,
 			desviar : false,
@@ -1069,8 +1203,58 @@ L = {}
 	#macro IA_SALUD_META 0.6
 	#macro IA_RESERVA_MINUTOS 3
 	#macro IA_NIVEL_META 0.5
-	#macro IA_MEJORAR_BRONCE 30
 	#macro IA_ATAQUE_MEMORIA 3600
+	#region Personalidades
+		#macro IA_DEFECTO 0
+		#macro IA_EXPANSIONISTA 1
+		#macro IA_DEFENSIVA 2
+		#macro IA_TECNOCRATA 3
+		#macro IA_AGRESIVA 4
+		#macro IA_PERSONALIDADES 5
+		ia_personalidades = array_create(IA_PERSONALIDADES, null_personalidad)
+		for(a = 0; a < IA_PERSONALIDADES; a++){
+			ia_personalidades[a] = variable_clone(null_personalidad)
+			ia_personalidades[a].indice = a
+		}
+		ia_personalidades[IA_DEFECTO].cobre = 50
+		ia_personalidades[IA_DEFECTO].hierro = 50
+		ia_personalidades[IA_EXPANSIONISTA].nombre = "Expansionista"
+		ia_personalidades[IA_EXPANSIONISTA].basicos = 1.5
+		ia_personalidades[IA_EXPANSIONISTA].meta = 1.5
+		ia_personalidades[IA_EXPANSIONISTA].alcance = 2
+		ia_personalidades[IA_EXPANSIONISTA].precio_taladro = 0.8
+		ia_personalidades[IA_DEFENSIVA].nombre = "Defensiva"
+		ia_personalidades[IA_DEFENSIVA].defensa = 2
+		ia_personalidades[IA_DEFENSIVA].torres = 2
+		ia_personalidades[IA_DEFENSIVA].precio_torres = 0.8
+		ia_personalidades[IA_TECNOCRATA].nombre = "Tecnócrata"
+		ia_personalidades[IA_TECNOCRATA].investigar = 2
+		ia_personalidades[IA_TECNOCRATA].avance = 0.3
+		ia_personalidades[IA_TECNOCRATA].curiosidad = 0.3
+		ia_personalidades[IA_TECNOCRATA].salud = 0.6
+		ia_personalidades[IA_TECNOCRATA].precio_tecnologia = 0.8
+		ia_personalidades[IA_AGRESIVA].nombre = "Agresiva"
+		ia_personalidades[IA_AGRESIVA].ejercito = 2
+		ia_personalidades[IA_AGRESIVA].material = 1.5
+		ia_personalidades[IA_AGRESIVA].grupo = 4
+		ia_personalidades[IA_AGRESIVA].precio_drones = 0.8
+		ia_personalidad = ia_personalidades[IA_DEFECTO]
+	#endregion
+	#region Dificultades
+		#macro IA_FACIL 0
+		#macro IA_MEDIO 1
+		#macro IA_DIFICIL 2
+		ia_dificultades = [
+			{indice : IA_FACIL, construir : 60, planificar : 150, segunda : false, ventaja : false, tiempo : 0},
+			{indice : IA_MEDIO, construir : 30, planificar : 60, segunda : true, ventaja : true, tiempo : 3000},
+			{indice : IA_DIFICIL, construir : 20, planificar : 20, segunda : false, ventaja : true, tiempo : 2400}
+		]
+		ia_dificultad = ia_dificultades[IA_MEDIO]
+		#macro IA_SEGUNDA_LIBRE 0
+		#macro IA_SEGUNDA_LISTA 1
+		#macro IA_SEGUNDA_USADA 2
+		ia_segunda = IA_SEGUNDA_LIBRE
+	#endregion
 	ia_queue = array_create(0, array_create(2, 0))
 	ia_orden_activa = false
 	ia_orden_tiempo = 0
@@ -1081,9 +1265,14 @@ L = {}
 	ia_orden_espera = array_create(400, 0)
 	ia_orden_fallos = array_create(400, 0)
 	ia_ataque_visto = 0
+	#macro IA_DEFENSA_MINIMA 1
+	#macro IA_PUNTOS_DEFENSA 0.7
+	#macro IA_PUNTOS_ATAQUE 0.5
+	#macro IA_DEFENSA_AZAR 0.5
+	ia_ataques = 0
 	ia_chunk_construidos = ds_grid_create(chunk_xsize, chunk_ysize)
 	ia_chunk_construidos_array = array_create(0, [0])
-	ia_chunk_defendidos = ds_grid_create(chunk_xsize, chunk_ysize)
+	ia_chunk_defensa = ds_grid_create(chunk_xsize, chunk_ysize)
 	ia_tiles_nucleo = array_create(0, 0)
 	ia_reservado = ds_grid_create(xsize, ysize)
 	ia_calle = ds_grid_create(xsize, ysize)
@@ -1092,18 +1281,22 @@ L = {}
 	ia_zonas = 0
 	ia_tiles_copia = ds_grid_create(xsize, ysize)
 	ia_tiles_prueba = ds_grid_create(xsize, ysize)
+	ia_tiles_toma = ds_grid_create(xsize, ysize)
 	ia_tiles_central = ds_grid_create(xsize, ysize)
+	ia_tiles_alta = ds_grid_create(xsize, ysize)
 	ia_ruta_cola = ds_priority_create()
 	ia_ruta_distancia = ds_grid_create(xsize, ysize)
 	ia_ruta_cerrado = ds_grid_create(xsize, ysize)
 	#macro IA_FASE_BUSCAR 0
 	#macro IA_FASE_PROBAR 1
 	#macro IA_FASE_ENERGIA 2
+	#macro IA_FASE_PEGAR 3
 	#macro IA_PLAN_CINTAS 100
 	ia_plan = undefined
 	ia_tiles_plan = ds_grid_create(xsize, ysize)
 	#macro IA_AGUA_MAX 60
 	#macro IA_AGUA_PESO 1
+	#macro IA_AGUA_VENTAJA 30
 	#macro IA_TUBERIA_BUSQUEDA 1500
 	#macro IA_TUBERIA_SALTO 6
 	#macro IA_EVAPORADORES 5
@@ -1114,16 +1307,67 @@ L = {}
 	#macro IA_PESO_ETAPA 0.2
 	#macro IA_PESO_MIN 0.35
 	#macro IA_ENERGIA_CENTRAL 120
+	#macro IA_MEJORAR_CINTAS 0
 	#macro IA_MEJORAR_ENERGIA 1
 	#macro IA_MEJORAR_EJERCITO 2
+	#macro IA_MEJORAR_ACIDO 3
+	#macro IA_MEJORAR_BATERIAS 4
+	#macro IA_MEJORAR_MEZCLA 5
+	#macro IA_MEZCLA_INCENDIARIO 75
+	#macro IA_MEZCLA_AZUFRE 25
+	#macro IA_ACIDO_INTENTOS 1
+	#macro IA_PUNTOS_BATERIAS 0.3
+	#macro IA_BATERIAS_SEGUNDOS 30
+	#macro IA_BATERIAS_MAX 6
+	#macro IA_URANIO_CELDAS 4
+	#macro IA_URANIO_VETAS 6
+	#macro IA_URANIO_CINTAS 2
+	#macro IA_TOMA_SALTO 15
 	#macro IA_PUNTOS_EJERCITO 0.5
+	#macro IA_MEJORAR_MULAS 7
+	#macro IA_PUNTOS_MULAS 0.8
+	#macro IA_MULA_RUTAS 3
+	#macro IA_RUTAS_NUCLEO 0.5
+	#macro IA_PUNTOS_ESTRATEGICAS 0.65
+	#macro IA_BONO_ESTRATEGICA 2
+	#macro IA_MULAS_ESPERA 30
+	#macro IA_MULAS_BRONCE 90
+	ia_mulas_espera = 0
+	#macro IA_RUTA_LEJOS 500
+	#macro IA_PUERTO_DESVIO 500
+	#macro IA_PUERTO_PESO 1.5
+	#macro IA_RUTA_BONO 0.5
+	#macro IA_RUTA_FALTA 2
+	#macro IA_MULA_CARGA 5
+	#macro IA_MULA_CAUDAL (1 / 100)
+	#macro IA_MULA_CAUDAL_ALMACEN (1 / 60)
+	#macro IA_MULA_OCUPACION 0.5
+	#macro IA_MEJORAR_RUTAS 8
+	#macro IA_PUNTOS_RUTAS 0.6
+	#macro IA_RUTA_SOBRA 5
+	#macro IA_RUTA_LISTA 3
+	#macro MULA_CARGA_MIN 5
+	#macro MULA_PACIENCIA 600
+	#macro IA_MULA_CELDAS 6
+	#macro IA_ENSAMBLADORAS_MAX 3
+	#macro IA_ALMACEN_RADIO 6
+	#macro IA_POTENCIAR 10
+	#macro IA_PUNTOS_POTENCIAR 0.3
+	#macro IA_PUNTOS_DESALADORA 0.3
+	#macro IA_PUNTOS_LASER 0.4
+	#macro IA_PUNTOS_ALTA_TENSION 0.25
+	#macro IA_LASER_CONSUMO 0.5
 	#macro IA_EJERCITO_RITMO 0.3
 	#macro IA_EJERCITO_MUESTRAS 16
 	#macro IA_EJERCITO_SEPARACION 10
 	#macro IA_TOMA_DISTANCIA 30
 	#macro IA_TOMA_INTENTOS 3
+	#macro IA_TOMA_FALLOS 2
+	#macro IA_TOMA_SITIOS 6
+	#macro IA_TOMA_MENA 300
+	#macro IA_TOMA_SITIO 4000
+	#macro IA_CONTORNO_ENTERO 2
 	#macro IA_TOMA_CELDAS 1000
-	#macro IA_GRUPO_ATAQUE 6
 	#macro IA_ATAQUE_PAUSA 600
 	#macro IA_CENTRAL_RESERVA 5
 	#macro IA_PUNTOS_ENERGIA 0.7
@@ -1131,16 +1375,30 @@ L = {}
 	#macro IA_REFUERZO_MAX 6
 	ia_sin_energia = undefined
 	#macro IA_CENTRAL_ALCANCE 1200
+	#macro IA_ALTA_NO 0
+	#macro IA_ALTA_SI 1
+	#macro IA_ALTA_SOLO 2
+	#macro IA_ALTA_CABLES 10
+	#macro IA_ALTA_CERCA 400
+	#macro IA_ALTA_MARGEN 100
+	#macro IA_ALTA_RADIO 4
 	#macro IA_DEPOSITO 1000
 	#macro IA_TORRE_DISTANCIA 30
 	#macro IA_TORRE_INTENTOS 3
+	#macro IA_LASER_INTENTOS 2
+	ia_rutas_mula = array_create(0, array_create(7, 0))
+	ia_sin_toma = array_create(2, -1)
+	ia_mulas_posibles = false
 	ia_chunk_municion = ds_grid_create(chunk_xsize, chunk_ysize)
 	ia_grid_municion = ds_grid_create(chunk_xsize, chunk_ysize)
 	ia_centrales = array_create(0, null_central)
 	ia_hay_deposito = false
+	ia_desalar = false
 	ia_grid_petroleo = ds_grid_create(xsize, ysize)
 	ia_grid_agua = ds_grid_create(xsize, ysize)
 	ia_grid_dulce = ds_grid_create(xsize, ysize)
+	ia_grid_salada = ds_grid_create(xsize, ysize)
+	ia_grid_acido = ds_grid_create(xsize, ysize)
 	#macro IA_REINTENTOS 3
 	ia_reintentos = 0
 	ia_chunk_extrae = ds_grid_create(chunk_xsize, chunk_ysize)
@@ -1153,8 +1411,10 @@ L = {}
 	#macro IA_ZONA_COBRE 1
 	#macro IA_ZONA_CARBON 2
 	#macro IA_ZONA_HIERRO 4
+	#macro IA_ZONA_BAUXITA 16
 	#macro IA_ZONA_ARENA 256
 	#macro IA_ZONA_PETROLEO 32
+	#macro IA_ZONA_SAL 64
 	ia_despeje_a = -1
 	ia_despeje_b = -1
 	#macro IA_RESERVA_ANCHO 3
@@ -1187,11 +1447,19 @@ L = {}
 	#macro IA_USADO_EMISOR 2
 	#macro IA_USADO_PENDIENTE -1
 	#macro IA_HORNO_DISTANCIA 30
+	#macro IA_PEGADO 5000
+	#macro IA_PEGADO_TALADROS 2
+	#macro IA_PEGADO_SITIOS 5
+	#macro IA_PEGADO_SEPARACION 3
+	#macro IA_PEGADO_PASO 10
+	ia_pegado_fallo = -1
 	#macro IA_REABASTECER_DISTANCIA 40
 	#macro IA_REABASTECER_INTENTOS 3
 	#macro IA_RESERVA_COBRE 45
+	#macro IA_RESERVA_ALUMINIO 50
 	#macro IA_PESO_REABASTECER 1.5
 	#macro IA_FABRICA 2000
+	#macro IA_POTENCIA 3000
 	#macro IA_HORNO_BUSQUEDA 150
 	#macro IA_PLANTILLA_INTENTOS 3
 	#macro IA_PLANTILLA_SEPARACION 6
@@ -1211,10 +1479,12 @@ L = {}
 	#macro IA_EXTRAE_VECINO 1.5
 	#macro IA_EXTRAE_CALLE 2
 	#macro IA_EXTRAE_CALLE_DENTRO 0.1
-	#macro IA_SATURACION 0.7
-	#macro IA_SATURACION_MIN 4
+	#macro IA_CAUDAL_MARGEN 1.1
+	#macro IA_TRONCO_BRONCE 100
+	#macro IA_CAUDAL_GANANCIA 0.3
+	#macro IA_PUNTOS_CINTAS 0.7
 	#macro IA_ENRUTADORES_MAX 4
-	#macro IA_TEMPORIZADOR 180
+	#macro IA_TEMPORIZADOR 3600
 	ia_temporizador = 0
 	ia_espera = 0
 	ia_red_version = 0
@@ -1275,6 +1545,7 @@ L = {}
 	#macro IA_LINEA_CINTAS 2
 	#macro IA_LINEA_INTENTOS 3
 	#macro IA_CINTA_TALADROS 7
+	ia_linea_tope = IA_CINTA_TALADROS
 	#macro IA_TALADRO_RESTO 30
 	#macro IA_TALADRO_MINIMO 20
 	#macro IA_TALADRO_RENDIMIENTO 0.95
@@ -1303,8 +1574,8 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 #region Icosaedro
 	icosaedro_rotx = 0
 	icosaedro_roty = 0
-	var phi = (1 + sqrt(5)) / 2
-	var ico = [
+	phi = (1 + sqrt(5)) / 2
+	ico = [
 		[-1, phi, 0],
 		[1, phi, 0],
 		[-1, -phi, 0],
@@ -1317,20 +1588,25 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 		[phi, 0, 1],
 		[-phi, 0, -1],
 		[-phi, 0, 1]]
-	var giro_cos = dcos(darctan(1 / phi)), giro_sin = dsin(darctan(1 / phi))
+	giro_cos = dcos(darctan(1 / phi))
+	giro_sin = dsin(darctan(1 / phi))
 	for(a = 0; a < 12; a++){
-		var giro_x = ico[a, 0]
+		giro_x = ico[a, 0]
 		ico[a][0] = giro_x * giro_cos + ico[a, 1] * giro_sin
 		ico[a][1] = ico[a, 1] * giro_cos - giro_x * giro_sin
 	}
-	var punto = array_create(12)
+	punto = array_create(12)
 	for(a = 0; a < 12; a++)
 		punto[a] = array_create(12, -1)
 	icosaedro_vertice = array_create(0, array_create(3, 0))
 	for(a = 0; a < 12; a++){
-		var a1 = ico[a, 0], a2 = ico[a, 1], a3 = ico[a, 2]
+		a1 = ico[a, 0]
+		a2 = ico[a, 1]
+		a3 = ico[a, 2]
 		for(b = a + 1; b < 12; b++){
-			var b1 = ico[b, 0], b2 = ico[b, 1], b3 = ico[b, 2]
+			b1 = ico[b, 0]
+			b2 = ico[b, 1]
+			b3 = ico[b, 2]
 			if point_distance_3d(a1, a2, a3, b1, b2, b3) > sqrt(5)
 				continue
 			punto[a][b] = array_length(icosaedro_vertice)
@@ -1341,11 +1617,12 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 	}
 	icosaedro_cara = array_create(0, array_create(0, 0))
 	for(a = 0; a < 12; a++){
-		var vecinos = array_create(0, 0)
+		vecinos = array_create(0, 0)
 		for(b = 0; b < 12; b++)
 			if punto[a][b] != -1
 				array_push(vecinos, b)
-		var actual = vecinos[0], cara = [punto[a][actual]]
+		actual = vecinos[0]
+		cara = [punto[a][actual]]
 		array_delete(vecinos, 0, 1)
 		while array_length(vecinos) > 0{
 			b = 0
@@ -1363,21 +1640,27 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 				for(c = b + 1; c < 12; c++)
 					if punto[b][c] != -1 and punto[a][c] != -1
 						array_push(icosaedro_cara, [punto[a][b], punto[b][a], punto[b][c], punto[c][b], punto[c][a], punto[a][c]])
-	var radio = point_distance_3d(0, 0, 0, icosaedro_vertice[0, 0], icosaedro_vertice[0, 1], icosaedro_vertice[0, 2]), len = array_length(icosaedro_cara)
+	radio = point_distance_3d(0, 0, 0, icosaedro_vertice[0, 0], icosaedro_vertice[0, 1], icosaedro_vertice[0, 2])
+	len = array_length(icosaedro_cara)
 	for(a = array_length(icosaedro_vertice) - 1; a >= 0; a--)
 		for(b = 0; b < 3; b++)
 			icosaedro_vertice[a][b] /= radio
 	icosaedro_normal = array_create(0, array_create(3, 0))
 	for(a = 0; a < len; a++){
-		var cara = icosaedro_cara[a], nx = 0, ny = 0, nz = 0
+		cara = icosaedro_cara[a]
+		nx = 0
+		ny = 0
+		nz = 0
 		for(b = array_length(cara) - 1; b >= 0; b--){
 			nx += icosaedro_vertice[cara[b], 0]
 			ny += icosaedro_vertice[cara[b], 1]
 			nz += icosaedro_vertice[cara[b], 2]
 		}
-		var largo = point_distance_3d(0, 0, 0, nx, ny, nz)
+		largo = point_distance_3d(0, 0, 0, nx, ny, nz)
 		array_push(icosaedro_normal, [nx / largo, ny / largo, nz / largo])
-		var v0 = icosaedro_vertice[cara[0]], v1 = icosaedro_vertice[cara[1]], v2 = icosaedro_vertice[cara[2]]
+		v0 = icosaedro_vertice[cara[0]]
+		v1 = icosaedro_vertice[cara[1]]
+		v2 = icosaedro_vertice[cara[2]]
 		if v0[0] * (v1[1] * v2[2] - v1[2] * v2[1]) + v0[1] * (v1[2] * v2[0] - v1[0] * v2[2]) + v0[2] * (v1[0] * v2[1] - v1[1] * v2[0]) < 0
 			icosaedro_cara[a] = array_reverse(cara)
 	}
@@ -1386,7 +1669,7 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 		icosaedro_vecino[a] = array_create(0, 0)
 	for(a = 0; a < len; a++)
 		for(b = a + 1; b < len; b++){
-			var comunes = 0
+			comunes = 0
 			for(c = array_length(icosaedro_cara[a]) - 1; c >= 0; c--)
 				if array_contains(icosaedro_cara[b], icosaedro_cara[a][c])
 					comunes++
@@ -1425,6 +1708,9 @@ null_sound = sound_play(snd_explosion, 0, 0, 0)
 	}
 #endregion
 null_edificio = undefined
+null_dron = undefined
+null_red = undefined
+null_flujo = undefined
 null_edificio = add_edificio(-1, 0, 0, 0, -1, true)
 #region PUNTEROS
 	#macro ptre_jugador 0
@@ -1629,6 +1915,8 @@ recurso_descripcion = array_create(rss_max, "")
 carga_inicial = array_create(rss_max, 0)
 rss_sort = ordenar_nombres(recurso_nombre, rss_max)
 usable_rss_bool = array_create(rss_max, false)
+jugador_producido = ds_grid_create(EQUIPOS, rss_max)
+ds_grid_clear(jugador_producido, 0)
 jugador_recursos = array_create(EQUIPOS, array_create(0, 0))
 for(a = 0; a < EQUIPOS; a++)
 	jugador_recursos[a] = array_create(rss_max, 0)
@@ -1723,9 +2011,13 @@ for(a = 0; a < ore_max; a++)
 	pincel_w = [0, 0]
 	pincel_h = [0, 0]
 	for(a = 0; a < 2; a++){
-		var pincel_src = GET_SIZE[a, 0][2], pincel_minx = 0, pincel_maxx = 0, pincel_miny = 0, pincel_maxy = 0
-		var len_pincel_src = array_length(pincel_src)
-		for(b = 0; b < len_pincel_src; b += 2){
+		pincel_src = GET_SIZE[a, 0][2]
+		pincel_minx = 0
+		pincel_maxx = 0
+		pincel_miny = 0
+		pincel_maxy = 0
+		len_2 = array_length(pincel_src)
+		for(b = 0; b < len_2; b += 2){
 			pincel_minx = min(pincel_minx, pincel_src[b])
 			pincel_maxx = max(pincel_maxx, pincel_src[b])
 			pincel_miny = min(pincel_miny, pincel_src[b + 1])
@@ -1739,8 +2031,9 @@ for(a = 0; a < ore_max; a++)
 		ds_grid_clear(pincel[a], 0)
 		pincel_inverso[a] = ds_grid_create(pincel_w[a], pincel_h[a])
 		ds_grid_clear(pincel_inverso[a], 1)
-		var pincel_g = pincel[a], pincel_gi = pincel_inverso[a]
-		for(b = 0; b < len_pincel_src; b += 2){
+		pincel_g = pincel[a]
+		pincel_gi = pincel_inverso[a]
+		for(b = 0; b < len_2; b += 2){
 			pincel_g[# pincel_src[b] - pincel_minx, pincel_src[b + 1] - pincel_miny] = 1
 			pincel_gi[# pincel_src[b] - pincel_minx, pincel_src[b + 1] - pincel_miny] = 0
 		}
@@ -1971,7 +2264,7 @@ function def_dron(nombre, sprite = spr_arana, sprite_color = spr_arana_color, vi
 }
 #region Definicion
 	idd_arana = def_dron("Araña", spr_arana,, 100, 20, 100, [idr_bronce, idr_acero, idr_vidrio], [15, 10, 5], 600,, 1, 12)
-	idd_mula = def_dron("Mula", spr_dron,, 40, 20, 10, [idr_bronce, idr_hierro, idr_electronicos], [10, 20, 3], 900, true, 2)
+	idd_mula = def_dron("Mula", spr_dron,, 40, 20, 10, [idr_bronce, idr_hierro, idr_aluminio], [10, 20, 5], 900, true, 2)
 	idd_kamikaze = def_dron("Kamikaze", spr_dron_explosivo,, 50, 20, 10, [idr_cobre, idr_explosivo, idr_aluminio], [10, 2, 5], 450, true, 2.5)
 	idd_reparador = def_dron("Reparador", spr_reparador,, 120, 30, 50, [idr_aluminio, idr_bateria, idr_electronicos], [10, 5, 5], 1200, true, 2,, 3)
 	idd_tanque = def_dron("Tanque", spr_tanque, spr_tanque_2, 1500, 50, 250, [idr_hierro, idr_acero, idr_electronicos], [60, 25, 10], 1800,, 0.8, 150, 6)
@@ -2053,6 +2346,7 @@ liquido_max = array_length(liquido_nombre)
 	edificio_prioridad = array_create(0, 0)
 #endregion
 function def_edificio(name, size = 1, sprite = spr_base, sprite_2 = spr_base, vida = 100, proceso = 0, accion = scr_null, draw_function = scr_draw_default, draw_estatico = true, camino = false, precio_id = array_create(0, 0), precio_num = array_create(0, 0), carga = 0, receptor = false, in_all = true, in_id = array_create(0, 0), in_num = array_create(0, 0), emisor = false, out_all = true, out_id = array_create(0, 0)){
+	var a = 0, temp_edificio_output_all = array_create(0, 0)
 	array_push(edificio_nombre, string(name))
 	array_push(edificio_size, size)
 	array_push(edificio_sprite, sprite)
@@ -2084,8 +2378,8 @@ function def_edificio(name, size = 1, sprite = spr_base, sprite_2 = spr_base, vi
 		if not out_all
 			array_push(edificio_output_id, out_id)
 		else{
-			var temp_edificio_output_all = array_create(rss_max)
-			for(var a = 0; a < rss_max; a++)
+			temp_edificio_output_all = array_create(rss_max)
+			for(a = 0; a < rss_max; a++)
 				temp_edificio_output_all[a] = a
 			array_push(edificio_output_id, temp_edificio_output_all)
 		}
@@ -2128,7 +2422,7 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 	id_panel_solar = def_edificio("Panel Solar", 2, spr_panel_solar,, 150,, scr_panel_solar,,,, [idr_cobre, idr_hierro, idr_vidrio, idr_electronicos], [25, 5, 10, 10]); def_edificio_2(-30,,,,,,, 2)
 	id_bomba_hidraulica = def_edificio("Bomba Hidráulica", 2, spr_bomba,, 200,, scr_bomba_hidraulica, scr_draw_bomba_par, false,, [idr_bronce, idr_hierro], [30, 10]); def_edificio_2(40, 60, -80,,,,, 2)
 	id_tuberia = def_edificio("Tubería", 1, spr_tuberia, spr_tuberia_color, 30,,, scr_draw_tuberia, false,, [idr_bronce], [2]); def_edificio_2(, 10,,,,, true)
-	id_tunel_salida = def_edificio("Túnel salida", 1, spr_tunel_salida,, 60, 10, scr_caminos, scr_draw_camino, false,, [idr_cobre, idr_hierro], [8, 4], 1,,,,, true, true); def_edificio_2()
+	id_tunel_salida = def_edificio("Túnel salida", 1, spr_tunel_salida,, 60, 10, scr_caminos, scr_draw_camino, false,, [idr_cobre, idr_hierro], [4, 4], 1,,,,, true, true); def_edificio_2()
 	id_energia_infinita = def_edificio("Energía Infinita", 1, spr_energia_infinita,, 100); def_edificio_2(-999_999,,,,,, true, 99)
 	id_cinta_rapida = def_edificio("Cinta Rápida", 1, spr_camino_rapido, spr_camino_rapido_diagonal, 60, 10, scr_caminos, scr_draw_enrutador, false, true, [idr_bronce, idr_hierro], [1, 2], 1, true,,,, true); def_edificio_2()
 	id_torre_basica = def_edificio("Torre básica", 1, spr_torre, spr_torre_2, 300, 10, scr_torres_basicas, scr_draw_armas_no_laser, false,, [idr_cobre, idr_hierro], [10, 25], 30, true, false, [idr_cobre, idr_hierro, idr_plastico], [10, 10, 10]); def_edificio_2(, 10, 10, [idl_lubricante], 0, 180,, 3)
@@ -2196,10 +2490,10 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 		[id_procesador, id_mensaje, id_memoria, id_pantalla, id_antena, id_modulo],
 		[id_fabrica_de_drones, id_fabrica_de_drones_grande, id_cinta_grande, id_puerto_de_carga, id_planta_de_reciclaje],
 		[id_nucleo, id_recurso_infinito, id_energia_infinita, id_liquido_infinito]]
-	var len_categoria_edificios_2 = array_length(categoria_edificios)
-	for(a = 0; a < len_categoria_edificios_2; a++){
-		var len_categoria_edificios = array_length(categoria_edificios[a])
-		for(b = 0; b < len_categoria_edificios; b++){
+	len_2 = array_length(categoria_edificios)
+	for(a = 0; a < len_2; a++){
+		len_3 = array_length(categoria_edificios[a])
+		for(b = 0; b < len_3; b++){
 			if b < 10
 				edificio_key[categoria_edificios[a, b]] = $"{a + 1}{(b + 1) mod 10}"
 			else
@@ -2243,9 +2537,9 @@ edificio_input_all[id_tunel_salida] = true
 edificio_energia[id_cable] = true
 edificio_energia[id_bateria] = true
 edificio_energia[id_torre_de_alta_tension] = true
-edificio_key[id_energia_infinita] = "4z"
-edificio_key[id_liquido_infinito] = "5z"
-edificio_key[id_recurso_infinito] = "1z"
+edificio_key[id_energia_infinita] = "4Z"
+edificio_key[id_liquido_infinito] = "5Z"
+edificio_key[id_recurso_infinito] = "1Z"
 #region Arreglos de optimización
 	#region Tags de terrenos
 		#region terreno_piedras
@@ -2680,6 +2974,31 @@ edificio_key[id_recurso_infinito] = "1z"
 			tag_edificio_escribible[id_antena] = true
 		#endregion
 	#endregion
+	#region edificio_defensa
+		edificio_defensa = array_create(edificio_max, 0)
+		edificio_defensa[id_nucleo] = -4
+		edificio_defensa[id_torre_basica] = 1
+		edificio_defensa[id_lanzallamas] = 2
+		edificio_defensa[id_rifle] = 3
+		edificio_defensa[id_onda_de_choque] = 3
+		edificio_defensa[id_laser] = 4
+		edificio_defensa[id_mortero] = 5
+		edificio_defensa[id_fabrica_de_concreto] = -1
+		edificio_defensa[id_horno_de_lava] = -1
+		edificio_defensa[id_horno_electrico] = -1
+		edificio_defensa[id_ensambladora] = -2
+		edificio_defensa[id_planta_quimica] = -2
+		edificio_defensa[id_refineria_de_petroleo] = -2
+		edificio_defensa[id_refineria_de_metales] = -2
+		edificio_defensa[id_planta_de_enriquecimiento] = -2
+		edificio_defensa[id_fabrica_de_drones] = -2
+		edificio_defensa[id_fabrica_de_drones_grande] = -3
+		edificio_defensa[id_generador] = -0.5
+		edificio_defensa[id_panel_solar] = -0.5
+		edificio_defensa[id_turbina] = -1
+		edificio_defensa[id_generador_geotermico] = -1
+		edificio_defensa[id_planta_nuclear] = -4
+	#endregion
 	#region Tags de módulos
 		#region modulo_cadencia
 			tag_modulo_cadencia = array_create(edificio_max, false)
@@ -2778,11 +3097,14 @@ for(a = 0; a < edificio_max; a++){
 	edificios_activos[a] = array_create(0, null_edificio)
 	edificio_precio[a] = 0
 	if tag_edificio_construible[a]{
-		var len_edificio_precio_id = array_length(edificio_precio_id[a])
-		for(b = 0; b < len_edificio_precio_id; b++)
+		len_2 = array_length(edificio_precio_id[a])
+		for(b = 0; b < len_2; b++)
 			edificio_precio[a] += edificio_precio_num[a, b] * (1 + recurso_tier[edificio_precio_id[a, b]])
 	}
 }
+equipo_precio_num = array_create(EQUIPOS, edificio_precio_num)
+equipo_dron_precio_num = array_create(EQUIPOS, dron_precio_num)
+equipo_tecnologia_precio = array_create(EQUIPOS, 1)
 size_fx = [fx_construir_1, fx_construir_2, fx_construir_3, fx_construir_4, spr_hexagono_5]
 misiles_nombre = ["Misil de Crucero", "Misil de Racimo", "Misil Nuclear"]
 misiles_precio_id = [[idr_acero, idr_explosivo], [idr_acero, idr_explosivo, idr_electronicos], [idr_acero, idr_explosivo, idr_electronicos, idr_uranio_enriquecido]]
@@ -2800,16 +3122,16 @@ for(a = array_length(misiles_nombre) - 1; a >= 0; a--){
 }
 modulo_precio_id = [[idr_modulos], [idr_modulos, idr_vidrio], [idr_modulos, idr_electronicos], [idr_modulos, idr_electronicos, idr_uranio_bruto], [idr_modulos, idr_electronicos, idr_plastico, idr_uranio_bruto]]
 modulo_precio_num = [[1], [2, 2], [3, 5], [5, 5, 10], [20, 25, 40, 100]]
-var modulo_edificios = [[id_taladro, id_torre_basica, id_bomba_hidraulica],
+modulo_edificios = [[id_taladro, id_torre_basica, id_bomba_hidraulica],
 	[id_rifle, id_lanzallamas, id_ensambladora, id_generador_geotermico, id_planta_desalinizadora, id_torre_reparadora, id_triturador, id_turbina],
 	[id_taladro_electrico, id_laser, id_mortero, id_fabrica_de_concreto, id_perforadora_de_petroleo, id_planta_de_reciclaje, id_planta_quimica, id_refineria_de_metales],
 	[id_onda_de_choque, id_fabrica_de_drones, id_fabrica_de_drones_grande, id_planta_de_enriquecimiento, id_planta_nuclear, id_refineria_de_petroleo, id_taladro_de_explosion],
 	[id_nucleo]]
 edificio_modulo_tier = array_create(edificio_max, -1)
-var len_modulo_edificios_2 = array_length(modulo_edificios)
-for(a = 0; a < len_modulo_edificios_2; a++){
-	var len_modulo_edificios = array_length(modulo_edificios[a])
-	for(b = 0; b < len_modulo_edificios; b++)
+len_2 = array_length(modulo_edificios)
+for(a = 0; a < len_2; a++){
+	len_3 = array_length(modulo_edificios[a])
+	for(b = 0; b < len_3; b++)
 		edificio_modulo_tier[modulo_edificios[a, b]] = a
 }
 edificios_jugador = array_create(EQUIPOS)
@@ -2961,17 +3283,17 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		edificios_index[a] = array_create(0, null_edificio)
 	}
 	function def_tecnologia(edificio = 0, mision = 0){
+		var len = 0, a = 0, temp_edificio = 0
 		tecnologia_precio_id[edificio] = array_create(0, 0)
 		tecnologia_precio_num[edificio] = array_create(0, 0)
 		tecnologia_mision[edificio] = mision
-		var len_edificio_precio_id = array_length(edificio_precio_id[edificio])
-		for(var a = 0; a < len_edificio_precio_id; a++){
+		len = array_length(edificio_precio_id[edificio])
+		for(a = 0; a < len; a++){
 			array_push(tecnologia_precio_id[edificio], edificio_precio_id[edificio, a])
 			array_push(tecnologia_precio_num[edificio], 5 + edificio_precio_num[edificio, a])
 			array_push(tecnologia_campanna_num[edificio], ceil(edificio_precio_num[edificio, a] / 10))
 		}
-		var temp_edificio
-		for(var a = 2; a < argument_count; a++){
+		for(a = 2; a < argument_count; a++){
 			temp_edificio = real(argument[a])
 			array_push(tecnologia_prev[edificio], temp_edificio)
 			array_push(tecnologia_next[temp_edificio], edificio)
@@ -3037,9 +3359,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 	def_tecnologia(id_mina, 5, id_rifle, id_planta_quimica)
 	def_tecnologia(id_cinta_rapida_reforzada, 1, id_cinta_rapida)
 	#region IA
-		var d, e, i, j, k, m, n, p, q, r, t, v
 		#region Saltos de cable
-			var _base, _xy
 			ia_cable_saltos = [array_create(0, 0), array_create(0, 0)]
 			ia_cable_largo = 0
 			for(p = 0; p < 2; p++){
@@ -3060,30 +3380,37 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			for(q = 0; q < 2; q++)
 				for(t = 0; t < 2; t++){
 					v = GET_ARROUND[q, t][edificio_size[id_taladro] - 1]
-					var len_v = array_length(v)
-					for(i = 0; i < len_v; i += 2)
+					len_2 = array_length(v)
+					for(i = 0; i < len_2; i += 2)
 						array_push(ia_contactos_celda[(q + v[i + 1]) & 1], [((100 - v[i + 1]) * 100 - v[i] + 50) * 2 + t, -v[i], -v[i + 1], t])
 				}
 			for(q = 0; q < 2; q++)
 				array_sort(ia_contactos_celda[q], ia_comparar)
 		#endregion
 		#region Árbol de necesidades
-			var _grupo, index, len_categoria_edificios
-			ia_tacticas = [id_taladro, id_taladro_electrico, id_horno, id_triturador, id_fabrica_de_concreto, id_refineria_de_petroleo, id_cable, id_generador, id_turbina, id_tuberia, id_tuberia_subterranea, id_bomba_de_evaporacion, id_bomba_hidraulica, id_torre_basica, id_rifle, id_fabrica_de_drones]
+			ia_tacticas = [id_taladro, id_taladro_electrico, id_horno, id_triturador, id_fabrica_de_concreto, id_refineria_de_petroleo, id_planta_quimica, id_ensambladora, id_taladro_de_explosion, id_cable, id_generador, id_turbina, id_tuberia, id_tuberia_subterranea, id_bomba_de_evaporacion, id_bomba_hidraulica, id_planta_desalinizadora, id_torre_basica, id_rifle, id_laser, id_torre_de_alta_tension, id_fabrica_de_drones]
+			ia_consumo = array_create(edificio_max, 0)
+			array_copy(ia_consumo, 0, edificio_energia_consumo, 0, edificio_max)
+			ia_consumo[id_laser] *= IA_LASER_CONSUMO
+			ia_consumo[id_planta_quimica] = 80
 			ia_dron = idd_arana
+			ia_para_mulas = array_concat(dron_precio_id[idd_mula], edificio_precio_id[id_puerto_de_carga])
 			ia_opcionales = [idr_sal, idr_alumina]
+			ia_potencia = array_create(rss_max, array_create(0, array_create(2, 0)))
+			ia_potencia[idr_sal] = [[id_refineria_de_petroleo, -1], [id_planta_quimica, -1], [id_horno, idr_arena], [id_horno_de_lava, idr_arena], [id_horno_electrico, idr_arena]]
+			ia_potencia[idr_alumina] = [[id_taladro_electrico, -1]]
 			ia_transformaciones = array_create(edificio_max, undefined)
-			ia_transformaciones[id_horno] = [[idr_cobre, idr_bronce], [idr_hierro, idr_acero], [idr_arena, idr_vidrio]]
+			ia_transformaciones[id_horno] = [[idr_cobre, idr_bronce], [idr_hierro, idr_acero], [idr_arena, idr_vidrio], [idr_alumina, idr_aluminio]]
 			ia_transformaciones[id_horno_de_lava] = ia_transformaciones[id_horno]
 			ia_transformaciones[id_horno_electrico] = ia_transformaciones[id_horno]
 			ia_transformaciones[id_triturador] = triturador_receta
-			ia_transformaciones[id_planta_quimica] = [[idr_cobre, idr_bateria], [idr_compuesto_incendiario, idr_explosivo]]
+			ia_transformaciones[id_planta_quimica] = [[idr_compuesto_incendiario, idr_explosivo], [idr_cobre, idr_bateria]]
 			ia_transformaciones[id_refineria_de_metales] = [[idr_arena_cuprica, idr_cobre], [idr_arena_ferrica, idr_hierro], [idr_uranio_bruto, idr_uranio_enriquecido]]
 			ia_arbol = array_create(0, null_nodo)
 			ia_nodos = array_create(edificio_max, undefined)
 			for(_grupo = IA_GRUPO_EXTRACCION; _grupo <= IA_GRUPO_DEFENSA; _grupo++){
-				len_categoria_edificios = array_length(categoria_edificios[_grupo])
-				for(j = 0; j < len_categoria_edificios; j++){
+				len_2 = array_length(categoria_edificios[_grupo])
+				for(j = 0; j < len_2; j++){
 					index = categoria_edificios[_grupo, j]
 					#region Crear nodo
 						n = {
@@ -3099,7 +3426,10 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							liquido_num : 0,
 							sale_liquidos : array_create(0, 0),
 							procesos : array_create(0, null_proceso)}
-						var _liquidos = edificio_flujo_liquido[index], _entra = array_create(0, array_create(0, 0)), _combustible = array_create(0, 0), _sale = index = id_refineria_de_petroleo ? array_create(1, idr_plastico) : edificio_output_id[index]
+						_liquidos = edificio_flujo_liquido[index]
+						_entra = array_create(0, array_create(0, 0))
+						_combustible = array_create(0, 0)
+						_sale = index = id_refineria_de_petroleo ? array_create(1, idr_plastico) : edificio_output_id[index]
 						if edificio_flujo_2_consumo[index] < 0 and array_length(_liquidos) > 1{
 							n.liquido = _liquidos[0]
 							n.liquido_num = edificio_flujo_consumo[index]
@@ -3118,81 +3448,86 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							n.liquido = _liquidos[0]
 							n.liquido_num = edificio_flujo_consumo[index]
 						}
-						var len_edificio_input_id = array_length(edificio_input_id[index])
-						for(i = 0; i < len_edificio_input_id; i++){
-							r = edificio_input_id[index, i]
-							if array_contains(ia_opcionales, r)
+						len_3 = array_length(edificio_input_id[index])
+						if index = id_planta_quimica
+							n.sale_liquidos = [idl_acido]
+						for(i = 0; i < len_3; i++){
+							_insumo = edificio_input_id[index, i]
+							if array_contains(ia_opcionales, _insumo)
 								continue
-							array_push((recurso_combustion[r] > 0 and _grupo = IA_GRUPO_INDUSTRIA and n.energia = 0) ? _combustible : _entra, r)
+							array_push((recurso_combustion[_insumo] > 0 and _grupo = IA_GRUPO_INDUSTRIA and n.energia = 0) ? _combustible : _entra, _insumo)
 						}
 						if _grupo = IA_GRUPO_INDUSTRIA{
 							if is_undefined(ia_transformaciones[index])
-								array_push(n.procesos, {usa : ia_agrupar_entradas(_entra), da : _sale})
+								array_push(n.procesos, {usa : ia_agrupar_entradas(_entra), da : _sale, modo : -1, liquido : n.liquido})
 							else{
-								var len_ia_transformaciones = array_length(ia_transformaciones[index])
-								for(i = 0; i < len_ia_transformaciones; i++){
-									r = ia_transformaciones[index][i]
-									array_push(n.procesos, {usa : ia_agrupar_entradas([r[0]]), da : [r[1]]})
+								if index = id_planta_quimica
+									array_push(n.procesos, {usa : [[idr_azufre]], da : array_create(0, 0), modo : 0, liquido : -1})
+								len_3 = array_length(ia_transformaciones[index])
+								for(i = 0; i < len_3; i++){
+									_transformacion = ia_transformaciones[index][i]
+									array_push(n.procesos, {usa : ia_agrupar_entradas([_transformacion[0]]), da : [_transformacion[1]], modo : (index = id_planta_quimica) ? i + 1 : -1, liquido : (index = id_planta_quimica) ? idl_acido : n.liquido})
 								}
 							}
 							if array_length(_combustible) > 0{
-								var len_procesos = array_length(n.procesos)
-								for(i = 0; i < len_procesos; i++)
+								len_3 = array_length(n.procesos)
+								for(i = 0; i < len_3; i++)
 									array_push(n.procesos[i].usa, _combustible)
 							}
+							if index = id_refineria_de_petroleo
+								array_push(n.procesos, {usa : array_create(0, array_create(0, 0)), da : [idr_compuesto_incendiario], modo : -1, liquido : n.liquido})
 						}
 						else if _grupo = IA_GRUPO_EXTRACCION{
-							var len_sale = array_length(_sale)
-							for(i = 0; i < len_sale; i++)
-								array_push(n.procesos, {usa : array_create(0, array_create(0, 0)), da : [_sale[i]]})
+							len_3 = array_length(_sale)
+							for(i = 0; i < len_3; i++)
+								array_push(n.procesos, {usa : (array_length(_entra) > 0) ? [_entra] : array_create(0, array_create(0, 0)), da : [_sale[i]], modo : -1, liquido : n.liquido})
 						}
 						else if array_length(_entra) > 0 or array_length(n.sale_liquidos) > 0 or n.energia < 0
-							array_push(n.procesos, {usa : (array_length(_entra) > 0) ? [_entra] : array_create(0, array_create(0, 0)), da : _sale})
+							array_push(n.procesos, {usa : (array_length(_entra) > 0) ? [_entra] : array_create(0, array_create(0, 0)), da : _sale, modo : -1, liquido : n.liquido})
 					#endregion
 					ia_nodos[index] = n
 					array_push(ia_arbol, n)
 				}
 			}
 			#region Medir etapas
-				var _cambio = true
 				ia_etapa_rss = array_create(rss_max, infinity)
 				ia_etapa_liquido = array_create(liquido_max, infinity)
 				ia_productor = array_create(rss_max, undefined)
 				ia_etapa_rss[idr_cobre] = 0
 				while _cambio{
 					_cambio = false
-					var len_ia_arbol = array_length(ia_arbol), len_procesos
-					for(i = 0; i < len_ia_arbol; i++){
+					len_2 = array_length(ia_arbol)
+					for(i = 0; i < len_2; i++){
 						n = ia_arbol[i]
 						if not n.tactica
 							continue
-						len_procesos = array_length(n.procesos)
-						for(j = 0; j < len_procesos; j++){
-							p = n.procesos[j]
-							e = (n.liquido >= 0) ? ia_etapa_liquido[n.liquido] : 0
-							var len_construir_id = array_length(n.construir_id)
-							for(k = 0; k < len_construir_id; k++)
+						len_3 = array_length(n.procesos)
+						for(j = 0; j < len_3; j++){
+							_proceso = n.procesos[j]
+							e = (_proceso.liquido >= 0) ? ia_etapa_liquido[_proceso.liquido] : 0
+							len_4 = array_length(n.construir_id)
+							for(k = 0; k < len_4; k++)
 								e = max(e, ia_etapa_rss[n.construir_id[k]])
-							var len_usa_2 = array_length(p.usa)
-							for(k = 0; k < len_usa_2; k++){
+							len_4 = array_length(_proceso.usa)
+							for(k = 0; k < len_4; k++){
 								m = infinity
-								var len_usa = array_length(p.usa[k])
-								for(var u = 0; u < len_usa; u++)
-									m = min(m, ia_etapa_rss[p.usa[k][u]])
+								len_5 = array_length(_proceso.usa[k])
+								for(u = 0; u < len_5; u++)
+									m = min(m, ia_etapa_rss[_proceso.usa[k][u]])
 								e = max(e, m)
 							}
 							if is_infinity(e)
 								continue
-							e += (n.grupo = IA_GRUPO_INDUSTRIA) + ((n.liquido >= 0) ? 0.5 : 0)
-							var len_da = array_length(p.da)
-							for(k = 0; k < len_da; k++)
-								if e < ia_etapa_rss[p.da[k]] or (e = ia_etapa_rss[p.da[k]] and is_undefined(ia_productor[p.da[k]])){
-									ia_etapa_rss[p.da[k]] = e
-									ia_productor[p.da[k]] = {nodo : n, proceso : p}
+							e += (n.grupo = IA_GRUPO_INDUSTRIA) + ((_proceso.liquido >= 0) ? 0.5 : 0)
+							len_4 = array_length(_proceso.da)
+							for(k = 0; k < len_4; k++)
+								if e < ia_etapa_rss[_proceso.da[k]] or (e = ia_etapa_rss[_proceso.da[k]] and is_undefined(ia_productor[_proceso.da[k]])){
+									ia_etapa_rss[_proceso.da[k]] = e
+									ia_productor[_proceso.da[k]] = {nodo : n, proceso : _proceso}
 									_cambio = true
 								}
-							var len_sale_liquidos = array_length(n.sale_liquidos)
-							for(k = 0; k < len_sale_liquidos; k++)
+							len_4 = array_length(n.sale_liquidos)
+							for(k = 0; k < len_4; k++)
 								if e < ia_etapa_liquido[n.sale_liquidos[k]]{
 									ia_etapa_liquido[n.sale_liquidos[k]] = e
 									_cambio = true
@@ -3203,45 +3538,58 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			#endregion
 		#endregion
 		#region Procesos
-			var len_ia_arbol, len_procesos, len_da
 			ia_procesos = array_create(0, array_create(0, array_create(2, 0)))
 			for(i = 0; i < rss_max; i++)
 				array_push(ia_procesos, array_create(0, array_create(2, 0)))
-			len_ia_arbol = array_length(ia_arbol)
-			for(i = 0; i < len_ia_arbol; i++){
+			len_2 = array_length(ia_arbol)
+			for(i = 0; i < len_2; i++){
 				n = ia_arbol[i]
 				if not n.tactica or n.grupo != IA_GRUPO_INDUSTRIA or n.liquido >= 0
 					continue
-				len_procesos = array_length(n.procesos)
-				for(j = 0; j < len_procesos; j++){
-					p = n.procesos[j]
-					if array_length(p.usa) != 1 or is_undefined(ia_productor[p.usa[0][0]])
+				len_3 = array_length(n.procesos)
+				for(j = 0; j < len_3; j++){
+					_proceso = n.procesos[j]
+					if array_length(_proceso.usa) != 1 or is_undefined(ia_productor[_proceso.usa[0][0]])
 						continue
-					len_da = array_length(p.da)
-					for(k = 0; k < len_da; k++)
-						array_push(ia_procesos[p.da[k]], [p.usa[0][0], n.index])
+					len_4 = array_length(_proceso.da)
+					for(k = 0; k < len_4; k++)
+						array_push(ia_procesos[_proceso.da[k]], [_proceso.usa[0][0], n.index])
 				}
 			}
 		#endregion
 		#region Recetas
-			var _rss, _pedidos = array_create(rss_max, false), _lista, len_edificio_precio_id
+			_pedidos = array_create(rss_max, false)
+			_basicos = array_create(rss_max, false)
 			ia_etapa_meta = [130, 15, 10, 8, 5]
 			ia_etapa_credito = [12, 8, 5, 5, 3]
 			ia_recetas = array_create(0, null_receta)
 			ia_subproducto = array_create(rss_max, -1)
 			for(i = 0; i < edificio_max; i++)
 				if tag_edificio_construible[i]{
-					len_edificio_precio_id = array_length(edificio_precio_id[i])
-					for(j = 0; j < len_edificio_precio_id; j++)
+					len_3 = array_length(edificio_precio_id[i])
+					for(j = 0; j < len_3; j++)
 						_pedidos[edificio_precio_id[i, j]] = true
 				}
+			for(i = 0; i < len_2; i++){
+				n = ia_arbol[i]
+				if n.tactica and (n.grupo = IA_GRUPO_EXTRACCION or n.grupo = IA_GRUPO_INDUSTRIA)
+					for(j = array_length(n.construir_id) - 1; j >= 0; j--)
+						_basicos[n.construir_id[j]] = true
+			}
+			_basicos[idr_explosivo] = true
+			_basicos[idr_uranio_bruto] = true
+			_pedidos[idr_explosivo] = true
 			for(_rss = 0; _rss < rss_max; _rss++)
 				if _pedidos[_rss] and not is_undefined(ia_productor[_rss]){
 					#region Crear receta
 						n = ia_productor[_rss].nodo
-						p = ia_productor[_rss].proceso
-						var _etapa = ia_etapa_rss[_rss], _nivel = min(ceil(_etapa), array_length(ia_etapa_meta) - 1), _tipo, _terrenos = 0, _bombas = 0, _ore = array_get_index(ore_recurso, _rss), len_usa
-						r = {
+						_proceso = ia_productor[_rss].proceso
+						_etapa = ia_etapa_rss[_rss]
+						_nivel = min(ceil(_etapa), array_length(ia_etapa_meta) - 1)
+						_terrenos = 0
+						_bombas = 0
+						_ore = array_get_index(ore_recurso, _rss)
+						_receta = {
 							rss : _rss,
 							etapa : _etapa,
 							meta : ia_etapa_meta[_nivel],
@@ -3253,80 +3601,143 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							edificios : [n.index],
 							fabrica : -1,
 							plantillas : array_create(0, null_plantilla),
-							entradas : p.usa,
+							saladas : array_create(0, null_plantilla),
+							opcional : not _basicos[_rss],
+							prioritaria : not _basicos[_rss] and array_contains(ia_para_mulas, _rss),
+							modo : _proceso.modo,
+							entradas : _proceso.usa,
 							primero : 0,
 							desviar : false,
-							liquido : n.liquido,
+							liquido : _proceso.liquido,
 							extras : array_create(0, 0),
 							espera : -1,
 							previo_id : array_create(0, 0),
 							previo_num : array_create(0, 0)}
-						if n.grupo = IA_GRUPO_EXTRACCION{
-							r.ore = _ore
-							r.zonas = ia_zona_recurso(_rss)
+						if n.grupo = IA_GRUPO_EXTRACCION and array_length(_proceso.usa) = 0{
+							_receta.ore = _ore
+							_receta.zonas = ia_zona_recurso(_rss)
 						}
 						else{
-							r.fabrica = n.index
-							ia_sumar_precio(r, n.index, 1)
-							len_usa = array_length(p.usa)
-							for(i = 0; i < len_usa; i++){
-								_tipo = p.usa[i][0]
-								r.zonas |= ia_zona_recurso(_tipo)
+							_receta.fabrica = n.index
+							ia_sumar_precio(_receta, n.index, 1)
+							len_2 = array_length(_proceso.usa)
+							for(i = 0; i < len_2; i++){
+								_tipo = _proceso.usa[i][0]
+								if recurso_combustion[_tipo] > 0 and len_2 > 1{
+									_receta.primero = i
+									_receta.desviar = true
+								}
+								if array_length(ia_procesos[_tipo]) > 0 and ia_productor[_tipo].nodo.grupo = IA_GRUPO_INDUSTRIA{
+									array_push(_receta.edificios, ia_procesos[_tipo, 0][1])
+									ia_sumar_precio(_receta, ia_procesos[_tipo, 0][1], 1)
+									_tipo = ia_procesos[_tipo, 0][0]
+								}
+								_receta.zonas |= ia_zona_recurso(_tipo)
 								if ia_productor[_tipo].nodo.index = id_taladro_electrico
 									_terrenos++
-								if recurso_combustion[_tipo] > 0{
-									r.primero = i
-									r.desviar = true
-								}
 							}
 							if _terrenos > 0{
-								array_push(r.edificios, id_taladro_electrico)
-								ia_sumar_precio(r, id_taladro_electrico, _terrenos)
+								array_push(_receta.edificios, id_taladro_electrico)
+								ia_sumar_precio(_receta, id_taladro_electrico, _terrenos)
 								if _terrenos = 1
-									r.espera = id_taladro_electrico
+									_receta.espera = id_taladro_electrico
 							}
 							if n.liquido >= 0{
 								_bombas = ceil(n.liquido_num / -edificio_flujo_consumo[id_bomba_hidraulica])
-								ia_sumar_precio(r, id_bomba_hidraulica, _bombas)
+								ia_sumar_precio(_receta, id_bomba_hidraulica, _bombas)
 								if n.liquido != idl_agua{
-									array_push(r.edificios, id_bomba_hidraulica)
-									r.zonas |= IA_ZONA_PETROLEO
+									array_push(_receta.edificios, id_bomba_hidraulica)
+									_receta.zonas |= IA_ZONA_PETROLEO
 								}
 							}
+							if _proceso.liquido = idl_acido
+								array_push(_receta.edificios, id_tuberia)
+							if n.grupo = IA_GRUPO_EXTRACCION{
+								_receta.ore = _ore
+								_receta.zonas = -1
+							}
 							if n.energia >= IA_ENERGIA_CENTRAL
-								array_push(r.edificios, id_turbina)
+								array_push(_receta.edificios, id_turbina)
 							if _terrenos > 0 or n.energia > 0 or _bombas > 0{
-								array_push(r.edificios, id_generador, id_cable)
-								r.zonas |= IA_ZONA_CARBON
+								array_push(_receta.edificios, id_generador, id_cable)
+								_receta.zonas |= IA_ZONA_CARBON
 							}
 							if n.liquido >= 0
-								array_push(r.edificios, id_tuberia)
-							len_da = array_length(p.da)
-							for(i = 0; i < len_da; i++)
-								if p.da[i] != _rss
-									array_push(r.extras, p.da[i])
+								array_push(_receta.edificios, id_tuberia)
+							len_2 = array_length(_proceso.da)
+							for(i = 0; i < len_2; i++)
+								if _proceso.da[i] != _rss
+									array_push(_receta.extras, _proceso.da[i])
 							for(i = 0; i < 2; i++)
-								array_push(r.plantillas, {piezas : [[n.index, i, 0, 0]], boca : 0, toma : 0, liquido : n.liquido, bombas : _bombas, evaporar : (n.liquido = idl_agua)})
+								array_push(_receta.plantillas, {piezas : [[n.index, i, 0, 0, _proceso.modo]], boca : 0, toma : 0, desecho : -1, salida : array_create(0, 0), liquido : _proceso.liquido, bombas : _bombas, evaporar : (n.liquido = idl_agua)})
+							if n.liquido = idl_agua and array_contains(ia_tacticas, id_planta_desalinizadora){
+								#region Plantillas con su propia desaladora
+									_planta = id_planta_desalinizadora
+									_huella = get_size(0, 0, 0, edificio_size[n.index])
+									_anillo = get_arround(0, 0, 0, edificio_size[n.index])
+									len_2 = array_length(_anillo)
+									for(i = 0; i < len_2; i += 2)
+										for(m = 0; m < 2; m++){
+											_comun = (i + (m = 0 ? 2 : len_2 - 2)) mod len_2
+											v = get_size(_anillo[i], _anillo[i + 1], 0, 5)
+											for(k = array_length(v) - 1; k >= 0; k--){
+												a = v[k & ~1]
+												b = v[k | 1]
+												_celdas = get_size(a, b, k & 1, edificio_size[_planta])
+												if ia_celdas_comunes(_celdas, _huella) or ia_celdas_comunes(_celdas, _anillo)
+													continue
+												_borde = get_arround(a, b, k & 1, edificio_size[_planta])
+												for(j = 0; j < len_2; j += 2){
+													_toca = check_tile_usado(_anillo[j], _anillo[j + 1], _borde)
+													if _toca != (j = i or j = _comun)
+														break
+												}
+												if j >= len_2
+													break
+											}
+											for(d = 0; d < 2 and k >= 0; d++)
+												array_push(_receta.saladas, {piezas : [[n.index, d, 0, 0], [id_tuberia, 0, _anillo[i], _anillo[i + 1]], [_planta, k & 1, a, b]], boca : 0, toma : 2, desecho : 2, salida : [_anillo[_comun], _anillo[_comun + 1]], liquido : idl_agua_salada, bombas : ceil(edificio_flujo_consumo[_planta] / -edificio_flujo_consumo[id_bomba_hidraulica]), evaporar : false})
+										}
+								#endregion
+							}
 						}
 					#endregion
-					array_push(ia_recetas, r)
+					array_push(ia_recetas, _receta)
 				}
 			array_sort(ia_recetas, function(p, q){
 				return p.etapa = q.etapa ? p.rss - q.rss : sign(p.etapa - q.etapa)
 			})
-			var len_ia_recetas = array_length(ia_recetas)
-			for(i = 0; i < len_ia_recetas; i++){
-				var len_extras = array_length(ia_recetas[i].extras)
-				for(j = 0; j < len_extras; j++)
+			len_2 = array_length(ia_recetas)
+			for(i = 0; i < len_2; i++){
+				len_3 = array_length(ia_recetas[i].extras)
+				for(j = 0; j < len_3; j++)
 					ia_subproducto[ia_recetas[i].extras[j]] = ia_recetas[i].fabrica
 			}
-			_lista = [[id_cinta_rapida_reforzada, 0.4], [id_rifle, 0.35], [id_triturador, 0.3], [id_turbina, 0.25], [id_tuberia_subterranea, 0.2]]
-			ia_mejoras = array_filter(_lista, function(p){
+			ia_subproducto[idr_compuesto_incendiario] = id_refineria_de_petroleo
+			ia_subproducto[idr_azufre] = id_refineria_de_petroleo
+			ia_subproducto[idr_explosivo] = id_planta_quimica
+			ia_subproducto[idr_plastico] = id_refineria_de_petroleo
+			#region Receta del ácido
+				ia_receta_dron = variable_clone(null_receta)
+				ia_receta_dron.rss = -1
+				ia_receta_dron.fabrica = id_fabrica_de_drones
+				ia_receta_acido = variable_clone(null_receta)
+				ia_receta_acido.rss = -1
+				ia_receta_acido.fabrica = id_planta_quimica
+				ia_receta_acido.modo = 0
+				ia_receta_acido.zonas = IA_ZONA_CARBON
+				ia_receta_acido.entradas = [[idr_azufre]]
+				ia_sumar_precio(ia_receta_acido, id_planta_quimica, 1)
+				for(i = 0; i < 2; i++)
+					array_push(ia_receta_acido.plantillas, {piezas : [[id_planta_quimica, i, 0, 0, 0]], boca : 0, toma : 0, desecho : -1, salida : array_create(0, 0), liquido : -1, bombas : 0, evaporar : false})
+			#endregion
+			_mejoras = [[id_cinta_rapida_reforzada, 0.4], [id_rifle, 0.35], [id_triturador, 0.3], [id_turbina, 0.25], [id_tuberia_subterranea, 0.2]]
+			ia_mejoras = array_filter(_mejoras, function(p){
 				return p[0] = control.id_cinta_rapida_reforzada or array_contains(control.ia_tacticas, p[0])
 			})
 			ia_torres = array_create(0, null_nodo)
-			len_ia_arbol = array_length(ia_arbol)
-			for(i = 0; i < len_ia_arbol; i++)
+			len_2 = array_length(ia_arbol)
+			for(i = 0; i < len_2; i++)
 				if ia_arbol[i].tactica and ia_arbol[i].grupo = IA_GRUPO_DEFENSA
 					array_push(ia_torres, ia_arbol[i])
 			array_sort(ia_torres, function(p, q){
@@ -3337,45 +3748,47 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			ia_industrias = array_create(0, 0)
 			ia_es_industria = array_create(edificio_max, false)
 			ia_edificio_sale = array_create(edificio_max, -1)
-			ia_emisores = [id_enrutador, id_selector, id_taladro, id_taladro_electrico, id_tunel, id_tunel_salida]
+			ia_emisores = [id_enrutador, id_selector, id_taladro, id_taladro_electrico, id_tunel, id_tunel_salida, id_planta_desalinizadora, id_almacen]
+			ia_edificio_sale[id_planta_desalinizadora] = idr_sal
 			for(i = 0; i < rss_max; i++){
-				var len_ia_procesos = array_length(ia_procesos[i])
-				for(j = 0; j < len_ia_procesos; j++){
+				len_2 = array_length(ia_procesos[i])
+				for(j = 0; j < len_2; j++){
 					ia_edificio_sale[ia_procesos[i][j][1]] = i
 					array_push(ia_emisores, ia_procesos[i][j][1])
 				}
 			}
-			len_ia_recetas = array_length(ia_recetas)
-			for(i = 0; i < len_ia_recetas; i++){
-				r = ia_recetas[i]
-				if r.fabrica < 0
+			len_2 = array_length(ia_recetas)
+			for(i = 0; i < len_2; i++){
+				_receta = ia_recetas[i]
+				if _receta.fabrica < 0
 					continue
-				if ia_es_industria[r.fabrica]{
-					ia_edificio_sale[r.fabrica] = -1
+				if ia_es_industria[_receta.fabrica]{
+					ia_edificio_sale[_receta.fabrica] = -1
 					continue
 				}
-				ia_es_industria[r.fabrica] = true
-				ia_edificio_sale[r.fabrica] = array_length(r.extras) > 0 ? -1 : r.rss
-				array_push(ia_industrias, r.fabrica)
-				array_push(ia_emisores, r.fabrica)
+				ia_es_industria[_receta.fabrica] = true
+				ia_edificio_sale[_receta.fabrica] = (array_length(_receta.extras) > 0 or _receta.ore >= 0) ? -1 : _receta.rss
+				array_push(ia_industrias, _receta.fabrica)
+				array_push(ia_emisores, _receta.fabrica)
 			}
 			ia_emite = array_create(edificio_max, false)
-			var len_ia_emisores = array_length(ia_emisores)
-			for(i = 0; i < len_ia_emisores; i++)
+			len_2 = array_length(ia_emisores)
+			for(i = 0; i < len_2; i++)
 				ia_emite[ia_emisores[i]] = true
 			_lista = [id_turbina, id_fabrica_de_drones]
-			var len_lista = array_length(_lista)
-			for(i = 0; i < len_lista; i++)
+			len_2 = array_length(_lista)
+			for(i = 0; i < len_2; i++)
 				if array_contains(ia_tacticas, _lista[i]){
 					ia_es_industria[_lista[i]] = true
 					array_push(ia_industrias, _lista[i])
 				}
 			ia_plantillas_ejercito = array_create(0, null_plantilla)
 			for(i = 0; i < 2; i++)
-				array_push(ia_plantillas_ejercito, {piezas : [[id_fabrica_de_drones, i, 0, 0]], boca : 0, toma : 0, liquido : -1, bombas : 0, evaporar : false})
+				array_push(ia_plantillas_ejercito, {piezas : [[id_fabrica_de_drones, i, 0, 0]], boca : 0, toma : 0, desecho : -1, salida : array_create(0, 0), liquido : -1, bombas : 0, evaporar : false})
 		#endregion
 		#region Plantillas de central
-			var _size = edificio_size[id_turbina], _entrada, _frente, _lados, _pipa, _usadas, _lado = {dir : 0, a : 0, b : 0, c : array_create(0, 0)}, len_v
+			_size = edificio_size[id_turbina]
+			_lado = {dir : 0, a : 0, b : 0, c : array_create(0, 0)}
 			ia_plantillas_energia = array_create(0, null_plantilla)
 			for(d = 0; d < 6; d++){
 				_entrada = next_to(0, 0, (d + 3) mod 6)
@@ -3383,41 +3796,44 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 				_lados = [array_create(0, _lado), array_create(0, _lado)]
 				for(i = 0; i < 2; i++){
 					v = get_size(_frente[i][0], _frente[i][1], 0, 3)
-					len_v = array_length(v)
-					for(j = 0; j < len_v; j += 2)
+					len_2 = array_length(v)
+					for(j = 0; j < len_2; j += 2)
 						for(m = 0; m < 2; m++){
-							c = get_size(v[j], v[j + 1], m, _size)
-							if check_tile_usado(_frente[i][0], _frente[i][1], c) and not check_tile_usado(0, 0, c) and not check_tile_usado(_entrada[0], _entrada[1], c)
-								array_push(_lados[i], {dir : m, a : v[j], b : v[j + 1], c : c})
+							_pie = get_size(v[j], v[j + 1], m, _size)
+							if check_tile_usado(_frente[i][0], _frente[i][1], _pie) and not check_tile_usado(0, 0, _pie) and not check_tile_usado(_entrada[0], _entrada[1], _pie)
+								array_push(_lados[i], {dir : m, a : v[j], b : v[j + 1], c : _pie})
 						}
 				}
 				for(m = 0; m < 2; m++){
-					p = undefined
-					var len_lados = array_length(_lados[0]), len_lados_2 = array_length(_lados[1])
-					for(i = 0; i < len_lados and is_undefined(p); i++)
-						for(j = 0; j < len_lados_2 and is_undefined(p); j++){
+					_plantilla = undefined
+					len_2 = array_length(_lados[0])
+					len_3 = array_length(_lados[1])
+					for(i = 0; i < len_2 and is_undefined(_plantilla); i++)
+						for(j = 0; j < len_3 and is_undefined(_plantilla); j++){
 							if _lados[0][i].dir != m or ia_celdas_comunes(_lados[0, i].c, _lados[1, j].c)
 								continue
 							_usadas = array_concat([0, 0, _entrada[0], _entrada[1]], _lados[0, i].c, _lados[1, j].c)
 							v = get_arround(_lados[0, i].a, _lados[0, i].b, m, _size)
 							_pipa = undefined
-							len_v = array_length(v)
-							for(k = 0; k < len_v; k += 2)
+							len_4 = array_length(v)
+							for(k = 0; k < len_4; k += 2)
 								if not check_tile_usado(v[k], v[k + 1], _usadas) and ia_contactos(v[k], v[k + 1], _lados[1, j].c) > 0 and ia_contactos(v[k], v[k + 1], [0, 0]) = 0
 									_pipa = [v[k], v[k + 1]]
 							if is_undefined(_pipa)
 								continue
 							array_push(_usadas, _pipa[0], _pipa[1])
-							p = {
+							_plantilla = {
 								piezas : [[id_turbina, m, _lados[0, i].a, _lados[0, i].b], [id_turbina, _lados[1][j].dir, _lados[1, j].a, _lados[1, j].b], [id_enrutador, d, 0, 0], [id_tuberia, 0, _pipa[0], _pipa[1]]],
 								boca : 2,
 								toma : 3,
+								desecho : -1,
+								salida : array_create(0, 0),
 								liquido : idl_agua,
 								bombas : ceil(2 * edificio_flujo_consumo[id_turbina] / -edificio_flujo_consumo[id_bomba_hidraulica]),
 								evaporar : false}
 						}
-					if not is_undefined(p)
-						array_push(ia_plantillas_energia, p)
+					if not is_undefined(_plantilla)
+						array_push(ia_plantillas_energia, _plantilla)
 				}
 			}
 		#endregion
@@ -3425,7 +3841,6 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 	edificio_tecnologia_nivel = array_create(edificio_max, -1)
 	tecnologia_nivel_edificios = [array_create(0, 0)]
 	//Crear nivel mínimo tecnológico
-	var edi_count = 0, stable
 	for(a = 0; a < edificio_max; a++){
 		if tag_edificio_construible[a]{
 			if array_length(tecnologia_prev[a]) = 0{
@@ -3446,8 +3861,8 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		for(b = 0; b < edificio_max; b++)
 			if tag_edificio_construible[b] and edificio_tecnologia_nivel[b] = -1{
 				flag = true
-				var len_tecnologia_prev = array_length(tecnologia_prev[b])
-				for(c = 0; c < len_tecnologia_prev; c++)
+				len_2 = array_length(tecnologia_prev[b])
+				for(c = 0; c < len_2; c++)
 					if edificio_tecnologia_nivel[tecnologia_prev[b, c]] = -1 or edificio_tecnologia_nivel[tecnologia_prev[b, c]] = array_length(tecnologia_nivel_edificios){
 						flag = false
 						break
@@ -3465,12 +3880,12 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 		}
 	}
 	//Desbloquear_los edificios básicos
-	var len_tecnologia_nivel_edificios = array_length(tecnologia_nivel_edificios[1]), len_tecnologia_prev
-	for(a = 0; a < len_tecnologia_nivel_edificios; a++){
+	len_2 = array_length(tecnologia_nivel_edificios[1])
+	for(a = 0; a < len_2; a++){
 		b = tecnologia_nivel_edificios[1, a]
 		flag = true
-		len_tecnologia_prev = array_length(tecnologia_prev[b])
-		for(c = 0; c < len_tecnologia_prev; c++)
+		len_3 = array_length(tecnologia_prev[b])
+		for(c = 0; c < len_3; c++)
 			if not edificio_tecnologia[jugador, tecnologia_prev[b, c]]{
 				flag = false
 				break
@@ -3573,12 +3988,12 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 	set_territorio(30, [idr_vidrio, idr_cobre, idr_bateria], [2, 2, 1], [idr_concreto, idr_acero], [4, 4], 3, 2, 1)
 	set_territorio(31, [idr_vidrio, idr_cobre, idr_bateria], [2, 2, 1], [idr_vidrio, idr_concreto], [3, 2], 3, 2, 1)
 	for(a = 0; a < len; a++){
-		var latitud = abs(darctan2(icosaedro_normal[a][1], point_distance(0, 0, icosaedro_normal[a][0], icosaedro_normal[a][2]))), longitud = floor(((darctan2(icosaedro_normal[a][0], icosaedro_normal[a][2]) + 360) mod 360) / 72)
+		latitud = abs(darctan2(icosaedro_normal[a][1], point_distance(0, 0, icosaedro_normal[a][0], icosaedro_normal[a][2])))
+		longitud = floor(((darctan2(icosaedro_normal[a][0], icosaedro_normal[a][2]) + 360) mod 360) / 72)
 		world_bioma[a] = latitud > 70 ? bioma_nieve : world_franja[latitud > 40 ? 0 : (latitud > 20 ? 1 : 2)][longitud]
 	}
-	var cola = array_create(0, 0), pila
-	var len_tutorial_nombre = array_length(tutorial_nombre)
-	for(a = 1; a <= len_tutorial_nombre; a++){
+	len_2 = array_length(tutorial_nombre)
+	for(a = 1; a <= len_2; a++){
 		b = array_get_index(world_tutorial, a)
 		world_nivel_territorio[b] = a
 		array_push(cola, b)

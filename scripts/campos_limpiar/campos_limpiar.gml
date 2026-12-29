@@ -1,6 +1,6 @@
 function campos_limpiar(){
 	with control{
-		var i
+		var i = 0
 		for(i = array_length(drones) - 1; i >= 0; i--)
 			drones[i].orden = -1
 		for(i = array_length(campos) - 1; i >= 0; i--){

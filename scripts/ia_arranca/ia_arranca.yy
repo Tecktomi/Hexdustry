@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_arranca",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_arranca",
+  "parent":{
+    "name":"ia_probar_candidato",
+    "path":"folders/SCRIPTS/IA/ia_probar_candidato.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

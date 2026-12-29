@@ -1,9 +1,10 @@
 function handle_welcome(buffer){
 	with control{
+		var slot = 0, a = 0, b = 0
 		online = true
 		server_pvp = bool(buffer_read(buffer, buffer_bool))
 		cheat = bool(buffer_read(buffer, buffer_bool))
-		var slot = real(buffer_read(buffer, buffer_u8))
+		slot = real(buffer_read(buffer, buffer_u8))
 		jugador = server_pvp ? slot + 2 : 2
 		GRABANDO = false
 		if not load_game_buffer(buffer){
@@ -18,14 +19,14 @@ function handle_welcome(buffer){
 		drones_propios = drones_jugador[jugador]
 		//Asignar núcleo y recursos
 		if server_pvp{
-			var a = real(buffer_read(buffer, buffer_u16))
-			var b = real(buffer_read(buffer, buffer_u16))
+			a = real(buffer_read(buffer, buffer_u16))
+			b = real(buffer_read(buffer, buffer_u16))
 			nucleos[jugador] = edificio_id[# a, b]
 			for(a = 0; a < rss_max; a++)
 				array_set(jugador_recursos[jugador], a, carga_inicial[a])
 			centrar_camara()
 		}
-		for(var a = 0; a < MAX_JUGADORES; a++)
+		for(a = 0; a < MAX_JUGADORES; a++)
 			server_jugadores_nombre[a] = string(buffer_read(buffer, buffer_string))
 		server_jugadores_nombre[slot] = online_nombre
 		server_timer = timer

@@ -1,12 +1,18 @@
 function game_start(_nucleo = true){
 	with control{
+		var a = 0, b = 0, len = 0, aa = 0, bb = 0, d = 0, i = 0, j = 0, k = 0, n = 0, o = 0, _camino = -1, _visto = -1, _comp = -1, _limite = 0, _bmod = 0
+		var visitado = -1, counter = 0, maxi = 6, dis = 0, desj = 0, bmod = 0, aaa = 0, bbb = 0, len_2 = 0, _agua = -1, _dis = 0, _marca = 0, _tiles_usados = -1
+		var len_3 = 0, len_4 = 0, _dentro = false, _listo = false, _ok = false, temp_complex = array_create(0, 0), _area = array_create(0, 0)
+		var _cola = array_create(0, 0), _pos = array_create(0, 0), _lista = array_create(0, 0), temp_queue = array_create(0, 0), temp_list = array_create(0, 0)
+		var _cubetas = array_create(0, array_create(0, 0)), _pasos = array_create(0, null_paso)
+		var e = {cadena : array_create(0, 0), cero : 0, taladros : array_create(0, array_create(4, 0))}, _campo = null_campo, nucleo = null_edificio
+		var _yacimiento = null_yacimiento
 		if GRABANDO{
 			grabacion_end($"Grabaciones/grabacion_{day_format()}.rec")
 			buffer_write(buffer_grabacion, buffer_u32, GRABACION_VERSION)
 			buffer_write(buffer_grabacion, buffer_u32, sim_seed[0])
 			buffer_write(buffer_grabacion, buffer_s8, mapa)
 		}
-		var a, b, temp_complex
 		if _nucleo and array_length(edificios_index[id_nucleo]) = 0{
 			if mapa >= 0
 			    load_escenario_buffer($"{DEFAULT_MAPS[mapa]}.txt", false)
@@ -22,7 +28,10 @@ function game_start(_nucleo = true){
 		}
 		if _nucleo and mapa = -1
 			mapa_empaquetar()
-		clima_change = irandom_range(6_000, 12_000)
+		if not REPRODUCIENDO{
+			clima_change = irandom_range(6_000, 12_000)
+			ia_personalidad = ia_personalidades[irandom(IA_PERSONALIDADES - 1)]
+		}
 		if territorio_actual != -1
 			aplicar_tecnologia_campanna()
 		if GRABANDO{
@@ -30,6 +39,8 @@ function game_start(_nucleo = true){
 				buffer_write(buffer_grabacion, buffer_u32, seed)
 				buffer_write(buffer_grabacion, buffer_s8, biome_seed)
 				buffer_write(buffer_grabacion, buffer_u16, mapa_recursos)
+				buffer_write(buffer_grabacion, buffer_u16, xsize)
+				buffer_write(buffer_grabacion, buffer_u16, ysize)
 			}
 			buffer_write(buffer_grabacion, buffer_u8, tutorial)
 			buffer_write(buffer_grabacion, buffer_u8, oleadas)
@@ -37,10 +48,26 @@ function game_start(_nucleo = true){
 			buffer_write(buffer_grabacion, buffer_u32, oleadas_tiempo_primera)
 			buffer_write(buffer_grabacion, buffer_f64, multiplicador_vida_enemigos)
 			buffer_write(buffer_grabacion, buffer_s8, dificultad)
+			buffer_write(buffer_grabacion, buffer_u8, ia_dificultad.indice)
 			buffer_write(buffer_grabacion, buffer_bool, tecnologia)
+			buffer_write(buffer_grabacion, buffer_f64, tecnologia_precio_multiplicador)
+			buffer_write(buffer_grabacion, buffer_u8, game_mode)
+			len = array_length(misiones)
+			buffer_write(buffer_grabacion, buffer_u8, len)
+			for(a = 0; a < len; a++){
+				buffer_write(buffer_grabacion, buffer_u8, misiones[a].objetivo)
+				buffer_write(buffer_grabacion, buffer_u16, misiones[a].target_id)
+				buffer_write(buffer_grabacion, buffer_u32, misiones[a].target_num)
+				buffer_write(buffer_grabacion, buffer_u16, misiones[a].tiempo)
+				buffer_write(buffer_grabacion, buffer_bool, misiones[a].tiempo_victoria)
+				buffer_write(buffer_grabacion, buffer_bool, misiones[a].tiempo_show)
+			}
 			buffer_write(buffer_grabacion, buffer_u64, clima_change)
+			buffer_write(buffer_grabacion, buffer_u8, ia_personalidad.indice)
 		}
+		ia_aplicar_ventaja()
 		clima_vision = 1
+		misiones_pasadas = 0
 		if bioma = bioma_cueva
 			energia_solar = 0
 		campos_iniciar()
@@ -68,10 +95,6 @@ function game_start(_nucleo = true){
 		audio_stop_sound(snd_wind)
 		win = 0
 		oleada_count = 0
-		edificios_construidos = 0
-		drones_construidos = 0
-		enemigos_eliminados = 0
-		tecnologias_estudiadas = 0
 		recursos_obtenidos = array_create(rss_max, 0)
 		recursos_obtenidos_time_temp = array_create(rss_max, 0)
 		recursos_obtenidos_time = array_create(0, array_create(rss_max, 0))
@@ -91,6 +114,10 @@ function game_start(_nucleo = true){
 				}
 		for(a = array_length(drones) - 1; a >= 0; a--)
 			delete_dron(drones[a])
+		ds_grid_clear(jugador_conteo, 0)
+		ds_grid_clear(jugador_producido, 0)
+		for(a = 0; a < EQUIPOS; a++)
+			puntaje[a] = array_create(PUNTAJE_MAX, 0)
 		for(a = 0; a < rss_max; a++)
 			for(b = 0; b < EQUIPOS; b++)
 				array_set(jugador_recursos[b], a, carga_inicial[a])
@@ -107,14 +134,15 @@ function game_start(_nucleo = true){
 		pvp_rivales = false
 		array_resize(equipos_derrotados, 0)
 		if game_mode = GAMEMODE_IA and _nucleo{
-			var aa, bb, d, e, i, j, k, n, o
 			#region Reservar el camino del spawn
-				var _campo = campo_de_equipo(JUGADOR_IA, false), _camino = usable_grid_bool, _area = get_size(spawn_x, spawn_y, 0, 7)
+				_campo = campo_de_equipo(JUGADOR_IA, false)
+				_camino = usable_grid_bool
+				_area = get_size(spawn_x, spawn_y, 0, 7)
 				ds_grid_clear(ia_reservado, false)
 				ds_grid_clear(_camino, false)
 				ia_marcar_celdas(_area, ia_reservado, true)
-				var len_area = array_length(_area)
-				for(i = 0; i < len_area; i += 2){
+				len = array_length(_area)
+				for(i = 0; i < len; i += 2){
 					a = _area[i]
 					b = _area[i + 1]
 					if a < 0 or b < 0 or a >= xsize or b >= ysize or is_infinity(_campo.dis[# a, b])
@@ -126,7 +154,11 @@ function game_start(_nucleo = true){
 				#region Elegir el sitio del núcleo de la IA
 					ia_despejar_spawn()
 					#region Buscar el sitio más cercano al spawn
-						var _visto = usable_grid_bool, _comp = usable_grid_real, _cola = [spawn_x, spawn_y], _limite = max(IA_ESPACIO_MIN, floor(xsize * ysize / IA_ESPACIO_DIVISOR)), _bmod, _dentro, _pos = [spawn_x, spawn_y]
+						_visto = usable_grid_bool
+						_comp = usable_grid_real
+						_cola = [spawn_x, spawn_y]
+						_limite = max(IA_ESPACIO_MIN, floor(xsize * ysize / IA_ESPACIO_DIVISOR))
+						_pos = [spawn_x, spawn_y]
 						ds_grid_clear(_visto, false)
 						ds_grid_clear(_comp, 0)
 						_visto[# spawn_x, spawn_y] = true
@@ -136,18 +168,18 @@ function game_start(_nucleo = true){
 							if _comp[# a, b] = 0 and terreno_cinta[terreno[# a, b]]{
 								_area = get_size(a, b, 0, 7)
 								_dentro = true
-								len_area = array_length(_area)
-								for(i = 0; i < len_area and _dentro; i += 2)
+								len = array_length(_area)
+								for(i = 0; i < len and _dentro; i += 2)
 									if _area[i] < 0 or _area[i + 1] < 0 or _area[i] >= xsize or _area[i + 1] >= ysize or ia_reservado[# _area[i], _area[i + 1]]
 										_dentro = false
 								_area = get_size(a, b, 0, edificio_size[id_nucleo])
-								len_area = array_length(_area)
-								for(i = 0; i < len_area and _dentro; i += 2)
+								len = array_length(_area)
+								for(i = 0; i < len and _dentro; i += 2)
 									if terreno[# _area[i], _area[i + 1]] = idt_hielo
 										_dentro = false
 								if _dentro{
 									#region Medir el espacio libre
-										var _lista = [a, b]
+										_lista = [a, b]
 										_comp[# a, b] = 2
 										for(i = 0; i < array_length(_lista) and array_length(_lista) < 2 * _limite; i += 2){
 											_bmod = _lista[i + 1] & 1
@@ -164,8 +196,8 @@ function game_start(_nucleo = true){
 											_pos = [a, b]
 											break
 										}
-										var len_lista = array_length(_lista)
-										for(i = 0; i < len_lista; i += 2)
+										len = array_length(_lista)
+										for(i = 0; i < len; i += 2)
 											_comp[# _lista[i], _lista[i + 1]] = -1
 									#endregion
 								}
@@ -203,14 +235,20 @@ function game_start(_nucleo = true){
 					ia_ingreso = array_create(rss_max, 0)
 					ia_orden_espera = array_create(400, 0)
 					ia_orden_fallos = array_create(400, 0)
+					ia_segunda = IA_SEGUNDA_LIBRE
+					#region Dar los recursos de la ventaja
+						if ia_dificultad.ventaja{
+							array_set(jugador_recursos[JUGADOR_IA], idr_cobre, jugador_recursos[JUGADOR_IA, idr_cobre] + ia_personalidad.cobre)
+							array_set(jugador_recursos[JUGADOR_IA], idr_hierro, jugador_recursos[JUGADOR_IA, idr_hierro] + ia_personalidad.hierro)
+						}
+					#endregion
 					ia_stock = array_create(rss_max, 0)
 					array_copy(ia_stock, 0, jugador_recursos[JUGADOR_IA], 0, rss_max)
 					#region Tecnología inicial
-						var _listo
 						for(a = 0; a < edificio_max; a++){
 							_listo = tag_edificio_construible[a] and not edificio_tecnologia[JUGADOR_IA, a]
-							var len_tecnologia_prev = array_length(tecnologia_prev[a])
-							for(i = 0; i < len_tecnologia_prev and _listo; i++)
+							len = array_length(tecnologia_prev[a])
+							for(i = 0; i < len and _listo; i++)
 								_listo = edificio_tecnologia[JUGADOR_IA, tecnologia_prev[a, i]]
 							array_set(edificio_tecnologia_desbloqueable[JUGADOR_IA], a, _listo)
 						}
@@ -228,25 +266,28 @@ function game_start(_nucleo = true){
 					ia_mejorar_camino = array_create(0, 0)
 					ia_yacimientos = array_create(0, null_yacimiento)
 					ia_lineas = array_create(0, null_linea)
+					ia_rutas_mula = array_create(0, array_create(7, 0))
+					ia_mulas_espera = 0
+					ia_sin_toma = array_create(2, -1)
 					ia_linea_activa = undefined
 					ds_grid_clear(ia_chunk_construidos, false)
-					ds_grid_clear(ia_chunk_defendidos, false)
+					ia_ataques = 0
 					ds_grid_clear(ia_grid_camino, 0)
 					ds_grid_clear(ia_grid_real, infinity)
-					var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0]
+					nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0]
 					ia_chunk_construidos_array = [[floor(nucleo.a / CHUNK_WIDTH), floor(nucleo.b / CHUNK_HEIGHT)]]
 					ia_chunk_construidos[# floor(nucleo.a / CHUNK_WIDTH), floor(nucleo.b / CHUNK_HEIGHT)] = true
-					var len = array_length(nucleo.coordenadas)
+					len = array_length(nucleo.coordenadas)
 					array_resize(ia_tiles_nucleo, 0)
 					for(i = 0; i < len;){
 						a = nucleo.coordenadas[i++]
 						b = nucleo.coordenadas[i++]
 						array_push(ia_tiles_nucleo, a, b)
 					}
-					var visitado = usable_grid_bool, temp_queue = array_create(0, 0), counter = 0, temp_list = get_size(nucleo.a, nucleo.b, 0, edificio_size[id_nucleo]), maxi = 6
+					visitado = usable_grid_bool
+					temp_list = get_size(nucleo.a, nucleo.b, 0, edificio_size[id_nucleo])
 					len = array_length(temp_list)
 					ds_grid_clear(visitado, false)
-					var dis, desj, bmod, aaa, bbb
 					for(a = 0; a < ore_max; a++)
 						array_resize(ia_ores[a], 0)
 					for(a = 0; a < len;){
@@ -288,9 +329,9 @@ function game_start(_nucleo = true){
 			#endregion
 			if IA{
 				#region Generar menas cercanas
-					var _cubetas = array_create(IA_MENAS_DIS_MAX - IA_MENAS_DIS_MIN + 1), _ok
-					var len_cubetas = array_length(_cubetas)
-					for(i = 0; i < len_cubetas; i++)
+					_cubetas = array_create(IA_MENAS_DIS_MAX - IA_MENAS_DIS_MIN + 1)
+					len = array_length(_cubetas)
+					for(i = 0; i < len; i++)
 						_cubetas[i] = array_create(0, 0)
 					for(b = 0; b < ysize; b++)
 						for(a = 0; a < xsize; a++){
@@ -298,35 +339,35 @@ function game_start(_nucleo = true){
 							if d >= IA_MENAS_DIS_MIN and d <= IA_MENAS_DIS_MAX
 								array_push(_cubetas[d - IA_MENAS_DIS_MIN], a, b)
 						}
-					var len_nucleo_ores = array_length(nucleo_ores)
-					for(i = 0; i < len_nucleo_ores; i++){
+					len = array_length(nucleo_ores)
+					for(i = 0; i < len; i++){
 						o = nucleo_ores[i]
 						n = 0
-						var len_ia_ores = array_length(ia_ores[o])
-						for(k = 0; k < len_ia_ores; k++)
+						len_2 = array_length(ia_ores[o])
+						for(k = 0; k < len_2; k++)
 							if ia_grid_real[# ia_ores[o][k][0], ia_ores[o][k][1]] <= IA_MENAS_DISTANCIA
 								n++
 						if n >= IA_MENAS_MIN
 							continue
 						_ok = false
-						var len_cubetas_2 = array_length(_cubetas)
-						for(d = 0; d < len_cubetas_2 and not _ok; d++){
-							len_cubetas = array_length(_cubetas[d])
-							for(k = 0; k < len_cubetas and not _ok; k += 2){
+						len_2 = array_length(_cubetas)
+						for(d = 0; d < len_2 and not _ok; d++){
+							len_3 = array_length(_cubetas[d])
+							for(k = 0; k < len_3 and not _ok; k += 2){
 								a = _cubetas[d][k]
 								b = _cubetas[d][k + 1]
 								_ok = true
 								_area = get_size(a, b, 0, 7)
-								len_area = array_length(_area)
-								for(j = 0; j < len_area and _ok; j += 2){
+								len_4 = array_length(_area)
+								for(j = 0; j < len_4 and _ok; j += 2){
 									aa = _area[j]
 									bb = _area[j + 1]
 									if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ore[# aa, bb] >= 0
 										_ok = false
 								}
 								_area = get_size(a, b, 0, 5)
-								len_area = array_length(_area)
-								for(j = 0; j < len_area and _ok; j += 2){
+								len_4 = array_length(_area)
+								for(j = 0; j < len_4 and _ok; j += 2){
 									aa = _area[j]
 									bb = _area[j + 1]
 									if edificio_bool[# aa, bb] or not terreno_cinta[terreno[# aa, bb]] or terreno[# aa, bb] = idt_hielo or ia_reservado[# aa, bb] or is_infinity(ia_grid_real[# aa, bb])
@@ -336,8 +377,8 @@ function game_start(_nucleo = true){
 						}
 						if not _ok
 							continue
-						len_area = array_length(_area)
-						for(j = 0; j < len_area; j += 2){
+						len_2 = array_length(_area)
+						for(j = 0; j < len_2; j += 2){
 							aa = _area[j]
 							bb = _area[j + 1]
 							ore[# aa, bb] = o
@@ -348,21 +389,21 @@ function game_start(_nucleo = true){
 					}
 				#endregion
 				#region Extender las distancias con puentes
-					var _lista, _pasos, _agua = usable_grid_real, _dis
+					_agua = usable_grid_real
 					_cubetas = array_create(0, array_create(0, 0))
 					ia_borrar_pasos()
 					ia_marcar_agua(_agua)
 					ia_indexar_pasos(_agua)
-					var len_ia_pasos_celdas = array_length(ia_pasos_celdas)
-					for(i = 0; i < len_ia_pasos_celdas; i += 2){
+					len = array_length(ia_pasos_celdas)
+					for(i = 0; i < len; i += 2){
 						a = ia_pasos_celdas[i]
 						b = ia_pasos_celdas[i + 1]
 						if edificio_bool[# a, b]
 							continue
 						_pasos = ia_pasos[# a, b]
 						_dis = infinity
-						var len_pasos = array_length(_pasos)
-						for(j = 0; j < len_pasos; j++)
+						len_2 = array_length(_pasos)
+						for(j = 0; j < len_2; j++)
 							_dis = min(_dis, ia_grid_real[# _pasos[j].a, _pasos[j].b] + _pasos[j].largo)
 						if not is_infinity(_dis)
 							ia_cubeta_agregar(_cubetas, _dis, a, b)
@@ -375,8 +416,8 @@ function game_start(_nucleo = true){
 							_lista = _cubetas[_dis]
 							if not is_array(_lista)
 								continue
-							len_lista = array_length(_lista)
-							for(i = 0; i < len_lista; i += 2){
+							len = array_length(_lista)
+							for(i = 0; i < len; i += 2){
 								a = _lista[i]
 								b = _lista[i + 1]
 								if not is_infinity(ia_grid_real[# a, b])
@@ -394,8 +435,8 @@ function game_start(_nucleo = true){
 								_pasos = ia_pasos[# a, b]
 								if not is_array(_pasos)
 									continue
-								len_pasos = array_length(_pasos)
-								for(j = 0; j < len_pasos; j++)
+								len_2 = array_length(_pasos)
+								for(j = 0; j < len_2; j++)
 									if is_infinity(ia_grid_real[# _pasos[j].a, _pasos[j].b]) and not edificio_bool[# _pasos[j].a, _pasos[j].b]
 										ia_cubeta_agregar(_cubetas, _dis + _pasos[j].largo, _pasos[j].a, _pasos[j].b)
 							}
@@ -406,30 +447,31 @@ function game_start(_nucleo = true){
 				ia_medir_agua()
 				ia_analizar_mapa()
 				#region Medir yacimientos
-					var _marca = ia_nueva_marca(), _tiles_usados = usable_grid_bool
+					_marca = ia_nueva_marca()
+					_tiles_usados = usable_grid_bool
 					ia_yacimientos = array_create(0, null_yacimiento)
 					for(b = 0; b < ysize; b++)
 						for(a = 0; a < xsize; a++){
 							o = ore[# a, b]
 							if (o != ido_cobre and o != ido_hierro) or ia_visitas[# a, b] = _marca or ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA
 								continue
-							d = ia_crear_yacimiento(o, ia_celdas_mena(a, b, _marca))
-							if array_length(d.celdas) >= 2 * IA_YACIMIENTO_CELDAS
-								array_push(ia_yacimientos, d)
+							_yacimiento = ia_crear_yacimiento(o, ia_celdas_mena(a, b, _marca))
+							if array_length(_yacimiento.celdas) >= 2 * IA_YACIMIENTO_CELDAS
+								array_push(ia_yacimientos, _yacimiento)
 						}
 					ds_grid_clear(_tiles_usados, false)
 					ia_zonas = 0
 					ia_medir_bloqueo()
 					for(i = array_length(ia_yacimientos) - 1; i >= 0; i--){
-						d = ia_yacimientos[i]
-						e = ia_contorno(d, _tiles_usados)
+						_yacimiento = ia_yacimientos[i]
+						e = ia_contorno(_yacimiento, _tiles_usados)
 						n = is_undefined(e) ? 0 : array_length(e.taladros)
 						if n < IA_YACIMIENTO_TALADROS{
 							swap_pop(ia_yacimientos, i)
 							continue
 						}
-						d.dis = ia_grid_real[# e.cadena[2 * e.cero], e.cadena[2 * e.cero + 1]]
-						d.valor = ia_coste_taladro(d.dis, n)
+						_yacimiento.dis = ia_grid_real[# e.cadena[2 * e.cero], e.cadena[2 * e.cero + 1]]
+						_yacimiento.valor = ia_coste_taladro(_yacimiento.dis, n)
 					}
 				#endregion
 			}

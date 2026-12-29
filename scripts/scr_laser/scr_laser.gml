@@ -2,6 +2,7 @@ function scr_laser(edificio = control.null_edificio){
 	with control{
 		var index = edificio.index
 		var red = edificio.red, red_power = red.eficiencia
+		var target_x = 0, target_y = 0, dmg = 0, temp_vel = 0, dron = null_dron, enemigo_edificio = null_edificio
 		if ((timer mod 10) = (edificio.a mod 10) and edificio.target = null_dron and edificio.target_edificio = null_edificio) or edificio.target.vida <= 0 or (edificio.target_edificio != null_edificio and edificio.target_edificio.vida <= 0){
 			if edificio.target != null_dron
 				array_disorder_remove(edificio.target.torres, edificio, ptre_torre_dron)
@@ -11,9 +12,12 @@ function scr_laser(edificio = control.null_edificio){
 			edificio.target_edificio = null_edificio
 			turret_target(edificio)
 		}
-		var dron = edificio.target, enemigo_edificio = edificio.target_edificio
-		if dron != null_dron
-			var target_x = dron.x, target_y = dron.y
+		dron = edificio.target
+		enemigo_edificio = edificio.target_edificio
+		if dron != null_dron{
+			target_x = dron.x
+			target_y = dron.y
+		}
 		else if enemigo_edificio != null_edificio{
 			target_x = enemigo_edificio.center_x
 			target_y = enemigo_edificio.center_y
@@ -23,7 +27,8 @@ function scr_laser(edificio = control.null_edificio){
 			change_energia(edificio_energia_consumo[index], edificio)
 			edificio_encender(edificio,,, false)
 			edificio.mode = true
-			var dmg = red_power * edificio.fuel, temp_vel = 75 - 25 * edificio.modulo
+			dmg = red_power * edificio.fuel
+			temp_vel = 75 - 25 * edificio.modulo
 			edificio.fuel = ((temp_vel - 1) * edificio.fuel + 8) / temp_vel
 			draw_set_alpha(dmg / 8)
 			draw_set_color(ui_boton_rojo)

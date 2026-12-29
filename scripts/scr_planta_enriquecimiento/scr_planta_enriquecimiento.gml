@@ -11,13 +11,14 @@ function scr_planta_enriquecimiento(edificio = control.null_edificio){
 					edificio_encender(edificio)
 					edificio.start = true
 				}
-				edificio.proceso = max(0, edificio.proceso + 4 * (red_power - 0.5) * (flujo_power - 0.5) * (1 + 0.3 * edificio.modulo))
+				edificio.proceso += min(red_power, flujo_power) * (1 + 0.3 * edificio.modulo)
 				sound_play_edificio(0, edificio.center_x, edificio.center_y)
 				//Producir / apagar
 				if edificio.proceso >= edificio_proceso[index]{
 					edificio.proceso -= edificio_proceso[index]
 					edificio.start = false
 					carga[idr_uranio_enriquecido]++
+					jugador_producido[# edificio.jugador, idr_uranio_enriquecido]++
 					carga[idr_uranio_empobrecido]--
 					edificio.waiting = not mover(edificio)
 					edificio_encender(edificio, false)

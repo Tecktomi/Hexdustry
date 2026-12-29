@@ -1,6 +1,7 @@
 function ia_seguir_linea(a, b, _enrutadores, _marca = ia_nueva_marca()){
 	with control{
-		var _camino = array_create(0, 0), k, j, e, v, _resto, _pos
+		var _camino = array_create(0, 0), k = 0, j = 0, e = null_edificio, v = null_edificio, _resto = array_create(0, 0), _pos = array_create(0, 0)
+		var len = 0
 		for(k = xsize * ysize; k > 0; k--){
 			if a < 0 or b < 0 or a >= xsize or b >= ysize or not edificio_bool[# a, b] or ia_visitas[# a, b] >= _marca + _enrutadores
 				return array_create(0, 0)
@@ -10,11 +11,11 @@ function ia_seguir_linea(a, b, _enrutadores, _marca = ia_nueva_marca()){
 				return array_create(0, 0)
 			if e.index = id_nucleo
 				return _camino
-			if e.index = id_enrutador{
+			if e.index = id_enrutador and not ia_pegado(e){
 				if _enrutadores <= 0
 					return array_create(0, 0)
-				var len_outputs = array_length(e.outputs)
-				for(j = 0; j < len_outputs; j++){
+				len = array_length(e.outputs)
+				for(j = 0; j < len; j++){
 					v = e.outputs[j]
 					if v.index = id_nucleo
 						return _camino
@@ -26,7 +27,7 @@ function ia_seguir_linea(a, b, _enrutadores, _marca = ia_nueva_marca()){
 			}
 			if tag_edificio_cinta[e.index]
 				array_push(_camino, a, b)
-			else if e.index != id_selector and not tag_edificio_tunel[e.index]
+			else if e.index != id_selector and e.index != id_enrutador and not tag_edificio_tunel[e.index]
 				return array_create(0, 0)
 			_pos = ia_avanzar(e)
 			a = _pos[0]

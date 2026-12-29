@@ -1,6 +1,6 @@
 function contar_vecinos(_origen, _destino){
 	with control{
-		var b, bb, c, i
+		var b = 0, bb = 0, c = 0, i = 0
 		ds_grid_clear(_destino, 0)
 		for(b = 0; b < ysize; b++)
 			for(i = 0; i < 6; i++){

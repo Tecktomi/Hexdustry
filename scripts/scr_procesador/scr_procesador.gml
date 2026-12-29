@@ -1,9 +1,10 @@
 function scr_procesador(edificio = control.null_edificio){
 	with control{
 		var red = edificio.red, red_power = red.eficiencia
+		var pc0 = 0, val = 0, type2 = 0, type3 = 0, b = 0, val2 = 0, val3 = 0, i = 0, j = 0, _destino = 0, flag = false, pc = array_create(0, 0)
+		var temp_array = array_create(0, 0), temp_array_2 = array_create(0, 0), temp_edificio = null_edificio
 		change_energia(edificio_energia_consumo[edificio.index], edificio)
 		edificio.proceso += red_power
-		var pc, pc0, val, type2, type3, b, temp_edificio, val2, val3, i, j, temp_array, temp_array_2, flag
 		while edificio.proceso >= 1{
 			edificio.proceso--
 			if array_length(edificio.instruccion) = 0
@@ -107,7 +108,7 @@ function scr_procesador(edificio = control.null_edificio){
 					show_debug_message($"Error de procesador: comparar {val}, {val2}")
 					continue
 				}
-				var _destino = var_o_val(edificio, pc, 6)
+				_destino = var_o_val(edificio, pc, 6)
 				if not valid_number(_destino)
 					continue
 				val3 = clamp(floor(_destino), 0, array_length(edificio.instruccion) - 1) - 1

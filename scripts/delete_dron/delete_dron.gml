@@ -1,6 +1,7 @@
 function delete_dron(dron = control.null_dron){
 	with control{
-		var _jugador = dron.jugador, a, edificio, temp_dron, index = dron.index
+		var _jugador = dron.jugador, a = 0, edificio = null_edificio, temp_dron = null_dron, index = dron.index
+		var _equipo = 0
 		array_disorder_remove(drones, dron, ptrd_total)
 		dron_chunk_remove(dron)
 		dron_celda_remove(dron)
@@ -8,25 +9,22 @@ function delete_dron(dron = control.null_dron){
 		array_disorder_remove(drones_jugador[_jugador], dron, ptrd_jugador)
 		array_disorder_remove(drones_jugador_index[_jugador, index], dron, ptrd_jugador_index)
 		array_disorder_remove(dron_aereo[index] ? drones_aereos : drones_no_aereos, dron, ptrd_aereo)
+		jugador_conteo[# _jugador, CONTEO_DRONES_PERDIDOS]++
 		//Dron enemigo
 		if _jugador = JUGADOR_IA{
-			enemigos_eliminados++
 			for(a = array_length(drones_jugador[_jugador]) - 1; a >= 0; a--)
 				if drones_jugador[_jugador][a].oleada
 					break
 			if mision_actual >= 0 and mision.objetivo = idm_sobrevivir_oleadas and a < 0
-				for(var _equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++)
+				for(_equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++)
 					if aliados[# _jugador, _equipo] and mision_counter[_equipo] >= mision.target_num{
 						pasar_mision()
 						break
 					}
 		}
 		//Dron aliado
-		else{
-			drones_perdidos++
-			if dron.selected
-				array_remove(selected_drones, dron)
-		}
+		else if dron.selected
+			array_remove(selected_drones, dron)
 		avisar_fabricas_drones(_jugador)
 		//Cambiar target de torres
 		if array_length(drones_jugador[_jugador]) > 0{

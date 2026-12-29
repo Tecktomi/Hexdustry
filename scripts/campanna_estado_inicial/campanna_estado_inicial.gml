@@ -1,6 +1,6 @@
 function campanna_estado_inicial(){
 	with control{
-		var a, b = array_get_index(world_tutorial, 1)
+		var a = 0, b = array_get_index(world_tutorial, 1)
 		world_visible = array_create(array_length(world_visible), 0)
 		world_visible[b] = 1
 		world_enemigo = array_create(array_length(world_enemigo), false)

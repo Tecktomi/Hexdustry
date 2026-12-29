@@ -1,10 +1,10 @@
 function cinta_grande_check(a, b, dir, index, _jugador = jugador){
 	with control{
 		var build_size = get_size(a, b, dir, edificio_size[index]), build_arround = get_arround(a, b, dir, edificio_size[index]), inputs = array_create(0, null_edificio), outputs = array_create(0, null_edificio)
-		var c, aa, bb, flag, flag_2, edificio, d, e, aaa, bbb, aaaa, bbbb, agua = false, agua_x = -1, agua_y = -1, len = array_length(build_size), prev_build
+		var c = 0, aa = 0, bb = 0, flag = false, flag_2 = false, edificio = null_edificio, d = 0, e = 0, aaa = 0, bbb = 0, aaaa = 0, bbbb = 0, agua = false, agua_x = -1, agua_y = -1, len = array_length(build_size), prev_build = null_edificio
 		//INPUTS
-		var len_build_arround = array_length(build_arround)
-		for(c = 0; c < len_build_arround;){
+		var len_2 = array_length(build_arround)
+		for(c = 0; c < len_2;){
 			aa = build_arround[c++]
 			bb = build_arround[c++]
 			flag = false

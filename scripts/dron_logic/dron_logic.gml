@@ -1,10 +1,12 @@
 function dron_logic(){
 	with control{
-		var a, b, dron, dron_x, dron_y, index, vel, chunk_x, chunk_y, temp_complex, edificio, i
-		var u, v, dis, min_dis, dir, c, _comprable, flag, temp_beta, temp_complex_2
-		var min_puerto, minu, minv, maxu, maxv, ataque, aaa, bbb, closest_dis, chunk, max_prioridad
-		var temp_chunk_dron, temp_dis, temp_dron, _jugador, dron_a, dron_b, bmod, aereo, alcance, _repair_array, _index, _pos
-		var _nx, _ny, _fuera, _campo, _terrenos_validos, _ra, _rb, _fx, _fy
+		var a = 0, b = 0, dron = null_dron, dron_x = 0, dron_y = 0, index = 0, vel = 0, chunk_x = 0, chunk_y = 0, temp_complex = array_create(0, 0), edificio = null_edificio, i = 0
+		var u = 0, v = 0, dis = 0, min_dis = 0, dir = 0, c = 0, _comprable = false, flag = false, temp_beta = null_beta, temp_complex_2 = array_create(0, 0)
+		var min_puerto = null_edificio, minu = 0, minv = 0, maxu = 0, maxv = 0, ataque = false, aaa = 0, bbb = 0, closest_dis = 0, chunk = array_create(0, null_edificio), max_prioridad = 0
+		var temp_chunk_dron = array_create(0, null_dron), temp_dis = 0, temp_dron = null_dron, _jugador = 0, dron_a = 0, dron_b = 0, bmod = 0, aereo = false, alcance = 0, _repair_array = array_create(0, 0), _index = 0, _pos = 0
+		var _nx = 0, _ny = 0, _fuera = false, _campo = null_campo, _terrenos_validos = array_create(0, false), _ra = 0, _rb = 0, _fx = 0, _fy = 0
+		var len = 0, _viaje = 0, _minimo = 0, _hay = 0, _cabe = 0, k = 0, _movimiento = 0, _instruccion = array_create(0, 0), _otras = array_create(0, null_dron)
+		var _origen = null_edificio, _destino = null_edificio, _otra = null_dron
 		for(a = array_length(drones) - 1; a >= 0; a--){
 			if a >= array_length(drones)
 				continue
@@ -99,50 +101,92 @@ function dron_logic(){
 								array_resize(dron.instruccion, 0)
 							}
 							else{
-								array_copy(dron.instruccion, 0, dron.target.instruccion[dron.target.select], 0, array_length(dron.target.instruccion[dron.target.select]))
-								dron.temp_target = edificio_id[# dron.instruccion[1], dron.instruccion[2]]
-								if dron.temp_target = null_edificio
-									dron.modo = DRON_IDLE
-								else if dron.carga_total < DRON_CARGA_MAX{
-									dron.modo = DRON_BUSCAR_RSS
-									dron.dir_move = dron.target.select
-									dron.move_dis = dron.instruccion[0]
-									dron.temp_target = edificio_id[# dron.instruccion[1], dron.instruccion[2]]
-									dron.target.select = (dron.dir_move + 1) mod array_length(dron.target.instruccion)
-								}
-								else if dron.carga[dron.instruccion[0]] > 0{
-									dron.modo = DRON_DEJAR_RSS
-									dron.dir_move = dron.target.select
-									dron.move_dis = dron.instruccion[0]
-									dron.temp_target = edificio_id[# dron.instruccion[3], dron.instruccion[4]]
-									dron.target.select = (dron.dir_move + 1) mod array_length(dron.target.instruccion)
-								}
+								#region Buscar la siguiente instrucción que sirva de algo
+									len = array_length(dron.target.instruccion)
+									_viaje = -1
+									_minimo = (dron.step < MULA_PACIENCIA) ? MULA_CARGA_MIN : 1
+									flag = false
+									for(i = 0; i < len and _viaje < 0; i++){
+										_pos = (dron.target.select + i) mod len
+										_instruccion = dron.target.instruccion[_pos]
+										c = _instruccion[0]
+										if dron.carga[c] > 0
+											flag = true
+										if not edificio_bool[# _instruccion[1], _instruccion[2]] or not edificio_bool[# _instruccion[3], _instruccion[4]]
+											continue
+										_origen = edificio_id[# _instruccion[1], _instruccion[2]]
+										_destino = edificio_id[# _instruccion[3], _instruccion[4]]
+										_hay = _origen.carga[c]
+										_cabe = mula_hueco(c, _destino)
+										_otras = drones_jugador_index[_jugador, idd_mula]
+										for(k = array_length(_otras) - 1; k >= 0; k--){
+											_otra = _otras[k]
+											if _otra = dron or (_otra.modo != DRON_BUSCAR_RSS and _otra.modo != DRON_DEJAR_RSS) or _otra.move_dis != c
+												continue
+											if _otra.modo = DRON_BUSCAR_RSS and _otra.temp_target = _origen
+												_hay -= DRON_CARGA_MAX
+											if _destino.index != id_nucleo and _otra.instruccion[3] = _destino.a and _otra.instruccion[4] = _destino.b
+												_cabe -= max(_otra.carga[c], MULA_CARGA_MIN)
+										}
+										if (dron.carga[c] > 0 and _cabe > 0) or (dron.carga_total < DRON_CARGA_MAX and min(_hay, _cabe) >= _minimo)
+											_viaje = _pos
+									}
+								#endregion
+								if _viaje < 0
+									dron.step = min(dron.step + 1, MULA_PACIENCIA)
 								else
-									dron.modo = DRON_IDLE
+									dron.step = 0
+								if _viaje >= 0{
+									array_copy(dron.instruccion, 0, _instruccion, 0, array_length(_instruccion))
+									dron.dir_move = _viaje
+									dron.move_dis = c
+									dron.target.select = (_viaje + 1) mod len
+									if dron.carga_total < DRON_CARGA_MAX and _origen.carga[c] >= 1{
+										dron.modo = DRON_BUSCAR_RSS
+										dron.temp_target = _origen
+									}
+									else{
+										dron.modo = DRON_DEJAR_RSS
+										dron.temp_target = _destino
+									}
+								}
+								else if dron.carga_total > 0 and not flag{
+									dron.carga = array_create(rss_max, 0)
+									dron.carga_total = 0
+								}
 							}
 						}
 						else if dron.modo = DRON_BUSCAR_RSS{
 							if not edificio_bool[# dron.instruccion[3], dron.instruccion[4]]
 								dron.modo = DRON_IDLE
 							else{
-								dron.modo = DRON_DEJAR_RSS
-								i = max(0, min(dron.temp_target.carga[dron.move_dis], DRON_CARGA_MAX - dron.carga_total))
+								edificio = edificio_id[# dron.instruccion[3], dron.instruccion[4]]
+								i = max(0, floor(min(dron.temp_target.carga[dron.move_dis], DRON_CARGA_MAX - dron.carga_total, mula_hueco(dron.move_dis, edificio) - dron.carga[dron.move_dis])))
 								dron.carga[dron.move_dis] += i
 								dron.carga_total += i
 								dron.temp_target.carga[dron.move_dis] -= i
 								dron.temp_target.carga_total -= i
-								dron.temp_target = edificio_id[# dron.instruccion[3], dron.instruccion[4]]
+								if i > 0 and dron.temp_target.receptor
+									mover_in(dron.temp_target)
+								if dron.carga[dron.move_dis] > 0{
+									dron.modo = DRON_DEJAR_RSS
+									dron.temp_target = edificio
+								}
+								else{
+									dron.modo = DRON_BUSCAR_INSTRUCCION
+									dron.temp_target = dron.target
+								}
 							}
 						}
 						else if dron.modo = DRON_DEJAR_RSS{
 							dron.modo = DRON_BUSCAR_INSTRUCCION
+							c = recurso_comun(dron.move_dis, dron.temp_target.index)
+							i = min(dron.carga[dron.move_dis], mula_hueco(dron.move_dis, dron.temp_target))
 							if dron.temp_target.index = id_nucleo
-								i = max(0, dron.carga[dron.move_dis])
-							else
-								i = max(0, min(dron.carga[dron.move_dis], edificio_carga_max[dron.temp_target.index] - dron.temp_target.carga_total))
+								jugador_recursos[dron.temp_target.jugador, c] += i
 							dron.carga[dron.move_dis] -= i
 							dron.carga_total -= i
-							dron.temp_target.carga[dron.move_dis] += i
+							dron.temp_target.carga[c] += i
 							dron.temp_target.carga_total += i
 							camino_despertar(dron.temp_target)
 							dron.temp_target = dron.target
@@ -209,8 +253,8 @@ function dron_logic(){
 					//Reconstruir
 					else{
 						_repair_array = repair_array[_jugador]
-						var len_repair_array = array_length(_repair_array)
-						for(_pos = 0; _pos < len_repair_array; _pos += REPAIR_SIZE)
+						len = array_length(_repair_array)
+						for(_pos = 0; _pos < len; _pos += REPAIR_SIZE)
 							if _repair_array[_pos] = dron.move_a and _repair_array[_pos + 1] = dron.move_b{
 								_index = _repair_array[_pos + 2]
 								if tag_edificio_construible[_index]{
@@ -246,6 +290,7 @@ function dron_logic(){
 							if not flag and ++dron.step >= dron_step[index]{
 								dron.step = 0
 								dron.carga_total++
+								jugador_producido[# dron.jugador, ore_recurso[ore[# _ra, _rb]]]++
 								if ++dron.carga[ore_recurso[ore[# _ra, _rb]]] >= 20
 									flag = true
 								if minar(_ra, _rb){
@@ -329,12 +374,12 @@ function dron_logic(){
 					dron.y += lengthdir_y(vel, dron.dir)
 				}
 				else if tag_drones_terrestres[index] or tag_dron_marino[index]{
-					flag = dron_move(dron, dron_a, dron_b, tag_drones_terrestres[index])
-					if flag = 3{
+					_movimiento = dron_move(dron, dron_a, dron_b, tag_drones_terrestres[index])
+					if _movimiento = 3{
 						if atacar_dron(dron, dron_bloqueo(dron, dron_a, dron_b))
 							continue
 					}
-					else if flag = 1{
+					else if _movimiento = 1{
 						dron.modo = DRON_IDLE
 						campo_soltar(dron.orden)
 						dron.orden = -1
@@ -365,11 +410,11 @@ function dron_logic(){
 						_campo = campo_de_equipo(_jugador, tag_dron_marino[index])
 						if dis > (tag_dron_marino[index] ? alcance * 0.9 : alcance / 2){
 							if _campo.dis[# dron_a, dron_b] > (tag_dron_marino[index] ? 0 : 1){
-								flag = dron_seguir_campo(dron, dron_a, dron_b, _campo, edificio.center_x, edificio.center_y, vel)
-								if flag = 1
+								_movimiento = dron_seguir_campo(dron, dron_a, dron_b, _campo, edificio.center_x, edificio.center_y, vel)
+								if _movimiento = 1
 									dron.modo = DRON_IDLE
 								else{
-									if flag = 3 and dis >= alcance{
+									if _movimiento = 3 and dis >= alcance{
 										ataque = true
 										if atacar_dron(dron, dron_bloqueo(dron, dron_a, dron_b))
 											continue
@@ -413,10 +458,10 @@ function dron_logic(){
 						c = point_distance(dron_x, dron_y, dron.temp_target.center_x, dron.temp_target.center_y)
 						if c > alcance * 0.9{
 							if tag_drones_terrestres[index] or tag_dron_marino[index]{
-								flag = dron_move(dron, dron_a, dron_b, tag_drones_terrestres[index])
-								if flag = 1 or flag = 3{
+								_movimiento = dron_move(dron, dron_a, dron_b, tag_drones_terrestres[index])
+								if _movimiento = 1 or _movimiento = 3{
 									ataque = true
-									if atacar_dron(dron, flag = 1 ? dron.temp_target : dron_bloqueo(dron, dron_a, dron_b))
+									if atacar_dron(dron, _movimiento = 1 ? dron.temp_target : dron_bloqueo(dron, dron_a, dron_b))
 										continue
 								}
 							}

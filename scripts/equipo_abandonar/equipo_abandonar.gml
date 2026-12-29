@@ -1,8 +1,9 @@
 function equipo_abandonar(_equipo){
 	with control{
+		var len = 0, a = 0, edificio = null_edificio, dron = null_dron
 		jugador_recursos[_equipo] = array_create(rss_max, 0)
 		//Los edificios pasarán a ser salvajes
-		var len = array_length(edificios_totales) - 1, a, edificio, dron
+		len = array_length(edificios_totales) - 1
 		for(a = len; a >= 0; a--){
 			edificio = edificios_totales[a]
 			if edificio.jugador = _equipo{

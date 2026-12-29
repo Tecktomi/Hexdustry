@@ -1,10 +1,11 @@
 function ia_emisor(a, b, dir, _tiles_usados){
 	with control{
-		var e, _rss
+		var e = null_edificio, _rss = 0
+		var _aa = 0
 		do{
-			e = a + DESFACE_A[b & 1, dir]
+			_aa = a + DESFACE_A[b & 1, dir]
 			b += DESFACE_B[b & 1, dir]
-			a = e
+			a = _aa
 			if a < 0 or b < 0 or a >= xsize or b >= ysize
 				return -1
 			if _tiles_usados[# a, b] >= IA_USADO_EMISOR
@@ -16,7 +17,7 @@ function ia_emisor(a, b, dir, _tiles_usados){
 		until e.index != id_cruce
 		if e.jugador != JUGADOR_IA or not ia_emite[e.index]
 			return -1
-		_rss = tag_edificio_taladro_continuo[e.index] ? ia_taladro_rss(e.a, e.b, e.dir, e.index) : ia_edificio_sale[e.index]
+		_rss = ia_sale(e)
 		return (_rss >= 0) ? _rss : rss_max
 	}
 }

@@ -1,6 +1,7 @@
 function ia_comparar(p, q){
-	var len_p = array_length(p)
-	for(var i = 0; i < len_p; i++)
+	var len = array_length(p)
+	var i = 0
+	for(i = 0; i < len; i++)
 		if p[i] != q[i]
 			return sign(p[i] - q[i])
 	return 0

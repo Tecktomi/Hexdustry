@@ -1,12 +1,12 @@
 function draw_enciclopedia(_tecnologia = true, _this_input_layer = 0){
 	with control{
+		var width = 100, ypos = 100
 		draw_set_valign(fa_top)
 		draw_set_halign(fa_left)
 		draw_set_color(ui_fondo)
 		draw_rectangle(100, 100, room_width - 100, room_height - 100, false)
 		draw_set_color(ui_texto)
 		draw_rectangle(100, 100, room_width - 100, room_height - 100, true)
-		var width = 100, ypos = 100
 		if draw_boton(width, ypos, L.enciclopedia_recursos,,,,, _this_input_layer)
 			enciclopedia_link(1, 0)
 		width += text_x + 20

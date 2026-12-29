@@ -1,7 +1,11 @@
 function menu_editar_edificio(){
 	with control{
+		var index = 0, a = 0, xpos = 0, ypos = 0, b = 0, size = 0, buffer = -1, aa = 0, bb = 0, c = 0, len = 0, width = 0, val = 0, len_2 = 0, len_3 = 0
+		var height = 0, _resto = 0, flag = false, temp_text = "", text1 = "", text2 = "", temp_complex = array_create(0, 0), temp_array_real = array_create(0, 0)
+		var edificio = null_edificio, temp_edificio = null_edificio, _procesador = {instruccion : array_create(0, array_create(1, 0))}
 		draw_set_valign(fa_top)
-		var edificio = show_menu_build, index = edificio.index, a, xpos, ypos, b, size, buffer, flag, temp_text, temp_complex, aa, bb, c, len, temp_array_real
+		edificio = show_menu_build
+		index = edificio.index
 		if index = id_procesador{
 			draw_boton_text_counter = 0
 			draw_set_color(ui_color_procesador)
@@ -33,17 +37,16 @@ function menu_editar_edificio(){
 				show_menu = false
 			}
 			if procesador_add{
-				var width = 0
-				var len_PROCESADOR_INSTRUCCIONES_LENGTH = array_length(PROCESADOR_INSTRUCCIONES_LENGTH)
-				for(a = 0; a < len_PROCESADOR_INSTRUCCIONES_LENGTH; a++)
+				len = array_length(PROCESADOR_INSTRUCCIONES_LENGTH)
+				for(a = 0; a < len; a++)
 					width = max(width, string_width($"{procesador_instrucciones_nombre[a]} ({a})"))
 				draw_set_color(ui_borde)
 				draw_rectangle((room_width - width) / 2 - 4, 200 - 4, (room_width + width) / 2 + 4, 200 + 20 * array_length(PROCESADOR_INSTRUCCIONES_LENGTH) + 4, false)
 				draw_set_color(ui_texto)
 				draw_rectangle((room_width - width) / 2 - 4, 200 - 4, (room_width + width) / 2 + 4, 200 + 20 * array_length(PROCESADOR_INSTRUCCIONES_LENGTH) + 4, true)
 				draw_set_halign(fa_center)
-				len_PROCESADOR_INSTRUCCIONES_LENGTH = array_length(PROCESADOR_INSTRUCCIONES_LENGTH)
-				for(a = 0; a < len_PROCESADOR_INSTRUCCIONES_LENGTH; a++)
+				len = array_length(PROCESADOR_INSTRUCCIONES_LENGTH)
+				for(a = 0; a < len; a++)
 					if draw_boton(room_width / 2, 200 + 20 * a, $"{procesador_instrucciones_nombre[a]} ({a})",,,, false, 1) or keyboard_check_pressed(ord(string(a))){
 						set_edificio_instruccion(edificio, cambio_instrucciones_add_comando, {instruccion : a}, true)
 						procesador_add = false
@@ -60,9 +63,8 @@ function menu_editar_edificio(){
 				}
 			}
 			ypos = 150
-			var val
-			var len_variables = array_length(edificio.variables)
-			for(a = 0; a < len_variables; a++){
+			len = array_length(edificio.variables)
+			for(a = 0; a < len; a++){
 				draw_set_halign(fa_right)
 				draw_text(room_width - 120, ypos, $"VAR_{a}: ")
 				draw_set_halign(fa_left)
@@ -95,31 +97,31 @@ function menu_editar_edificio(){
 				draw_set_color(ui_texto)
 				//Cargar
 				if get_file = 2{
-					var len_save_codes = array_length(save_codes)
-					for(a = 0; a < len_save_codes; a++)
+					len = array_length(save_codes)
+					for(a = 0; a < len; a++)
 						if draw_boton(140, 160 + 30 * a, save_codes[a],,,,, 1){
 							input_layer = 0
 							get_file = 0
 							buffer = buffer_load("Codes/" + save_codes[a])
-							temp_complex = {instruccion : array_create(0, array_create(1, 0))}
-							load_procesador(buffer, temp_complex)
+							_procesador = {instruccion : array_create(0, array_create(1, 0))}
+							load_procesador(buffer, _procesador)
 							buffer_delete(buffer)
 							for(b = array_length(edificio.instruccion) - 1; b >= 0; b--)
 								set_edificio_instruccion(edificio, cambio_instrucciones_delete_comando, {instruccion : b}, true)
-							var len_instruccion_2 = array_length(temp_complex.instruccion)
-							for(b = 0; b < len_instruccion_2; b++){
-								set_edificio_instruccion(edificio, cambio_instrucciones_add_comando, {instruccion : temp_complex.instruccion[b, 0]}, true)
-								var len_instruccion = array_length(temp_complex.instruccion[b])
-								for(c = 1; c < len_instruccion; c++)
-									set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : b, pos : c, valor : temp_complex.instruccion[b, c]}, true)
+							len_2 = array_length(_procesador.instruccion)
+							for(b = 0; b < len_2; b++){
+								set_edificio_instruccion(edificio, cambio_instrucciones_add_comando, {instruccion : _procesador.instruccion[b, 0]}, true)
+								len_3 = array_length(_procesador.instruccion[b])
+								for(c = 1; c < len_3; c++)
+									set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : b, pos : c, valor : _procesador.instruccion[b, c]}, true)
 							}
 						}
 				}
 				//Guardar
 				else if get_file = 1{
 					flag = false
-					len_save_codes = array_length(save_codes)
-					for(a = 0; a < len_save_codes; a++)
+					len = array_length(save_codes)
+					for(a = 0; a < len; a++)
 						if draw_boton(140, 160 + 30 * a, save_codes[a],,,,, 1){
 							codigo_file = file_format(save_codes[a])
 							flag = true
@@ -185,7 +187,8 @@ function menu_editar_edificio(){
 		}
 		else{
 			temp_complex = abtoxy(edificio.a, edificio.b)
-			var width = 80 * zoom, height = 80 * zoom
+			width = 80 * zoom
+			height = 80 * zoom
 			aa = clamp(temp_complex[0] * zoom - camx, width, room_width - width)
 			bb = clamp(temp_complex[1] * zoom - camy, 0, room_height - height)
 			draw_set_color(ui_borde)
@@ -210,14 +213,13 @@ function menu_editar_edificio(){
 			else if index = id_antena
 				draw_rectangle(aa - 80 * zoom, bb + 40 * zoom, aa + 80 * zoom, bb + 60 * zoom, false)
 			else if index = id_puerto_de_carga{
-				draw_circle_off(edificio.center_x, edificio.center_y, PUERTO_CARGA_RANGE, true)
 				width = max(width, string_width(L.procesador_add) * zoom / 2)
 				for(a = array_length(edificio.instruccion) - 1; a >= 0; a--){
-					var text1 = edificio_bool[# edificio.instruccion[a, 1], edificio.instruccion[a, 2]] ? edificio_nombre[edificio_id[# edificio.instruccion[a, 1], edificio.instruccion[a, 2]].index] : "..."
-					var text2 = edificio_bool[# edificio.instruccion[a, 3], edificio.instruccion[a, 4]] ? edificio_nombre[edificio_id[# edificio.instruccion[a, 3], edificio.instruccion[a, 4]].index] : "..."
+					text1 = edificio_bool[# edificio.instruccion[a, 1], edificio.instruccion[a, 2]] ? edificio_nombre[edificio_id[# edificio.instruccion[a, 1], edificio.instruccion[a, 2]].index] : "..."
+					text2 = edificio_bool[# edificio.instruccion[a, 3], edificio.instruccion[a, 4]] ? edificio_nombre[edificio_id[# edificio.instruccion[a, 3], edificio.instruccion[a, 4]].index] : "..."
 					width = max(width, (string_width($"{L.puerto_carga_llevar} {recurso_nombre[edificio.instruccion[a, 0]]} {L.puerto_carga_de} {text1} {L.puerto_carga_a} {text2}") + 20) * zoom / 2)
 				}
-				draw_rectangle(aa - width, bb + 40 * zoom, aa + width, bb + 20 * (3 + array_length(edificio.instruccion)) * zoom, false)
+				draw_rectangle(aa - width, bb + 40 * zoom, aa + width, bb + 20 * min(3 + array_length(edificio.instruccion), max(2 + PUERTO_CARGA_INSTRUCCIONES, 2 + array_length(edificio.instruccion))) * zoom, false)
 			}
 			draw_set_color(ui_fondo)
 			draw_triangle(aa - 10 * zoom, bb + 20 * zoom, aa + 10 * zoom, bb + 20 * zoom, aa, bb + 10 * zoom, true)
@@ -239,8 +241,8 @@ function menu_editar_edificio(){
 			if index = id_planta_quimica{
 				draw_rectangle(aa - 90 * zoom, bb + 40 * zoom, aa + 90 * zoom, bb + (40 + 20 * array_length(planta_quimica_receta)) * zoom, true)
 				draw_text(aa - 80 * zoom, bb + 20 * zoom, L.show_menu_receta)
-				var len_planta_quimica_receta = array_length(planta_quimica_receta)
-				for(a = 0; a < len_planta_quimica_receta; a++){
+				len = array_length(planta_quimica_receta)
+				for(a = 0; a < len; a++){
 					draw_sprite(planta_quimica_sprite[a], 0, aa - 80 * zoom, bb + (50 + 20 * a) * zoom)
 					draw_text(aa - 70 * zoom, bb + (40 + 20 * a) * zoom, planta_quimica_receta[a])
 				}
@@ -252,17 +254,20 @@ function menu_editar_edificio(){
 				draw_text(aa - 80 * zoom, bb + 20 * zoom, L.show_menu_unidad)
 				for(a = 0; a < len; a++)
 					draw_text(aa - 80 * zoom, bb + (40 + 20 * a) * zoom, dron_nombre[temp_array_real[a]])
-				if edificio.array_real[0] != -1
-					draw_sprite_off(spr_target, 0, edificio.array_real[0], edificio.array_real[1])
-				if mouse_check_button_pressed(mb_right){
-					mouse_clear(mb_right)
-					set_edificio_instruccion(edificio, cambio_target_drones, {desa : (mouse_x + camx) / zoom, desb : (mouse_y + camy) / zoom}, true)
+				if edificio.select < 0 or tag_dron_seleccionable[edificio.select]{
+					if edificio.array_real[0] != -1
+						draw_sprite_off(spr_target, 0, edificio.array_real[0], edificio.array_real[1])
+					if mouse_check_button_pressed(mb_right){
+						mouse_clear(mb_right)
+						set_edificio_instruccion(edificio, cambio_target_drones, {desa : (mouse_x + camx) / zoom, desb : (mouse_y + camy) / zoom}, true)
+					}
 				}
 			}
 			else if index = id_deposito
 				draw_text(aa - 80 * zoom, bb + 20 * zoom, L.vaciar)
 			else if index = id_refineria_de_petroleo{
-				var val = round(draw_deslizante(aa - 100 * zoom, aa + 100 * zoom, bb + 50 * zoom, edificio.select, 0, 100, 0)), _resto = round(100 * abs(edificio.select - REFINERIA_PLASTICO) / REFINERIA_PLASTICO)
+				val = round(draw_deslizante(aa - 100 * zoom, aa + 100 * zoom, bb + 50 * zoom, edificio.select, 0, 100, 0))
+				_resto = round(100 * abs(edificio.select - REFINERIA_PLASTICO) / REFINERIA_PLASTICO)
 				draw_set_halign(fa_center)
 				if draw_boton(aa, bb + 60 * zoom, $"{recurso_nombre[idr_compuesto_incendiario]}: {edificio.select > REFINERIA_PLASTICO ? _resto : 0}%",,,, false)
 					val = 100
@@ -285,15 +290,15 @@ function menu_editar_edificio(){
 				draw_set_halign(fa_center)
 				draw_text(aa, bb + 20 * zoom, $"{88 + 0.3 * edificio.select}[MHz]")
 				draw_set_halign(fa_left)
-				var val = round(draw_deslizante(aa - 70 * zoom, aa + 70 * zoom, bb + 50 * zoom, edificio.select, 0, frecuencia_max - 1, 0))
+				val = round(draw_deslizante(aa - 70 * zoom, aa + 70 * zoom, bb + 50 * zoom, edificio.select, 0, frecuencia_max - 1, 0))
 				if val != edificio.select
 					set_edificio(edificio.mode, val, edificio, true)
 			}
 			else if index = id_puerto_de_carga{
 				draw_boton_text_counter = 0
 				ypos = bb + 40 * zoom
-				len_instruccion = array_length(edificio.instruccion)
-				for(a = 0; a < len_instruccion; a++){
+				len = array_length(edificio.instruccion)
+				for(a = 0; a < len; a++){
 					xpos = aa - width
 					xpos = draw_text_xpos(xpos, ypos, $"{L.puerto_carga_llevar} ")
 					b = scroll_list_begin(xpos, ypos, edificio.instruccion[a, 0], recurso_nombre,, 10)
@@ -324,7 +329,7 @@ function menu_editar_edificio(){
 					}	
 					ypos += 20 * zoom
 				}
-				if draw_boton(aa - width, ypos, L.procesador_add,,,, false)
+				if len < PUERTO_CARGA_INSTRUCCIONES and draw_boton(aa - width, ypos, L.procesador_add,,,, false)
 					set_edificio_instruccion(edificio, cambio_instrucciones_add_comando,, true)
 				scroll_list_end()
 			}
@@ -405,7 +410,7 @@ function menu_editar_edificio(){
 							draw_text_background(aa + 80 * zoom, bb + 80 * zoom, $"{L.no_se_puede_vaciar} {texto_liquido(edificio.flujo.liquido)}")
 							draw_set_halign(fa_left)
 							for(a = array_length(edificio.flujo.edificios) - 1; a >= 0; a--){
-								var temp_edificio = edificio.flujo.edificios[a]
+								temp_edificio = edificio.flujo.edificios[a]
 								if not tag_edificio_tuberia[temp_edificio.index]
 									draw_edificio_borde(temp_edificio, ui_boton_rojo, abs(sin(image_index / 20)))
 							}

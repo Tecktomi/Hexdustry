@@ -1,15 +1,18 @@
 function mover_carga(edificio = control.null_edificio){
 	with control{
+		var a = 0, _jugador = 0, _al_mando = 0, len = 0, flag = false, _drones = array_create(0, null_dron), _punto = array_create(0, 0)
+		var temp_edificio = null_edificio, dron = null_dron
 		if edificio.select = -1
 			return false
-		var flag = false, a, temp_edificio, _jugador = edificio.jugador, _al_mando = 0
+		_jugador = edificio.jugador
+		_drones = drones_jugador_index[_jugador, edificio.select]
 		//Liberar Dron
 		if array_length(edificio.outputs_carga) = 0{
-			for(a = array_length(drones_jugador[_jugador]) - 1; a >= 0; a--)
-				_al_mando += not drones_jugador[_jugador][a].oleada
-			if _al_mando < 8 + 2 * nucleos[_jugador].modulo and (not tag_dron_marino[edificio.select] or edificio.array_real[2] = 1){
+			for(a = array_length(_drones) - 1; a >= 0; a--)
+				_al_mando += not _drones[a].oleada
+			if _al_mando < DRONES_TIPO + DRONES_MODULO * nucleos[_jugador].modulo and (not tag_dron_marino[edificio.select] or edificio.array_real[2] = 1){
 				if tag_dron_marino[edificio.select]
-					var dron = add_dron(edificio.array_real[3], edificio.array_real[4], edificio.select, _jugador)
+					dron = add_dron(edificio.array_real[3], edificio.array_real[4], edificio.select, _jugador)
 				else
 					dron = add_dron(edificio.a, edificio.b, edificio.select, _jugador)
 				dron.x += random(0.1)
@@ -17,16 +20,16 @@ function mover_carga(edificio = control.null_edificio){
 				flag = true
 				if edificio.array_real[0] != -1
 					mover_dron(dron, edificio.array_real[0], edificio.array_real[1])
-				else if _jugador = JUGADOR_IA{
-					a = abtoxy(spawn_x, spawn_y)
-					mover_dron(dron, a[0], a[1])
+				else if _jugador = JUGADOR_IA and edificio.select != idd_mula{
+					_punto = abtoxy(spawn_x, spawn_y)
+					mover_dron(dron, _punto[0], _punto[1])
 				}
 			}
 		}
 		//Entregar a outputs
 		else{
-			var len_outputs_carga = array_length(edificio.outputs_carga)
-			for(a = 0; a < len_outputs_carga; a++){
+			len = array_length(edificio.outputs_carga)
+			for(a = 0; a < len; a++){
 				temp_edificio = edificio.outputs_carga[(a + edificio.outputs_carga_index) mod array_length(edificio.outputs_carga)]
 				if temp_edificio.select = -1{
 					temp_edificio.select = edificio.select
@@ -39,8 +42,8 @@ function mover_carga(edificio = control.null_edificio){
 		//Avisar a inputs
 		if flag{
 			edificio.waiting_dron = false
-			var len_inputs_carga = array_length(edificio.inputs_carga)
-			for(a = 0; a < len_inputs_carga; a++){
+			len = array_length(edificio.inputs_carga)
+			for(a = 0; a < len; a++){
 				temp_edificio = edificio.inputs_carga[a]
 				if temp_edificio.waiting_dron and mover_carga(temp_edificio)
 					break

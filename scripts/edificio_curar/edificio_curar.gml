@@ -1,14 +1,13 @@
 function edificio_curar(edificio = control.null_edificio, vida){
 	with control{
-		if edificio.jugador = jugador
-			dmg_curado += min(vida, edificio_vida[edificio.index] - edificio.vida)
+		var b = 0, i = 0, temp_edificio = null_edificio
+		jugador_conteo[# edificio.jugador, CONTEO_CURADO] += min(vida, edificio_vida[edificio.index] - edificio.vida)
 		edificio.vida += vida
 		if edificio.vida >= edificio_vida[edificio.index]{
 			edificio.vida = edificio_vida[edificio.index]
-			var b, temp_edificio
 			for(b = array_length(edificio.reparadores_cercanos) - 1; b >= 0; b--){
 				temp_edificio = edificio.reparadores_cercanos[b]
-				var i = array_get_index(temp_edificio.edificios_cercanos_heridos, edificio)
+				i = array_get_index(temp_edificio.edificios_cercanos_heridos, edificio)
 				if i >= 0
 					swap_pop(temp_edificio.edificios_cercanos_heridos, i)
 				if temp_edificio.link = edificio{

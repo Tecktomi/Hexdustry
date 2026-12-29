@@ -1,11 +1,12 @@
 function gpu_probar(){
 	with control{
-		var _xsize = xsize, _ysize = ysize, _seed = seed, _semilla = random_get_seed(), _ref = [ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE), ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE), ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE)], _metodos = os_browser = browser_not_a_browser ? [GPU_METODO_HEX, GPU_METODO_BUCLE] : [GPU_METODO_BUCLE, GPU_METODO_HEX], i, _firma = string_format(GM_build_date, 1, 6), _probada
+		var _xsize = xsize, _ysize = ysize, _seed = seed, _semilla = random_get_seed(), _ref = [ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE), ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE), ds_grid_create(GPU_PRUEBA_XSIZE, GPU_PRUEBA_YSIZE)], _metodos = os_browser = browser_not_a_browser ? [GPU_METODO_HEX, GPU_METODO_BUCLE] : [GPU_METODO_BUCLE, GPU_METODO_HEX], i = 0, _firma = string_format(GM_build_date, 1, 6), _probada = false
+		var len = 0
 		gpu_gen_activa = false
 		if shaders_are_supported(){
 			gpu_gen_activa = true
-			var len_gpu_gen_shaders = array_length(gpu_gen_shaders)
-			for(i = 0; i < len_gpu_gen_shaders; i++)
+			len = array_length(gpu_gen_shaders)
+			for(i = 0; i < len; i++)
 				if not shader_is_compiled(gpu_gen_shaders[i])
 					gpu_gen_activa = false
 		}
@@ -25,8 +26,8 @@ function gpu_probar(){
 			ds_grid_copy(_ref[1], terreno_pared_index)
 			ds_grid_copy(_ref[2], pared_sombra)
 			gpu_gen_forzar = GPU_FORZAR_GPU
-			var len_metodos = array_length(_metodos)
-			for(i = 0; i < len_metodos and not gpu_gen_activa; i++){
+			len = array_length(_metodos)
+			for(i = 0; i < len and not gpu_gen_activa; i++){
 				gpu_gen_metodo = _metodos[i]
 				generar_mapa(GPU_PRUEBA_SEMILLA, gpu_gen_prueba)
 				gpu_gen_activa = grillas_iguales(terreno, _ref[0]) and grillas_iguales(terreno_pared_index, _ref[1]) and grillas_iguales(pared_sombra, _ref[2])
@@ -42,8 +43,8 @@ function gpu_probar(){
 				save_setting("Gpu", "firma", _firma, false)
 			}
 		}
-		var len_ref = array_length(_ref)
-		for(i = 0; i < len_ref; i++)
+		len = array_length(_ref)
+		for(i = 0; i < len; i++)
 			ds_grid_destroy(_ref[i])
 	}
 }

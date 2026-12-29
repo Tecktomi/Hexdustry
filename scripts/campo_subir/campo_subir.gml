@@ -1,9 +1,10 @@
 function campo_subir(_campo, _celdas){
 	with control{
-		var g = _campo.dis, l = _campo.lab, s = array_create(0, 0), k, a, b, j, _aa, _bb, _jj, _x, _y, w, _soporte
+		var g = _campo.dis, l = _campo.lab, s = array_create(0, 0), k = 0, a = 0, b = 0, j = 0, _aa = 0, _bb = 0, _jj = 0, _x = 0, _y = 0, w = 0, _soporte = false
+		var len = 0
 		campo_stamp++
-		var len_celdas = array_length(_celdas)
-		for(k = 0; k < len_celdas; k += 2){
+		len = array_length(_celdas)
+		for(k = 0; k < len; k += 2){
 			a = _celdas[k]
 			b = _celdas[k + 1]
 			if g[# a, b] = 0 or is_infinity(g[# a, b]) or campo_marca[# a, b] = campo_stamp

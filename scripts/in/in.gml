@@ -1,5 +1,6 @@
 function in(valor){
-	for(var a = 1; a < argument_count; a++)
+	var a = 0
+	for(a = 1; a < argument_count; a++)
 		if valor = argument[a]
 			return true
 	return false

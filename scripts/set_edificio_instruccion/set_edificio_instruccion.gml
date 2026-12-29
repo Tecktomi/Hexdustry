@@ -1,5 +1,7 @@
 function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, data = {}, manual = false){
 	with control{
+		var _jugador = 0, _antes = 0, _nuevo = 0, i = 0, _tuneles = array_create(0, null_edificio), new_instruccion = array_create(0, 0), _tunel = null_edificio
+		var target = null_edificio
 		if edificio = null_edificio or edificio.vida <= 0
 			exit
 		if (GRABANDO or online) and manual{
@@ -21,7 +23,8 @@ function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, 
 			array_push(edificios_pendientes, edificio)
 		}
 		else if cambio = cambio_rotar_tunel{
-			var _jugador = edificio.jugador, _tuneles = [edificio, edificio.link], _tunel, _antes, _nuevo, i
+			_jugador = edificio.jugador
+			_tuneles = [edificio, edificio.link]
 			for(i = 0; i < 2; i++){
 				_tunel = _tuneles[i]
 				_antes = _tunel.index
@@ -49,14 +52,22 @@ function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, 
 			edificio.fuel = 200
 		}
 		else if edificio.index = id_puerto_de_carga{
-			if cambio = cambio_instrucciones_add_comando
-				array_push(edificio.instruccion, array_create(5, 0))
+			if cambio = cambio_instrucciones_add_comando{
+				if array_length(edificio.instruccion) < PUERTO_CARGA_INSTRUCCIONES
+					array_push(edificio.instruccion, array_create(5, 0))
+			}
 			else if cambio = cambio_instrucciones_delete_comando{
 				array_delete(edificio.instruccion, data.instruccion, 1)
 				if array_length(edificio.instruccion) = 0
 					edificio.select = 0
 				else
 					edificio.select = edificio.select mod array_length(edificio.instruccion)
+				if puerto_carga_select > 0 and edificio = puerto_carga_link{
+					if puerto_carga_instruccion = data.instruccion
+						puerto_carga_select = 0
+					else if puerto_carga_instruccion > data.instruccion
+						puerto_carga_instruccion--
+				}
 			}
 			else if cambio = cambio_instrucciones_cambio_recurso
 				edificio.instruccion[data.instruccion, 0] = real(data.rss)
@@ -71,7 +82,7 @@ function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, 
 		}
 		else if edificio.index = id_procesador{
 			if cambio = cambio_instrucciones_add_comando{
-				var new_instruccion = array_create(array_length(procesador_default_instruccion[data.instruccion]), 0)
+				new_instruccion = array_create(array_length(procesador_default_instruccion[data.instruccion]), 0)
 				array_copy(new_instruccion, 0, procesador_default_instruccion[data.instruccion], 0, array_length(procesador_default_instruccion[data.instruccion]))
 				new_instruccion[0] = real(data.instruccion)
 				array_push(edificio.instruccion, new_instruccion)
@@ -85,7 +96,7 @@ function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, 
 					edificio.variables[data.instruccion] = string(data.valor)
 			}
 			else if cambio = cambio_instruccion_copiar{
-				var new_instruccion = array_create(array_length(edificio.instruccion[data.instruccion]), 0)
+				new_instruccion = array_create(array_length(edificio.instruccion[data.instruccion]), 0)
 				array_copy(new_instruccion, 0, edificio.instruccion[data.instruccion], 0, array_length(edificio.instruccion[data.instruccion]))
 				array_insert(edificio.instruccion, data.instruccion + 1, new_instruccion)
 			}
@@ -102,7 +113,7 @@ function set_edificio_instruccion(edificio = control.null_edificio, cambio = 0, 
 			else if cambio = cambio_instruccion_next
 				edificio.proceso = 1
 			else if cambio = cambio_vincular{
-				var target = edificio_id[# data.desa, data.desb]
+				target = edificio_id[# data.desa, data.desb]
 				if not array_contains(edificio.procesador_link, target){
 					array_push(edificio.procesador_link, target)
 					array_push(target.procesador_link, edificio)

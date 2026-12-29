@@ -1,13 +1,14 @@
 function scr_draw_pantalla(edificio = control.null_edificio, offset_x = 0, offset_y = 0){
 	with control{
 		var index = edificio.index, _x = edificio.x + offset_x, _y = edificio.y + offset_y
+		var color = 0, size = 0, c = 0, e = 0, d = array_create(0, array_create(1, 0))
 		draw_sprite_off(edificio_sprite[index], 0, _x, _y)
 		if not surface_exists(edificio.imagen)
 			edificio.imagen = surface_create(60, 50)
 		if edificio.mode{
-			var d = array_create(0, array_create(1, 0)), color = draw_get_color()
+			color = draw_get_color()
 			draw_set_font(ft_mini)
-			var size = array_length(edificio.instruccion), c, e
+			size = array_length(edificio.instruccion)
 			surface_set_target(edificio.imagen)
 			for(c = 0; c < size; c++){
 				d = edificio.instruccion[c]

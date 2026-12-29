@@ -3,10 +3,11 @@ function handle_jugador_ido(buffer){
 		var _timer = real(buffer_read(buffer, buffer_u32))
 		var player_name = string(buffer_read(buffer, buffer_string))
 		var pos = buscar_jugador(player_name)
+		var limite = 0, buffer_2 = -1
 		if pos <= 0
 			exit
-		var limite = servidor ? calcular_equipo_limite(, pos) : EQUIPO_LIMIT
-		var buffer_2 = buffer_create(8, buffer_grow, 1)
+		limite = servidor ? calcular_equipo_limite(, pos) : EQUIPO_LIMIT
+		buffer_2 = buffer_create(8, buffer_grow, 1)
 		buffer_write(buffer_2, buffer_u8, net_jugador_eliminado)
 		buffer_write(buffer_2, buffer_u32, real(timer))
 		buffer_write(buffer_2, buffer_string, player_name)

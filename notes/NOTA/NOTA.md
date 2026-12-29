@@ -13,3 +13,6 @@ Funciones que se llamen una sola vez, (excepto aquellas muy generales como step 
 Evitar la función in(), es más lento pero con mejor rendimiento predefinir un arreglo booleano de tag_*.
 No agregar ; al final de las líneas.
 Las tags_* deben ir en la zona prevista para ellas, a menos de que el código Create las requiera definidas antes.
+Dentro de una misma función, declarar todas las variables temporales utilizadas al principio.
+Dentro de una misma función, solo reutilizar nombres de variables si son el mismo tipo de dato o struct.
+Al declarar variables temporales, hacerlo forzando su tipo de dato (ej: var a = 0, _array = array_create(0, null_edificio))s

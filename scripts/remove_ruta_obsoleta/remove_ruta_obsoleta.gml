@@ -1,6 +1,6 @@
 function remove_ruta_obsoleta(_tiles_usados){
 	with control{
-		var a, b, d, e, f, i, j, l, n, p, v, _dir, _previo, _quieta, _sobra, _lista, _libre = (array_length(ia_build_queue) = 0 and array_length(repair_array[JUGADOR_IA]) = 0)
+		var a = 0, b = 0, d = null_edificio, e = null_edificio, f = null_edificio, i = 0, j = 0, l = null_linea, n = 0, p = array_create(0, 0), v = array_create(0, 0), _dir = 0, _previo = null_edificio, _siguiente = null_edificio, _recta = null_edificio, _refuerzo = false, _quieta = false, _sobra = false, _lista = array_create(0, null_edificio), _libre = (array_length(ia_build_queue) = 0 and array_length(repair_array[JUGADOR_IA]) = 0)
 		ia_preparar_recalculo(_tiles_usados)
 		#region Proteger las líneas pendientes
 			for(i = array_length(ia_lineas) - 1; i >= 0; i--){
@@ -19,20 +19,22 @@ function remove_ruta_obsoleta(_tiles_usados){
 			}
 		#endregion
 		#region Vender lo que ya no lleva nada
-			_lista = array_concat(ia_cintas(), edificios_jugador_index[JUGADOR_IA, id_enrutador], edificios_jugador_index[JUGADOR_IA, id_selector], edificios_jugador_index[JUGADOR_IA, id_tunel], edificios_jugador_index[JUGADOR_IA, id_tunel_salida], edificios_jugador_index[JUGADOR_IA, id_taladro], edificios_jugador_index[JUGADOR_IA, id_taladro_electrico], edificios_jugador_index[JUGADOR_IA, id_generador])
+			_lista = array_concat(ia_cintas(), edificios_jugador_index[JUGADOR_IA, id_enrutador], edificios_jugador_index[JUGADOR_IA, id_selector], edificios_jugador_index[JUGADOR_IA, id_tunel], edificios_jugador_index[JUGADOR_IA, id_tunel_salida], edificios_jugador_index[JUGADOR_IA, id_taladro], edificios_jugador_index[JUGADOR_IA, id_taladro_electrico], edificios_jugador_index[JUGADOR_IA, id_generador], edificios_jugador_index[JUGADOR_IA, id_almacen])
 			if _libre
-				_lista = array_concat(_lista, edificios_jugador_index[JUGADOR_IA, id_cable])
+				_lista = array_concat(_lista, edificios_jugador_index[JUGADOR_IA, id_cable], edificios_jugador_index[JUGADOR_IA, id_torre_de_alta_tension])
 			while array_length(_lista) > 0{
 				e = array_pop(_lista)
 				if not e.vivo
 					continue
 				#region Ver si sobra
-					if e.index = id_cable
+					if e.index = id_cable or e.index = id_torre_de_alta_tension
 						_sobra = (_libre and array_length(e.energia_link) < 2)
 					else if e.index = id_generador
 						_sobra = (array_length(e.inputs) = 0 and e.carga_total = 0)
-					else if tag_edificio_taladro_continuo[e.index] or (ia_es_industria[e.index] and ia_emite[e.index])
-						_sobra = (array_length(e.outputs) = 0)
+					else if tag_edificio_taladro_continuo[e.index] or (ia_es_industria[e.index] and ia_emite[e.index] and not (e.index = id_planta_quimica and e.select = 0))
+						_sobra = (array_length(e.outputs) = 0 and not ia_con_mula(1, e.a, e.b))
+					else if e.index = id_almacen
+						_sobra = not ia_con_mula(1, e.a, e.b)
 					else if not tag_camino_o_tunel[e.index]
 						_sobra = false
 					else if array_length(e.outputs) = 0
@@ -81,6 +83,7 @@ function remove_ruta_obsoleta(_tiles_usados){
 					n = 1
 					_dir = e.dir
 					_previo = e.inputs[0]
+					_siguiente = e.outputs[0]
 				}
 				_quieta = (_tiles_usados[# a, b] != 0)
 				for(j = 5; j >= 0 and not _quieta; j--){
@@ -99,17 +102,36 @@ function remove_ruta_obsoleta(_tiles_usados){
 							n++
 							_dir = j + 3
 							_previo = d
+							_siguiente = f
 						}
 						else if array_contains(f.outputs, d){
 							n++
 							_dir = j
 							_previo = f
+							_siguiente = d
 						}
 					}
 				if n = 0
 					ia_vender(e)
 				else if n = 1{
-					construir(ia_contacto_ajeno(a, b, -1, _tiles_usados) ? id_cinta_reforzada : (tag_edificio_cinta_veloz[_previo.index] ? id_cinta_rapida : id_cinta_transportadora), _dir, a, b, false, true, JUGADOR_IA)
+					_refuerzo = ia_contacto_ajeno(a, b, -1, _tiles_usados) or not ia_acepta(_siguiente, _dir)
+					#region Dejarlo si al cambiarlo entraría otra línea o se cortaría una entrada
+						_recta = edificio_tras_cruces(a, b, (_dir + 3) mod 6, JUGADOR_IA)
+						if e.index = id_cruce{
+							for(j = 5; j >= 0; j--){
+								d = edificio_tras_cruces(a, b, j, JUGADOR_IA)
+								if d != null_edificio and d != _recta and tag_edificio_cinta[d.index] and d.dir = (j + 3) mod 6
+									break
+							}
+						}
+						else
+							for(j = _refuerzo ? array_length(e.inputs) - 1 : -1; j >= 0; j--)
+								if e.inputs[j] != _recta and not tag_edificio_cinta_reforzada[e.inputs[j].index]
+									break
+						if j >= 0
+							continue
+					#endregion
+					construir(_refuerzo ? id_cinta_reforzada : (tag_edificio_cinta_veloz[_previo.index] ? id_cinta_rapida : id_cinta_transportadora), _dir, a, b, false, true, JUGADOR_IA)
 					ia_grid_camino[# a, b] = ia_grid_camino[# _previo.a, _previo.b]
 				}
 			}

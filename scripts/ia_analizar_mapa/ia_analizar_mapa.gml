@@ -1,9 +1,21 @@
 function ia_analizar_mapa(){
 	with control{
-		var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo], a, b, c, d, i, j, k, m, n, o, r, t, u, v, w, ka, kb, na, nb
+		var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo], a = 0, b = 0, c = 0, d = 0, i = 0, j = 0, k = 0, m = 0, n = 0, o = 0, r = 0, t = 0, u = 0, v = 0, w = 0, ka = 0, kb = 0, na = 0, nb = 0
+		var best = 0, bv = 0, cxs = 0, cys = 0, nx = 0, nn = 0, zt = 0, zx = 0, zy = 0, zd = 0, vv = 0, cia = -1, len = 0, len_2 = 0, iax = 0, iay = 0, ex = 0
+		var ey = 0, eh = 0, bl = 0, orc = 0, qa = 0, qb = 0, b0 = 0, a0 = 0, l0 = 0, c1 = 0, c2 = 0, pq = -1, cost = 0, ok = 0, fin = 0, _libre = 0, _recurso = 0
+		var _calle = 0, len_3 = 0, _seco = false, _cerca_nucleo = false, suelo = array_create(0, 0), cnt = array_create(0, array_create(0, 0))
+		var th = array_create(0, 0), zc = array_create(0, 0), duenno = array_create(0, 0), lista = array_create(0, null_edificio), zona = array_create(0, 0)
+		var zonas = array_create(0, null_zona), cuota = array_create(0, 0), objs = array_create(0, null_zona), usados = array_create(0, 0)
+		var ecost = array_create(0, 0), ecel = array_create(0, array_create(0, 0)), ecel2 = array_create(0, array_create(0, 0)), enarbol = array_create(0, false)
+		var ncarga = array_create(0, 0), nodo = array_create(0, false), padre = array_create(0, 0), padre_e = array_create(0, 0), cel = array_create(0, 0)
+		var cel2 = array_create(0, 0), dist = array_create(0, 0), prev = array_create(0, 0), prev_e = array_create(0, 0), done = array_create(0, 0)
+		var lados = array_create(0, 0), zcor = array_create(0, false), cand = array_create(0, 0), _indice = array_create(0, array_create(0, array_create(0, 0)))
+		var _vecinos = array_create(0, 0), _veta = array_create(0, 0), e = null_edificio, g = null_zona, _receta = null_receta
 		#region Clasificar los chunks
 			n = chunk_xsize * chunk_ysize
-			var suelo = array_create(n, 0), cnt = array_create(n), th = [6, 6, 6, 6, 7, 3, 7, 3, 7], best, bv
+			suelo = array_create(n, 0)
+			cnt = array_create(n)
+			th = [6, 6, 6, 6, 7, 3, 7, 3, 7]
 			for(c = 0; c < n; c++)
 				cnt[c] = array_create(9, 0)
 			for(a = 0; a < xsize; a++)
@@ -51,15 +63,19 @@ function ia_analizar_mapa(){
 			}
 		#endregion
 		#region Trazar calles entre los yacimientos
-			var cxs = chunk_xsize, cys = chunk_ysize, nx = cxs + 1, nn = nx * (cys + 1), e, zt, zc, zx, zy, zd, vv
+			cxs = chunk_xsize
+			cys = chunk_ysize
+			nx = cxs + 1
+			nn = nx * (cys + 1)
 			n = cxs * cys
-			var duenno = array_create(n, 0), lista = edificios_index[id_nucleo], cia = -1
+			duenno = array_create(n, 0)
+			lista = edificios_index[id_nucleo]
 			ds_grid_clear(ia_calle, false)
-			var len_lista = array_length(lista)
-			for(i = 0; i < len_lista; i++){
+			len = array_length(lista)
+			for(i = 0; i < len; i++){
 				e = lista[i]
-				var len_coordenadas = array_length(e.coordenadas)
-				for(j = 0; j < len_coordenadas; j += 2){
+				len_2 = array_length(e.coordenadas)
+				for(j = 0; j < len_2; j += 2){
 					c = floor(e.coordenadas[j] / CHUNK_WIDTH) + floor(e.coordenadas[j + 1] / CHUNK_HEIGHT) * cxs
 					duenno[c] = (e.jugador = JUGADOR_IA) ? 1 : 2
 					if e.jugador = JUGADOR_IA
@@ -67,7 +83,10 @@ function ia_analizar_mapa(){
 				}
 			}
 			if cia >= 0{
-				var iax = (cia mod cxs + 0.5) * 192, iay = (cia div cxs + 0.5) * 168, zona = array_create(n, -1), zonas = array_create(0, null_zona), cuota = [3, 3, 3, 0, 0, 0, 0, 0, 2]
+				iax = (cia mod cxs + 0.5) * 192
+				iay = (cia div cxs + 0.5) * 168
+				zona = array_create(n, -1)
+				cuota = [3, 3, 3, 0, 0, 0, 0, 0, 2]
 				for(c = 0; c < n; c++){
 					zt = ia_chunk_tipo[# c mod cxs, c div cxs]
 					if zt < 0 or zona[c] >= 0 or duenno[c] != 0 or cuota[zt] = 0
@@ -80,11 +99,11 @@ function ia_analizar_mapa(){
 						zx = u mod cxs
 						zy = u div cxs
 						zd = min(zd, point_distance((zx + 0.5) * 192, (zy + 0.5) * 168, iax, iay))
-						nb = [zx - 1, zy, zx + 1, zy, zx, zy - 1, zx, zy + 1]
+						_vecinos = [zx - 1, zy, zx + 1, zy, zx, zy - 1, zx, zy + 1]
 						for(i = 0; i < 8; i += 2)
-							if nb[i] >= 0 and nb[i + 1] >= 0 and nb[i] < cxs and nb[i + 1] < cys{
-								vv = nb[i] + nb[i + 1] * cxs
-								if zona[vv] < 0 and ia_chunk_tipo[# nb[i], nb[i + 1]] = zt and duenno[vv] = 0{
+							if _vecinos[i] >= 0 and _vecinos[i + 1] >= 0 and _vecinos[i] < cxs and _vecinos[i + 1] < cys{
+								vv = _vecinos[i] + _vecinos[i + 1] * cxs
+								if zona[vv] < 0 and ia_chunk_tipo[# _vecinos[i], _vecinos[i + 1]] = zt and duenno[vv] = 0{
 									zona[vv] = zona[c]
 									array_push(zc, vv)
 								}
@@ -95,15 +114,21 @@ function ia_analizar_mapa(){
 				array_sort(zonas, function(p, q){
 					return p.d = q.d ? p.c[0] - q.c[0] : sign(p.d - q.d)
 				})
-				var objs = array_create(0, null_zona), usados = array_create(9, 0)
-				var len_zonas = array_length(zonas)
-				for(k = 0; k < len_zonas; k++)
+				usados = array_create(9, 0)
+				len = array_length(zonas)
+				for(k = 0; k < len; k++)
 					if usados[zonas[k].t] < cuota[zonas[k].t]{
 						usados[zonas[k].t]++
 						array_push(objs, zonas[k])
 					}
-				var ecost = array_create(2 * nn, -1), ecel = array_create(2 * nn), ecel2 = array_create(2 * nn), enarbol = array_create(2 * nn, false), ncarga = array_create(2 * nn, 0), nodo = array_create(nn, false), padre = array_create(nn, -1), padre_e = array_create(nn, -1)
-				var ex, ey, eh, cel, cel2, bl, orc, qa, qb, b0, a0, l0, c1, c2
+				ecost = array_create(2 * nn, -1)
+				ecel = array_create(2 * nn)
+				ecel2 = array_create(2 * nn)
+				enarbol = array_create(2 * nn, false)
+				ncarga = array_create(2 * nn, 0)
+				nodo = array_create(nn, false)
+				padre = array_create(nn, -1)
+				padre_e = array_create(nn, -1)
 				for(ey = 0; ey <= cys; ey++)
 					for(ex = 0; ex <= cxs; ex++)
 						for(eh = 0; eh < 2; eh++){
@@ -114,8 +139,8 @@ function ia_analizar_mapa(){
 							if eh = 0{
 								b0 = min(ey * CHUNK_HEIGHT, ysize - 2)
 								l0 = (ey > 0) ? b0 - 2 : b0 + 2
-								var len_qa = min((ex + 1) * CHUNK_WIDTH, xsize)
-								for(qa = ex * CHUNK_WIDTH; qa < len_qa; qa++){
+								len = min((ex + 1) * CHUNK_WIDTH, xsize)
+								for(qa = ex * CHUNK_WIDTH; qa < len; qa++){
 									array_push(cel, qa, b0, qa, b0 + 1)
 									array_push(cel2, qa, l0, qa, l0 + 1)
 								}
@@ -125,8 +150,8 @@ function ia_analizar_mapa(){
 							else{
 								a0 = min(ex * CHUNK_WIDTH, xsize - 1)
 								l0 = (ex > 0) ? a0 - 1 : a0
-								var len_qb = min((ey + 1) * CHUNK_HEIGHT, ysize)
-								for(qb = ey * CHUNK_HEIGHT; qb < len_qb; qb += 2){
+								len = min((ey + 1) * CHUNK_HEIGHT, ysize)
+								for(qb = ey * CHUNK_HEIGHT; qb < len; qb += 2){
 									array_push(cel, a0, qb)
 									if qb + 1 < ysize
 										array_push(cel2, l0, qb + 1)
@@ -136,8 +161,8 @@ function ia_analizar_mapa(){
 							}
 							bl = 0
 							orc = 0
-							var len_cel = array_length(cel)
-							for(i = 0; i < len_cel; i += 2){
+							len = array_length(cel)
+							for(i = 0; i < len; i += 2){
 								t = terreno[# cel[i], cel[i + 1]]
 								if terreno_pared[t] or terreno_liquido[t]
 									bl++
@@ -160,14 +185,18 @@ function ia_analizar_mapa(){
 						nodo[zx + (zy + 1) * nx] = true
 						nodo[zx + 1 + (zy + 1) * nx] = true
 					}
-				var pq = ds_priority_create(), dist = array_create(nn), prev = array_create(nn), prev_e = array_create(nn), done = array_create(nn), g, cost, ok, lados, zcor, fin, cand
-				var len_objs = array_length(objs)
-				for(k = 0; k < len_objs; k++){
+				pq = ds_priority_create()
+				dist = array_create(nn)
+				prev = array_create(nn)
+				prev_e = array_create(nn)
+				done = array_create(nn)
+				len = array_length(objs)
+				for(k = 0; k < len; k++){
 					g = objs[k]
 					ok = -1
 					zcor = array_create(nn, false)
-					var len_c = array_length(g.c)
-					for(j = 0; j < len_c; j++){
+					len_2 = array_length(g.c)
+					for(j = 0; j < len_2; j++){
 						lados = ia_calle_lados(g.c[j])
 						for(i = 0; i < 4; i++){
 							if enarbol[lados[i]]
@@ -221,8 +250,8 @@ function ia_analizar_mapa(){
 						continue
 					fin = w
 					best = -1
-					len_c = array_length(g.c)
-					for(j = 0; j < len_c and best < 0; j++){
+					len_2 = array_length(g.c)
+					for(j = 0; j < len_2 and best < 0; j++){
 						lados = ia_calle_lados(g.c[j])
 						for(i = 0; i < 4; i++)
 							if (lados[i] div 2 = w or ia_calle_otro(lados[i], lados[i] div 2) = w) and ecost[lados[i]] >= 0 and (best < 0 or ecost[lados[i]] < ecost[best])
@@ -251,8 +280,8 @@ function ia_analizar_mapa(){
 							enarbol[padre_e[c]] = true
 				}
 				ds_priority_destroy(pq)
-				len_objs = array_length(objs)
-				for(k = 0; k < len_objs; k++){
+				len = array_length(objs)
+				for(k = 0; k < len; k++){
 					w = objs[k].fin
 					while w >= 0 and padre_e[w] >= 0{
 						ncarga[padre_e[w]]++
@@ -262,8 +291,8 @@ function ia_analizar_mapa(){
 				for(k = 0; k < 2 * nn; k++)
 					if enarbol[k]{
 						cel = (ncarga[k] >= IA_CALLE_CARGA) ? array_concat(ecel[k], ecel2[k]) : ecel[k]
-						len_cel = array_length(cel)
-						for(i = 0; i < len_cel; i += 2)
+						len = array_length(cel)
+						for(i = 0; i < len; i += 2)
 							if cel[i] >= 0 and cel[i + 1] >= 0 and cel[i] < xsize and cel[i + 1] < ysize{
 								t = terreno[# cel[i], cel[i + 1]]
 								if not terreno_pared[t] and not terreno_liquido[t]
@@ -273,7 +302,6 @@ function ia_analizar_mapa(){
 			}
 		#endregion
 		#region Puntuar los chunks
-			var _libre, _recurso, _calle
 			ds_grid_clear(ia_puntos_industria, -infinity)
 			ds_grid_clear(ia_puntos_extraccion, 0)
 			if array_length(nucleo) > 0{
@@ -291,11 +319,11 @@ function ia_analizar_mapa(){
 						else if ds_grid_get_max(ia_calle, max(0, a - CHUNK_WIDTH), max(0, b - CHUNK_HEIGHT), min(xsize - 1, c + CHUNK_WIDTH), min(ysize - 1, d + CHUNK_HEIGHT)) > 0
 							_calle = 0.5
 						t = ds_grid_get_sum(ia_calle, a, b, c, d)
-						v = (max(abs(ka - na), abs(kb - nb)) <= 1)
-						ia_puntos_extraccion[# ka, kb] = IA_EXTRAE_CALLE * _calle - IA_EXTRAE_CALLE_DENTRO * t - IA_EXTRAE_NUCLEO * v
+						_cerca_nucleo = (max(abs(ka - na), abs(kb - nb)) <= 1)
+						ia_puntos_extraccion[# ka, kb] = IA_EXTRAE_CALLE * _calle - IA_EXTRAE_CALLE_DENTRO * t - IA_EXTRAE_NUCLEO * _cerca_nucleo
 						if ia_chunk_rss[# ka, kb] < 0 or c - a + 1 < CHUNK_WIDTH or d - b + 1 < CHUNK_HEIGHT
 							continue
-						v = IA_INDUSTRIA_CALLE * _calle - IA_INDUSTRIA_CALLE_DENTRO * t - IA_INDUSTRIA_NUCLEO * v
+						v = IA_INDUSTRIA_CALLE * _calle - IA_INDUSTRIA_CALLE_DENTRO * t - IA_INDUSTRIA_NUCLEO * _cerca_nucleo
 						_libre = 0
 						_recurso = 0
 						for(i = a; i <= c; i++)
@@ -329,7 +357,7 @@ function ia_analizar_mapa(){
 				}
 		#endregion
 		#region Medir las vetas
-			var _indice = array_create(rss_max)
+			_indice = array_create(rss_max)
 			ia_orillas = array_create(liquido_max)
 			for(r = 0; r < liquido_max; r++)
 				ia_orillas[r] = array_create(0, array_create(3, 0))
@@ -353,17 +381,17 @@ function ia_analizar_mapa(){
 							continue
 						r = terreno_recurso_id[t]
 					}
-					if not is_infinity(ia_grid_agua[# a, b])
+					if not is_infinity(ia_grid_agua[# a, b]) or not is_infinity(ia_grid_salada[# a, b])
 						ia_veta_agua[r] = true
 					k = (a div CHUNK_WIDTH) * chunk_ysize + b div CHUNK_HEIGHT
-					v = _indice[r][k]
-					if is_undefined(v){
-						v = [d, a - a mod CHUNK_WIDTH, b - b mod CHUNK_HEIGHT]
-						_indice[r][k] = v
-						array_push(ia_vetas[r], v)
+					_veta = _indice[r][k]
+					if is_undefined(_veta){
+						_veta = [d, a - a mod CHUNK_WIDTH, b - b mod CHUNK_HEIGHT]
+						_indice[r][k] = _veta
+						array_push(ia_vetas[r], _veta)
 					}
-					else if d < v[0]
-						v[@ 0] = d
+					else if d < _veta[0]
+						_veta[@ 0] = d
 				}
 			array_sort(ia_orillas[idl_petroleo], ia_comparar)
 			ia_hay_deposito = array_length(ia_orillas[idl_petroleo]) > 0
@@ -380,22 +408,31 @@ function ia_analizar_mapa(){
 			}
 		#endregion
 		#region Recetas posibles en este mapa
-			var len_ia_recetas = array_length(ia_recetas)
-			for(i = 0; i < len_ia_recetas; i++){
-				r = ia_recetas[i]
-				r.posible = true
-				if r.liquido < 0
-					continue
-				if array_length(r.entradas) = 0
-					r.posible = ia_hay_deposito
-				var len_entradas_2 = array_length(r.entradas)
-				for(j = 0; j < len_entradas_2 and r.posible; j++){
-					r.posible = false
-					var len_entradas = array_length(r.entradas[j])
-					for(k = 0; k < len_entradas and not r.posible; k++)
-						r.posible = ia_fuente_con_agua(r.entradas[j][k])
+			_seco = array_length(nucleo) > 0 and ia_grid_dulce[# nucleo[0].a, nucleo[0].b] > ia_grid_salada[# nucleo[0].a, nucleo[0].b] + IA_AGUA_VENTAJA
+			ia_desalar = false
+			len = array_length(ia_recetas)
+			for(i = 0; i < len; i++){
+				_receta = ia_recetas[i]
+				_receta.posible = (_receta.liquido < 0 or array_length(_receta.entradas) > 0 or ia_hay_deposito)
+				len_2 = array_length(_receta.entradas)
+				for(j = 0; j < len_2 and _receta.posible; j++){
+					_receta.posible = false
+					len_3 = array_length(_receta.entradas[j])
+					for(k = 0; k < len_3 and not _receta.posible; k++)
+						_receta.posible = ia_fuente_posible(_receta.entradas[j][k], _receta.liquido = idl_agua)
 				}
+				if _receta.posible and _receta.liquido = idl_acido
+					_receta.posible = ia_fuente_posible(idr_azufre, false)
+				if _receta.posible and _receta.fabrica >= 0 and _receta.ore >= 0
+					_receta.posible = array_length(ia_vetas[_receta.rss]) > 0
+				ia_desalar = ia_desalar or (_seco and _receta.posible and array_length(_receta.saladas) > 0)
 			}
+			ia_mulas_posibles = true
+			for(i = array_length(ia_para_mulas) - 1; i >= 0; i--)
+				ia_mulas_posibles = ia_mulas_posibles and ia_receta(ia_para_mulas[i]).posible
+			for(i = 0; i < len; i++)
+				if ia_recetas[i].prioritaria
+					ia_recetas[i].opcional = not ia_mulas_posibles
 		#endregion
 	}
 }

@@ -1,5 +1,5 @@
 function sound_change(){
-	var a
+	var a = 0
 	sonido = not sonido
 	if not sonido{
 		for(a = 0; a < SONIDOS_MAX; a++)

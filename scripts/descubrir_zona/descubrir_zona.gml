@@ -1,6 +1,6 @@
 function descubrir_zona(territorio){
 	with control{
-		var c, d
+		var c = 0, d = 0
 		if world_tutorial[territorio] >= world_nivel
 			campanna_sumar(world_botin_id[territorio], world_botin_num[territorio])
 		world_visible[territorio] = 2

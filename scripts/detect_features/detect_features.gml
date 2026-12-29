@@ -1,6 +1,6 @@
 function detect_features(){
 	with control{
-		var a, b, c, d, aa, bb, aaa, bbb, bmod, i, j, maxi, temp_beta, temp_lago, temp_list = array_create(0, 0), counter = 0, dir
+		var a = 0, b = 0, c = 0, d = 0, aa = 0, bb = 0, aaa = 0, bbb = 0, bmod = 0, i = 0, j = 0, maxi = 0, temp_beta = null_beta, temp_lago = null_lago, temp_list = array_create(0, 0), counter = 0, dir = 0
 		ds_grid_clear(usable_grid_bool, true)
 		ds_grid_clear(beta_grid, null_beta)
 		array_resize(betas, 0)

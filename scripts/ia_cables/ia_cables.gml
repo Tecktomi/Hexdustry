@@ -1,14 +1,38 @@
-function ia_cables(_fuentes, _index, _dir, c, q, _tiles_usados){
+function ia_cables(_fuentes, _index, _dir, c, q, _tiles_usados, _alta = IA_ALTA_SI){
 	with control{
-		var _centro = edificio_centro(_index, _dir, c, q), _cx = _centro[0], _cy = _centro[1], n = xsize * ysize, _cola = camino_cola, _padre = ds_grid_create(xsize, ysize), _coste = ds_grid_create(xsize, ysize), _ruta = array_create(0, 0), _fin = undefined, _expandidos = 0, a, b, aa, bb, e, g, h, i, j, k, o, p, v, _x, _y, _nx, _ny, _anterior, _llega, _sobra
-		var _origen = variable_clone(_fuentes), len_fuentes = array_length(_fuentes) div 5, _base = array_create(len_fuentes, 0), _previo = array_create(len_fuentes, -1), _vistas = array_create(0, null_red), _meta = array_create(0, null_red)
+		var _centro = edificio_centro(_index, _dir, c, q), _cx = _centro[0], _cy = _centro[1], k = 0, _min = infinity
+		var n = 0, _cola = 0, _padre = -1, _coste = -1, _expandidos = 0, a = 0, b = 0, aa = 0, bb = 0, g = 0, h = 0, i = 0, j = 0, p = 0, _x = 0, _y = 0, _nx = 0
+		var _ny = 0, _anterior = 0, _sobra = 0, len = 0, _llega = false, _ruta = array_create(0, 0), v = array_create(0, 0), _origen = array_create(0, 0)
+		var _base = array_create(0, 0), _previo = array_create(0, 0), _vistas = array_create(0, null_red), _meta = array_create(0, null_red)
+		var _conectados = array_create(0, null_edificio), e = null_edificio, o = null_edificio, _fin = undefined
+		if _alta != IA_ALTA_NO{
+			#region Probar primero con torres de alta tensión si queda muy lejos
+				for(k = array_length(_fuentes) - 5; k >= 0; k -= 5)
+					_min = min(_min, point_distance(_fuentes[k + 2], _fuentes[k + 3], _cx, _cy))
+				if _min >= IA_ALTA_CABLES * ia_cable_largo{
+					if ia_alta_tension(_fuentes, _index, _dir, c, q, _tiles_usados, _min / ia_cable_largo)
+						return true
+					_alta = (_alta = IA_ALTA_SI) ? IA_ALTA_NO : _alta
+				}
+				if _alta = IA_ALTA_SOLO
+					return false
+			#endregion
+		}
+		n = xsize * ysize
+		_cola = camino_cola
+		_padre = ds_grid_create(xsize, ysize)
+		_coste = ds_grid_create(xsize, ysize)
+		_origen = variable_clone(_fuentes)
+		len = array_length(_fuentes) div 5
+		_base = array_create(len, 0)
+		_previo = array_create(len, -1)
 		#region Redes que ya llegan al edificio
 			if edificio_bool[# c, q] and edificio_id[# c, q].index = _index
 				array_push(_meta, edificio_id[# c, q].red)
-			v = conexiones_electricas(_index, _dir, c, q, JUGADOR_IA)
-			for(i = array_length(v) - 1; i >= 0; i--)
-				if not array_contains(_meta, v[i].red)
-					array_push(_meta, v[i].red)
+			_conectados = conexiones_electricas(_index, _dir, c, q, JUGADOR_IA)
+			for(i = array_length(_conectados) - 1; i >= 0; i--)
+				if not array_contains(_meta, _conectados[i].red)
+					array_push(_meta, _conectados[i].red)
 		#endregion
 		ds_grid_clear(_coste, infinity)
 		ds_grid_clear(_padre, -1)
@@ -63,7 +87,7 @@ function ia_cables(_fuentes, _index, _dir, c, q, _tiles_usados){
 						}
 						_sobra = red_produccion(e.red)
 						for(j = array_length(e.red.edificios) - 1; j >= 0; j--)
-							_sobra -= max(0, edificio_energia_consumo[e.red.edificios[j].index])
+							_sobra -= max(0, ia_consumo[e.red.edificios[j].index])
 						if _sobra < 0
 							continue
 						for(j = array_length(e.red.edificios) - 1; j >= 0; j--){
@@ -107,6 +131,8 @@ function ia_cables(_fuentes, _index, _dir, c, q, _tiles_usados){
 				array_push(_ruta, p mod xsize, p div xsize)
 		ds_grid_destroy(_coste)
 		ds_grid_destroy(_padre)
+		if _alta = IA_ALTA_SI and (is_undefined(_fin) or array_length(_ruta) >= 2 * IA_ALTA_CABLES) and ia_alta_tension(_fuentes, _index, _dir, c, q, _tiles_usados, is_undefined(_fin) ? infinity : array_length(_ruta) div 4)
+			return true
 		for(i = array_length(_ruta) - 2; i >= 0; i -= 2){
 			array_push(ia_build_queue, [id_cable, 0, _ruta[i], _ruta[i + 1]])
 			_tiles_usados[# _ruta[i], _ruta[i + 1]] = true

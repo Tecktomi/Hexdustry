@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ia_alta_tension",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ia_alta_tension",
+  "parent":{
+    "name":"ia_cables",
+    "path":"folders/SCRIPTS/IA/ia_cables.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

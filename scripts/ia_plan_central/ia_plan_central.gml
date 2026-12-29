@@ -1,18 +1,19 @@
 function ia_plan_central(_pide, a, b, _tiles_usados, _plan = undefined){
 	with control{
-		var _seguido = is_undefined(_plan), e = _seguido ? undefined : _plan.central, _carbon, _ok, _fin, _centro, i, q, c
+		var _seguido = is_undefined(_plan), e = _seguido ? undefined : _plan.central, _carbon = null_fuente, _ok = false, _fin = false, _centro = array_create(0, 0), i = 0, q = array_create(0, 0), c = null_central
+		var len = 0, _inicio = 0
 		if is_undefined(e){
 			if not ia_desbloqueado(id_turbina) or not ia_desbloqueado(id_bomba_hidraulica) or not ia_desbloqueado(id_enrutador)
 				return false
 			if _pide < IA_ENERGIA_CENTRAL{
 				#region Comprobar que sobra para otra turbina
-					var len_edificio_precio_id = array_length(edificio_precio_id[id_turbina])
-					for(i = 0; i < len_edificio_precio_id; i++)
-						if jugador_recursos[JUGADOR_IA, edificio_precio_id[id_turbina, i]] < IA_CENTRAL_RESERVA * edificio_precio_num[id_turbina, i]
+					len = array_length(edificio_precio_id[id_turbina])
+					for(i = 0; i < len; i++)
+						if jugador_recursos[JUGADOR_IA, edificio_precio_id[id_turbina, i]] < IA_CENTRAL_RESERVA * equipo_precio_num[JUGADOR_IA][id_turbina, i]
 							return false
 				#endregion
 			}
-			var _inicio = array_length(ia_build_queue)
+			_inicio = array_length(ia_build_queue)
 			ds_grid_copy(ia_tiles_central, _tiles_usados)
 			#region Buscar combustible
 				_ok = false
@@ -62,14 +63,14 @@ function ia_plan_central(_pide, a, b, _tiles_usados, _plan = undefined){
 		#endregion
 		if _ok{
 			c = {fuentes : array_create(0, 0), sobra : 0}
-			var len_ia_build_queue = array_length(ia_build_queue)
-			for(i = e.inicio; i < len_ia_build_queue; i++){
+			len = array_length(ia_build_queue)
+			for(i = e.inicio; i < len; i++){
 				q = ia_build_queue[i]
 				if q[0] != id_turbina
 					continue
 				_centro = edificio_centro(id_turbina, q[1], q[2], q[3])
 				array_push(c.fuentes, q[2], q[3], _centro[0], _centro[1], false)
-				c.sobra -= edificio_energia_consumo[id_turbina]
+				c.sobra -= ia_consumo[id_turbina]
 			}
 			array_push(ia_centrales, c)
 		}

@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"ia_zona_recurso",
   "parent":{
-    "name":"control_Create_0",
-    "path":"folders/SCRIPTS/IA/control_Create_0.yy",
+    "name":"IA",
+    "path":"folders/SCRIPTS/IA.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

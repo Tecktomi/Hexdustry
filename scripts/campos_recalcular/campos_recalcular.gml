@@ -1,8 +1,9 @@
 function campos_recalcular(){
 	with control{
+		var len = 0, i = 0
 		campo_descartar()
-		var len_campos = array_length(campos)
-		for(var i = 0; i < len_campos; i++)
+		len = array_length(campos)
+		for(i = 0; i < len; i++)
 			campo_calcular(campos[i])
 	}
 }

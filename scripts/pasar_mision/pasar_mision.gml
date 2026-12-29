@@ -1,5 +1,6 @@
 function pasar_mision(equipo = -1){
 	with control{
+		var _medalla = 0
 		if modo_misiones and mision_actual >= 0{
 			add_mision()
 			mision_actual--
@@ -10,7 +11,7 @@ function pasar_mision(equipo = -1){
 			if win = 0
 				win = (online and server_pvp and equipo >= 2 and equipo != jugador) ? 2 : 1
 			if mapa >= 0 and dificultad >= 0{
-				var _medalla = irandom_range(99, 999) * (12092000 + (mapa + 1) * (dificultad + 10)) + 1
+				_medalla = irandom_range(99, 999) * (12092000 + (mapa + 1) * (dificultad + 10)) + 1
 				if win = 1{
 					ini_open("settings.ini")
 					ini_write_real("Medallas", $"{mapa},{dificultad}", _medalla)

@@ -3,8 +3,8 @@
   "%Name":"NOTA",
   "name":"NOTA",
   "parent":{
-    "name":"SCRIPTS",
-    "path":"folders/SCRIPTS.yy",
+    "name":"Hexdustry",
+    "path":"Hexdustry.yyp",
   },
   "resourceType":"GMNotes",
   "resourceVersion":"2.0",

@@ -1,12 +1,16 @@
 function step(){
 	with control{
+		var _seed_vista = 0, a = 0, b = 0, buffer = -1, _jugador = 0, _tipo = 0, _dmg = 0, muna = 0, munb = 0, len = 0, temp_time = 0, i = 0, aa = 0, bb = 0
+		var temp_script = -1, _continuar = 0, _equipo = 0, _produce = 0, msg = 0, trazo = 0, _dron_count = 0, len_2 = 0, max_dis = 0, _oleada_forzada = false
+		var _perdida = 0, _total = 0, _ganado = 0, _puntos = array_create(0, 0)
+		var _ataque = false, temp_array_real = array_create(0, 0), temp_complex_list = array_create(0, 0), _dron_order = array_create(0, 0)
+		var _grupo = array_create(0, null_dron), cambio = null_cambio, edificio = null_edificio, municion = null_municion, target = null_dron, red = null_red
+		var flujo = null_flujo, temp_explosion = null_explosion, dron = null_dron
 		//Detenerse por LAG
 		if online and not servidor and timer + LAG > server_timer
 			exit
-		var _seed_vista = sim_random(0x7FFFFFFF)
+		_seed_vista = sim_random(0x7FFFFFFF)
 		random_set_seed(sim_seed[0])
-		var a, b, cambio, temp_array_real, buffer, edificio, municion, target, _jugador, _tipo, _dmg, muna, munb, len, temp_time
-		var temp_complex_list, i, aa, bb, red, flujo, temp_explosion, temp_script, _oleada_forzada, _continuar, _equipo, _ataque, _produce
 		//Input multijugador / grabación
 		if (online and not servidor) or REPRODUCIENDO{
 			//Carga perezosa grabación
@@ -15,7 +19,7 @@ function step(){
 					if buffer_peek(buffer_grabacion, grabacion_pos + 1, buffer_u32) > timer
 						break
 					buffer_seek(buffer_grabacion, buffer_seek_start, grabacion_pos)
-					var msg = buffer_read(buffer_grabacion, buffer_u8)
+					msg = buffer_read(buffer_grabacion, buffer_u8)
 					if msg = net_construir
 						handle_construir(buffer_grabacion)
 					else if msg = net_mover_dron
@@ -136,7 +140,6 @@ function step(){
 		//Drones
 		dron_logic()
 		//Ciclo de disparos
-		var trazo
 		for(a = array_length(municiones) - 1; a >= 0; a--){
 			municion = municiones[a]
 			target = municion.target
@@ -177,19 +180,18 @@ function step(){
 					}
 				}
 				//Colisión Dron
-				if _tipo != municion_tipo_fuego and target != null_dron and target.vida > 0 and muna = target.a and munb = target.b{
-					herir_dron(_dmg, target)
-					if _tipo != municion_tipo_perforadora{
-						municion.dis = 0
-						break
-					}
+				if _tipo != municion_tipo_fuego and _tipo != municion_tipo_perforadora and target != null_dron and target.vida > 0 and muna = target.a and munb = target.b{
+					municion.dis = 0
+					break
 				}
 				if _tipo = municion_tipo_perforadora
 					herir_hexagono(muna, munb, floor(_dmg / 2), false, municion.jugador)
 			}
 			if --municion.dis <= 0{
-				muna = xytoa(municion.x, municion.y)
-				munb = xytob(municion.x, municion.y)
+				if b >= trazo{
+					muna = xytoa(municion.x, municion.y)
+					munb = xytob(municion.x, municion.y)
+				}
 				swap_pop(municiones, a)
 				//Daño unidad
 				if target != null_dron and target.vida > 0{
@@ -224,15 +226,15 @@ function step(){
 				temp_complex_list = get_size(spawn_x, spawn_y, 0, 7)
 				len = min(array_length(temp_complex_list), ++oleada_count + 2)
 				i = 0
-				for(var _dron_count = 0; _dron_count < len;){
+				for(_dron_count = 0; _dron_count < len;){
 					aa = clamp(temp_complex_list[i++], 0, xsize - 1)
 					bb = clamp(temp_complex_list[i++], 0, ysize - 1)
 					i = i mod array_length(temp_complex_list)
 					//Generación marina
 					if campo_de_equipo(JUGADOR_IA, true).dis[# aa, bb] < infinity{
-						var _dron_order = [idd_destructor, idd_barco, idd_bombardero, idd_helicoptero, idd_kamikaze]
-						var len_dron_order = array_length(_dron_order)
-						for(a = 0; a < len_dron_order; a++)
+						_dron_order = [idd_destructor, idd_barco, idd_bombardero, idd_helicoptero, idd_kamikaze]
+						len_2 = array_length(_dron_order)
+						for(a = 0; a < len_2; a++)
 							if irandom(len) > _dron_count + dron_peso[_dron_order[a]] or dron_peso[_dron_order[a]] = 1{
 								add_dron(aa, bb, _dron_order[a], JUGADOR_IA,, true)
 								_dron_count += dron_peso[_dron_order[a]]
@@ -241,13 +243,13 @@ function step(){
 					}
 					//Generación terrestre
 					else{
-						var max_dis = campo_de_equipo(JUGADOR_IA, false).dis[# aa, bb]
+						max_dis = campo_de_equipo(JUGADOR_IA, false).dis[# aa, bb]
 						if is_infinity(max_dis) or not terreno_caminable[terreno[# aa, bb]] or (tutorial = 0 and random(1) < 0.15)
-							var _dron_order = [idd_bombardero, idd_helicoptero, idd_kamikaze]
+							_dron_order = [idd_bombardero, idd_helicoptero, idd_kamikaze]
 						else
 							_dron_order = [idd_titan, idd_tanque, idd_arana]
-						len_dron_order = array_length(_dron_order)
-						for(a = 0; a < len_dron_order; a++)
+						len_2 = array_length(_dron_order)
+						for(a = 0; a < len_2; a++)
 							if irandom(len) > _dron_count + dron_peso[_dron_order[a]] or dron_peso[_dron_order[a]] = 1{
 								add_dron(aa, bb, _dron_order[a], JUGADOR_IA,, true)
 								_dron_count += dron_peso[_dron_order[a]]
@@ -259,15 +261,14 @@ function step(){
 		}
 		#region Sumar al ataque las unidades agrupadas de la IA
 			if _ataque{
-				var _grupo = array_create(0, null_dron), dron
 				for(a = array_length(drones_jugador[JUGADOR_IA]) - 1; a >= 0; a--){
 					dron = drones_jugador[JUGADOR_IA][a]
 					if not dron.oleada and (tag_drones_de_ataque[dron.index] or tag_dron_marino[dron.index]) and (dron.modo != DRON_MOVER or dron.index = idd_bombardero)
 						array_push(_grupo, dron)
 				}
-				if array_length(_grupo) >= IA_GRUPO_ATAQUE{
-					var len_grupo = array_length(_grupo)
-					for(a = 0; a < len_grupo; a++){
+				if array_length(_grupo) >= ia_personalidad.grupo{
+					len = array_length(_grupo)
+					for(a = 0; a < len; a++){
 						_grupo[a].oleada = true
 						dron_target_nucleo(_grupo[a])
 					}
@@ -290,11 +291,16 @@ function step(){
 				if --mision_current_tiempo <= 0{
 					if mision.tiempo_victoria
 						pasar_mision()
-					else
+					else{
 						win = 2
+						if not online
+							oleadas = false
+					}
 				}
 			}
-			else if mision.objetivo = idm_tener_acumulado{
+		}
+		if mision_actual >= 0 and (win = 0 or online){
+			if mision.objetivo = idm_tener_acumulado{
 				for(_equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++){
 					mision_counter[_equipo] = jugador_recursos[_equipo, mision.target_id]
 					if mision_counter[_equipo] >= mision.target_num{
@@ -328,12 +334,16 @@ function step(){
 			_produce = red_produccion(red)
 			red.bateria = clamp(red.bateria + (_produce - red.consumo) / 30, 0, red.bateria_max)
 			red.promedio = (19 * red.promedio + _produce - red.consumo) / 20
-			if red.edificios[0].jugador = jugador{
+			_equipo = red.edificios[0].jugador
+			_perdida = (red.generacion - _produce) / 60
+			if _produce + red.bateria >= max(1, red.consumo) and red.bateria = red.bateria_max
+				_perdida += (_produce - red.consumo) / 60
+			jugador_conteo[# _equipo, CONTEO_ENERGIA] += red.generacion / 60
+			jugador_conteo[# _equipo, CONTEO_ENERGIA_PERDIDA] += _perdida
+			if _equipo = jugador{
 				energia_producida_time += red.generacion / 60
 				energia_consumida_time += red.consumo / 60
-				energia_perdida_time += (red.generacion - _produce) / 60
-				if _produce + red.bateria >= max(1, red.consumo) and red.bateria = red.bateria_max
-					energia_perdida_time += (_produce - red.consumo) / 60
+				energia_perdida_time += _perdida
 			}
 		}
 		//Ciclo flujos
@@ -378,12 +388,58 @@ function step(){
 			draw_set_alpha(1)
 		}
 		//IA
-		if IA and timer mod 20 = 0{
+		if IA and (timer mod ia_dificultad.construir = 0 or timer mod ia_dificultad.planificar = 0){
 			ia_step()
 			array_copy(ia_stock, 0, jugador_recursos[JUGADOR_IA], 0, rss_max)
 		}
 		else if IA and not is_undefined(ia_plan) and ia_plan.version = ia_red_version and array_length(ia_build_queue) = 0
 			ia_continuar_plan()
+		#region Puntaje
+			if timer mod PUNTAJE_ESPERA = 0
+				for(_equipo = 1; _equipo < EQUIPO_LIMIT; _equipo++){
+					_puntos = array_create(PUNTAJE_MAX, 0)
+					#region Economía
+						_total = 0
+						for(a = 0; a < rss_max; a++)
+							if jugador_producido[# _equipo, a] > 0
+								_total += (jugador_producido[# _equipo, a] + PUNTOS_PRIMERO) * (1 + recurso_tier[a])
+						_puntos[PUNTAJE_ECONOMIA] = PUNTOS_RECURSO * _total
+						_ganado = jugador_conteo[# _equipo, CONTEO_ENERGIA]
+						if _ganado > 0
+							_puntos[PUNTAJE_ECONOMIA] += PUNTOS_ENERGIA * power(_ganado, PUNTAJE_EXPONENTE) / (_ganado + jugador_conteo[# _equipo, CONTEO_ENERGIA_PERDIDA])
+					#endregion
+					#region Tecnología
+						_total = 0
+						for(a = tecnologia ? edificio_max - 1 : -1; a >= 0; a--)
+							if edificio_tecnologia[_equipo, a]
+								_total += edificio_tecnologia_nivel[a]
+						_puntos[PUNTAJE_TECNOLOGIA] = PUNTOS_TECNOLOGIA * _total
+					#endregion
+					#region Territorio
+						_total = 0
+						for(a = 0; a < chunk_xsize; a++)
+							for(b = 0; b < chunk_ysize; b++)
+								_total += (array_length(chunk_edificios_jugador[_equipo][# a, b]) > 0)
+						_puntos[PUNTAJE_TERRITORIO] = PUNTOS_CHUNK * _total
+					#endregion
+					#region Militar
+						_total = 0
+						_ganado = conteo_rivales(_equipo, CONTEO_DMG)
+						if _ganado > 0
+							_total += PUNTOS_DMG * power(_ganado, PUNTAJE_EXPONENTE) / (_ganado + jugador_conteo[# _equipo, CONTEO_DMG])
+						_ganado = conteo_rivales(_equipo, CONTEO_EDIFICIOS_PERDIDOS)
+						if _ganado > 0
+							_total += PUNTOS_EDIFICIOS * power(_ganado, PUNTAJE_EXPONENTE) / (_ganado + jugador_conteo[# _equipo, CONTEO_EDIFICIOS_PERDIDOS])
+						_ganado = conteo_rivales(_equipo, CONTEO_DRONES_PERDIDOS)
+						if _ganado > 0
+							_total += PUNTOS_DRONES * power(_ganado, PUNTAJE_EXPONENTE) / (_ganado + jugador_conteo[# _equipo, CONTEO_DRONES_PERDIDOS])
+						_puntos[PUNTAJE_MILITAR] = _total
+					#endregion
+					for(a = 0; a < PUNTAJE_TOTAL; a++)
+						_puntos[PUNTAJE_TOTAL] += _puntos[a]
+					puntaje[_equipo] = _puntos
+				}
+		#endregion
 		#region Preparar el campo del punto de reunión
 			if is_struct(campo_previo){
 				if campo_previo.paso < array_length(campo_previo.cubos)

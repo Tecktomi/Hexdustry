@@ -1,8 +1,10 @@
 function menu_blueprint(mx, my){
 	with control{
-		var len, a, b, i, buffer, aa, bb, aaa, bbb, aaaa, temp_complex, temp_complex_2, temp_blueprint, len2, index, dir, sprite, surf, size, tempa, tempb, temp_array_real, temp_array_real_2, temp_dir
+		var len = 0, a = 0, b = 0, i = 0, buffer = -1, aa = 0, bb = 0, aaa = 0, bbb = 0, aaaa = 0, temp_complex = array_create(0, 0), temp_complex_2 = array_create(0, 0), temp_blueprint = null_blueprint, index = 0, dir = 0, sprite = -1, surf = -1, size = 0, tempa = 0, tempb = 0, temp_array_real = array_create(0, 0), temp_array_real_2 = array_create(0, 0), temp_dir = false
+		var color = 0, max_width = 0, max_height = 0, min_width = infinity, min_height = infinity, len_2 = 0, flip = false, _rotar = false
+		var _huella = array_create(0, 0)
 		len = array_length(blueprint)
-		var flip = (((blueprint_mod2 + my) mod 2) = 1), _rotar = false
+		flip = (((blueprint_mod2 + my) mod 2) = 1)
 		//Guardar
 		if not blueprint_safe{
 			draw_set_halign(fa_center)
@@ -25,7 +27,7 @@ function menu_blueprint(mx, my){
 				buffer_delete(buffer)
 				surf = surface_create(room_width, room_height)
 				surface_set_target(surf)
-				var color = draw_get_color(), max_width = 0, max_height = 0, min_width = infinity, min_height = infinity
+				color = draw_get_color()
 				draw_set_color(make_color_rgb(255, 0, 255))
 				draw_rectangle(0, 0, room_width, room_height, false)
 				draw_set_color(color)
@@ -142,11 +144,11 @@ function menu_blueprint(mx, my){
 			dir = temp_blueprint.dir
 			draw_edificio(aa, bb, index, dir, 0.5)
 			if not temp_blueprint.construible{
-				size = get_size(aaa, temp_blueprint.b + my, dir, edificio_size[index])
-				len2 = array_length(size)
-				for(b = 0; b < len2;){
-					aaaa = size[b++]
-					bbb = size[b++]
+				_huella = get_size(aaa, temp_blueprint.b + my, dir, edificio_size[index])
+				len_2 = array_length(_huella)
+				for(b = 0; b < len_2;){
+					aaaa = _huella[b++]
+					bbb = _huella[b++]
 					temp_complex = abtoxy(aaaa, bbb)
 					draw_sprite_off(spr_rojo, 0, temp_complex[0], temp_complex[1],,,,, 0.5)
 				}

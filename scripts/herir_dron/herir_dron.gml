@@ -1,10 +1,6 @@
 function herir_dron(dmg, dron = control.null_dron){
 	with control{
-		var a = min(dron.vida, dmg)
-		if aliados[# dron.jugador, jugador]
-			dmg_causado += a
-		else
-			dmg_recibido += a
+		jugador_conteo[# dron.jugador, CONTEO_DMG] += min(dron.vida, dmg)
 		dron.vida -= dmg
 		if dron.vida <= 0{
 			delete_dron(dron)

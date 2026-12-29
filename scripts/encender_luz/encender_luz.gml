@@ -1,6 +1,6 @@
 function encender_luz(encender = true, edificio = control.null_edificio, fuerza = 6){
 	with control{
-		var luz, point
+		var luz = {x : 0, y : 0, a : 0, b : 0, r : 0}, point = 0
 		if encender xor edificio.luz{
 			if encender{
 					edificio.punteros[ptre_luz] = array_length(luces)

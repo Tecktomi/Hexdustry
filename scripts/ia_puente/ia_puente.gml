@@ -1,6 +1,6 @@
 function ia_puente(a, b, dir, _tiles_usados = undefined){
 	with control{
-		var _ea = a + DESFACE_A[b & 1, dir], _eb = b + DESFACE_B[b & 1, dir], _fa = _ea, _fb = _eb, _sa, _sb, n, _antes = false, _libre
+		var _ea = a + DESFACE_A[b & 1, dir], _eb = b + DESFACE_B[b & 1, dir], _fa = _ea, _fb = _eb, _sa = 0, _sb = 0, n = 0, _antes = false, _libre = false
 		for(n = 0; n <= IA_PUENTE_ALCANCE + 1; n++){
 			if n > 0{
 				_sa = _fa

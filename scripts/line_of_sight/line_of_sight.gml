@@ -1,6 +1,6 @@
 function line_of_sight(x1, y1, x2, y2, _salida){
 	with control{
-		var _x = x1, _y = y1, _fx = floor(_x / 48), _fy = floor(_y / 28), a, b, _na, _nb, n = 1, i, _pasos, _sx, _sy, _total = point_distance(x1, y1, x2, y2)
+		var _x = x1, _y = y1, _fx = floor(_x / 48), _fy = floor(_y / 28), a = 0, b = 0, _na = 0, _nb = 0, n = 1, i = 0, _pasos = 0, _sx = 0, _sy = 0, _total = point_distance(x1, y1, x2, y2)
 		a = array_xytoa[_x - 48 * _fx, _y - 28 * _fy] + _fx
 		b = array_xytob[_x - 48 * _fx, _y - 28 * _fy] + 2 * _fy
 		_salida[0] = a

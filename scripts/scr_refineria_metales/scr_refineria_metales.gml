@@ -31,21 +31,27 @@ function scr_refineria_metales(edificio = control.null_edificio){
 				edificio.start = false
 				if carga[idr_uranio_bruto] > 0{
 					repeat(carga[idr_uranio_bruto]){
-						if random(1) < 0.99
+						if random(1) < 0.99{
 							carga[idr_uranio_empobrecido]++
-						else
+							jugador_producido[# edificio.jugador, idr_uranio_empobrecido]++
+						}
+						else{
 							carga[idr_uranio_enriquecido]++
+							jugador_producido[# edificio.jugador, idr_uranio_enriquecido]++
+						}
 					}
 					carga[idr_uranio_bruto] = 0
 				}
 				else if carga[idr_arena_ferrica] > 1{
 					carga[idr_arena_ferrica] -= 2
 					carga[idr_hierro]++
+					jugador_producido[# edificio.jugador, idr_hierro]++
 					edificio.carga_total--
 				}
 				else if carga[idr_arena_cuprica] > 1{
 					carga[idr_arena_cuprica] -= 2
 					carga[idr_cobre]++
+					jugador_producido[# edificio.jugador, idr_cobre]++
 					edificio.carga_total--
 				}
 				edificio.waiting = not mover(edificio)

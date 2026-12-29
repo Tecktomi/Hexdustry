@@ -1,6 +1,6 @@
 function indexar_islas(_etiqueta, _terrenos_validos = control.terreno_caminable){
 	with control{
-		var _islas = array_create(0, array_create(0, 0)), _cuenta, _lista, _isla, a, b, k, j, _sa, _sb, _bmod, _pa, _pb
+		var _islas = array_create(0, array_create(0, 0)), _cuenta = array_create(0, 0), _lista = array_create(0, 0), _isla = 0, a = 0, b = 0, k = 0, j = 0, _sa = 0, _sb = 0, _bmod = 0, _pa = 0, _pb = 0
 		ds_grid_clear(_etiqueta, -1)
 		for(b = 0; b < ysize; b++)
 			for(a = 0; a < xsize; a++){

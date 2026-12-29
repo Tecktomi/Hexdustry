@@ -1,8 +1,16 @@
 function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0, array_create(6, 0))){
 	with control{
+		var size = 0, multiplicador = 0, i = 0, tipo = 0, dat1 = 0, dat2 = 0, dat3 = 0, filtro = 0, extra = 0, a = 0, b = 0, j = 0, k = 0, aa = 0, bb = 0, pa = 0
+		var pb = 0, bmod = 0, len = 0, random1 = -1, temp_bool = -1, temp_real = -1, lado = 0, intento = 0, x1 = 0, x2 = 0, y1 = 0, y2 = 0, sx = 0, sy = 0
+		var limite = 0, isla = 0, umbral = 0, aux = -1, len_2 = 0, resultado = true, exito = false, encontrado = false, olas = false, dilatar = false
+		var instruccion = array_create(0, 0), src = array_create(0, 0), temp_list = array_create(0, 0), previo = array_create(0, 0), valores = array_create(0, -1)
+		var area = array_create(0, 0), requeridos = array_create(0, 0), islas = array_create(0, array_create(0, 0)), validas = array_create(0, false)
+		var cuenta = array_create(0, 0), plan = array_create(0, 0), pos = array_create(0, 0)
 		seed = _seed
 		random_set_seed(seed)
-		var size = array_length(instrucciones), multiplicador = xsize * ysize / 10000, resultado = true, i, instruccion, tipo, dat1, dat2, dat3, filtro, extra, a, b, j, k, aa, bb, pa, pb, bmod, src, len, random1, temp_bool, temp_real, temp_list, previo, lado, exito, encontrado, intento, valores, x1, x2, y1, y2, sx, sy, area, limite, requeridos, islas, validas, isla, cuenta, plan = gpu_planificar(instrucciones), olas = false, umbral, aux, dilatar, pos
+		size = array_length(instrucciones)
+		multiplicador = xsize * ysize / 10000
+		plan = gpu_planificar(instrucciones)
 		for(i = 0; i < size; i++){
 			if plan[i] >= 0{
 				olas = gpu_bloque(instrucciones, i, plan[i])
@@ -239,9 +247,10 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 							array_push(requeridos, instrucciones[j][1])
 					islas = indexar_islas(temp_real)
 					validas = array_create(array_length(islas), true)
-					var len_islas = array_length(islas), len_requeridos = array_length(requeridos)
-					for(j = 0; j < len_islas; j++)
-						for(k = 0; k < len_requeridos; k++)
+					len = array_length(islas)
+					len_2 = array_length(requeridos)
+					for(j = 0; j < len; j++)
+						for(k = 0; k < len_2; k++)
 							if islas[j][requeridos[k]] < extra
 								validas[j] = false
 				}
@@ -266,14 +275,14 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 					if extra > 0{
 						temp_list = array_create(0, 0)
 						if lado < 2{
-							var len_bb = round(4 * ysize / 5)
-							for(bb = round(ysize / 5); bb <= len_bb; bb++)
+							len = round(4 * ysize / 5)
+							for(bb = round(ysize / 5); bb <= len; bb++)
 								if temp_real[# a, bb] >= 0 and validas[temp_real[# a, bb]]
 									array_push(temp_list, bb)
 						}
 						else{
-							var len_aa = round(4 * xsize / 5)
-							for(aa = round(xsize / 5); aa <= len_aa; aa++)
+							len = round(4 * xsize / 5)
+							for(aa = round(xsize / 5); aa <= len; aa++)
 								if temp_real[# aa, b] >= 0 and validas[temp_real[# aa, b]]
 									array_push(temp_list, aa)
 						}
@@ -303,8 +312,8 @@ function generar_mapa(_seed = random_get_seed(), instrucciones = array_create(0,
 					}
 					if extra > 0{
 						encontrado = true
-						len_requeridos = array_length(requeridos)
-						for(j = 0; j < len_requeridos; j++)
+						len_2 = array_length(requeridos)
+						for(j = 0; j < len_2; j++)
 							if cuenta[requeridos[j]] < extra
 								encontrado = false
 						if encontrado

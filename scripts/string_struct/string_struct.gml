@@ -1,13 +1,14 @@
 function string_struct(variable, iter = 2){
-	var temp_text = "", jump = 2 * (2 - iter) * " ", a, len
+	var temp_text = "", jump = 2 * (2 - iter) * " ", a = 0, len = 0
+	var valor = 0, variables = array_create(0, "")
 	if is_struct(variable){
 		if iter = 0
 			return "struct{...}"
-		var variables = struct_get_names(variable)
+		variables = struct_get_names(variable)
 		len = array_length(variables)
 		temp_text = "{"
 		for(a = 0; a < len; a++){
-			var valor = struct_get(variable, variables[a])
+			valor = struct_get(variable, variables[a])
 			temp_text += $"\n{jump}{variables[a]}: {string_struct(valor, iter - 1)}"
 			temp_text += (a = (len - 1)) ? "}" : ", "
 		}
@@ -18,7 +19,7 @@ function string_struct(variable, iter = 2){
 		len = array_length(variable)
 		temp_text = "["
 		for(a = 0; a < len; a++){
-			var valor = variable[a]
+			valor = variable[a]
 			temp_text += $"\n{jump}{string_struct(valor, iter - 1)}"
 			temp_text += (a = (len - 1)) ? "]" : ", "
 		}

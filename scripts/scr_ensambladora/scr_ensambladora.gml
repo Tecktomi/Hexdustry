@@ -3,6 +3,7 @@ function scr_ensambladora(edificio = control.null_edificio){
 		var index = edificio.index
 		var red = edificio.red, red_power = red.eficiencia
 		var carga = edificio.carga
+		var carga_2 = array_create(0, 0), temp_edificio = null_edificio
 		if not edificio.mode{
 			if carga[idr_cobre] > 0 and carga[idr_plastico] > 0 and carga[idr_electronicos] < 10{
 				//Encender
@@ -17,6 +18,7 @@ function scr_ensambladora(edificio = control.null_edificio){
 					carga[idr_cobre]--
 					carga[idr_plastico]--
 					carga[idr_electronicos]++
+					jugador_producido[# edificio.jugador, idr_electronicos]++
 					edificio.carga_total--
 					edificio.proceso -= edificio_proceso[index]
 					edificio.start = false
@@ -28,8 +30,8 @@ function scr_ensambladora(edificio = control.null_edificio){
 				edificio_encender(edificio, false,, false)
 		}
 		else{
-			var temp_edificio = edificio.link
-			var carga_2 = temp_edificio.carga
+			temp_edificio = edificio.link
+			carga_2 = temp_edificio.carga
 			if carga[idr_electronicos] + carga_2[idr_electronicos] > 0 and
 				carga[idr_plastico] + carga_2[idr_plastico] > 0 and
 				carga[idr_bateria] + carga_2[idr_bateria] > 0 and
@@ -70,6 +72,7 @@ function scr_ensambladora(edificio = control.null_edificio){
 						carga_2[idr_bateria]--
 						temp_edificio.carga_total--
 					}
+					jugador_producido[# edificio.jugador, idr_modulos]++
 					if carga[idr_modulos] < carga_2[idr_modulos]{
 						carga[idr_modulos]++
 						edificio.carga_total++

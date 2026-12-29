@@ -1,10 +1,10 @@
 function minimapa(){
 	with control{
 		var width = ds_grid_width(terreno), height = ds_grid_height(terreno), temp_surf = surface_create(width * 2, height), temp_array_color = array_create(0, c_black)
-		for(var a = 0; a < ore_max; a++)
+		var a = 0, b = 0, c = 0, d = 0, minimap = -1, edificio = null_edificio
+		for(a = 0; a < ore_max; a++)
 			array_push(temp_array_color, recurso_color[ore_recurso[a]])
 		surface_set_target(temp_surf)
-		var a, b, c, d, edificio
 		for(b = height - 1; b >= 0; b--){
 			c = b & 1
 			for(a = width - 1; a >= 0; a--){
@@ -26,7 +26,7 @@ function minimapa(){
 				}
 			}
 		}
-		var minimap = sprite_create_from_surface(temp_surf, 0, 0, width * 2, height, false, false, 0, 0)
+		minimap = sprite_create_from_surface(temp_surf, 0, 0, width * 2, height, false, false, 0, 0)
 		surface_reset_target()
 		surface_free(temp_surf)
 		return minimap

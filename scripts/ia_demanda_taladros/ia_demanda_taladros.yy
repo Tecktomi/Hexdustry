@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"ia_demanda_taladros",
   "parent":{
-    "name":"ia_cancelar_proyecto",
-    "path":"folders/SCRIPTS/IA/ia_cancelar_proyecto.yy",
+    "name":"IA",
+    "path":"folders/SCRIPTS/IA.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

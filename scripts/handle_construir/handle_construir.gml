@@ -3,6 +3,7 @@ function handle_construir(buffer){
 		var _timer = real(buffer_read(buffer, buffer_u32))
 		var index = real(buffer_read(buffer, buffer_u8))
 		var data = {}
+		var dir = 0, a = 0, b = 0, _jugador = 0, _cheat = false, cambio = null_cambio
 		if tag_edificio_tunel[index]{
 			data.able = bool(buffer_read(buffer, buffer_bool))
 			data.tunel_a = real(buffer_read(buffer, buffer_u16))
@@ -10,11 +11,11 @@ function handle_construir(buffer){
 		}
 		if tag_edificio_tuberia[index]
 			data.liquido = real(buffer_read(buffer, buffer_s8))
-		var dir = real(buffer_read(buffer, buffer_u8))
-		var a = real(buffer_read(buffer, buffer_u16))
-		var b = real(buffer_read(buffer, buffer_u16))
-		var _cheat = bool(buffer_read(buffer, buffer_bool))
-		var _jugador = real(buffer_read(buffer, buffer_u8))
+		dir = real(buffer_read(buffer, buffer_u8))
+		a = real(buffer_read(buffer, buffer_u16))
+		b = real(buffer_read(buffer, buffer_u16))
+		_cheat = bool(buffer_read(buffer, buffer_bool))
+		_jugador = real(buffer_read(buffer, buffer_u8))
 		if servidor{
 			if tag_edificio_tunel[index]{
 				build_able = data.able
@@ -33,7 +34,7 @@ function handle_construir(buffer){
 			data.b = b
 			data.cheat = _cheat
 			data.jugador = _jugador
-			var cambio = {
+			cambio = {
 				step : _timer,
 				tipo : cambio_construir,
 				data : data

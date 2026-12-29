@@ -1,6 +1,7 @@
 function load_edificio(buffer, edificio = control.null_edificio){
 	with control{
-		var mask = buffer_read(buffer, buffer_u64), c = 0, temp_target_dron = U16_1, a
+		var mask = buffer_read(buffer, buffer_u64), c = 0, temp_target_dron = U16_1, a = 0
+		var _vida = 0, len = 0, _len = 0
 		if mask & (1 << c++)
 			edificio.select = real(buffer_read(buffer, buffer_f64))
 		if mask & (1 << c++)
@@ -9,7 +10,7 @@ function load_edificio(buffer, edificio = control.null_edificio){
 			set_edificio(edificio.mode, edificio.select, edificio,, true)
 		if mask & (1 << c++) edificio.input_index = real(buffer_read(buffer, buffer_u8))
 		if mask & (1 << c++) edificio.output_index = real(buffer_read(buffer, buffer_u8))
-		if mask & (1 << c++) edificio.proceso = real(buffer_read(buffer, buffer_f64))
+		edificio.proceso = (mask & (1 << c++)) ? real(buffer_read(buffer, buffer_f64)) : 0
 		if mask & (1 << c++) edificio.start = true
 		for(a = 0; a < rss_max; a++)
 			if mask & (1 << c++){
@@ -17,12 +18,12 @@ function load_edificio(buffer, edificio = control.null_edificio){
 				edificio.carga_total += edificio.carga[a]
 			}
 		if mask & (1 << c++) edificio.carga_id = real(buffer_read(buffer, buffer_u8))
-		if mask & (1 << c++) edificio.fuel = real(buffer_read(buffer, buffer_u16))
+		edificio.fuel = (mask & (1 << c++)) ? real(buffer_read(buffer, buffer_f64)) : 0
 		if mask & (1 << c++) edificio.waiting = true
 		if mask & (1 << c++) edificio.idle = true
 		if mask & (1 << c++) edificio.link = edificios_totales[real(buffer_read(buffer, buffer_u16))]
 		if mask & (1 << c++){
-			var _vida = real(buffer_read(buffer, buffer_f64))
+			_vida = real(buffer_read(buffer, buffer_f64))
 			herir_edificio(edificio_vida[edificio.index] - _vida, edificio, false)
 			edificio.vida = _vida
 		}
@@ -35,7 +36,7 @@ function load_edificio(buffer, edificio = control.null_edificio){
 		if mask & (1 << c++) edificio.edificio_index = real(buffer_read(buffer, buffer_u16))
 		if mask & (1 << c++) encender_luz(true, edificio)
 		if mask & (1 << c++){
-			var len = real(buffer_read(buffer, buffer_u16))
+			len = real(buffer_read(buffer, buffer_u16))
 			array_resize(edificio.procesador_link, 0)
 			for(a = 0; a < len; a++)
 				array_push(edificio.procesador_link, edificios_totales[real(buffer_read(buffer, buffer_u16))])
@@ -53,7 +54,7 @@ function load_edificio(buffer, edificio = control.null_edificio){
 		if mask & (1 << c++) edificio.waiting_dron = true
 		if mask & (1 << c++) change_flujo(real(buffer_read(buffer, buffer_f64)), edificio, edificio.flujo_2)
 		//Datos específicos
-		var _len = real(buffer_read(buffer, buffer_u8))
+		_len = real(buffer_read(buffer, buffer_u8))
 		for(a = 0; a < _len; a++)
 			edificio.variables[a] = buffer_read(buffer, buffer_bool) ? real(buffer_read(buffer, buffer_f64)) : string(buffer_read(buffer, buffer_string))
 		if edificio.index = id_puerto_de_carga{

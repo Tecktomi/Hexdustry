@@ -1,6 +1,6 @@
 function escape_calcular(_agua){
 	with control{
-		var g = ds_grid_create(xsize, ysize), _terrenos_validos = _agua ? tag_agua : terreno_caminable, _cola = array_create(0, 0), _pos = 0, a, b, j, _aa, _bb
+		var g = ds_grid_create(xsize, ysize), _terrenos_validos = _agua ? tag_agua : terreno_caminable, _cola = array_create(0, 0), _pos = 0, a = 0, b = 0, j = 0, _aa = 0, _bb = 0
 		ds_grid_clear(g, -2)
 		for(a = 0; a < xsize; a++)
 			for(b = 0; b < ysize; b++)

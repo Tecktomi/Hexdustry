@@ -1,6 +1,6 @@
 function enlazar(_emisor, _receptor, dir = -1){
 	with control{
-		var e = _emisor.index, r = _receptor.index, i, flag, _vuelta = dir < 0 ? -1 : (dir + 3) mod 6
+		var e = _emisor.index, r = _receptor.index, i = 0, flag = false, _vuelta = dir < 0 ? -1 : (dir + 3) mod 6
 		if not _emisor.emisor or not _receptor.receptor or e = id_tunel
 			exit
 		flag = edificio_output_all[e] or edificio_input_all[r]

@@ -2,12 +2,14 @@ function scr_onda_choque(edificio = control.null_edificio){
 	with control{
 		var index = edificio.index
 		var red = edificio.red, red_power = red.eficiencia
+		var dis = 0, center_x = 0, center_y = 0, a = 0, b = 0, c = 0, _jugador = 0, stun = 0, temp_complex = array_create(0, 0)
+		var temp_array_dron = array_create(0, null_dron), dron = null_dron
 		if edificio.proceso < edificio_proceso[index]{
 			edificio_encender(edificio,,, false)
 			edificio.proceso += red_power
 		}
 		else{
-			var dis, center_x, center_y, a, temp_complex, temp_array_dron, b, c, dron, _jugador = edificio.jugador
+			_jugador = edificio.jugador
 			edificio_encender(edificio, false,, false)
 			if edificio.select = 0{
 				dis = edificio_alcance[index] * clima_vision
@@ -34,7 +36,7 @@ function scr_onda_choque(edificio = control.null_edificio){
 			else if --edificio.select <= 0{
 				edificio.select = 0
 				dis = edificio_alcance[index] * clima_vision + 10
-				var stun = 30 + 10 * edificio.modulo
+				stun = 30 + 10 * edificio.modulo
 				center_x = edificio.center_x
 				center_y = edificio.center_y
 				for(a = array_length(edificio.target_chunks) - 1; a >= 0; a--){

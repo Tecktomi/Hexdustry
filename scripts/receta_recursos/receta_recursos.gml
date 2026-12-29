@@ -1,8 +1,8 @@
 function receta_recursos(receta, recursos = RECURSOS_NORMAL){
 	with control{
-		var a, instruccion, nivel, _receta = array_create(0, array_create(0, 0))
-		var len_receta = array_length(receta)
-		for(a = 0; a < len_receta; a++){
+		var a = 0, instruccion = array_create(0, 0), nivel = 0, _receta = array_create(0, array_create(0, 0))
+		var len = array_length(receta)
+		for(a = 0; a < len; a++){
 			instruccion = receta[a]
 			nivel = 2
 			if instruccion[0] = EDITOR_INSTRUCCION_MENAS

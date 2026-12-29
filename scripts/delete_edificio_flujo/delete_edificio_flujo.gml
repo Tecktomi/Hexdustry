@@ -1,7 +1,10 @@
 function delete_edificio_flujo(edificio = control.null_edificio, flujo = control.null_flujo){
 	with control{
-		var index = edificio.index, a, temp_edificio
+		var index = edificio.index, a = 0, temp_edificio = null_edificio
 		var flujo_link = (flujo = edificio.flujo) ? edificio.flujo_link : edificio.flujo_2_link
+		var flujo_almacen = 0, isla_almacen = 0, aaa = 0, bbb = 0, len = 0, agregado = array_create(0, false), visited = array_create(0, false)
+		var isla = array_create(0, null_edificio), pila = array_create(0, null_edificio), temp_flujo_link = array_create(0, null_edificio)
+		var temp_list = array_create(0, 0), nodo = null_edificio, temp_flujo_2 = null_flujo
 		change_flujo(0, edificio, flujo)
 		array_disorder_remove_flujo(flujo, edificio)
 		if array_length(flujo.edificios) = 0{
@@ -22,7 +25,9 @@ function delete_edificio_flujo(edificio = control.null_edificio, flujo = control
 				}
 				array_resize((flujo = edificio.flujo) ? edificio.flujo_link : edificio.flujo_2_link, 0)
 				//Revisar nuevo estado de red
-				var flujo_almacen = 0, agregado = array_create(array_length(edificios_totales), false), visited = array_create(array_length(edificios_totales), false), nodo = null_edificio, isla, isla_almacen, pila, temp_flujo_link, temp_flujo_2
+				agregado = array_create(array_length(edificios_totales), false)
+				visited = array_create(array_length(edificios_totales), false)
+				nodo = null_edificio
 				for(a = array_length(flujo.edificios) - 1; a >= 0; a--)
 					flujo_almacen += edificio_flujo_almacen[flujo.edificios[a].index]
 				while array_length(flujo.edificios) > 0{
@@ -59,7 +64,7 @@ function delete_edificio_flujo(edificio = control.null_edificio, flujo = control
 							if temp_edificio.flujo = flujo{
 								temp_edificio.flujo = temp_flujo_2
 								temp_edificio.punteros[ptre_flujo_1] = a
-								if edificio_flujo_consumo[temp_edificio.index] > 0
+								if temp_edificio.flujo_consumo_max > 0
 									temp_flujo_2.consumo += temp_edificio.flujo_consumo
 								else
 									temp_flujo_2.generacion -= temp_edificio.flujo_consumo
@@ -92,9 +97,9 @@ function delete_edificio_flujo(edificio = control.null_edificio, flujo = control
 		array_resize((flujo = edificio.flujo) ? edificio.flujo_link : edificio.flujo_2_link, 0)
 		if index = id_tuberia_subterranea
 			edificio.link.link = null_edificio
-		var temp_list = get_arround(edificio.a, edificio.b, edificio.dir, edificio_size[index]), aaa, bbb
-		var len_temp_list = array_length(temp_list)
-		for(a = 0; a < len_temp_list;){
+		temp_list = get_arround(edificio.a, edificio.b, edificio.dir, edificio_size[index])
+		len = array_length(temp_list)
+		for(a = 0; a < len;){
 			aaa = temp_list[a++]
 			bbb = temp_list[a++]
 			if aaa < 0 or bbb < 0 or aaa >= xsize or bbb >= ysize or not edificio_bool[# aaa, bbb]

@@ -1,18 +1,20 @@
 function scroll_list_end(){
 	with control{
+		var max_width = 0, size = 0, a = 0, len = 0, color = 0, item_height = 0
 		if not editor_list
 			exit
 		if get_keyboard_string >= 0{
-			var max_width = 0, size = array_length(editor_array_name), a
+			size = array_length(editor_array_name)
 			if array_length(editor_array) = 0{
 				editor_array = array_create(size)
 				for(a = 0; a < size; a++)
 					editor_array[a] = a
 			}
-			var len_a = min(editor_max_height, size)
-			for(a = 0; a < len_a; a++)
+			len = min(editor_max_height, size)
+			for(a = 0; a < len; a++)
 				max_width = max(max_width, string_width(editor_array_name[deslizante[get_keyboard_string] + a]))
-			var color = draw_get_color(), item_height = editor_item_size
+			color = draw_get_color()
+			item_height = editor_item_size
 			draw_set_color(ui_fondo)
 			draw_rectangle(editor_xpos, editor_ypos + item_height, editor_xpos + max_width + item_height, editor_ypos + item_height * (min(editor_max_height, size) + 1), false)
 			draw_set_color(ui_borde)

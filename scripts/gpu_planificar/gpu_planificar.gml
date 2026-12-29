@@ -1,6 +1,6 @@
 function gpu_planificar(_instrucciones){
 	with control{
-		var _size = array_length(_instrucciones), _plan = array_create(_size + 1, -1), i = 0, j, v, _ganancia, _costo
+		var _size = array_length(_instrucciones), _plan = array_create(_size + 1, -1), i = 0, j = 0, v = 0, _ganancia = 0, _costo = 0
 		if gpu_gen_forzar = GPU_FORZAR_CPU or (not gpu_gen_activa and gpu_gen_forzar != GPU_FORZAR_GPU)
 			return _plan
 		while i <= _size{

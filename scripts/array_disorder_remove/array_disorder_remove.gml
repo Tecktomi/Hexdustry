@@ -1,11 +1,12 @@
 function array_disorder_remove(array = array_create(0, 0), struct = {}, pointer){
 	var len = array_length(array), point = real(struct.punteros[pointer])
+	var temp_struct = control.null_edificio
 	struct.punteros[pointer] = -1
 	if point = len - 1{
 		array_pop(array)
 		exit
 	}
-	var temp_struct = array[len - 1]
+	temp_struct = array[len - 1]
 	if pointer < 0 or pointer >= array_length(struct.punteros)
 		show_error($"ERROR - array_disorder_remove\n{string_struct(struct, 1)} no tiene punteros hasta {pointer}", true)
 	if array[point] != struct

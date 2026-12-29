@@ -45,9 +45,10 @@ function add_dron(a, b, index, _jugador = jugador, def = false, _oleada = false)
 			mov_x : 0,
 			mov_y : 0
 		}
+		var temp_complex = array_create(0, 0)
 		if def
 			return dron
-		var temp_complex = abtoxy(a, b)
+		temp_complex = abtoxy(a, b)
 		dron.random_int = random(1)
 		dron.y = temp_complex[1] + random_range(-4, 4)
 		dron.x = temp_complex[0] + random_range(-4, 4)
@@ -60,8 +61,7 @@ function add_dron(a, b, index, _jugador = jugador, def = false, _oleada = false)
 			dron.vida_max = ceil(dron.vida * power((oleada_count + 3) / 3, 1.1) * multiplicador_vida_enemigos / 100)
 			dron.vida = dron.vida_max
 		}
-		else
-			drones_construidos++
+		jugador_conteo[# _jugador, CONTEO_DRONES]++
 		if _oleada{
 			if dron_aereo[index] and not brandom()
 				dron_set_target(dron, [id_silo_de_misiles, id_planta_nuclear, id_generador_geotermico, id_turbina, id_generador, id_panel_solar, id_nucleo])

@@ -1,6 +1,6 @@
 function campo_crear(_equipo, _agua, a, b, _previo = false){
 	with control{
-		var _campo
+		var _campo = null_campo
 		if not _previo and is_struct(campo_previo) and campo_previo.campo.equipo = _equipo and campo_previo.campo.agua = _agua and campo_previo.campo.a = a and campo_previo.campo.b = b{
 			_campo = campo_previo.campo
 			campo_propagar(_campo, campo_previo.cubos, 0, campo_previo.paso)

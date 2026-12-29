@@ -1,7 +1,8 @@
 function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_layer : 0, _tecnologia : false}){
 	with control{
 		var ei = enciclopedia_item, _this_input_layer = param._this_input_layer, _tecnologia = param._tecnologia
-		var a, b, t, acciones
+		var a = 0, b = 0, t = "", acciones = array_create(0, -1)
+		var len = 0, _fin = 0, size = 0, flag = true, temp_text = ""
 		draw_set_font(font_titulo)
 		ypos = draw_text_ypos(xpos + 10, ypos, edificio_nombre[ei])
 		draw_set_font(font_normal)
@@ -11,24 +12,24 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 		if array_length(edificio_precio_id[ei]) > 0{
 			t = $"{L.enciclopedia_coste_construccion}:"
 			acciones = array_create(0, enciclopedia_link)
-			var len_edificio_precio_id = array_length(edificio_precio_id[ei])
-			for(a = 0; a < len_edificio_precio_id; a++)
+			len = array_length(edificio_precio_id[ei])
+			for(a = 0; a < len; a++)
 				t += "\n " + texto_item(3, edificio_precio_id[ei, a], acciones, false, $"{edificio_precio_num[ei, a]} ")
 			ypos = draw_texto(xpos + 10, ypos + 10, 0, t, _this_input_layer, acciones)
 		}
 		if array_length(edificio_input_id[ei]) > 0{
 			t = $"{L.enciclopedia_consume}:"
 			acciones = array_create(0, enciclopedia_link)
-			var len_edificio_input_id = array_length(edificio_input_id[ei])
-			for(a = 0; a < len_edificio_input_id; a++)
+			len = array_length(edificio_input_id[ei])
+			for(a = 0; a < len; a++)
 				t += "\n " + texto_item(3, edificio_input_id[ei, a], acciones, false)
 			ypos = draw_texto(xpos + 10, ypos + 10, 0, t, _this_input_layer, acciones)
 		}
 		if array_length(edificio_output_id[ei]) > 0 and not (edificio_input_all[ei] and edificio_output_all[ei]){
 			t = $"{L.enciclopedia_produce}:"
 			acciones = array_create(0, enciclopedia_link)
-			var len_edificio_output_id = array_length(edificio_output_id[ei])
-			for(a = 0; a < len_edificio_output_id; a++)
+			len = array_length(edificio_output_id[ei])
+			for(a = 0; a < len; a++)
 				t += "\n " + texto_item(3, edificio_output_id[ei, a], acciones, false)
 			ypos = draw_texto(xpos + 10, ypos + 10, 0, t, _this_input_layer, acciones)
 		}
@@ -40,8 +41,8 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 		if edificio_flujo[ei]{
 			ypos += 10
 			t = ""
-			var len_edificio_flujo_liquido = array_length(edificio_flujo_liquido[ei])
-			for(a = 0; a < len_edificio_flujo_liquido; a++)
+			len = array_length(edificio_flujo_liquido[ei])
+			for(a = 0; a < len; a++)
 				t += (t = "" ? "" : " & ") + texto_liquido(edificio_flujo_liquido[ei, a])
 			if t = ""
 				t = L.flujo_liquido
@@ -62,10 +63,10 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 				draw_sprite_ext(edificio_sprite_2[ei], 0, room_width - 200 + 24, 200 + 14, 2, 2, 0, c_white, 1)
 			else
 				draw_sprite_ext(edificio_sprite_2[ei], 0, room_width - 200, 200, 2, 2, 0, c_white, 1)
-		var _fin = ypos + (((_tecnologia and edificio_tecnologia[jugador, ei]) or cheat) ? 80 : 10)
+		_fin = ypos + (((_tecnologia and edificio_tecnologia[jugador, ei]) or cheat) ? 80 : 10)
 		if _tecnologia and tecnologia{
 			sprite_boton_text = ""
-			var size = array_length(tecnologia_prev[ei])
+			size = array_length(tecnologia_prev[ei])
 			xpos = 800
 			ypos = 200
 			for(a = 0; a < size; a++){
@@ -108,10 +109,9 @@ function panel_enciclopedia_edificio(xpos = 0, ypos = 0, param = {_this_input_la
 			if edificio_tecnologia[jugador, ei]
 				draw_set_color(ui_boton_verde)
 			else if edificio_tecnologia_desbloqueable[jugador, ei]{
-				var flag = true, temp_text = ""
 				if not cheat{
-					var len_tecnologia_precio_id = array_length(tecnologia_precio_id[ei])
-					for(a = 0; a < len_tecnologia_precio_id; a++){
+					len = array_length(tecnologia_precio_id[ei])
+					for(a = 0; a < len; a++){
 						temp_text += $"\n{recurso_nombre[tecnologia_precio_id[ei, a]]}: {round(tecnologia_precio_num[ei, a] * tecnologia_precio_multiplicador)}"
 						if jugador_recursos[jugador, tecnologia_precio_id[ei, a]] < round(tecnologia_precio_num[ei, a] * tecnologia_precio_multiplicador){
 							flag = false

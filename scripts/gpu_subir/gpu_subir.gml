@@ -1,6 +1,6 @@
 function gpu_subir(){
 	with control{
-		var a, b, e, v, _buf, _sup
+		var a = 0, b = 0, e = 0, v = 0, _buf = 0, _sup = 0
 		if gpu_gen_metodo = GPU_METODO_HEX{
 			_buf = gpu_buffer(24 * (xsize * ysize + 1) + 1, "hex_subida")
 			_sup = gpu_superficie(6 * ysize, xsize, "hex")

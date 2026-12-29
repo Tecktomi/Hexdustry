@@ -1,5 +1,6 @@
 function set_grid_size(limpiar = true){
 	with control{
+		var a = 0, b = 0, c = 0, aplus = 0
 		if limpiar
 			clear_edificios()
 		chunk_xsize = ceil(xsize / CHUNK_WIDTH)
@@ -18,7 +19,6 @@ function set_grid_size(limpiar = true){
 		ds_grid_clear(ore_amount, 0)
 		ds_grid_resize(terreno, xsize, ysize)
 		ds_grid_clear(terreno, 1)
-		var a, b, c, aplus
 		ds_grid_resize(ore_random, xsize, ysize)
 		ds_grid_resize(pre_abtoxy, xsize + 2, ysize + 2)
 		ds_grid_resize(pre_abtox, xsize + 2, ysize + 2)
@@ -120,6 +120,10 @@ function set_grid_size(limpiar = true){
 		ds_grid_clear(ia_grid_agua, infinity)
 		ds_grid_resize(ia_grid_dulce, xsize, ysize)
 		ds_grid_clear(ia_grid_dulce, infinity)
+		ds_grid_resize(ia_grid_salada, xsize, ysize)
+		ds_grid_clear(ia_grid_salada, infinity)
+		ds_grid_resize(ia_grid_acido, xsize, ysize)
+		ds_grid_clear(ia_grid_acido, infinity)
 		ds_grid_resize(ia_chunk_rss, chunk_xsize, chunk_ysize)
 		ds_grid_clear(ia_chunk_rss, 0)
 		ds_grid_resize(ia_chunk_tipo, chunk_xsize, chunk_ysize)
@@ -148,6 +152,7 @@ function set_grid_size(limpiar = true){
 		ds_grid_clear(ia_grid_contorno, 0)
 		ds_grid_resize(ia_ruta_distancia, xsize, ysize)
 		ds_grid_resize(ia_tiles_central, xsize, ysize)
+		ds_grid_resize(ia_tiles_alta, xsize, ysize)
 		ds_grid_resize(ia_ruta_cerrado, xsize, ysize)
 		ds_grid_resize(ia_grid_tomas, xsize, ysize)
 		ds_grid_clear(ia_grid_tomas, 0)
@@ -157,7 +162,6 @@ function set_grid_size(limpiar = true){
 		ds_grid_clear(ia_mezclable, 0)
 		ds_grid_resize(ia_chunk_construidos, chunk_xsize, chunk_ysize)
 		ds_grid_clear(ia_chunk_construidos, false)
-		ds_grid_resize(ia_chunk_defendidos, chunk_xsize, chunk_ysize)
-		ds_grid_clear(ia_chunk_defendidos, false)
+		ds_grid_resize(ia_chunk_defensa, chunk_xsize, chunk_ysize)
 	}
 }

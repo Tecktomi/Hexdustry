@@ -6,7 +6,7 @@
   "name":"ia_find_terreno",
   "parent":{
     "name":"ia_find_fuente",
-    "path":"folders/SCRIPTS/IA/step/ia_step/ia_find_fuente.yy",
+    "path":"folders/SCRIPTS/IA/ia_find_fuente.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

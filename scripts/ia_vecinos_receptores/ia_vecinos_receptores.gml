@@ -1,8 +1,8 @@
 function ia_vecinos_receptores(_celdas, _rss, _tiles_usados = undefined){
 	with control{
-		var _res = 0, i, j, a, b, _aa, _bb, _pos, e
-		var len_celdas = array_length(_celdas)
-		for(i = 0; i < len_celdas; i += 2){
+		var _res = 0, i = 0, j = 0, a = 0, b = 0, _aa = 0, _bb = 0, _pos = array_create(0, 0), e = null_edificio
+		var len = array_length(_celdas)
+		for(i = 0; i < len; i += 2){
 			a = _celdas[i]
 			b = _celdas[i + 1]
 			for(j = 0; j < 6; j++){

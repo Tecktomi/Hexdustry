@@ -1,6 +1,6 @@
 function draw_lista_archivos(carpeta, extension, archivos, sprites){
 	with control{
-		var a, temp_text, xpos = 120, ypos = 200, out = -1
+		var a = 0, temp_text = "", xpos = 120, ypos = 200, out = -1
 		draw_set_valign(fa_bottom)
 		for(a = 0; a < array_length(archivos); a++){
 			temp_text = file_format(archivos[a])

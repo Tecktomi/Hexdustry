@@ -1,6 +1,6 @@
 function toca_lado(edificio, _desde, _hasta, _otro, dir = -1){
 	with control{
-		var i, c, a, b
+		var i = 0, c = 0, a = 0, b = 0
 		for(i = _desde; i <= _hasta; i++){
 			c = (edificio.dir + i) mod 6
 			if dir >= 0{

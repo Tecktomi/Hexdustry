@@ -1,16 +1,18 @@
 function draw_boton(x, y, texto, back_color = ui_gris, text_color = ui_texto, boton = mb_left, box = true, _input_layer = 0, width = 0){
 	with control{
+		var color = 0, height = 0, xx = 0, yy = 0, offset = 0, hover = false
 		if texto = ""
 			return false
-		var color = draw_get_color(), height = string_height(texto)
+		color = draw_get_color()
+		height = string_height(texto)
 		if width = 0
 			width = string_width(texto)
 		else
 			width = max(width, string_width(texto))
-		var xx = draw_get_halign() = fa_left ? 0 : (draw_get_halign() = fa_center ? width / 2 : width)
-		var yy = draw_get_valign() = fa_top ? 0 : (draw_get_valign() = fa_middle ? height / 2 : height)
-		var offset = 8 + 24 * not DEVISE
-		var hover = (_input_layer = input_layer and mouse_x > x - xx and mouse_y > y - yy and ((box and mouse_x < x + width + offset - xx and mouse_y < y + height + offset - yy) or (not box and mouse_x < x + width - xx and mouse_y < y + height - yy)))
+		xx = draw_get_halign() = fa_left ? 0 : (draw_get_halign() = fa_center ? width / 2 : width)
+		yy = draw_get_valign() = fa_top ? 0 : (draw_get_valign() = fa_middle ? height / 2 : height)
+		offset = 8 + 24 * not DEVISE
+		hover = (_input_layer = input_layer and mouse_x > x - xx and mouse_y > y - yy and ((box and mouse_x < x + width + offset - xx and mouse_y < y + height + offset - yy) or (not box and mouse_x < x + width - xx and mouse_y < y + height - yy)))
 		if box{
 			draw_set_color(hover ? ui_boton_color_hover[back_color] : ui_boton_color[back_color])
 			draw_roundrect(x - xx, y - yy, x + width + offset - xx, y + height + offset - yy, false)

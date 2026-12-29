@@ -1,7 +1,8 @@
 function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_edificio, size : 0, b : 0}){
 	with control{
 		var xpos = param.xpos, ypos = param.ypos, edificio = param.edificio, size = param.size
-		var pc = edificio.instruccion[a], pc0 = pc[0], signs, temp_val
+		var pc = edificio.instruccion[a], pc0 = pc[0], signs = array_create(0, ""), temp_val = 0
+		var val = 0, flag = true, signs_subindex = array_create(0, false)
 		xpos = 150
 		draw_set_color(c_green)
 		card_begin(xpos, ypos)
@@ -93,7 +94,6 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			if pc[6] and (pc[7] < 0 or pc[7] > size)
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 7, valor : clamp(pc[7], 0, size)}, true)
 			xpos += text_x
-			var val = 0, flag = true
 			if pc[6] = 0{
 				if is_real(edificio.variables[pc[7]])
 					val = real(edificio.variables[pc[7]])
@@ -121,7 +121,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 		//Set VAR_{A} to [eneabled, carga, etc...][VAR]{B} from LINK[VAR]{C}
 		else if pc0 = 5{
 			signs = procesador_nombres_read_data
-			var signs_subindex = [false, true, false, false, false, false, false, false, false, false, false, false, false]
+			signs_subindex = [false, true, false, false, false, false, false, false, false, false, false, false, false]
 			xpos = draw_text_xpos(xpos, ypos, $"{L.procesador_set} VAR_")
 			temp_val = procesador_var(xpos, ypos, pc, 1)
 			if pc[1] != temp_val

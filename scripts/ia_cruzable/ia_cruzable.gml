@@ -1,12 +1,13 @@
 function ia_cruzable(a, b, j, _tiles_usados){
 	with control{
+		var d = 0, _aa = 0, _bb = 0, e = null_edificio, p = null_edificio, _destino = null_edificio
 		if a < 0 or b < 0 or a >= xsize or b >= ysize or not edificio_bool[# a, b]
 			return false
-		var e = edificio_id[# a, b], d, _aa, _bb, p
+		e = edificio_id[# a, b]
 		if e.jugador = JUGADOR_IA and e.index = id_cruce{
-			d = edificio_tras_cruces(a, b, j mod 3, JUGADOR_IA)
+			_destino = edificio_tras_cruces(a, b, j mod 3, JUGADOR_IA)
 			p = edificio_tras_cruces(a, b, j mod 3 + 3, JUGADOR_IA)
-			return d = null_edificio or p = null_edificio or not (array_contains(d.outputs, p) or array_contains(p.outputs, d))
+			return _destino = null_edificio or p = null_edificio or not (array_contains(_destino.outputs, p) or array_contains(p.outputs, _destino))
 		}
 		if e.jugador != JUGADOR_IA or not tag_edificio_cinta[e.index] or tag_edificio_cinta_reforzada[e.index] or array_length(e.inputs) > 1
 			return false

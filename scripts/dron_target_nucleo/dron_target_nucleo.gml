@@ -1,6 +1,6 @@
 function dron_target_nucleo(dron = control.null_dron){
 	with control{
-		var i, edificio, _jugador = dron.jugador, dis = infinity, a = clamp(dron.a, 0, xsize - 1), b = clamp(dron.b, 0, ysize - 1), xx = dron.x, yy = dron.y, c, _campo, _clave
+		var i = 0, edificio = null_edificio, _jugador = dron.jugador, dis = infinity, a = clamp(dron.a, 0, xsize - 1), b = clamp(dron.b, 0, ysize - 1), xx = dron.x, yy = dron.y, c = 0, _campo = null_campo, _clave = 0
 		if dron_aereo[dron.index]{
 			for(c = 0; c < EQUIPO_LIMIT; c++) if aliados[# _jugador, c]
 				for(i = array_length(edificios_jugador_index[c, id_nucleo]) - 1; i >= 0; i--){

@@ -1,6 +1,6 @@
 function gpu_manchas(_instruccion, _indice){
 	with control{
-		var _bytes = 4 * xsize * ysize, _buf = gpu_buffer(_bytes, "manchas"), _centros = gpu_superficie(xsize, ysize, $"manchas{_indice}"), _mascara = gpu_superficie(xsize, ysize, $"manchas{_indice}b"), a, b, _pos, _largo = _instruccion[2]
+		var _bytes = 4 * xsize * ysize, _buf = gpu_buffer(_bytes, "manchas"), _centros = gpu_superficie(xsize, ysize, $"manchas{_indice}"), _mascara = gpu_superficie(xsize, ysize, $"manchas{_indice}b"), a = 0, b = 0, _pos = array_create(0, 0), _largo = _instruccion[2]
 		buffer_fill(_buf, 0, buffer_u32, 0xFF000000, _bytes)
 		repeat(ceil(_instruccion[3] * xsize * ysize / 10000)){
 			a = irandom(xsize - 1)

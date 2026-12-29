@@ -1,6 +1,6 @@
 function ia_medir_bloqueo(){
 	with control{
-		var i, v
+		var i = 0, v = array_create(0, 0)
 		ds_grid_copy(ia_bloqueo, edificio_bool)
 		ds_grid_multiply_region(ia_bloqueo, 0, 0, xsize - 1, ysize - 1, IA_SUELO_OCUPADO)
 		ds_grid_add_grid_region(ia_bloqueo, ia_suelo, 0, 0, xsize - 1, ysize - 1, 0, 0)

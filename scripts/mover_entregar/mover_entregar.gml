@@ -1,6 +1,7 @@
 function mover_entregar(edificio, temp_edificio, out){
 	with control{
 		var index = temp_edificio.index, dir = edificio.dir
+		var temp_dir = 0
 		edificio.carga[out]--
 		edificio.carga_total--
 		if temp_edificio.jugador >= 2 and mision_actual >= 0 and mision.objetivo = idm_cargar_edificio and mision.target_id = index
@@ -23,7 +24,7 @@ function mover_entregar(edificio, temp_edificio, out){
 		temp_edificio.carga_id = out
 		camino_despertar(temp_edificio)
 		if edificio_camino[index] and edificio_camino[edificio.index]{
-			var temp_dir = temp_edificio.dir
+			temp_dir = temp_edificio.dir
 			if temp_dir != dir{
 				if (temp_dir = ((dir + 1) mod 6)) or (temp_dir = ((dir + 5) mod 6))
 					temp_edificio.proceso = edificio_proceso[index] / 3

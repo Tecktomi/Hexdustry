@@ -1,6 +1,6 @@
 function mapa_desempaquetar(){
 	with control{
-		var a, b, c, buffer = buffer_decompress(mapa_buffer)
+		var a = 0, b = 0, c = 0, buffer = buffer_decompress(mapa_buffer)
 		if buffer < 0
 			return false
 		buffer_seek(buffer, buffer_seek_start, 0)

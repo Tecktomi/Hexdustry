@@ -1,11 +1,13 @@
 function ia_contorno(d, _tiles_usados, _hacia = undefined){
 	with control{
-		var _rss = ore_recurso[d.ore], _tam = edificio_size[id_taladro] - 1, _cadena = array_create(0, 0), _taladros = array_create(0, array_create(4, 0)), _ultimo = [0, 0], _ramas, _oa, _ob, a, b, c, i, j, k, m, n, p, q, r, t, v, aa, bb
+		var _rss = ore_recurso[d.ore], _tam = edificio_size[id_taladro] - 1, _cadena = array_create(0, 0), _taladros = array_create(0, array_create(4, 0)), _ultimo = [0, 0], _ramas = array_create(0, array_create(0, 0)), _oa = 0, _ob = 0, a = 0, b = 0, c = array_create(0, 0), i = 0, j = 0, k = 0, m = 0, n = 0, p = 0, q = 0, r = {}, t = array_create(0, 0), v = 0, aa = 0, bb = 0
+		var len = 0, _max = 0, _vivas = 2, _pasos = 0, _mejor = 0, w = 0, u = 0, ca = 0, cb = 0, _ok = false, _anillo = array_create(0, 0)
+		var _tramos = array_create(0, array_create(4, 0)), _lados = array_create(0, {}), l = array_create(0, array_create(0, 0)), _huella = array_create(0, 0)
 		#region Marcar yacimiento
 			c = array_create(0, 0)
 			ds_grid_clear(ia_grid_yacimiento, false)
-			var len_celdas = array_length(d.celdas)
-			for(i = 0; i < len_celdas; i += 2)
+			len = array_length(d.celdas)
+			for(i = 0; i < len; i += 2)
 				if ore[# d.celdas[i], d.celdas[i + 1]] = d.ore{
 					ia_grid_yacimiento[# d.celdas[i], d.celdas[i + 1]] = true
 					array_push(c, d.celdas[i], d.celdas[i + 1])
@@ -15,10 +17,9 @@ function ia_contorno(d, _tiles_usados, _hacia = undefined){
 		#region Elegir la celda de salida
 			a = 0
 			b = 0
-			var _anillo = array_create(0, 0), _tramos = array_create(0, array_create(4, 0)), _max = 0
 			ds_grid_clear(ia_grid_borde, 0)
-			len_celdas = array_length(d.celdas)
-			for(i = 0; i < len_celdas; i += 2)
+			len = array_length(d.celdas)
+			for(i = 0; i < len; i += 2)
 				for(j = 0; j < 6; j++){
 					aa = d.celdas[i] + DESFACE_A[d.celdas[i + 1] & 1, j]
 					bb = d.celdas[i + 1] + DESFACE_B[d.celdas[i + 1] & 1, j]
@@ -31,8 +32,8 @@ function ia_contorno(d, _tiles_usados, _hacia = undefined){
 					else
 						ia_grid_borde[# aa, bb] = IA_BORDE_CERRADO
 				}
-			var len_anillo = array_length(_anillo)
-			for(i = 0; i < len_anillo; i += 2){
+			len = array_length(_anillo)
+			for(i = 0; i < len; i += 2){
 				if ia_grid_borde[# _anillo[i], _anillo[i + 1]] != IA_BORDE_LIBRE
 					continue
 				t = [_anillo[i], _anillo[i + 1]]
@@ -69,7 +70,7 @@ function ia_contorno(d, _tiles_usados, _hacia = undefined){
 			_ob = _tramos[i][2]
 		#endregion
 		#region Rodear el yacimiento por los dos lados
-			var _lados = array_create(0, {giro : 0, celdas : array_create(0, 0), mano : 0, hueco : 0, vueltas : 0, fin : false}), _vivas = 2, _pasos = 0, _ok
+			_lados = array_create(0, {giro : 0, celdas : array_create(0, 0), mano : 0, hueco : 0, vueltas : 0, fin : false})
 			ds_grid_clear(ia_grid_contorno, 0)
 			for(k = 0; k < 6; k++){
 				aa = _oa + DESFACE_A[_ob & 1, k]
@@ -160,19 +161,20 @@ function ia_contorno(d, _tiles_usados, _hacia = undefined){
 							a = _ramas[q][i]
 							b = _ramas[q][i + 1]
 							t = undefined
-							var l = ia_contactos_celda[b & 1], _mejor = -1, w, u, ca, cb
-							var len_l = array_length(l)
-							for(k = 0; k < len_l; k++){
+							l = ia_contactos_celda[b & 1]
+							_mejor = -1
+							len = array_length(l)
+							for(k = 0; k < len; k++){
 								aa = a + l[k][1]
 								bb = b + l[k][2]
 								if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
 									continue
-								v = GET_SIZE[bb & 1, l[k][3]][_tam]
+								_huella = GET_SIZE[bb & 1, l[k][3]][_tam]
 								w = 0
 								u = 0
-								for(j = array_length(v) - 2; j >= 0; j -= 2){
-									ca = aa + v[j]
-									cb = bb + v[j + 1]
+								for(j = array_length(_huella) - 2; j >= 0; j -= 2){
+									ca = aa + _huella[j]
+									cb = bb + _huella[j + 1]
 									if ca < 0 or cb < 0 or ca >= xsize or cb >= ysize or ia_grid_contorno[# ca, cb] != 0 or ia_grid_borde[# ca, cb] = IA_BORDE_TALADRO or (ia_bloqueo[# ca, cb] & (IA_SUELO_OBRA | IA_SUELO_AISLADO)) != 0 or _tiles_usados[# ca, cb]
 										break
 									if ia_grid_yacimiento[# ca, cb]{
@@ -184,11 +186,11 @@ function ia_contorno(d, _tiles_usados, _hacia = undefined){
 								}
 								if j >= 0 or w < m or (m = 1 and u < IA_TALADRO_RESTO)
 									continue
-								v = GET_ARROUND[bb & 1, l[k][3]][_tam]
+								_huella = GET_ARROUND[bb & 1, l[k][3]][_tam]
 								p = 0
-								for(j = array_length(v) - 2; j >= 0; j -= 2){
-									ca = aa + v[j]
-									cb = bb + v[j + 1]
+								for(j = array_length(_huella) - 2; j >= 0; j -= 2){
+									ca = aa + _huella[j]
+									cb = bb + _huella[j + 1]
 									if ca < 0 or cb < 0 or ca >= xsize or cb >= ysize
 										continue
 									if ia_grid_contorno[# ca, cb] != 0
@@ -208,11 +210,11 @@ function ia_contorno(d, _tiles_usados, _hacia = undefined){
 						t[3] = (q = 0) ? i div 2 : -(i div 2)
 						array_push(_taladros, t)
 						ia_marcar_celdas(get_size(t[1], t[2], t[0], _tam + 1), ia_grid_borde, IA_BORDE_TALADRO)
-						v = GET_ARROUND[t[2] & 1, t[0]][_tam]
-						var len_v = array_length(v)
-						for(j = 0; j < len_v; j += 2){
-							aa = t[1] + v[j]
-							bb = t[2] + v[j + 1]
+						_huella = GET_ARROUND[t[2] & 1, t[0]][_tam]
+						len = array_length(_huella)
+						for(j = 0; j < len; j += 2){
+							aa = t[1] + _huella[j]
+							bb = t[2] + _huella[j + 1]
 							if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
 								continue
 							k = ia_grid_contorno[# aa, bb]
@@ -229,8 +231,8 @@ function ia_contorno(d, _tiles_usados, _hacia = undefined){
 			array_push(_cadena, _ramas[1][2 * i], _ramas[1][2 * i + 1])
 		for(i = 0; i <= _ultimo[0]; i++)
 			array_push(_cadena, _ramas[0][2 * i], _ramas[0][2 * i + 1])
-		var len_taladros = array_length(_taladros)
-		for(i = 0; i < len_taladros; i++)
+		len = array_length(_taladros)
+		for(i = 0; i < len; i++)
 			_taladros[i][3] += _ultimo[1]
 		return {cadena : _cadena, cero : _ultimo[1], taladros : _taladros}
 	}

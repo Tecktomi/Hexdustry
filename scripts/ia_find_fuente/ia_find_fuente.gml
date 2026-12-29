@@ -1,10 +1,11 @@
 function ia_find_fuente(_tipos, _tiles_usados, _cerca = undefined){
 	with control{
-		var r = {flag : false, valor : infinity}, i, j, k, p, q, _rss
-		var len_tipos = array_length(_tipos)
-		for(i = 0; i < len_tipos; i++){
+		var r = {flag : false, valor : infinity}, i = 0, j = 0, k = 0, p = array_create(0, 0), q = null_fuente, _rss = 0
+		var len = array_length(_tipos)
+		var len_2 = 0, _size = 0
+		for(i = 0; i < len; i++){
 			_rss = _tipos[i]
-			if is_undefined(ia_productor[_rss]) or ia_subproducto[_rss] >= 0 and array_length(ia_vetas[_rss]) = 0
+			if is_undefined(ia_productor[_rss]) or ia_subproducto[_rss] >= 0 and array_length(ia_vetas[_rss]) = 0 and array_length(ia_procesos[_rss]) = 0
 				continue
 			k = array_get_index(ore_recurso, _rss)
 			if k >= 0{
@@ -14,6 +15,7 @@ function ia_find_fuente(_tipos, _tiles_usados, _cerca = undefined){
 				q.rss = _rss
 				q.sale = _rss
 				q.index = id_taladro
+				q.orig = q.conectado ? undefined : [id_taladro, q.dir, q.ta, q.tb]
 				return q
 			}
 			q = ia_find_terreno(_rss, _tiles_usados, -1, r.valor, _cerca)
@@ -21,8 +23,8 @@ function ia_find_fuente(_tipos, _tiles_usados, _cerca = undefined){
 				r = q
 				r.sale = _rss
 			}
-			var len_ia_procesos = array_length(ia_procesos[_rss])
-			for(j = 0; j < len_ia_procesos; j++){
+			len_2 = array_length(ia_procesos[_rss])
+			for(j = 0; j < len_2; j++){
 				p = ia_procesos[_rss][j]
 				if not ia_desbloqueado(p[1])
 					continue
@@ -36,7 +38,7 @@ function ia_find_fuente(_tipos, _tiles_usados, _cerca = undefined){
 		if r.flag{
 			r.index = id_taladro_electrico
 			#region Colocar el taladro y el procesador
-				var _size = edificio_size[id_taladro_electrico]
+				_size = edificio_size[id_taladro_electrico]
 				array_push(ia_build_queue, [id_taladro_electrico, r.dir, r.ta, r.tb])
 				ia_reclamar_chunk(r.ta, r.tb, r.rss + 1)
 				ia_marcar_celdas(get_size(r.ta, r.tb, r.dir, _size), _tiles_usados, IA_USADO_EMISOR + r.rss)
@@ -44,6 +46,7 @@ function ia_find_fuente(_tipos, _tiles_usados, _cerca = undefined){
 					array_push(ia_build_queue, [r.proc, r.pd, r.pa, r.pb])
 					ia_marcar_celdas(get_size(r.pa, r.pb, r.pd, edificio_size[r.proc]), _tiles_usados, IA_USADO_EMISOR + r.sale)
 				}
+				r.orig = (r.proc >= 0) ? [r.proc, r.pd, r.pa, r.pb] : [id_taladro_electrico, r.dir, r.ta, r.tb]
 			#endregion
 		}
 		return r

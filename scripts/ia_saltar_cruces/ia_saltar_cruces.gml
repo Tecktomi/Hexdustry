@@ -1,6 +1,6 @@
 function ia_saltar_cruces(a, b, dir){
 	with control{
-		var aa
+		var aa = 0
 		do{
 			aa = a + DESFACE_A[b & 1, dir]
 			b += DESFACE_B[b & 1, dir]

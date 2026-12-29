@@ -1,6 +1,6 @@
 function reset_sesion(){
 	with control{
-		var a, b, c, flag
+		var a = 0, b = 0, c = 0, flag = false
 		tutorial = 0
 		territorio_actual = -1
 		mapa_recursos = RECURSOS_NORMAL

@@ -1,5 +1,5 @@
 function texto_dibujar(m, x, y){
-	var cmds = m.cmds, n = array_length(cmds), alpha = draw_get_alpha(), color = draw_get_color(), halign = draw_get_halign(), valign = draw_get_valign(), i, c
+	var cmds = m.cmds, n = array_length(cmds), alpha = draw_get_alpha(), color = draw_get_color(), halign = draw_get_halign(), valign = draw_get_valign(), i = 0, c = 0
 	draw_set_halign(fa_left)
 	draw_set_valign(fa_top)
 	for(i = 0; i < n; i += 5){

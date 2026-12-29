@@ -1,23 +1,24 @@
 var type = async_load[? "type"]
+var buffer = -1, msg = 0, temp_socket = -1, reply = -1, slot = 0, _error = 0, player_name = ""
 if type = network_type_data{
-	var buffer = async_load[? "buffer"]
+	buffer = async_load[? "buffer"]
     buffer_seek(buffer, buffer_seek_start, 0)
-    var msg = buffer_read(buffer, buffer_u8)
+    msg = buffer_read(buffer, buffer_u8)
 	if msg = net_hello{
-		var temp_socket = async_load[? "id"]
-		var player_name = string(buffer_read(buffer, buffer_string))
+		temp_socket = async_load[? "id"]
+		player_name = string(buffer_read(buffer, buffer_string))
 		//Detectar nombre utilizado
 		if array_contains(server_jugadores_nombre, player_name){
-			var reply = buffer_create(2, buffer_grow, 1)
+			reply = buffer_create(2, buffer_grow, 1)
 			buffer_write(reply, buffer_u8, net_error)
 			buffer_write(reply, buffer_u8, net_error_nombre_usado)
 			network_send_packet(temp_socket, reply, buffer_tell(reply))
 			buffer_delete(reply)
 		}
 		else{
-			var slot = find_server_slot()
+			slot = find_server_slot()
 			if slot = -1{
-				var reply = buffer_create(2, buffer_grow, 1)
+				reply = buffer_create(2, buffer_grow, 1)
 				buffer_write(reply, buffer_u8, net_error)
 				buffer_write(reply, buffer_u8, net_error_server_lleno)
 				network_send_packet(temp_socket, reply, buffer_tell(reply))
@@ -33,7 +34,7 @@ if type = network_type_data{
 		handle_construir(buffer)
     else if msg = net_buscar_server{
 		if servidor{
-			var reply = buffer_create(1, buffer_grow, 1)
+			reply = buffer_create(1, buffer_grow, 1)
 			buffer_write(reply, buffer_u8, net_respuesta_buscar)
 			network_send_udp(udp_socket, async_load[? "ip"], async_load[? "port"], reply, buffer_tell(reply))
 			buffer_delete(reply)
@@ -58,7 +59,7 @@ if type = network_type_data{
 	else if msg = net_server_break
 		handle_server_break()
 	else if msg = net_error{
-		var _error = buffer_read(buffer, buffer_u8)
+		_error = buffer_read(buffer, buffer_u8)
 		if _error = net_error_nombre_usado
 			show_message(string(L.server_error_nombre, online_nombre))
 		else if _error = net_error_server_lleno

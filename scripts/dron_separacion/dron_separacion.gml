@@ -1,6 +1,6 @@
 function dron_separacion(){
 	with control{
-		var a, b, i, u, v, dron, temp_dron, temp_array, size, aereo, dis, aa, bb, _x, _y, _nx, _ny, _terrenos_validos, _freno = SEPARACION_FRENO_MAX * SEPARACION_PERIODO, len = array_length(drones)
+		var a = 0, b = 0, i = 0, u = 0, v = 0, dron = null_dron, temp_dron = null_dron, temp_array = array_create(0, null_dron), size = 0, aereo = false, dis = 0, aa = 0, bb = 0, _x = 0, _y = 0, _nx = 0, _ny = 0, _terrenos_validos = array_create(0, false), _freno = SEPARACION_FRENO_MAX * SEPARACION_PERIODO, len = array_length(drones)
 		for(a = 0; a < len; a++){
 			dron = drones[a]
 			if (dron.celda_u + dron.celda_v + timer) mod SEPARACION_PERIODO != 0

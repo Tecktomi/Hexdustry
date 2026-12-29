@@ -1,6 +1,6 @@
 function clear_olas(_indices = true){
 	with control{
-		var a, b, bmod, c, i, j, k, t, aa, bb, chunk_b, prev_back = ds_grid_create(xsize, ysize), paredes = array_create(0, 0)
+		var a = 0, b = 0, bmod = 0, c = 0, i = 0, j = 0, k = 0, t = 0, aa = 0, bb = 0, chunk_b = 0, prev_back = ds_grid_create(xsize, ysize), paredes = array_create(0, 0)
 		if _indices{
 			ds_grid_clear(terreno_pared_index, 0)
 			ds_grid_clear(pared_sombra, 0)

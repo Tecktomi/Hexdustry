@@ -1,6 +1,6 @@
 function ia_celdas_mena(a, b, _marca = ia_nueva_marca()){
 	with control{
-		var o = ore[# a, b], c = [a, b], i, j, aa, bb
+		var o = ore[# a, b], c = [a, b], i = 0, j = 0, aa = 0, bb = 0
 		ia_visitas[# a, b] = _marca
 		for(i = 0; i < array_length(c); i += 2)
 			for(j = 0; j < 6; j++){

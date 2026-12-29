@@ -1,6 +1,6 @@
 function mover_in(edificio = control.null_edificio){
 	with control{
-		var len = array_length(edificio.inputs), moved = false, a, temp_edificio
+		var len = array_length(edificio.inputs), moved = false, a = 0, temp_edificio = null_edificio
 		for(a = 0; a < len; a++){
 			temp_edificio = edificio.inputs[(edificio.input_index + a) mod len]
 			if (temp_edificio.index = id_planta_de_enriquecimiento) and edificio.carga[idr_uranio_enriquecido] <= 20

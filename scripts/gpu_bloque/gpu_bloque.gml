@@ -1,6 +1,6 @@
 function gpu_bloque(_instrucciones, _desde, _hasta){
 	with control{
-		var _size = array_length(_instrucciones), _olas = _hasta = _size, i, _ins
+		var _size = array_length(_instrucciones), _olas = _hasta = _size, i = 0, _ins = array_create(0, 0)
 		gpu_push_state()
 		gpu_set_blendenable(false)
 		gpu_set_tex_filter(false)

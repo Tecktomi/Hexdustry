@@ -1,11 +1,12 @@
 function load_procesador(buffer, edificio = control.null_edificio){
 	with control{
 		var _version = buffer_read(buffer, buffer_u32)
+		var size = 0, a = 0, size_2 = 0, b = 0, temp_array = array_create(0, 0)
 		if _version < PROCESADOR_VERSION{
 			show_debug_message(L.archivo_obsoleto)
 			return false
 		}
-		var size = real(buffer_read(buffer, buffer_u16)), a, size_2, b, temp_array
+		size = real(buffer_read(buffer, buffer_u16))
 		edificio.instruccion = array_create(size)
 		for(a = 0; a < size; a++){
 			size_2 = real(buffer_read(buffer, buffer_u8))

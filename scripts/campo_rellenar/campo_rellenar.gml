@@ -1,8 +1,8 @@
 function campo_rellenar(_campo, _celdas){
 	with control{
-		var g = _campo.dis, l = _campo.lab, k, a, b, j, _aa, _bb, r, _rl, _min = infinity, _cubos = [array_create(0, 0)], _borde = array_create(0, 0)
-		var len_celdas = array_length(_celdas)
-		for(k = 0; k < len_celdas; k += 2){
+		var g = _campo.dis, l = _campo.lab, k = 0, a = 0, b = 0, j = 0, _aa = 0, _bb = 0, r = 0, _rl = 0, _min = infinity, _cubos = [array_create(0, 0)], _borde = array_create(0, 0)
+		var len = array_length(_celdas)
+		for(k = 0; k < len; k += 2){
 			a = _celdas[k]
 			b = _celdas[k + 1]
 			r = infinity
@@ -28,8 +28,8 @@ function campo_rellenar(_campo, _celdas){
 		}
 		if is_infinity(_min)
 			exit
-		var len_borde = array_length(_borde)
-		for(k = 0; k < len_borde; k += BORDE_SIZE){
+		len = array_length(_borde)
+		for(k = 0; k < len; k += BORDE_SIZE){
 			a = _borde[k]
 			b = _borde[k + 1]
 			r = _borde[k + 2]

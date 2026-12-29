@@ -1,6 +1,7 @@
 function draw_icosaedro(_x, _y, _radio, _input_layer = 0){
 	with control{
-		var i, j, n, v, z1, z2, cara, total, color, cx, cy, dentro, p, q, tex, ancho, ru, rv, uc, resultado = -1
+		var i = 0, j = 0, n = array_create(0, 0), v = array_create(0, 0), z1 = 0, z2 = 0, cara = array_create(0, 0), total = 0, color = 0, cx = 0, cy = 0, dentro = false, p = 0, q = 0, tex = 0, ancho = 0, ru = 0, rv = 0, uc = 0, resultado = -1
+		var cos_x = 0, sin_x = 0, cos_y = 0, sin_y = 0
 		if _input_layer = input_layer and mouse_check_button_pressed(mb_left) and point_distance(mouse_x, mouse_y, _x, _y) < _radio{
 			icosaedro_arrastre = true
 			icosaedro_arrastre_dist = 0
@@ -20,7 +21,10 @@ function draw_icosaedro(_x, _y, _radio, _input_layer = 0){
 			icosaedro_roty += angle_difference(darctan2(-n[0], n[2]), icosaedro_roty) * 0.15
 			icosaedro_rotx += (darctan2(n[1], point_distance(0, 0, n[0], n[2])) - icosaedro_rotx) * 0.15
 		}
-		var cos_x = dcos(icosaedro_rotx), sin_x = dsin(icosaedro_rotx), cos_y = dcos(icosaedro_roty), sin_y = dsin(icosaedro_roty)
+		cos_x = dcos(icosaedro_rotx)
+		sin_x = dsin(icosaedro_rotx)
+		cos_y = dcos(icosaedro_roty)
+		sin_y = dsin(icosaedro_roty)
 		for(i = array_length(icosaedro_vertice) - 1; i >= 0; i--){
 			v = icosaedro_vertice[i]
 			z1 = v[2] * cos_y - v[0] * sin_y

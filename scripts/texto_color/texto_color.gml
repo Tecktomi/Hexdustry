@@ -1,9 +1,9 @@
 function texto_color(nombre){
+	var v = 0, d = 0, i = 0
 	if nombre = ""
 		return -1
 	if string_length(nombre) = 7 and string_char_at(nombre, 1) = "#"{
-		var v = 0, d
-		for(var i = 2; i <= 7; i++){
+		for(i = 2; i <= 7; i++){
 			d = string_pos(string_upper(string_char_at(nombre, i)), "0123456789ABCDEF") - 1
 			if d < 0
 				return undefined

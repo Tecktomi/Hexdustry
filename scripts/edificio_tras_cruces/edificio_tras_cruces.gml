@@ -1,6 +1,6 @@
 function edificio_tras_cruces(a, b, dir, _jugador){
 	with control{
-		var c, e
+		var c = 0, e = null_edificio
 		do{
 			c = a + DESFACE_A[b & 1, dir]
 			b += DESFACE_B[b & 1, dir]

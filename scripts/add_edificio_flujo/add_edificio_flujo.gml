@@ -4,10 +4,11 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 		var index = edificio.index, temp_list_size = get_size(a, b, edificio.dir, edificio_size[index]), temp_list_arround = get_arround(a, b, edificio.dir, edificio_size[index])
 		var forzado = (array_length(edificio_flujo_liquido[index]) > iter), len = array_length(temp_list_size)
 		var my_liquido = forzado ? edificio_flujo_liquido[index, iter] : -1
+		var c = 0, aa = 0, bb = 0, d = 0, _flujo1 = false, temp_list_flujos = array_create(0, null_flujo), temp_list = array_create(0, 0), temp_flujo = null_flujo
+		var temp_edificio = null_edificio
 		if tag_edificio_tuberia[index] and array_length(liquido_choose_array) > 1{
 			my_liquido = liquido_choose_array[liquido_choose]
 		}
-		var c, aa, bb, d, temp_flujo, temp_edificio
 		if index = id_bomba_hidraulica{
 			edificio.select = 0
 			for(c = 0; c < len;){
@@ -37,9 +38,8 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 			my_liquido = edificio.fuel
 		}
 		//Conexión con tuberías subterráneas
-		var temp_list_flujos = array_create(0, null_flujo)
 		if index = id_tuberia_subterranea{
-			var temp_list = get_size(a, b, 0, 7)
+			temp_list = get_size(a, b, 0, 7)
 			len = array_length(temp_list)
 			for(c = 0; c < len;){
 				aa = temp_list[c++]
@@ -74,7 +74,7 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 				temp_edificio = edificio_id[# aa, bb]
 				if edificio_flujo[temp_edificio.index] and (tag_edificio_tuberia[index] or tag_edificio_tuberia[temp_edificio.index]) and temp_edificio.jugador = _jugador
 				and (my_liquido = -1 or temp_edificio.flujo.liquido = -1 or my_liquido = temp_edificio.flujo.liquido or my_liquido = temp_edificio.flujo_2.liquido){
-					var _flujo1 = (my_liquido = -1 or temp_edificio.flujo.liquido = -1 or my_liquido = temp_edificio.flujo.liquido)
+					_flujo1 = (my_liquido = -1 or temp_edificio.flujo.liquido = -1 or my_liquido = temp_edificio.flujo.liquido)
 					if my_liquido = -1
 						my_liquido = temp_edificio.flujo.liquido
 					if iter = 0

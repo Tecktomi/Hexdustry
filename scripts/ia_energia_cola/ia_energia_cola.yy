@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"ia_evaluar_linea",
+  "%Name":"ia_energia_cola",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"ia_evaluar_linea",
+  "name":"ia_energia_cola",
   "parent":{
     "name":"ia_step",
     "path":"folders/SCRIPTS/IA/step/ia_step.yy",

@@ -1,13 +1,15 @@
 function mover(edificio = control.null_edificio){
 	with control{
+		var index = 0, out = 0, a = 0, dir = 0, len = 0, i = 0, flag = false, temp_edificio = null_edificio
 		if not edificio.emisor
 			exit
-		var index = edificio.index
+		index = edificio.index
 		if tag_edificio_cinta[index]
 			return mover_light(edificio)
-		var flag = false, out = 0, temp_edificio = null_edificio, a, dir = edificio.dir, len
+		temp_edificio = null_edificio
+		dir = edificio.dir
 		//Selección de recursos
-		for(var i = array_length(edificio_output_id[index]) - 1; i >= 0; i--){
+		for(i = array_length(edificio_output_id[index]) - 1; i >= 0; i--){
 			out = edificio_output_id[index, i]
 			if edificio.carga_output[out] and edificio.carga[out] > 0{
 				//Output selector

@@ -1,6 +1,6 @@
 function ia_desvio_posible(a, b, dir, _lado, _salida){
 	with control{
-		var _lateral = (dir + _lado + 6) mod 6, _otra, _pos = next_to(a, b, _lateral), aa = _pos[0], bb = _pos[1], i, j, e
+		var _lateral = (dir + _lado + 6) mod 6, _otra = 0, _pos = next_to(a, b, _lateral), aa = _pos[0], bb = _pos[1], i = 0, j = 0, e = null_edificio
 		if _salida != dir and _salida != _lateral
 			return undefined
 		_otra = (_salida = dir) ? _lateral : dir

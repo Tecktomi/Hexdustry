@@ -1,8 +1,10 @@
 function ia_find_terreno(_rss, _tiles_usados, _procesador = -1, _tope = infinity, _cerca = undefined){
 	with control{
-		var _size = edificio_size[id_taladro_electrico], _max = array_length(GET_SIZE[0, 0][_size - 1]) / 2, _vetas = ia_ordenar_vetas(_rss, _cerca, _max + 2), _mejor = _tope, i, j, k, m, o, t, v, a, b, aa, bb, ca, cb, d, p, s, _bono, _lejos, _cuenta, _valor, _res = {a : 0, b : 0, dir : 0, flag : false, dis : 0, ta : 0, tb : 0, conectado : false, espera : false, valor : infinity, rss : _rss, proc : _procesador, pa : 0, pb : 0, pd : 0}
-		var len_vetas = array_length(_vetas)
-		for(i = 0; i < len_vetas and _vetas[i][0] < _mejor; i++){
+		var _size = edificio_size[id_taladro_electrico], _max = array_length(GET_SIZE[0, 0][_size - 1]) / 2, _vetas = ia_ordenar_vetas(_rss, _cerca, _max + 2), _mejor = _tope, i = 0, j = 0, k = 0, m = 0, o = 0, t = 0, v = array_create(0, 0), a = 0, b = 0, aa = 0, bb = 0, ca = 0, cb = 0, d = 0, p = {flag : false, pa : 0, pb : 0, pd : 0, a : 0, b : 0}, s = {a : -1, b : -1, dis : 0, vecinos : 0}, _bono = 0, _lejos = 0, _cuenta = 0, _valor = 0, _res = {a : 0, b : 0, dir : 0, flag : false, dis : 0, ta : 0, tb : 0, conectado : false, espera : false, valor : infinity, rss : _rss, proc : _procesador, pa : 0, pb : 0, pd : 0}
+		var len = array_length(_vetas)
+		var _min = 0, _tam = 0, len_2 = 0, len_3 = 0, _celdas = array_create(0, 0), _vecinos = array_create(0, 0), _pc = array_create(0, 0)
+		var _anillo = array_create(0, 0)
+		for(i = 0; i < len and _vetas[i][0] < _mejor; i++){
 			_bono = _vetas[i][3]
 			for(k = 0; k < CHUNK_WIDTH * CHUNK_HEIGHT; k++){
 				a = _vetas[i][1] + k mod CHUNK_WIDTH
@@ -40,9 +42,12 @@ function ia_find_terreno(_rss, _tiles_usados, _procesador = -1, _tope = infinity
 				if _procesador >= 0{
 					#region Buscar sitio para el procesador
 						p = {flag : false, pa : 0, pb : 0, pd : 0, a : 0, b : 0}
-						var _celdas = get_size(a, b, 0, _size), _vecinos = get_arround(a, b, 0, _size), _min = infinity, _tam = edificio_size[_procesador], _pc, _anillo
-						var len_vecinos = array_length(_vecinos)
-						for(j = 0; j < len_vecinos; j += 2){
+						_celdas = get_size(a, b, 0, _size)
+						_vecinos = get_arround(a, b, 0, _size)
+						_min = infinity
+						_tam = edificio_size[_procesador]
+						len_2 = array_length(_vecinos)
+						for(j = 0; j < len_2; j += 2){
 							ca = _vecinos[j]
 							cb = _vecinos[j + 1]
 							for(d = 0; d < 2; d++){
@@ -52,8 +57,8 @@ function ia_find_terreno(_rss, _tiles_usados, _procesador = -1, _tope = infinity
 								if ia_celdas_comunes(_pc, _celdas) or (ia_salida_libre(ca, cb, d, _procesador, -1, false, _tiles_usados).vecinos and ia_vecinos_receptores(_pc, -1) != 0)
 									continue
 								_anillo = get_arround(ca, cb, d, _tam)
-								var len_anillo = array_length(_anillo)
-								for(m = 0; m < len_anillo; m += 2){
+								len_3 = array_length(_anillo)
+								for(m = 0; m < len_3; m += 2){
 									aa = _anillo[m]
 									bb = _anillo[m + 1]
 									if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ia_grid_real[# aa, bb] >= _min or _tiles_usados[# aa, bb] or ia_bloqueo[# aa, bb] >= IA_SUELO_AISLADO or check_tile_usado(aa, bb, _celdas) or ia_contactos(aa, bb, _celdas) > 0 or ia_contacto_ajeno(aa, bb, -1, _tiles_usados)

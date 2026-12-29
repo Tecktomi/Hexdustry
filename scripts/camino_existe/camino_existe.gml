@@ -1,6 +1,6 @@
 function camino_existe(a1, b1, a2, b2, _terrenos_validos, _visitado = control.usable_grid_bool){
 	with control{
-		var _cola = camino_cola, _idx, a, b, _bmod, j, _pa, _pb, _tx = 48 * a2 + 24 * (b2 & 1), _ty = 14 * b2, _lista, k
+		var _cola = camino_cola, _idx = 0, a = 0, b = 0, _bmod = 0, j = 0, _pa = 0, _pb = 0, _tx = 48 * a2 + 24 * (b2 & 1), _ty = 14 * b2, _lista = array_create(0, 0), k = 0
 		ds_grid_clear(_visitado, false)
 		_visitado[# a1, b1] = true
 		if a2 = -1{

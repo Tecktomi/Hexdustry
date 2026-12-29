@@ -1,5 +1,5 @@
 function hex_perlin(_xsize, _ysize, _octava = 3, borde = false){
-	var mask = perlin(2 * _xsize + 2, _ysize + 1, _octava), med, i, output, b, ancho = 2 * _xsize + 1, suma, corrida
+	var mask = perlin(2 * _xsize + 2, _ysize + 1, _octava), med = 0, i = 0, output = -1, b = 0, ancho = 2 * _xsize + 1, suma = -1, corrida = -1
 	if borde{
 		med = min(_xsize + 1, _ysize / 2)
 		for(i = 0; i < 10; i++)

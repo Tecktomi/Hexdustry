@@ -1,8 +1,16 @@
 function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_change = false, outside = false){
 	with control{
-		var a, b, aa, bb, temp_complex, temp_complex_2,temp_complex_3, len, flag, i, j, temp_array_real
+		var a = 0, b = 0, aa = 0, bb = 0, temp_complex = array_create(0, 0), temp_complex_2 = array_create(0, 0),temp_complex_3 = array_create(0, 0), len = 0, flag = false, i = 0, j = 0, temp_array_real = array_create(0, 0)
 		var _parpadeo = abs(sin(image_index / 20))
 		var construible = true, _en_rueda = false
+		var xpos = 0, index = 0, temp_modulo_tier = 0, c = 0, aaa = 0, bbb = 0, liquido = -1, count = 0, u = 0.85, angle = 0, _mina = 0, _minb = 0, _maxa = 0
+		var _maxb = 0, k = 0, mxc = 0, myc = 0, aaaa = 0, bbbb = 0, dir = 0, dis = 0, temp_dis = 0, temp_dis_2 = 0, chunk_x = 0, chunk_y = 0, _chunk_alcance_x = 0
+		var _chunk_alcance_y = 0, mini = 0, minj = 0, maxi = 0, maxj = 0, _change = false, _comprable = true, flag_2 = true, flag_3 = false, temp_text = ""
+		var temp_array_2 = array_create(0, 0), temp_complex2 = array_create(0, 0), temp_complex3 = array_create(0, 0), conexiones = array_create(0, null_edificio)
+		var temp_complex_4 = array_create(0, 0), temp_complex_6 = array_create(0, 0), temp_complex_5 = array_create(0, 0), temp_complex_7 = array_create(0, 0)
+		var centro = array_create(0, 0), temp_array_edificio = array_create(0, null_edificio), temp_list = array_create(0, 0), temp_edificio = null_edificio
+		var dron = null_dron, edificio_2 = null_edificio
+		var temp_complex_array = {agua : false, agua_x : 0, agua_y : 0, inputs : array_create(0, null_edificio), outputs : array_create(0, null_edificio)}
 		if just_pressed{
 			liquido_choose = 0
 			array_resize(liquido_choose_array, 0)
@@ -37,7 +45,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 		}
 		//ANDROID
 		else{
-			var xpos = room_width - 160
+			xpos = room_width - 160
 			if clicked and (edificio_camino[build_index] or tag_edificio_arrastre[build_index] or build_index = id_deposito) and draw_sprite_boton(spr_aceptar, 0, xpos, room_height - 80, 64, 56){
 				construir(build_index, build_dir, mx_clic, my_clic, true)
 				array_resize(liquido_choose_array, 0)
@@ -87,7 +95,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 			if mouse_check_button_pressed(mb_left)
 				android_building = true
 		}
-		var _change = (last_mx != temp_mx or last_my != temp_my or prev_change)
+		_change = (last_mx != temp_mx or last_my != temp_my or prev_change)
 		//Actualizar ante el movimiento
 		if _change{
 			build_list = get_size(temp_mx, temp_my, build_dir, edificio_size[build_index])
@@ -110,7 +118,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 				array_resize(liquido_choose_array, 0)
 			}
 		}
-		var _comprable = true
 		if _change{
 			len = array_length(build_list)
 			for(a = 0; a < len;){
@@ -123,7 +130,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 				}
 			}
 		}
-		var temp_text = ""
 		//CONSTRUCCIÓN
 		if _comprable and not outside{
 			//Módulos
@@ -131,7 +137,9 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 				temp_complex = abtoxy(temp_mx, temp_my)
 				draw_sprite_off(spr_item_modulo, 0, temp_complex[0], temp_complex[1],,,,, 0.5)
 				if edificio_bool[# temp_mx, temp_my]{
-					var temp_edificio = edificio_id[# temp_mx, temp_my], index = temp_edificio.index, temp_modulo_tier = edificio_modulo_tier[index], flag_2 = true
+					temp_edificio = edificio_id[# temp_mx, temp_my]
+					index = temp_edificio.index
+					temp_modulo_tier = edificio_modulo_tier[index]
 					if temp_modulo_tier = -1{
 						temp_text = L.modulo_edificio_sin_modulo
 						flag_2 = false
@@ -214,10 +222,9 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					if not _comprable
 						temp_text = $"{texto_colorear(L.construir_recursos_insuficientes, "red")}\n{temp_text}"
 					draw_set_color(ui_boton_rojo)
-					var flag_3 = false
-					for(var c = 0; c < EQUIPOS; c++) if aliados[# jugador, c]
+					for(c = 0; c < EQUIPOS; c++) if aliados[# jugador, c]
 						for(a = array_length(drones_jugador[c]) - 1; a >= 0; a--){
-							var dron = drones_jugador[c, a]
+							dron = drones_jugador[c, a]
 							draw_circle_off(dron.x, dron.y, ENEMIGO_CERCA, true)
 							if not flag_3 and point_distance(mouse_x, mouse_y, dron.x * zoom - camx, dron.y * zoom - camy) < ENEMIGO_CERCA * zoom{
 								temp_text += $"{L.construir_enemigos_cerca}\n"
@@ -229,7 +236,8 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 				}
 				draw_set_color(ui_boton_rojo)
 				temp_complex = abtoxy(spawn_x, spawn_y)
-				var aaa = temp_complex[0], bbb = temp_complex[1]
+				aaa = temp_complex[0]
+				bbb = temp_complex[1]
 				draw_circle_off(aaa, bbb, 250, true)
 				//Detecciones optimizadas
 				if _change{
@@ -274,7 +282,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					}
 					else if build_index = id_bomba_hidraulica{
 						flag = false
-						var liquido = -1, count = 0
 						for(a = 0; a < len;){
 							aa = build_list[a++]
 							bb = build_list[a++]
@@ -365,9 +372,8 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					}
 					else if tag_edificio_taladro_continuo[build_index]{
 						temp_array_real = array_create(rss_max, 0)
-						var temp_array_2 = array_create(rss_max, 0)
+						temp_array_2 = array_create(rss_max, 0)
 						b = 0
-						var u = 0.85
 						flag = false
 						//Buscar minerales superficiales
 						for(a = 0; a < len;){
@@ -417,7 +423,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					}
 					else if build_index = id_taladro_de_explosion{
 						temp_array_real = array_create(rss_max, 0)
-						var temp_array_2 = array_create(rss_max, 0)
+						temp_array_2 = array_create(rss_max, 0)
 						flag = false
 						len = array_length(build_list_arround)
 						for(i = 0; i < len;){
@@ -456,7 +462,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
 								continue
 							if edificio_bool[# aa, bb]{
-								var temp_edificio = edificio_id[# aa, bb]
+								temp_edificio = edificio_id[# aa, bb]
 								if not (edificio_camino[temp_edificio.index] or temp_edificio.index = id_cruce){
 									comprable_texto += $"{L.construir_ocupado}\n"
 									comprable = false
@@ -512,7 +518,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						else
 							draw_edificio(temp_complex[0], temp_complex[1], build_index, build_dir, 0.5)
 					}
-					var temp_array_2
 					//Vista previa caminos
 					if edificio_camino[build_index] or tag_edificio_arrastre[build_index]{
 						//WINDOWS
@@ -532,13 +537,16 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								bb = temp_complex_2[1]
 								draw_edificio(aa, bb, build_index, build_dir, 0.5)
 								if mx_clic != temp_mx or my_clic != temp_my{
-									var angle = radtodeg((arctan2(bb * zoom - camy - mouse_y, mouse_x - aa * zoom + camx) + 2 * pi) mod (2 * pi))
+									angle = radtodeg((arctan2(bb * zoom - camy - mouse_y, mouse_x - aa * zoom + camx) + 2 * pi) mod (2 * pi))
 									if _change and edificio_camino[build_index]
 										build_dir = floor(angle / 60)
 									build_dir_camino = floor(angle / 60)
 									a = mx_clic
 									b = my_clic
-									var _mina = max(xmouse, aa, 0), _minb = max(ymouse, bb, 0), _maxa = min(xmouse, aa, 48 * xsize), _maxb = min(ymouse, bb, 14 * ysize)
+									_mina = max(xmouse, aa, 0)
+									_minb = max(ymouse, bb, 0)
+									_maxa = min(xmouse, aa, 48 * xsize)
+									_maxb = min(ymouse, bb, 14 * ysize)
 									do{
 										temp_complex_3 = next_to(a, b, build_dir_camino)
 										array_push(pre_build_list, temp_complex_3)
@@ -588,8 +596,8 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							//Construir en cadena
 							if mouse_check_button_released(mb_left) and clicked and construible{
 								clicked = false
-								var len_pre_build_list = array_length(pre_build_list)
-								for(a = 0; a < len_pre_build_list; a++){
+								len = array_length(pre_build_list)
+								for(a = 0; a < len; a++){
 									_comprable = true
 									if not cheat
 										_comprable = is_comprable(edificio_precio_id[build_index], edificio_precio_num[build_index])
@@ -617,7 +625,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 											j = temp_complex_2[3] + 1
 											a = mx_clic
 											b = my_clic
-											for(var k = 0; k <= j; k++){
+											for(k = 0; k <= j; k++){
 												if edificio_bool[# a, b] and edificio_camino[edificio_id[# a, b].index] and edificio_id[# a, b].dir mod 3 != build_dir mod 3
 													construir(id_cruce, build_dir, a, b, true)
 												else
@@ -634,14 +642,14 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								}
 								//Dibujo
 								for(i = array_length(pre_build_list) - 1; i >= 0; i--){
-									var temp_complex2 = pre_build_list[i]
-									var temp_complex3 = abtoxy(temp_complex2[0], temp_complex2[1])
+									temp_complex2 = pre_build_list[i]
+									temp_complex3 = abtoxy(temp_complex2[0], temp_complex2[1])
 									j = temp_complex2[4] ? id_cruce : build_index
 									if not is_comprable(edificio_precio_id[j], edificio_precio_num[j]) or not edificio_tecnologia[jugador, j] or not mision_edificios[j]
 										draw_sprite_off(spr_rojo, 0, temp_complex3[0], temp_complex3[1],,,,, 0.3)
 									draw_edificio(temp_complex3[0], temp_complex3[1], j, temp_complex2[2], 0.3)
 								}
-								var temp_complex3 = abtoxy(mx_clic, my_clic)
+								temp_complex3 = abtoxy(mx_clic, my_clic)
 								draw_edificio(temp_complex3[0], temp_complex3[1], build_index, build_dir, 0.5)
 								if build_index = id_tuberia
 									build_rueda_flujos(false, mx_clic, my_clic)
@@ -698,7 +706,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						aa = temp_complex_2[0]
 						bb = temp_complex_2[1]
 						draw_circle_off(aa, bb, CABLE_RANGE, true)
-						var conexiones = conexiones_electricas(build_index, build_dir, temp_mx, temp_my)
+						conexiones = conexiones_electricas(build_index, build_dir, temp_mx, temp_my)
 						for(a = array_length(conexiones) - 1; a >= 0; a--)
 							draw_line_off(aa, bb, conexiones[a].center_x, conexiones[a].center_y)
 						//Extender
@@ -707,21 +715,25 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							temp_complex_2 = abtoxy(mx_clic, my_clic)
 							aa = temp_complex_2[0]
 							bb = temp_complex_2[1]
-							var mxc = mx_clic, myc = my_clic
+							mxc = mx_clic
+							myc = my_clic
 							draw_edificio(aa, bb, build_index, build_dir, 0.5)
 							if mx_clic != temp_mx or my_clic != temp_my{
 								temp_complex_3 = abtoxy(temp_mx, temp_my)
-								var aaaa = temp_complex_3[0], bbbb = temp_complex_3[1]
-								var dir = (360 + point_direction(aa, bb, aaaa, bbbb)) mod 360, dis = point_distance(aa, bb, aaaa, bbbb), flag_2 = false
-								var len_a = floor(dis / 70)
-								for(a = 0; a < len_a; a++){
+								aaaa = temp_complex_3[0]
+								bbbb = temp_complex_3[1]
+								dir = (360 + point_direction(aa, bb, aaaa, bbbb)) mod 360
+								dis = point_distance(aa, bb, aaaa, bbbb)
+								flag_2 = false
+								len = floor(dis / 70)
+								for(a = 0; a < len; a++){
 									repeat(3){
-										var temp_complex_4 = next_to(mxc, myc, floor(dir / 60))
-										var temp_complex_6 = abtoxy(temp_complex_4[0], temp_complex_4[1])
-										var temp_dis = point_distance(temp_complex_6[0], temp_complex_6[1], aaaa, bbbb)
-										var temp_complex_5 = next_to(mxc, myc, ceil(dir / 60))
-										var temp_complex_7 = abtoxy(temp_complex_5[0], temp_complex_5[1])
-										var temp_dis_2 = point_distance(temp_complex_7[0], temp_complex_7[1], aaaa, bbbb)
+										temp_complex_4 = next_to(mxc, myc, floor(dir / 60))
+										temp_complex_6 = abtoxy(temp_complex_4[0], temp_complex_4[1])
+										temp_dis = point_distance(temp_complex_6[0], temp_complex_6[1], aaaa, bbbb)
+										temp_complex_5 = next_to(mxc, myc, ceil(dir / 60))
+										temp_complex_7 = abtoxy(temp_complex_5[0], temp_complex_5[1])
+										temp_dis_2 = point_distance(temp_complex_7[0], temp_complex_7[1], aaaa, bbbb)
 										if temp_dis > temp_dis_2{
 											temp_complex_4 = temp_complex_5
 											temp_dis = temp_dis_2
@@ -755,8 +767,8 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						//Construir
 						if mouse_check_button_released(mb_left) and clicked and construible{
 							clicked = false
-							len_pre_build_list = array_length(pre_build_list)
-							for(a = 0; a < len_pre_build_list; a++){
+							len = array_length(pre_build_list)
+							for(a = 0; a < len; a++){
 								_comprable = true
 								if not cheat
 									_comprable = is_comprable(edificio_precio_id[build_index], edificio_precio_num[build_index])
@@ -772,7 +784,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						if tag_edificio_tunel[build_index]{
 							a = temp_mx
 							b = temp_my
-							var c = 0
+							c = 0
 							//Evaluar si es construible
 							build_able = false
 							repeat(10){
@@ -782,7 +794,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								if a < 0 or b < 0 or a >= xsize or b >= ysize
 									break
 								if edificio_bool[# a, b]{
-									var edificio_2 = edificio_id[# a, b]
+									edificio_2 = edificio_id[# a, b]
 									if edificio_2.jugador = jugador and tag_edificio_tunel[edificio_2.index] and edificio_2.dir = (build_dir + 3) mod 6{
 										build_target = edificio_2
 										build_able = true
@@ -807,7 +819,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							//Torres de alta tensión
 							if build_index = id_torre_de_alta_tension{
 								draw_set_color(ui_color_energia)
-								var centro = edificio_centro(build_index, build_dir, temp_mx, temp_my)
+								centro = edificio_centro(build_index, build_dir, temp_mx, temp_my)
 								draw_circle_off(centro[0], centro[1], TORRE_TENSION_RANGE, true)
 							}
 							//Torre reparadora
@@ -816,12 +828,14 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								draw_circle_off(temp_complex[0], temp_complex[1], edificio_alcance[build_index], true)
 								if _change{
 									temp_complex = abtoxy(mx, my)
-									var chunk_x = clamp(floor(mx / CHUNK_WIDTH), 0, chunk_xsize - 1), chunk_y = clamp(floor(my / CHUNK_HEIGHT), 0, chunk_ysize - 1)
-									var _chunk_alcance_x = ceil(edificio_alcance[build_index] / CHUNK_WIDTH / 48)
-									var _chunk_alcance_y = ceil(edificio_alcance[build_index] / CHUNK_HEIGHT / 14)
-									var mini = max(chunk_x - _chunk_alcance_x, 0), minj = max(chunk_y - _chunk_alcance_y, 0)
-									var maxi = min(chunk_x + _chunk_alcance_x, chunk_xsize - 1), maxj = min(chunk_y + _chunk_alcance_y, chunk_ysize - 1)
-									var temp_edificio, k, temp_array_edificio
+									chunk_x = clamp(floor(mx / CHUNK_WIDTH), 0, chunk_xsize - 1)
+									chunk_y = clamp(floor(my / CHUNK_HEIGHT), 0, chunk_ysize - 1)
+									_chunk_alcance_x = ceil(edificio_alcance[build_index] / CHUNK_WIDTH / 48)
+									_chunk_alcance_y = ceil(edificio_alcance[build_index] / CHUNK_HEIGHT / 14)
+									mini = max(chunk_x - _chunk_alcance_x, 0)
+									minj = max(chunk_y - _chunk_alcance_y, 0)
+									maxi = min(chunk_x + _chunk_alcance_x, chunk_xsize - 1)
+									maxj = min(chunk_y + _chunk_alcance_y, chunk_ysize - 1)
 									for(i = mini; i <= maxi; i++)
 										for(j = minj; j <= maxj; j++){
 											temp_array_edificio = ds_grid_get(chunk_edificios_jugador[jugador], i, j)
@@ -845,11 +859,11 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							}
 							//Taberías subterraneas
 							else if build_index = id_tuberia_subterranea{
-								var temp_list = get_size(temp_mx, temp_my, 0, 7)
+								temp_list = get_size(temp_mx, temp_my, 0, 7)
 								flag = false
-								var temp_edificio = null_edificio
+								temp_edificio = null_edificio
 								len = array_length(temp_list)
-								for(var c = 0; c < len;){
+								for(c = 0; c < len;){
 									aa = temp_list[c++]
 									bb = temp_list[c++]
 									if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
@@ -878,7 +892,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 										if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize
 											continue
 										if edificio_bool[# aa, bb]{
-											var temp_edificio = edificio_id[# aa, bb]
+											temp_edificio = edificio_id[# aa, bb]
 											if temp_edificio.index = id_ensambladora and not temp_edificio.mode and temp_edificio.jugador = jugador{
 												draw_edificio_borde(temp_edificio, ui_boton_verde, _parpadeo)
 												temp_text += $"{L.conectando}\n"
@@ -891,7 +905,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							//Drones encima
 							else if tag_dron_encima[build_index]{
 								if _change{
-									var temp_complex_array = cinta_grande_check(temp_mx, temp_my, build_dir, build_index), k
+									temp_complex_array = cinta_grande_check(temp_mx, temp_my, build_dir, build_index)
 									build_array_edificios_input = temp_complex_array.inputs
 									build_array_edificios_output = temp_complex_array.outputs
 									build_agua = temp_complex_array.agua
@@ -899,12 +913,14 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 									build_agua_y = temp_complex_array.agua_y
 									if build_index = id_planta_de_reciclaje{
 										temp_complex = abtoxy(mx, my)
-										var chunk_x = clamp(floor(mx / CHUNK_WIDTH), 0, chunk_xsize - 1), chunk_y = clamp(floor(my / CHUNK_HEIGHT), 0, chunk_ysize - 1)
-										var _chunk_alcance_x = ceil(PLANTA_RECICLAJE_RANGE / CHUNK_WIDTH / 48)
-										var _chunk_alcance_y = ceil(PLANTA_RECICLAJE_RANGE / CHUNK_HEIGHT / 14)
-										var mini = max(chunk_x - _chunk_alcance_x, 0), minj = max(chunk_y - _chunk_alcance_y, 0)
-										var maxi = min(chunk_x + _chunk_alcance_x, chunk_xsize - 1), maxj = min(chunk_y + _chunk_alcance_y, chunk_ysize - 1)
-										var temp_edificio, temp_array_edificio
+										chunk_x = clamp(floor(mx / CHUNK_WIDTH), 0, chunk_xsize - 1)
+										chunk_y = clamp(floor(my / CHUNK_HEIGHT), 0, chunk_ysize - 1)
+										_chunk_alcance_x = ceil(PLANTA_RECICLAJE_RANGE / CHUNK_WIDTH / 48)
+										_chunk_alcance_y = ceil(PLANTA_RECICLAJE_RANGE / CHUNK_HEIGHT / 14)
+										mini = max(chunk_x - _chunk_alcance_x, 0)
+										minj = max(chunk_y - _chunk_alcance_y, 0)
+										maxi = min(chunk_x + _chunk_alcance_x, chunk_xsize - 1)
+										maxj = min(chunk_y + _chunk_alcance_y, chunk_ysize - 1)
 										for(i = mini; i <= maxi; i++)
 											for(j = minj; j <= maxj; j++){
 												temp_array_edificio = ds_grid_get(chunk_edificios_jugador[jugador], i, j)
@@ -918,13 +934,13 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								}
 								draw_set_color(ui_boton_azul)
 								for(a = array_length(build_array_edificios_input) - 1; a >= 0; a--){
-									var temp_edificio = build_array_edificios_input[a]
+									temp_edificio = build_array_edificios_input[a]
 									draw_arrow_off(temp_edificio.center_x, temp_edificio.center_y, temp_complex[0], temp_complex[1], 10)
 									draw_edificio_borde(temp_edificio, ui_boton_azul, _parpadeo)
 								}
 								draw_set_color(ui_boton_verde)
 								for(a = array_length(build_array_edificios_output) - 1; a >= 0; a--){
-									var temp_edificio = build_array_edificios_output[a]
+									temp_edificio = build_array_edificios_output[a]
 									draw_arrow_off(temp_complex[0], temp_complex[1], temp_edificio.center_x, temp_edificio.center_y, 10)
 									draw_edificio_borde(temp_edificio, ui_boton_verde, _parpadeo)
 								}
@@ -959,7 +975,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					//Arcos eléctricos
 					if build_index >= 0 and edificio_energia[build_index] and build_index != id_cable{
 						temp_complex_2 = edificio_centro(build_index, build_dir, temp_mx, temp_my)
-						var conexiones = conexiones_electricas(build_index, build_dir, temp_mx, temp_my)
+						conexiones = conexiones_electricas(build_index, build_dir, temp_mx, temp_my)
 						for(a = array_length(conexiones) - 1; a >= 0; a--){
 							draw_set_color(ui_color_energia)
 							draw_line_off(temp_complex_2[0], temp_complex_2[1], conexiones[a].center_x, conexiones[a].center_y)

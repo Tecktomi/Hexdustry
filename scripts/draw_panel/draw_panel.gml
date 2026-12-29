@@ -1,9 +1,10 @@
 function draw_panel(x, y, w, h, deslizante_x = 0, deslizante_y = 0, this_input_data = 0, funcion = null_function_panel, param = {}){
 	with control{
+		var ancho = 0, alto = 0, temp_complex = array_create(0, 0)
 		gpu_set_scissor(x + 1, y + 1, w - 2, h - 2)
-		var temp_complex = funcion(x - deslizante[deslizante_x], y - deslizante[deslizante_y], param)
-		var ancho = temp_complex[0] - (x - deslizante[deslizante_x])
-		var alto = temp_complex[1] - (y - deslizante[deslizante_y])
+		temp_complex = funcion(x - deslizante[deslizante_x], y - deslizante[deslizante_y], param)
+		ancho = temp_complex[0] - (x - deslizante[deslizante_x])
+		alto = temp_complex[1] - (y - deslizante[deslizante_y])
 		gpu_set_scissor(0, 0, room_width, room_height)
 		if ancho > w{
 			draw_rectangle(x, y, x + w, y + h, true)

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"mula_hueco",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"mula_hueco",
+  "parent":{
+    "name":"DRONES",
+    "path":"folders/SCRIPTS/DRONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

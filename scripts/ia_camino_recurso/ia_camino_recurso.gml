@@ -1,13 +1,14 @@
 function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _max = infinity, _tiles_usados = usable_grid_bool, _evitar = undefined){
 	with control{
-		var i, _mascara = 0
+		var i = 0, _mascara = 0
+		var aa = 0, bb = 0, _ca = 0, _cb = 0, j = 0, k = 0, n = 0, dir = 0, dis = 0, desj = 0, bmod = 0, _marca = 0, counter = 0, _lateral = 0, _giro = 0
+		var _lado = 0, len = 0, _pos = array_create(0, 0), temp_queue = array_create(0, 0), _libre = array_create(0, 0), e = null_edificio
+		var edificio = null_edificio
 		for(i = array_length(rss) - 1; i >= 0; i--)
 			_mascara |= 1 << rss[i]
-		var aa = 0, bb = 0, _ca, _cb, e, j, k, n, dir, dis, desj, bmod, edificio, _marca, _pos
-		var temp_queue = array_create(0, 0)
 		array_push(temp_queue, a, b, 0, 0)//a, b, dis, dir
 		_distances[# a, b] = 0
-		for(var counter = 0; array_length(temp_queue) > counter;){
+		for(counter = 0; array_length(temp_queue) > counter;){
 			a = temp_queue[counter++]
 			b = temp_queue[counter++]
 			dis = temp_queue[counter++] + 1
@@ -27,13 +28,14 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 						_marca = ia_grid_camino[# aa, bb]
 						if edificio.jugador != JUGADOR_IA or not tag_edificio_cinta[edificio.index] or (_marca & _mascara) = 0
 							continue
-						if not is_undefined(_evitar) or (_marca & (_marca - 1)) != 0{
+						if not is_undefined(_evitar) or (_marca & (_marca - 1)) != 0 or _marca = 1 << idr_plastico{
 							if dis < (is_undefined(_evitar) ? 2 : 3) or (not is_undefined(_evitar) and check_tile_usado(a, b, _evitar))
 								continue
 							k = (desj + 4) mod 6
 							#region Buscar desvío
 								dir = edificio.dir
-								var _lateral = (j + 3) mod 6, _giro = (_lateral - dir + 6) mod 6, _lado, _libre
+								_lateral = (j + 3) mod 6
+								_giro = (_lateral - dir + 6) mod 6
 								if _giro != 1 and _giro != 5
 									continue
 								_lado = (_giro = 1) ? 1 : -1
@@ -46,8 +48,8 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 								_libre = ia_desvio_posible(edificio.a, edificio.b, dir, _lado, k)
 								if is_undefined(_libre)
 									continue
-								var len_rss = array_length(rss)
-								for(n = 0; n < len_rss; n++)
+								len = array_length(rss)
+								for(n = 0; n < len; n++)
 									if _marca & (1 << rss[n]) and not ia_contacto_ajeno(a, b, rss[n], _tiles_usados)
 										break
 								if n = array_length(rss)
@@ -61,7 +63,7 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 							_pos = next_to(a, b, k)
 							return {a : _pos[0], b : _pos[1], done : true, rss : rss[n]}
 						}
-						if j = edificio.dir or ia_vecinos_receptores([aa, bb], round(log2(_marca))) < 0 or not ia_sigue_aceptando(edificio)
+						if j = edificio.dir or ia_vecinos_receptores([aa, bb], round(log2(_marca))) < 0 or not ia_sigue_aceptando(edificio) or (tag_edificio_cinta_reforzada[edificio.index] and ia_contacto_ajeno(aa, bb, round(log2(_marca)), _tiles_usados))
 							continue
 						if j = (edificio.dir + 5) mod 6
 							j = (edificio.dir + 1) mod 6

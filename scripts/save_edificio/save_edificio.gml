@@ -1,6 +1,7 @@
 function save_edificio(buffer, edificio = control.null_edificio){
 	with control{
-		var mask = 0, c = 0, a, len_2
+		var mask = 0, c = 0, a = 0
+		var len = 0
 		mask |= distinto_exacto(edificio.select, -1) << c++
 		mask |= (edificio.mode) << c++
 		mask |= (edificio.input_index != 0) << c++
@@ -10,7 +11,7 @@ function save_edificio(buffer, edificio = control.null_edificio){
 		for(a = 0; a < rss_max; a++)
 			mask |= distinto_exacto(edificio.carga[a]) << c++
 		mask |= (edificio.carga_id != 0) << c++
-		mask |= (edificio.fuel != 0) << c++
+		mask |= distinto_exacto(edificio.fuel) << c++
 		mask |= edificio.waiting << c++
 		mask |= edificio.idle << c++
 		mask |= (edificio.link != null_edificio and edificio.link.punteros[ptre_total] != -1) << c++
@@ -43,7 +44,7 @@ function save_edificio(buffer, edificio = control.null_edificio){
 		for(a = 0; a < rss_max; a++)
 			if mask & (1 << c++) buffer_write(buffer, buffer_f64, real(edificio.carga[a]))
 		if mask & (1 << c++) buffer_write(buffer, buffer_u8, real(edificio.carga_id))
-		if mask & (1 << c++) buffer_write(buffer, buffer_u16, real(edificio.fuel))
+		if mask & (1 << c++) buffer_write(buffer, buffer_f64, real(edificio.fuel))
 		c++
 		c++
 		if mask & (1 << c++) buffer_write(buffer, buffer_u16, real(edificio.link.punteros[ptre_total]))
@@ -60,9 +61,9 @@ function save_edificio(buffer, edificio = control.null_edificio){
 			for(a = array_length(edificio.procesador_link) - 1; a >= 0; a--)
 				if edificio.procesador_link[a] = null_edificio or edificio.procesador_link[a].punteros[ptre_total] = -1
 					array_delete(edificio.procesador_link, a, 1)
-			len_2 = array_length(edificio.procesador_link)
-			buffer_write(buffer, buffer_u16, real(len_2))
-			for(a = 0; a < len_2; a++)
+			len = array_length(edificio.procesador_link)
+			buffer_write(buffer, buffer_u16, real(len))
+			for(a = 0; a < len; a++)
 				buffer_write(buffer, buffer_u16, real(edificio.procesador_link[a].punteros[ptre_total]))
 		}
 		c++
@@ -73,9 +74,9 @@ function save_edificio(buffer, edificio = control.null_edificio){
 		c++
 		if mask & (1 << c++) buffer_write(buffer, buffer_f64, real(edificio.flujo_2_consumo))
 		//Datos específicos
-		len_2 = array_length(edificio.variables)
-		buffer_write(buffer, buffer_u8, len_2)
-		for(a = 0; a < len_2; a++){
+		len = array_length(edificio.variables)
+		buffer_write(buffer, buffer_u8, len)
+		for(a = 0; a < len; a++){
 			buffer_write(buffer, buffer_bool, is_numeric(edificio.variables[a]))
 			if is_numeric(edificio.variables[a])
 				buffer_write(buffer, buffer_f64, real(edificio.variables[a]))
@@ -83,9 +84,9 @@ function save_edificio(buffer, edificio = control.null_edificio){
 				buffer_write(buffer, buffer_string, string(edificio.variables[a]))
 		}
 		if edificio.index = id_puerto_de_carga{
-			len_2 = array_length(edificio.instruccion)
-			buffer_write(buffer, buffer_u8, len_2)
-			for(a = 0; a < len_2; a++)
+			len = array_length(edificio.instruccion)
+			buffer_write(buffer, buffer_u8, len)
+			for(a = 0; a < len; a++)
 				for(c = 0; c < 5; c++)
 					buffer_write(buffer, buffer_u16, real(edificio.instruccion[a, c]))
 		}

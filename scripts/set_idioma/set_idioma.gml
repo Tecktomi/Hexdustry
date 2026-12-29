@@ -1,5 +1,6 @@
 function set_idioma(){
 	with control{
+		var a = 0, len = 0, len_2 = 0, b = 0
 		if idioma = IDIOMA_INGLES{
 			CONTROL_NOMBRE = ["Left", "Right", "Up", "Down", "Pause", "Menu", "Toggle Sound", "Toggle Waves", "Hide Interface", "Show Information", "Show Vectors", "Encyclopedia", "Rotate Building", "Rebuild Buildings", "Show Networks", "Show Flows", "Create Blueprint", "See Players"]
 			categoria_nombre[0] = "Transport"
@@ -183,7 +184,7 @@ function set_idioma(){
 				edificio_descripcion[id_planta_nuclear] = "Consumes Enriched Uranium and a lot of Water to generate a lot of energy"
 				edificio_descripcion[id_planta_quimica] = "Produces and processes several Acid-related resources"
 				edificio_descripcion[id_procesador] = "Runs logic instructions"
-				edificio_descripcion[id_puerto_de_carga] = "Add transport instructions for Mule drones"
+				edificio_descripcion[id_puerto_de_carga] = $"Add up to {PUERTO_CARGA_INSTRUCCIONES} transport instructions for Mule drones"
 				edificio_descripcion[id_recurso_infinito] = "Generates resources out of magic"
 				edificio_descripcion[id_refineria_de_metales] = "Refines Cupric Sand, Ferric Sand or Raw Uranium using Acid"
 				edificio_descripcion[id_refineria_de_petroleo] = "Uses fractional distillation to extract Plastic, Incendiary Compound and Sulfur from Oil"
@@ -605,6 +606,7 @@ function set_idioma(){
 			variable_struct_set(L, "guardar_plano", "Save Blueprint")
 			variable_struct_set(L, "hotkey", "hotkey")
 			variable_struct_set(L, "islas", "Islands")
+			variable_struct_set(L, "jugador_ia", "AI")
 			variable_struct_set(L, "jugadores", "Players")
 			variable_struct_set(L, "marcar_objetivo", "Set objetive")
 			variable_struct_set(L, "medio", "Medium")
@@ -621,19 +623,23 @@ function set_idioma(){
 			variable_struct_set(L, "menu_modo_infinito", "Infinite mode")
 			variable_struct_set(L, "menu_modo_misiones", "Mission mode")
 			variable_struct_set(L, "menu_modo_oleadas", "Wave mode")
+			variable_struct_set(L, "menu_nivel_ia", "AI level")
 			variable_struct_set(L, "menu_numero_oleadas", "Number of waves")
 			variable_struct_set(L, "menu_precio_tecnologia", "Technology Price")
 			variable_struct_set(L, "menu_sin_archivos", "No scenarios yet")
 			variable_struct_set(L, "menu_sin_blueprints", "No blueprints yet")
 			variable_struct_set(L, "menu_sin_grabaciones", "No recordings")
+			variable_struct_set(L, "menu_sin_limite", "No limit")
 			variable_struct_set(L, "menu_size_little", "Little")
 			variable_struct_set(L, "menu_size_medium", "Medium")
 			variable_struct_set(L, "menu_size_large", "Large")
 			variable_struct_set(L, "menu_size_huge", "Huge")
+			variable_struct_set(L, "menu_tiempo_limite", "Time limit")
 			variable_struct_set(L, "menu_tutorial", "Campaign")
 			variable_struct_set(L, "misil_listo", "ready")
 			variable_struct_set(L, "mision_enemigos", "waves of enemies")
 			variable_struct_set(L, "mision_tiempo", "Time remaining")
+			variable_struct_set(L, "mision_tiempo_agotado", "Time is up")
 			variable_struct_set(L, "modo_ia", "AI MODE")
 			variable_struct_set(L, "modulo_aturdir", "33% longer stun duration")
 			variable_struct_set(L, "modulo_cadencia", "30% higher fire rate")
@@ -646,7 +652,7 @@ function set_idioma(){
 			variable_struct_set(L, "modulo_menos_electricidad", "25% less power consumption")
 			variable_struct_set(L, "modulo_menos_liquido", "25% less consumption of")
 			variable_struct_set(L, "modulo_nuclear", "Automatically shuts down the plant if it runs out of water")
-			variable_struct_set(L, "modulo_nucleo", "Increases the maximum number of allied drones by 2")
+			variable_struct_set(L, "modulo_nucleo", "Increases the maximum number of allied drones of each type by 2")
 			variable_struct_set(L, "modulo_produccion", "Produces 30% faster")
 			variable_struct_set(L, "modulo_reparadora", "Repairs 20% faster")
 			variable_struct_set(L, "modulo_sal", "Extracts 50% more")
@@ -696,6 +702,11 @@ function set_idioma(){
 			variable_struct_set(L, "puerto_carga_a", "to")
 			variable_struct_set(L, "puerto_carga_de", "from")
 			variable_struct_set(L, "puerto_carga_llevar", "Take")
+			variable_struct_set(L, "puntaje", "Score")
+			variable_struct_set(L, "puntaje_economia", "Economy")
+			variable_struct_set(L, "puntaje_territorio", "Territory")
+			variable_struct_set(L, "puntaje_total", "Total")
+			variable_struct_set(L, "puntaje_tu", "You")
 			variable_struct_set(L, "recursos_obtenidos", "Resources obtained")
 			variable_struct_set(L, "red_bateria", "Battery")
 			variable_struct_set(L, "red_consumo", "Consumption")
@@ -917,7 +928,7 @@ function set_idioma(){
 				edificio_descripcion[id_generador_geotermico] = "Genera energía a partir de evaporar Agua, debe ser construido sobre Lava"
 				edificio_descripcion[id_taladro_de_explosion] = "Utiliza Explosivos para extraer un recurso de cada terreno minable en su área"
 				edificio_descripcion[id_muro] = "Bloquea disparos de los enemigos mientras deja pasar los de tus defensas"
-				edificio_descripcion[id_puerto_de_carga] = "Añade instrucciones de transporte para los drones Mulas"
+				edificio_descripcion[id_puerto_de_carga] = $"Añade hasta {PUERTO_CARGA_INSTRUCCIONES} instrucciones de transporte para los drones Mulas"
 				edificio_descripcion[id_ensambladora] = "Utiliza Cobre y Plástico para producir Electrónicos"
 				edificio_descripcion[id_planta_nuclear] = "Consume Uranio Enriquecido y mucha Agua para generar mucha energía"
 				edificio_descripcion[id_torre_de_alta_tension] = "Conecta redes eléctricas a largas distancias"
@@ -1349,6 +1360,7 @@ function set_idioma(){
 			variable_struct_set(L, "guardar_plano", "Guardar Plano")
 			variable_struct_set(L, "hotkey", "atajo")
 			variable_struct_set(L, "islas", "Islas")
+			variable_struct_set(L, "jugador_ia", "IA")
 			variable_struct_set(L, "jugadores", "Jugadores")
 			variable_struct_set(L, "marcar_objetivo", "Marcar Objetivo")
 			variable_struct_set(L, "medio", "Medio")
@@ -1365,19 +1377,23 @@ function set_idioma(){
 			variable_struct_set(L, "menu_modo_infinito", "Modo infinito")
 			variable_struct_set(L, "menu_modo_misiones", "Modo misiones")
 			variable_struct_set(L, "menu_modo_oleadas", "Modo oleadas")
+			variable_struct_set(L, "menu_nivel_ia", "Nivel de la IA")
 			variable_struct_set(L, "menu_numero_oleadas", "Número de oleadas")
 			variable_struct_set(L, "menu_precio_tecnologia", "Precio Tecnología")
 			variable_struct_set(L, "menu_sin_archivos", "Sin escenarios aún")
 			variable_struct_set(L, "menu_sin_blueprints", "Sin planos aún")
 			variable_struct_set(L, "menu_sin_grabaciones", "Sin Grabaciones")
+			variable_struct_set(L, "menu_sin_limite", "Sin límite")
 			variable_struct_set(L, "menu_size_little", "Pequeño")
 			variable_struct_set(L, "menu_size_medium", "Mediano")
 			variable_struct_set(L, "menu_size_large", "Grande")
 			variable_struct_set(L, "menu_size_huge", "Enorme")
+			variable_struct_set(L, "menu_tiempo_limite", "Tiempo límite")
 			variable_struct_set(L, "menu_tutorial", "Campaña")
 			variable_struct_set(L, "misil_listo", "listo")
 			variable_struct_set(L, "mision_enemigos", "oleadas de enemigos")
 			variable_struct_set(L, "mision_tiempo", "Tiempo restante")
+			variable_struct_set(L, "mision_tiempo_agotado", "Se acabó el tiempo")
 			variable_struct_set(L, "modo_ia", "MODO IA")
 			variable_struct_set(L, "modulo_aturdir", "33% más duración de aturdimiento")
 			variable_struct_set(L, "modulo_cadencia", "30% más cadencia de fuego")
@@ -1390,7 +1406,7 @@ function set_idioma(){
 			variable_struct_set(L, "modulo_menos_electricidad", "25% menos consumo eléctrico")
 			variable_struct_set(L, "modulo_menos_liquido", "25% menos consumo de")
 			variable_struct_set(L, "modulo_nuclear", "Corta automáticamente la planta si se queda sin agua")
-			variable_struct_set(L, "modulo_nucleo", "Aumenta en 2 el máximo de drones aliados")
+			variable_struct_set(L, "modulo_nucleo", "Aumenta en 2 el máximo de drones aliados de cada tipo")
 			variable_struct_set(L, "modulo_produccion", "Produce 30% más rápido")
 			variable_struct_set(L, "modulo_reparadora", "Repara 20% más rápido")
 			variable_struct_set(L, "modulo_sal", "Extrae 50% más")
@@ -1440,6 +1456,11 @@ function set_idioma(){
 			variable_struct_set(L, "puerto_carga_a", "a")
 			variable_struct_set(L, "puerto_carga_de", "de")
 			variable_struct_set(L, "puerto_carga_llevar", "Llevar")
+			variable_struct_set(L, "puntaje", "Puntaje")
+			variable_struct_set(L, "puntaje_economia", "Economía")
+			variable_struct_set(L, "puntaje_territorio", "Territorio")
+			variable_struct_set(L, "puntaje_total", "Total")
+			variable_struct_set(L, "puntaje_tu", "Tú")
 			variable_struct_set(L, "recursos_obtenidos", "Recursos obtenidos")
 			variable_struct_set(L, "red_bateria", "Batería")
 			variable_struct_set(L, "red_consumo", "Consumo")
@@ -1671,7 +1692,7 @@ function set_idioma(){
 				edificio_descripcion[id_planta_nuclear] = "Потребляет обогащённый уран и много воды, чтобы производить много энергии"
 				edificio_descripcion[id_planta_quimica] = "Производит и перерабатывает различные ресурсы, связанные с кислотой"
 				edificio_descripcion[id_procesador] = "Выполняет логические инструкции"
-				edificio_descripcion[id_puerto_de_carga] = "Добавляет инструкции перевозки для дронов-мулов"
+				edificio_descripcion[id_puerto_de_carga] = $"Добавляет до {PUERTO_CARGA_INSTRUCCIONES} инструкций перевозки для дронов-мулов"
 				edificio_descripcion[id_recurso_infinito] = "Производит ресурсы с помощью магии"
 				edificio_descripcion[id_refineria_de_metales] = "Перерабатывает медный песок, железный песок или необработанный уран с помощью кислоты"
 				edificio_descripcion[id_refineria_de_petroleo] = "С помощью фракционной перегонки извлекает из нефти пластик, зажигательную смесь и серу"
@@ -2093,6 +2114,7 @@ function set_idioma(){
 			variable_struct_set(L, "guardar_plano", "Сохранить чертеж")
 			variable_struct_set(L, "hotkey", "клавиша")
 			variable_struct_set(L, "islas", "Острова")
+			variable_struct_set(L, "jugador_ia", "ИИ")
 			variable_struct_set(L, "jugadores", "Игроки")
 			variable_struct_set(L, "marcar_objetivo", "Установить цель")
 			variable_struct_set(L, "medio", "Средняя")
@@ -2109,19 +2131,23 @@ function set_idioma(){
 			variable_struct_set(L, "menu_modo_infinito", "Бесконечный режим")
 			variable_struct_set(L, "menu_modo_misiones", "Режим миссий")
 			variable_struct_set(L, "menu_modo_oleadas", "Режим волн")
+			variable_struct_set(L, "menu_nivel_ia", "Уровень ИИ")
 			variable_struct_set(L, "menu_numero_oleadas", "Количество волн")
 			variable_struct_set(L, "menu_precio_tecnologia", "Цена Технологии")
 			variable_struct_set(L, "menu_sin_archivos", "Сценариев пока нет")
 			variable_struct_set(L, "menu_sin_blueprints", "Сценариев чертеж нет")
 			variable_struct_set(L, "menu_sin_grabaciones", "Записей нет")
+			variable_struct_set(L, "menu_sin_limite", "Без ограничений")
 			variable_struct_set(L, "menu_size_little", "Маленький")
 			variable_struct_set(L, "menu_size_medium", "Середина")
 			variable_struct_set(L, "menu_size_large", "Большой")
 			variable_struct_set(L, "menu_size_huge", "Huge")
+			variable_struct_set(L, "menu_tiempo_limite", "Лимит времени")
 			variable_struct_set(L, "menu_tutorial", "Кампания")
 			variable_struct_set(L, "misil_listo", "готова")
 			variable_struct_set(L, "mision_enemigos", "волн врагов")
 			variable_struct_set(L, "mision_tiempo", "Осталось времени")
+			variable_struct_set(L, "mision_tiempo_agotado", "Время вышло")
 			variable_struct_set(L, "modo_ia", "РЕЖИМ ИИ")
 			variable_struct_set(L, "modulo_aturdir", "Длительность оглушения увеличена на 33")
 			variable_struct_set(L, "modulo_cadencia", "Скорострельность увеличена на 30")
@@ -2134,7 +2160,7 @@ function set_idioma(){
 			variable_struct_set(L, "modulo_menos_electricidad", "Потребление энергии снижено на 25")
 			variable_struct_set(L, "modulo_menos_liquido", "Потребление снижено на 25%")
 			variable_struct_set(L, "modulo_nuclear", "Автоматически отключает установку при отсутствии")
-			variable_struct_set(L, "modulo_nucleo", "Увеличивает максимальное количество союзных дронов на 2")
+			variable_struct_set(L, "modulo_nucleo", "Увеличивает максимальное количество союзных дронов каждого типа на 2")
 			variable_struct_set(L, "modulo_produccion", "Производит на 30% быстрее")
 			variable_struct_set(L, "modulo_reparadora", "Ремонтирует на 20% быстрее")
 			variable_struct_set(L, "modulo_sal", "Добывает на 50% больше")
@@ -2184,6 +2210,11 @@ function set_idioma(){
 			variable_struct_set(L, "puerto_carga_a", "в")
 			variable_struct_set(L, "puerto_carga_de", "из")
 			variable_struct_set(L, "puerto_carga_llevar", "Доставить")
+			variable_struct_set(L, "puntaje", "Очки")
+			variable_struct_set(L, "puntaje_economia", "Экономика")
+			variable_struct_set(L, "puntaje_territorio", "Территория")
+			variable_struct_set(L, "puntaje_total", "Всего")
+			variable_struct_set(L, "puntaje_tu", "Вы")
 			variable_struct_set(L, "recursos_obtenidos", "Полученные ресурсы")
 			variable_struct_set(L, "red_bateria", "Батарея")
 			variable_struct_set(L, "red_consumo", "Потребление")
@@ -2235,17 +2266,17 @@ function set_idioma(){
 		edi_sort = ordenar_nombres(edificio_nombre, edificio_max)
 		rss_sort = ordenar_nombres(recurso_nombre, rss_max)
 		dron_sort = ordenar_nombres(dron_nombre, dron_max)
-		for(var a = 0; a < rss_max; a++)
+		for(a = 0; a < rss_max; a++)
 			recurso_descripcion[a] = string_trim(text_wrap(recurso_descripcion[a], 400))
-		for(var a = 0; a < dron_max; a++)
+		for(a = 0; a < dron_max; a++)
 			dron_descripcion[a] = string_trim(text_wrap(dron_descripcion[a], 400))
-		for(var a = 0; a < edificio_max; a++)
+		for(a = 0; a < edificio_max; a++)
 			edificio_descripcion[a] = string_trim(text_wrap(edificio_descripcion[a], 400))
 		array_set(consejos_texto[CONSEJOS_FIJOS + TIP_CAMPANNA], 0, L.campanna_tutorial_abrir)
-		var len_consejos_texto_2 = array_length(consejos_texto)
-		for(var a = 0; a < len_consejos_texto_2; a++){
-			var len_consejos_texto = array_length(consejos_texto[a])
-			for(var b = 0; b < len_consejos_texto; b++)
+		len = array_length(consejos_texto)
+		for(a = 0; a < len; a++){
+			len_2 = array_length(consejos_texto[a])
+			for(b = 0; b < len_2; b++)
 				array_set(consejos_texto[a], b, string_trim(consejos_texto[a, b]))
 		}
 		texto_limpiar_cache()

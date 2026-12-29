@@ -1,5 +1,11 @@
 function menu_editor(){
 	with control{
+		var a = 0, b = 0, len = 0, c = 0, aa = 0, bb = 0, _jugador = 0, xmouse = 0, ymouse = 0, mx = 0, my = 0, xpos = 110, size = 0, pos = 150, i = 0, ypos = 120
+		var prev_objetivo = 0, width = 0, ypos_2 = 0, j = 0, maxi = 6, target_id = 0, dir = 0, bmod = 0, counter = 0, temp_sprite = 0, offset = 0, _visibles = 0
+		var _paso = 0, _yb = 0, outside = false, _bool = false, flag = true, temp_text = "", chunk = array_create(0, null_edificio)
+		var temp_complex_mouse = array_create(0, 0), temp_complex = array_create(0, 0), ore_names = array_create(0, "")
+		var temp_array_array = array_create(0, array_create(0, 0)), temp_queue = array_create(0, 0), temp_list = array_create(0, 0), edificio = null_edificio
+		var _mision = null_mision, nucleo_viejo = null_edificio, temp_nucleo = null_edificio
 		dibujar_fondo()
 		dibujar_edificios()
 		draw_set_halign(fa_left)
@@ -7,7 +13,6 @@ function menu_editor(){
 		draw_boton_text_counter = 0
 		if deslizante_id != -1 and not mouse_check_button(mb_left)
 			deslizante_id = -1
-		var a, b, chunk, len, c, edificio, aa, bb, _jugador
 		for(a = min_chunka; a < max_chunka; a++)
 			for(b = min_chunkb; b < max_chunkb; b++){
 				chunk = chunk_edificios_draw[# a, b]
@@ -19,8 +24,11 @@ function menu_editor(){
 						draw_edificio_borde(edificio, EQUIPO_COLOR[_jugador])
 				}
 			}
-		var xmouse = (mouse_x + camx) / zoom, ymouse = (mouse_y + camy) / zoom
-		var temp_complex_mouse = xytoab(xmouse, ymouse), mx = temp_complex_mouse[0], my = temp_complex_mouse[1], outside = false, temp_complex
+		xmouse = (mouse_x + camx) / zoom
+		ymouse = (mouse_y + camy) / zoom
+		temp_complex_mouse = xytoab(xmouse, ymouse)
+		mx = temp_complex_mouse[0]
+		my = temp_complex_mouse[1]
 		if mx < 0 or my < 0 or mx >= xsize or my >= ysize{
 			outside = true
 			mx = clamp(mx, 0, xsize - 1)
@@ -34,7 +42,6 @@ function menu_editor(){
 			draw_set_color(ui_borde)
 			draw_rectangle(100, 100, room_width - 100, room_height - 100, true)
 			draw_set_color(ui_texto)
-			var xpos = 110
 			if draw_boton_volver(110, 110, L.volver){
 				mision_actual = -1
 				get_keyboard_string = -1
@@ -50,10 +57,10 @@ function menu_editor(){
 				mision_actual = -2
 				get_keyboard_string = -1
 			}
-			var size = array_length(misiones), pos = 150
+			size = array_length(misiones)
 			scroll(120, pos, size, DEVISE ? 15 : 7, DEVISE ? 30 : 50, scroll_editor_misiones, {xpos : 140, ypos : pos})
 			if draw_boton(140, 600, L.editor_nuevo_objetivo, ui_verde){
-				var _mision = def_mision($"{L.editor_objetivo} {size}")
+				_mision = def_mision($"{L.editor_objetivo} {size}")
 				array_push(misiones, _mision)
 				mision_actual = size
 				if save_file != ""
@@ -66,7 +73,7 @@ function menu_editor(){
 			draw_set_color(ui_texto)
 			//Editar Objetivo
 			if mision_actual >= 0{
-				var i = mision_actual, ypos = 120
+				i = mision_actual
 				mision = misiones[i]
 				xpos = draw_text_xpos(room_width / 2 + 20, ypos, L.editor_nuevo_objetivo + ": ")
 				mision.nombre = draw_boton_text(xpos, ypos, mision.nombre, false)
@@ -74,7 +81,7 @@ function menu_editor(){
 				ypos = 150
 				xpos = draw_text_xpos(xpos, ypos, $"{L.editor_objetivo}: ")
 				//Objetivo
-				var prev_objetivo = mision.objetivo
+				prev_objetivo = mision.objetivo
 				mision.objetivo = scroll_list_begin(xpos, ypos, mision.objetivo, objetivos_nombre)
 				if mision.objetivo != prev_objetivo{
 					mision.target_id = 0
@@ -103,7 +110,7 @@ function menu_editor(){
 				xpos = room_width / 2 + 40
 				ypos = 180
 				xpos = draw_text_xpos(xpos, ypos, L.editor_cronometro)
-				var _bool = draw_toggle(xpos + 10, ypos, mision.tiempo_edit)
+				_bool = draw_toggle(xpos + 10, ypos, mision.tiempo_edit)
 				if mision.tiempo_edit != _bool{
 					mision.tiempo_edit = _bool
 					if mision.tiempo > 0
@@ -131,7 +138,7 @@ function menu_editor(){
 						ypos += text_y * 1.2
 						continue
 					}
-					var temp_text = string(draw_boton_text(room_width / 2 + 80, ypos, mision.texto[b, idioma], false,, false,, 350))
+					temp_text = string(draw_boton_text(room_width / 2 + 80, ypos, mision.texto[b, idioma], false,, false,, 350))
 					if mision.texto[b, idioma] != temp_text
 						array_set(mision.texto[b], idioma, temp_text)
 					ypos += text_y * 1.2
@@ -175,7 +182,7 @@ function menu_editor(){
 			}
 			//Opciones generales
 			else if mision_actual = -1{
-				var ypos = 120
+				ypos = 120
 				if draw_boton(room_width / 2 + 20, 120, oleadas ? L.editor_desactivar_oleadas : L.editor_activar_oleadas)
 					oleadas = not oleadas
 				ypos += 40
@@ -202,7 +209,7 @@ function menu_editor(){
 				ypos += 20
 				ypos = draw_text_ypos(room_width / 2 + 20, ypos, L.editor_carga_inicial)
 				xpos = room_width / 2 + 40
-				var width = 0, ypos_2 = ypos
+				ypos_2 = ypos
 				for(a = 0; a < rss_max; a++){
 					ypos_2 = draw_text_ypos(xpos, ypos_2, recurso_nombre[rss_sort[a]])
 					width = max(width, string_width(recurso_nombre[rss_sort[a]]))
@@ -217,7 +224,7 @@ function menu_editor(){
 			//Editar edificios iniciales
 			else if mision_actual = -2{
 				xpos = room_width / 2 + 40
-				var ypos = 140
+				ypos = 140
 				b = 0
 				for(a = 0; a < edificio_max; a++)
 					if tag_edificio_construible[a]{
@@ -280,13 +287,14 @@ function menu_editor(){
 				generar_mapa(editor_seed, editor_instrucciones)
 				mapa_editado = true
 			}
-			var xpos = 120, ypos = 220
+			xpos = 120
+			ypos = 220
 			xpos = draw_text_xpos(xpos, ypos, $"{L.editor_seed}: ")
 			editor_seed = draw_boton_text(xpos, ypos, editor_seed)
 			xpos = 120
 			ypos += text_y
-			var ore_names = array_create(0, ""), size = array_length(editor_instrucciones)
-			for(var j = 0; j < ore_max; j++)
+			size = array_length(editor_instrucciones)
+			for(j = 0; j < ore_max; j++)
 				array_push(ore_names, recurso_nombre[ore_recurso[j]])
 			scroll(110, ypos, size, DEVISE ? 18 : 6, editor_item_size, scroll_editor_instrucciones, {xpos : xpos, ypos : ypos, ore_names : ore_names, terreno_filtro : array_concat([L.editor_cualquiera], terreno_nombre)})
 			xpos = 120
@@ -294,7 +302,7 @@ function menu_editor(){
 			xpos = draw_text_xpos(xpos, ypos, $"{L.editor_add} ")
 			a = scroll_list_begin(xpos, ypos, 0, ["...", L.editor_aplanar, L.editor_manchas, L.editor_borde, L.editor_ruido, L.editor_menas, "PERLIN", L.editor_del_islas, L.editor_contorno, L.editor_automata, L.editor_borrar_menas, L.editor_rellenar, L.editor_nucleo, L.editor_apertura, L.editor_cierre])
 			if a > 0{
-				var temp_array_array = [
+				temp_array_array = [
 					[a - 1, idt_pasto, 0, 0, -1, 0],
 					[a - 1, idt_piedra, 50, 5, -1, 0],
 					[a - 1, idt_agua_profunda, 0, idt_agua, idt_piedra, 0],
@@ -352,7 +360,7 @@ function menu_editor(){
 				draw_text((room_width + editor_panel_ancho) / 2, 100, $"{L.editor_clic} {L.editor_mover_camara}")
 				draw_set_halign(fa_left)
 				if mouse_check_button_pressed(mb_left){
-					var _mision = misiones[mision_choosing_coord_i]
+					_mision = misiones[mision_choosing_coord_i]
 					if mision_choosing_coord_tipo = 1{
 						temp_complex = abtoxy(mx, my)
 						_mision.camera_x = temp_complex[0]
@@ -360,7 +368,6 @@ function menu_editor(){
 						mision_choosing_coord = false
 					}
 					else if mision_choosing_coord_tipo = 2{
-						var flag = true
 						for(a = array_length(_mision.tiles) - 1; a >= 0; a -= 2)
 							if mx = _mision.tiles[a - 1] and my = _mision.tiles[a]{
 								swap_pop(_mision.tiles, a)
@@ -383,7 +390,7 @@ function menu_editor(){
 						last_mx = -1
 						last_my = -1
 						len = array_length(build_list)
-						for(var i = 0; i < len;){
+						for(i = 0; i < len;){
 							aa = build_list[i++]
 							bb = build_list[i++]
 							terreno[# aa, bb] = build_index
@@ -396,12 +403,11 @@ function menu_editor(){
 						last_mx = mx
 						last_my = my
 						mouse_clear(mb_left)
-						var temp_queue = array_create(0, 0), maxi = 6
 						ds_grid_clear(usable_grid_bool, false)
 						usable_grid_bool[# mx, my] = true
 						array_push(temp_queue, mx, my, -1)
-						var target_id = terreno[# mx, my], dir, bmod, i, j
-						for(var counter = 0; counter < array_length(temp_queue);){
+						target_id = terreno[# mx, my]
+						for(counter = 0; counter < array_length(temp_queue);){
 							a = temp_queue[counter++]
 							b = temp_queue[counter++]
 							dir = temp_queue[counter++] + 5
@@ -423,9 +429,9 @@ function menu_editor(){
 						}
 					}
 				if mx = last_mx and my = last_my{
-					var temp_sprite = terreno_sprite[build_index]
+					temp_sprite = terreno_sprite[build_index]
 					len = array_length(build_list)
-					for(var i = 0; i < len;){
+					for(i = 0; i < len;){
 						a = build_list[i++]
 						b = build_list[i++]
 						draw_sprite_off(temp_sprite, 0, pre_abtox[# a + 1, b + 1], pre_abtoy[# a + 1, b + 1],,,,, 0.5)
@@ -453,8 +459,8 @@ function menu_editor(){
 					draw_sprite_off(spr_base, 0, temp_complex[0], temp_complex[1],,,,, 0.5)
 					if mouse_check_button_pressed(mb_left) and check_colision(mx, my, id_nucleo, 0){
 						mouse_clear(mb_left)
-						var nucleo_viejo = nucleos[2]
-						var temp_nucleo = add_edificio(id_nucleo, 0, mx, my, 2)
+						nucleo_viejo = nucleos[2]
+						temp_nucleo = add_edificio(id_nucleo, 0, mx, my, 2)
 						if nucleo_viejo != null_edificio
 							delete_edificio(nucleo_viejo, false)
 						nucleos[2] = temp_nucleo
@@ -467,9 +473,9 @@ function menu_editor(){
 						build_size++
 					if mouse_wheel_down() and build_size > 1
 						build_size--
-					var temp_list = get_size(mx, my, 0, build_size), offset
+					temp_list = get_size(mx, my, 0, build_size)
 					len = array_length(temp_list)
-					for(var i = 0; i < len;){
+					for(i = 0; i < len;){
 						a = temp_list[i++]
 						b = temp_list[i++]
 						if a < 0 or b < 0 or a >= xsize or b >= ysize
@@ -510,7 +516,7 @@ function menu_editor(){
 						}
 					}
 				}
-				var temp_text = terreno_nombre[terreno[# mx, my]]
+				temp_text = terreno_nombre[terreno[# mx, my]]
 				if ore[# mx, my] >= 0
 					temp_text += $"\n{texto_recurso(ore_recurso[ore[# mx, my]])}: {ore_amount[# mx, my]}"
 				if edificio_bool[# mx, my]
@@ -538,13 +544,16 @@ function menu_editor(){
 		draw_set_color(ui_fondo)
 		draw_rectangle(0, 0, editor_panel_ancho, room_height, false)
 		draw_set_color(ui_texto)
-		var size = terreno_max + ore_max + 3, ypos = 10 - editor_panel_scroll * not DEVISE, _visibles = DEVISE ? 5 * editor_panel_filas : size, _paso = DEVISE ? 40 : 72, _yb
+		size = terreno_max + ore_max + 3
+		ypos = 10 - editor_panel_scroll * not DEVISE
+		_visibles = DEVISE ? 5 * editor_panel_filas : size
+		_paso = DEVISE ? 40 : 72
 		sprite_boton_text = ""
 		if size > _visibles
 			deslizante[0] = 5 * floor(draw_deslizante_vertical(5, 10, 10 + editor_panel_filas * editor_panel_celda - 8, deslizante[0], 0, size - _visibles, 0) / 5)
 		deslizante[0] = clamp(deslizante[0], 0, max(0, size - _visibles))
-		var len_a = min(deslizante[0] + _visibles, size)
-		for(a = deslizante[0]; a < len_a; a++){
+		len = min(deslizante[0] + _visibles, size)
+		for(a = deslizante[0]; a < len; a++){
 			b = 0
 			if a < terreno_max and draw_sprite_boton(terreno_sprite[a],, 10 + (a mod 5) * editor_panel_celda, ypos, editor_panel_celda - 4, editor_panel_celda - 4,, hover_sprite_boton_text, {a : terreno_nombre[a]}){
 				build_index = a
@@ -575,7 +584,7 @@ function menu_editor(){
 			draw_text_background(mouse_x + 20, mouse_y, sprite_boton_text)
 		ypos = DEVISE ? room_height - 400 : 70 - editor_panel_scroll + ceil(size / 5) * editor_panel_celda
 		if array_length(misiones) > 0{
-			var xpos = 10
+			xpos = 10
 			if draw_boton(xpos, ypos - 40, L.editor_prev) and mision_actual > 0
 				mision = misiones[--mision_actual]
 			xpos = draw_text_xpos(xpos + 1.2 * text_x, ypos - 35, $"{mision_actual + 1}/{array_length(misiones)}")
@@ -608,7 +617,7 @@ function menu_editor(){
 		ypos += text_y * 1.5
 		build_size = round(draw_deslizante(50, 150, ypos, build_size, 1, 5, 2))
 		ypos += 20
-		var xpos = 10
+		xpos = 10
 		xpos = draw_text_xpos(xpos, ypos, $"{L.editor_ignorar} ")
 		a = scroll_list_begin(xpos, ypos, 0, array_concat(["..."], terreno_nombre),,, 0)
 		ypos += text_y
@@ -655,9 +664,9 @@ function menu_editor(){
 			//Guardar
 			else if get_file = 2{
 				draw_boton_text_counter = 0
-				var flag = false
-				var len_save_files = array_length(save_files)
-				for(a = 0; a < len_save_files; a++)
+				flag = false
+				len = array_length(save_files)
+				for(a = 0; a < len; a++)
 					if draw_boton(140, 160 + 30 * a, save_files[a],,,,, 1){
 						save_file = file_format(save_files[a])
 						flag = true

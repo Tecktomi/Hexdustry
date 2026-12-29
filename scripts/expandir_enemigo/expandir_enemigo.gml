@@ -1,6 +1,6 @@
 function expandir_enemigo(){
 	with control{
-		var a, b, c, _jugador = array_create(0, 0), _libres = array_create(0, 0)
+		var a = 0, b = 0, c = 0, _jugador = array_create(0, 0), _libres = array_create(0, 0)
 		if not world_enemigo[CAMPANNA_CAPITAL_ENEMIGA] or world_nivel < 2 or campanna_defensa != -1 or campanna_mensaje != CAMPANNA_MENSAJE_NINGUNO
 			exit
 		for(a = array_length(world_enemigo) - 1; a >= 0; a--)

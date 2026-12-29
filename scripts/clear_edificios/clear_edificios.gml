@@ -1,8 +1,8 @@
 function clear_edificios(){
 	with control{
+		var a = 0, b = 0, c = 0
 		array_resize(edificios_pendientes, 0)
 		array_resize(edificios_fuego, 0)
-		var a, b, c
 		for(a = 0; a < EQUIPOS; a++)
 			array_resize(repair_array[a], 0)
 		campos_limpiar()

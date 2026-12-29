@@ -1,9 +1,12 @@
 function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _jugador = jugador){
 	with control{
 		var edificio = null_edificio, xx = pre_abtox[# mx + 1, my + 1], yy = pre_abtoy[# mx + 1, my + 1], flag = check_colision(mx, my, index, dir)
-		var temp_edificio, a, dron, b, _carga = undefined, _viejo = null_edificio
+		var temp_edificio = null_edificio, a = 0, dron = null_dron, b = 0, _carga = undefined, _viejo = null_edificio
+		var len = 0
+		var temp_complex_array = {agua : false, agua_x : 0, agua_y : 0, inputs : array_create(0, null_edificio), outputs : array_create(0, null_edificio)}
+		var temp_edificio_2 = null_edificio
 		if flag and not _cheat
-			flag = is_comprable(edificio_precio_id[index], edificio_precio_num[index], _jugador)
+			flag = is_comprable(edificio_precio_id[index], equipo_precio_num[_jugador][index], _jugador)
 		//Detectar enemigos cerca
 		if flag and not _cheat{
 			for(b = 1; b < EQUIPO_LIMIT; b++) if aliados[# _jugador, b]{
@@ -126,7 +129,7 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 		}
 		//Algoritmo fábricas de drones
 		else if tag_dron_encima[edificio.index]{
-			var temp_complex_array = cinta_grande_check(mx, my, dir, index, _jugador)
+			temp_complex_array = cinta_grande_check(mx, my, dir, index, _jugador)
 			build_array_edificios_input = temp_complex_array.inputs
 			build_array_edificios_output = temp_complex_array.outputs
 			build_agua = temp_complex_array.agua
@@ -137,7 +140,7 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 			edificio.array_real[4] = real(build_agua_y)
 			array_copy(edificio.inputs_carga, 0, build_array_edificios_input, 0, array_length(build_array_edificios_input))
 			for(a = array_length(edificio.inputs_carga) - 1; a >= 0; a--){
-				var temp_edificio_2 = edificio.inputs_carga[a]
+				temp_edificio_2 = edificio.inputs_carga[a]
 				array_push(temp_edificio_2.outputs_carga, edificio)
 				if array_contains(edificios_salida_drones, temp_edificio_2)
 					array_disorder_remove(edificios_salida_drones, temp_edificio_2, ptre_salida_drones)
@@ -150,9 +153,9 @@ function construir(index, dir, mx, my, manual = false, _cheat = control.cheat, _
 		}
 		//Actualizar recursos
 		if not _cheat{
-			var len_edificio_precio_id = array_length(edificio_precio_id[index])
-			for(a = 0; a < len_edificio_precio_id; a++)
-				array_set(jugador_recursos[_jugador], edificio_precio_id[index, a], jugador_recursos[_jugador, edificio_precio_id[index, a]] - edificio_precio_num[index, a])
+			len = array_length(edificio_precio_id[index])
+			for(a = 0; a < len; a++)
+				array_set(jugador_recursos[_jugador], edificio_precio_id[index, a], jugador_recursos[_jugador, edificio_precio_id[index, a]] - equipo_precio_num[_jugador][index, a])
 		}
 		if manual and tag_edificio_menu_al_construir[index]{
 			clear_edit()

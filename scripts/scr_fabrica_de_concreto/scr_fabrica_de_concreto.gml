@@ -16,6 +16,7 @@ function scr_fabrica_de_concreto(edificio = control.null_edificio){
 				carga[idr_arena] -= 2
 				carga[idr_piedra]--
 				carga[idr_concreto]++
+				jugador_producido[# edificio.jugador, idr_concreto]++
 				edificio.carga_total -= 2
 				edificio.proceso -= edificio_proceso[index]
 				edificio.start = false

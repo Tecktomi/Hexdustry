@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"conteo_rivales",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"conteo_rivales",
+  "parent":{
+    "name":"CORE",
+    "path":"folders/SCRIPTS/CORE.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,11 +1,12 @@
 function ia_cancelar_proyecto(_exito = false){
 	with control{
-		var i, j, k, e, f, l, o, q, r, _rss, _orden
+		var i = 0, j = 0, k = 0, e = null_edificio, f = null_edificio, l = null_linea, o = null_edificio, q = array_create(0, 0), r = null_receta, _rss = 0, _orden = array_create(0, 0)
+		var len = 0, len_2 = 0
 		#region Registrar suministros
-			if _exito and array_length(ia_queue) > 0 and ia_queue[0][0] = ia_queue_producir{
-				r = ia_receta(ia_queue[0][1])
-				var len_ia_build_queue = array_length(ia_build_queue)
-				for(i = 0; i < len_ia_build_queue and r.fabrica >= 0; i++){
+			if _exito and array_length(ia_queue) > 0 and (ia_queue[0][0] = ia_queue_producir or (ia_queue[0][0] = ia_queue_mejorar and (ia_queue[0][1] = IA_MEJORAR_MULAS or ia_queue[0][1] = IA_MEJORAR_EJERCITO))){
+				r = (ia_queue[0][0] = ia_queue_producir) ? ia_receta(ia_queue[0][1]) : ia_receta_dron
+				len = array_length(ia_build_queue)
+				for(i = 0; i < len and r.fabrica >= 0; i++){
 					q = ia_build_queue[i]
 					if q[0] != id_taladro
 						continue
@@ -13,8 +14,8 @@ function ia_cancelar_proyecto(_exito = false){
 					if e.index != id_taladro or e.jugador != JUGADOR_IA
 						continue
 					_rss = ia_taladro_rss(e.a, e.b, e.dir)
-					var len_outputs = array_length(e.outputs)
-					for(j = 0; j < len_outputs and _rss >= 0; j++){
+					len_2 = array_length(e.outputs)
+					for(j = 0; j < len_2 and _rss >= 0; j++){
 						o = e.outputs[j]
 						if not tag_edificio_cinta[o.index] or ia_grid_camino[# o.a, o.b] != 0
 							continue
@@ -58,6 +59,13 @@ function ia_cancelar_proyecto(_exito = false){
 			exit
 		_orden = array_shift(ia_queue)
 		k = _orden[0] * 100 + _orden[1]
+		if _orden[0] = ia_queue_producir
+			for(i = 0; i < 2; i++)
+				if ia_sin_toma[i] = _orden[1]{
+					ia_sin_toma[i] = -1
+					if _exito
+						ia_orden_espera[ia_queue_mejorar * 100 + (i = 0 ? IA_MEJORAR_MULAS : IA_MEJORAR_EJERCITO)] = timer
+				}
 		if _exito{
 			ia_orden_fallos[k] = 0
 			if _orden[0] = ia_queue_producir{
@@ -73,6 +81,8 @@ function ia_cancelar_proyecto(_exito = false){
 			}
 		}
 		else{
+			if ia_dificultad.segunda and ia_segunda = IA_SEGUNDA_LIBRE
+				ia_segunda = IA_SEGUNDA_LISTA
 			ia_orden_espera[k] = timer + IA_FALLO_ESPERA * power(2, ia_orden_fallos[k])
 			ia_orden_fallos[k] = min(ia_orden_fallos[k] + 1, IA_FALLOS_RENDIRSE)
 		}

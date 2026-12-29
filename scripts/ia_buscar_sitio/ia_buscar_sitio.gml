@@ -1,6 +1,6 @@
 function ia_buscar_sitio(_obra, _ma, _mb, _tiles_usados){
 	with control{
-		var _anclas = array_create(0, array_create(4, 0)), _distances = usable_grid_real, _cola = [_ma, _mb], i, j, a, b, aa, bb
+		var _anclas = array_create(0, array_create(4, 0)), _distances = usable_grid_real, _cola = [_ma, _mb], i = 0, j = 0, a = 0, b = 0, aa = 0, bb = 0
 		ds_grid_clear(_distances, 0)
 		_distances[# _ma, _mb] = 1
 		for(i = 0; i < array_length(_cola) and i < 2 * IA_HORNO_BUSQUEDA; i += 2){

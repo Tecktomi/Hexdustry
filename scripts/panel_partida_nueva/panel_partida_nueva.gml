@@ -1,9 +1,10 @@
 function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 	with control{
-		var des_count = 2, a, b, file
+		var des_count = 2, a = 0, b = 0, file = ""
+		var _xpos = 0, len = 0, _change_size = false
 		draw_boton_text_counter = 0
 		//Mapas
-		var _xpos = xpos + 10
+		_xpos = xpos + 10
 		ypos = draw_text_ypos(_xpos + 10, ypos, L.menu_mapa)
 		if mapa = -1{
 			draw_set_color(ui_boton_azul)
@@ -18,8 +19,8 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 			mapa = -1
 		}
 		_xpos += 120
-		var len_DEFAULT_MAPS = array_length(DEFAULT_MAPS)
-		for(a = 0; a < len_DEFAULT_MAPS; a++){
+		len = array_length(DEFAULT_MAPS)
+		for(a = 0; a < len; a++){
 			if mapa = a{
 				draw_set_color(ui_boton_azul)
 				draw_rectangle(_xpos - 2, ypos - 2, _xpos + 97, ypos + 97, false)
@@ -42,7 +43,6 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 		ypos += 140
 		//Tamaño del mapa
 		_xpos = xpos + 50
-		var _change_size = false
 		if draw_boton(_xpos, ypos, L.menu_size_little, xsize = 48 ? ui_azul : ui_gris,,,, 1) and xsize != 48 and mapa = -1{
 			xsize = 48
 			ysize = 96
@@ -136,6 +136,10 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 				oleadas = true
 			aplicar_dificultad()
 		}
+		if game_mode = GAMEMODE_IA and dificultad >= 0{
+			ypos += text_y * 1.25
+			draw_text_xpos(xpos + 10, ypos, $"{L.menu_tiempo_limite}: {misiones[0].tiempo > 0 ? $"{misiones[0].tiempo div 60}m" : L.menu_sin_limite}")
+		}
 		//Personalizado
 		if dificultad = -1{
 			_xpos = 140
@@ -149,6 +153,18 @@ function panel_partida_nueva(xpos = 0, ypos = 0, param = {}){
 				_xpos = draw_text_xpos(160, ypos, $"{L.menu_precio_tecnologia}")
 				tecnologia_precio_multiplicador = draw_deslizante(_xpos + 10, _xpos + 135, ypos + 10, tecnologia_precio_multiplicador, 0.5, 3, des_count++, 1)
 				ypos = 10 + draw_text_ypos(_xpos + 145, ypos, $"{floor(100 * tecnologia_precio_multiplicador)}%")
+			}
+			if game_mode = GAMEMODE_IA{
+				_xpos = draw_text_xpos(140, ypos, L.menu_nivel_ia) + 20
+				for(a = 0; a < 3; a++){
+					if draw_boton(_xpos, ypos, array_get([L.facil, L.medio, L.dificil], a), ia_dificultad.indice = a ? ui_azul : ui_gris,,,, 1)
+						ia_dificultad = ia_dificultades[a]
+					_xpos += text_x + 20
+				}
+				ypos += text_y * 1.25
+				_xpos = draw_text_xpos(140, ypos, L.menu_tiempo_limite)
+				misiones[0].tiempo = 300 * round(draw_deslizante(_xpos + 10, _xpos + 135, ypos + 10, misiones[0].tiempo / 300, 0, 24, des_count++, 1))
+				ypos = 10 + draw_text_ypos(_xpos + 145, ypos, misiones[0].tiempo > 0 ? $"{misiones[0].tiempo div 60}m" : L.menu_sin_limite)
 			}
 			//Primera oleada
 			ypos = draw_text_ypos(140, ypos, L.tiempo)

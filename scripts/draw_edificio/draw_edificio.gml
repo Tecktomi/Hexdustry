@@ -1,8 +1,9 @@
 function draw_edificio(x, y, index, dir, alpha = 1, _jugador = jugador){
 	with control{
+		var c = 0
 		if tag_camino_o_tunel[index]{
 			if tag_edificio_cinta[index] or index = id_enrutador{
-				var c = image_index >> 1
+				c = image_index >> 1
 				if tag_edificio_cinta_veloz[index]
 					c = image_index
 				if dir mod 3 = 1

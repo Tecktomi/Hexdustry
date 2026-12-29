@@ -1,10 +1,18 @@
 function delete_edificio(edificio = control.null_edificio, destruccion = false, manual = false, _cheat = control.cheat){
 	with control{
+		var index = 0, pre_vida = 0, aa = 0, bb = 0, _jugador = 0, chunk_x = 0, chunk_y = 0, a = 0, b = 0, i = 0, dis = 0, _equipo = 0, len = 0, c = 0
+		var red_bateria = 0, isla_bateria = 0, xpos = 0, ypos = 0, flag = false, agregado = array_create(0, false), isla = array_create(0, null_edificio)
+		var pila = array_create(0, null_edificio), visitado = array_create(0, false), _edificios = array_create(0, null_edificio), temp_edificio = null_edificio
+		var dron = null_dron, temp_red = null_red, nodo = null_edificio, temp_red_2 = null_red
 		if not edificio_bool[# edificio.a, edificio.b]{
 			show_debug_message($"###ADVERTENCIA###\n  Intentando eliminar {edificio.index = -1 ? "??" : edificio_nombre[edificio.index]} en {edificio.a}, {edificio.b}")
 			exit
 		}
-		var index = edificio.index, pre_vida = edificio.vida, aa = edificio.a, bb = edificio.b, _jugador = edificio.jugador
+		index = edificio.index
+		pre_vida = edificio.vida
+		aa = edificio.a
+		bb = edificio.b
+		_jugador = edificio.jugador
 		if _jugador = JUGADOR_IA{
 			ia_red_version++
 			if destruccion
@@ -17,8 +25,8 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		}
 		if IA and (destruccion or manual)
 			ia_olvidar_fallos(aa, bb)
-		var chunk_x = edificio.chunk_x, chunk_y = edificio.chunk_y
-		var a, b, flag, temp_edificio, i, dis, dron
+		chunk_x = edificio.chunk_x
+		chunk_y = edificio.chunk_y
 		edificio.vida = 0
 		array_disorder_remove(edificios_index[index], edificio, ptre_index)
 		if index = id_nucleo and menu = MENU_JUEGO{
@@ -42,11 +50,13 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 				if flag{
 					win = 2
 					pausa = 0
+					if not online
+						oleadas = false
 				}
 			}
 		}
 		if destruccion and mision_actual >= 0 and mision.objetivo = idm_destruir_edificio and mision.target_id = index
-			for(var _equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++)
+			for(_equipo = 2; _equipo < EQUIPO_LIMIT; _equipo++)
 				if aliados[# _jugador, _equipo] and ++mision_counter[_equipo] >= mision.target_num{
 					pasar_mision(_equipo)
 					break
@@ -68,14 +78,11 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		array_disorder_remove(edificios_totales, edificio, ptre_total)
 		if destruccion{
 			array_push(repair_array[_jugador], aa, bb, index, edificio.dir, edificio.mode, edificio.select, tag_edificio_tuberia[index] ? edificio.flujo.liquido : -1)
-			if aliados[# _jugador, jugador]
-				edificios_destruidos++
-			else
-				edificios_perdidos++
+			jugador_conteo[# _jugador, CONTEO_EDIFICIOS_PERDIDOS]++
 		}
 		desactivar_edificio(edificio)
-		var len_procesador_link = array_length(edificio.procesador_link)
-		for(a = real(index = id_procesador); a < len_procesador_link; a++)
+		len = array_length(edificio.procesador_link)
+		for(a = real(index = id_procesador); a < len; a++)
 			array_remove(edificio.procesador_link[a].procesador_link, edificio)
 		#region Torres reparadoras
 			if index = id_torre_reparadora{
@@ -117,7 +124,7 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 			}
 		}
 		//Cancelar coordenadas
-		var len = array_length(edificio.coordenadas)
+		len = array_length(edificio.coordenadas)
 		for(i = 0; i < len;){
 			a = edificio.coordenadas[i++]
 			b = edificio.coordenadas[i++]
@@ -164,8 +171,8 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 			temp_edificio = edificios_jugador_index[_jugador, id_puerto_de_carga][a]
 			for(b = array_length(temp_edificio.instruccion) - 1; b >= 0; b--)
 				if (temp_edificio.instruccion[b, 1] = edificio.a and temp_edificio.instruccion[b, 2] = edificio.b) or (temp_edificio.instruccion[b, 3] = edificio.a and temp_edificio.instruccion[b, 4] = edificio.b){
-					array_delete(temp_edificio.instruccion, b, 1)
-					for(var c = array_length(drones_jugador_index[_jugador, idd_mula]) - 1; c >= 0; c--){
+					set_edificio_instruccion(temp_edificio, cambio_instrucciones_delete_comando, {instruccion : b})
+					for(c = array_length(drones_jugador_index[_jugador, idd_mula]) - 1; c >= 0; c--){
 						dron = drones_jugador_index[_jugador, idd_mula][c]
 						if  dron.target = temp_edificio
 							if dron.dir_move = b{
@@ -181,14 +188,11 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 							else if dron.dir_move > b
 								dron.dir_move--
 					}
-					if array_length(temp_edificio.instruccion) = 0
-						temp_edificio.select = 0
-					else
-						temp_edificio.select = temp_edificio.select mod array_length(temp_edificio.instruccion)
-					continue
 				}
 		}
-		if index = id_puerto_de_carga
+		if index = id_puerto_de_carga{
+			if edificio = puerto_carga_link
+				puerto_carga_select = 0
 			for(a = array_length(drones_jugador_index[_jugador, idd_mula]) - 1; a >= 0; a--){
 				dron = drones_jugador_index[_jugador, idd_mula][a]
 				if dron.target = edificio{
@@ -197,9 +201,10 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 					dron.modo = DRON_IDLE
 				}
 			}
+		}
 		//Cancelar red
 		if edificio_energia[index]{
-			var temp_red = edificio.red, red_bateria, agregado, nodo, isla, temp_red_2, isla_bateria, pila, visitado
+			temp_red = edificio.red
 			array_disorder_remove(temp_red.edificios, edificio, ptre_red)
 			//Eliminar la red si no hay más edificios
 			if array_length(temp_red.edificios) = 0{
@@ -259,7 +264,7 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 							else
 								temp_red_2.generacion += abs(temp_edificio.energia_consumo)
 							if temp_edificio.index = id_bateria
-								temp_red_2.bateria_max += 2500
+								temp_red_2.bateria_max += BATERIA_CAPACIDAD
 							else if temp_edificio.index = id_cable
 								temp_red_2.cables++
 						}
@@ -287,14 +292,14 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		if index != id_nucleo
 			for(a = array_length(drones) - 1; a >= 0; a--){
 				dron = drones[a]
-				if dron.oleada
+				if dron.oleada and dron.target = edificio
 					dron_target_nucleo(dron)
 			}
 		//Explosión Nuclear
 		if destruccion and index = id_planta_nuclear and edificio.fuel > 0{
-			var xpos = edificio.center_x, ypos = edificio.center_y
+			xpos = edificio.center_x
+			ypos = edificio.center_y
 			//Daño edificios
-			var _edificios = array_create(0, null_edificio)
 			array_copy(_edificios, 0, edificios_totales, 0, array_length(edificios_totales))
 			for(i = array_length(_edificios) - 1; i >= 0; i--){
 				temp_edificio = _edificios[i]
@@ -342,8 +347,15 @@ function delete_edificio(edificio = control.null_edificio, destruccion = false, 
 		}
 		//Carga de drones
 		if tag_dron_encima[index]{
-			for(a = array_length(edificio.inputs_carga) - 1; a >= 0; a--)
-				array_remove(edificio.inputs_carga[a].outputs_carga, edificio)
+			for(a = array_length(edificio.inputs_carga) - 1; a >= 0; a--){
+				temp_edificio = edificio.inputs_carga[a]
+				array_remove(temp_edificio.outputs_carga, edificio)
+				if array_length(temp_edificio.outputs_carga) = 0{
+					array_disorder_push(edificios_salida_drones, temp_edificio, ptre_salida_drones)
+					if temp_edificio.waiting_dron
+						mover_carga(temp_edificio)
+				}
+			}
 			for(a = array_length(edificio.outputs_carga) - 1; a >= 0; a--)
 				array_remove(edificio.outputs_carga[a].inputs_carga, edificio)
 			if array_contains(edificios_salida_drones, edificio)

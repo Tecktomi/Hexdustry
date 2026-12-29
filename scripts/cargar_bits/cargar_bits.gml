@@ -1,7 +1,7 @@
 function cargar_bits(buffer, lista_1, lista_2){
-	var a, b = 0, c = 0
-	var len_lista_1 = array_length(lista_1)
-	for(a = 0; a < len_lista_1; a++){
+	var a = 0, b = 0, c = 0
+	var len = array_length(lista_1)
+	for(a = 0; a < len; a++){
 		if a mod 64 = 0{
 			b = buffer_read(buffer, buffer_u64)
 			c = buffer_read(buffer, buffer_u64)

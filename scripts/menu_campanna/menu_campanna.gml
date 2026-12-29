@@ -1,5 +1,7 @@
 function menu_campanna(){
 	with control{
+		var a = 0, b = 0, xpos = 110, ypos = 0, _entrar = -1, _radio = 0, _paso = 0, _mision = 0, len = 0, _cerrar = false, _destacado = false, _texto = ""
+		var _produccion = array_create(0, 0)
 		dibujar_fondo()
 		draw_set_alpha(0.5)
 		draw_set_color(c_black)
@@ -13,7 +15,10 @@ function menu_campanna(){
 			keyboard_string = ""
 			campanna_debug = not campanna_debug
 		}
-		var a, b, xpos = 110, ypos, _texto, _entrar = -1, _produccion = campanna_produccion(), _radio = room_height / 2 - 140, _paso = campanna_tutorial_paso(), _mision = array_get_index(world_tutorial, 2)
+		_produccion = campanna_produccion()
+		_radio = room_height / 2 - 140
+		_paso = campanna_tutorial_paso()
+		_mision = array_get_index(world_tutorial, 2)
 		if _paso = TUTORIAL_CAMPANNA_ATACAR and campanna_tutorial_previo != TUTORIAL_CAMPANNA_ATACAR
 			icosaedro_objetivo = _mision
 		campanna_tutorial_previo = _paso
@@ -124,8 +129,8 @@ function menu_campanna(){
 							_texto += $"\n\n{L.campanna_costo}:" + campanna_texto_recursos(world_costo_id[a], world_costo_num[a],, true, campanna_costo_multiplicador(a))
 						if array_length(world_requisitos[a]) > 0{
 							_texto += $"\n\n{L.campanna_requisitos}:"
-							var len_world_requisitos = array_length(world_requisitos[a])
-							for(b = 0; b < len_world_requisitos; b++)
+							len = array_length(world_requisitos[a])
+							for(b = 0; b < len; b++)
 								_texto += $"\n  {texto_sprite(edificio_sprite[world_requisitos[a, b]])} {campanna_tecnologia[world_requisitos[a, b]] ? edificio_nombre[world_requisitos[a, b]] : texto_colorear(edificio_nombre[world_requisitos[a, b]], "red")}"
 						}
 					}
@@ -135,20 +140,19 @@ function menu_campanna(){
 				draw_set_color(c_black)
 				ypos = draw_texto(xpos, 270, room_width - 120 - xpos, _texto) + 15
 				if a = campanna_seleccion{
-					b = a = campanna_defensa or (campanna_defensa = -1 and campanna_en_curso = -1 and campanna_mensaje = CAMPANNA_MENSAJE_NINGUNO)
-					if draw_boton(xpos, ypos, a = campanna_defensa ? L.campanna_defender : L.campanna_entrar, b ? ui_verde : ui_gris) and b
+					_destacado = a = campanna_defensa or (campanna_defensa = -1 and campanna_en_curso = -1 and campanna_mensaje = CAMPANNA_MENSAJE_NINGUNO)
+					if draw_boton(xpos, ypos, a = campanna_defensa ? L.campanna_defender : L.campanna_entrar, _destacado ? ui_verde : ui_gris) and _destacado
 						_entrar = a
 					ypos += text_y + 10
 					if world_mejora[a] < CAMPANNA_MEJORA_MAX{
-						b = campanna_mejorable(a)
-						if draw_boton(xpos, ypos, $"{L.campanna_mejorar}:" + campanna_texto_recursos(world_produccion_id[a], campanna_mejora_costo(a),, true,, false), b ? ui_azul : ui_gris) and b
+						_destacado = campanna_mejorable(a)
+						if draw_boton(xpos, ypos, $"{L.campanna_mejorar}:" + campanna_texto_recursos(world_produccion_id[a], campanna_mejora_costo(a),, true,, false), _destacado ? ui_azul : ui_gris) and _destacado
 							mejorar_territorio(a)
 					}
 				}
 			}
 		}
 		_texto = ""
-		var _cerrar = false
 		if campanna_mensaje = CAMPANNA_MENSAJE_NINGUNO{
 			#region Tips
 				if campanna_defensa = -1 and campanna_tip = -1{

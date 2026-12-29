@@ -1,6 +1,7 @@
 function ia_puente_libre(_puente, _tiles_usados, _rss, _inverso = false){
 	with control{
-		var _ea = _puente.ea, _eb = _puente.eb, _sa = _puente.sa, _sb = _puente.sb, dir = _puente.dir, _aa, _bb, f, _lado
+		var _ea = _puente.ea, _eb = _puente.eb, _sa = _puente.sa, _sb = _puente.sb, dir = _puente.dir, _aa = 0, _bb = 0, f = array_create(0, 0), _lado = 0
+		var e = null_edificio
 		if edificio_bool[# _ea, _eb] or edificio_bool[# _sa, _sb] or _tiles_usados[# _ea, _eb] or _tiles_usados[# _sa, _sb]
 			return false
 		if ia_contacto_ajeno(_inverso ? _sa : _ea, _inverso ? _sb : _eb, _rss, _tiles_usados)
@@ -20,7 +21,7 @@ function ia_puente_libre(_puente, _tiles_usados, _rss, _inverso = false){
 				if _aa < 0 or _bb < 0 or _aa >= xsize or _bb >= ysize
 					break
 				if edificio_bool[# _aa, _bb]{
-					var e = edificio_id[# _aa, _bb]
+					e = edificio_id[# _aa, _bb]
 					if tag_edificio_tunel[e.index] and (e.dir mod 3) = (dir mod 3)
 						return false
 				}

@@ -1,8 +1,10 @@
 function explosion(_x = 0, _y = 0, edificio = control.null_edificio, radio = 120, dmg = 1000, incendiario = false, _jugador = jugador, _target_dron = control.null_dron){
 	with control{
+		var chunk_x = 0, chunk_y = 0, mina = 0, minb = 0, maxa = 0, maxb = 0, a = 0, b = 0, c = 0, i = 0, dis = 0, flag = false, temp_complex = array_create(0, 0)
+		var temp_array_edificios = array_create(0, null_edificio), temp_array_dron = array_create(0, null_dron), dron = null_dron
 		sound_play(snd_explosion, _x, _y)
 		array_push(efectos, add_efecto(spr_explosion, 0, _x, _y, 24, 1 / 3))
-		var temp_complex = xytoab(_x, _y), chunk_x, chunk_y, mina, minb, maxa, maxb, temp_array_edificios, temp_array_dron, a, b, c, i, dis, dron, flag = false
+		temp_complex = xytoab(_x, _y)
 		if temp_complex[0] < 0 or temp_complex[1] < 0 or temp_complex[0] >= xsize or temp_complex[1] >= ysize
 			exit
 		chunk_x = floor(temp_complex[0] / CHUNK_WIDTH)

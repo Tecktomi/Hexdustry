@@ -4,12 +4,13 @@ function handle_investigar(buffer){
 		var index = real(buffer_read(buffer, buffer_u8))
 		var _cheat = bool(buffer_read(buffer, buffer_bool))
 		var _jugador = real(buffer_read(buffer, buffer_u8))
+		var cambio = null_cambio
 		if servidor{
 			investigar(index,, _cheat, _jugador)
 			server_investigar(index, _cheat, _jugador)
 		}
 		else{
-			var cambio = {
+			cambio = {
 				step : _timer,
 				tipo : cambio_investigar,
 				data : {

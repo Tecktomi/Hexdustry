@@ -1,6 +1,6 @@
 function ia_ordenar_vetas(_rss, _cerca, _ventaja){
 	with control{
-		var _lista = array_create(0, array_create(4, 0)), i, v, d, e, ka, kb
+		var _lista = array_create(0, array_create(4, 0)), i = 0, v = array_create(0, 0), d = 0, e = 0, ka = 0, kb = 0
 		for(i = array_length(ia_vetas[_rss]) - 1; i >= 0; i--){
 			v = ia_vetas[_rss][i]
 			#region Valor de extracción del chunk

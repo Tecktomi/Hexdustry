@@ -1,12 +1,13 @@
 function panel_enciclopedia_tecnologia(xpos = 0, ypos = 0, param = {_this_input_layer : 0}){
 	with control{
-		var _this_input_layer = param._this_input_layer, a, b, c, width, _color
+		var _this_input_layer = param._this_input_layer, a = 0, b = 0, c = 0, width = 0, _color = 0
+		var len = 0
 		sprite_boton_text = ""
 		draw_set_font(font_titulo)
 		ypos = draw_text_ypos(120, ypos, L.enciclopedia_tecnologia)
 		draw_set_font(font_normal)
-		var len_tecnologia_nivel_edificios = array_length(tecnologia_nivel_edificios)
-		for(a = 0; a < len_tecnologia_nivel_edificios; a++){
+		len = array_length(tecnologia_nivel_edificios)
+		for(a = 0; a < len; a++){
 			ypos += 60
 			width = array_length(tecnologia_nivel_edificios[a])
 			for(b = 0; b < width; b++){

@@ -1,6 +1,7 @@
 function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _tiles_usados, _rss, _puentes = false, _colector = false){
 	with control{
-		var _fin = abtoxy(destino_a, destino_b), a = origen_a, b = origen_b, dis = _distances[# a, b], fin = (dis = 0), pasos = xsize + ysize, _dir = -1, _tunel = false, _falta, _cintas = array_create(0, {q : array_create(4, 0), recta : false, tunel : false}), _piezas, _cruzados, _saltos, _puente, _xy, angle, i, j, k, m, n, c, aa, bb
+		var _fin = abtoxy(destino_a, destino_b), a = origen_a, b = origen_b, dis = _distances[# a, b], fin = (dis = 0), pasos = xsize + ysize, _dir = -1, _tunel = false, _falta = false, _cintas = array_create(0, {q : array_create(4, 0), recta : false, tunel : false}), _piezas = array_create(0, array_create(0, 0)), _cruzados = array_create(0, 0), _saltos = 0, _puente = null_paso, _xy = array_create(0, 0), angle = 0, i = 0, j = 0, k = 0, m = 0, n = 0, c = 0, aa = 0, bb = 0
+		var len = 0, _cinta = {q : array_create(0, 0), recta : false, tunel : false}
 		ia_atob_puentes = 0
 		while not fin{
 			if --pasos <= 0
@@ -55,8 +56,8 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 					return false
 			#endregion
 			ia_marcar_celdas(_cruzados, _tiles_usados, true)
-			var len_piezas = array_length(_piezas)
-			for(i = 0; i < len_piezas; i++){
+			len = array_length(_piezas)
+			for(i = 0; i < len; i++){
 				array_push(ia_build_queue, _piezas[i])
 				_tiles_usados[# _piezas[i][2], _piezas[i][3]] = tag_edificio_tunel[_piezas[i][0]] ? IA_USADO_EMISOR + _rss : true
 			}
@@ -81,13 +82,13 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 		#region Reforzar las celdas que tocan otros emisores
 			_falta = edificio_bool[# a, b] and not ia_acepta(edificio_id[# a, b], _dir)
 			for(i = array_length(_cintas) - 1; i >= 0; i--){
-				c = _cintas[i]
-				if not _falta and not ia_contacto_ajeno(c.q[2], c.q[3], _rss, _tiles_usados, c.q[1])
+				_cinta = _cintas[i]
+				if not _falta and not ia_contacto_ajeno(_cinta.q[2], _cinta.q[3], _rss, _tiles_usados, _cinta.q[1])
 					continue
-				if (i = 0 and _colector) or (c.tunel and not c.recta)
+				if (i = 0 and _colector) or (_cinta.tunel and not _cinta.recta)
 					return false
-				c.q[0] = id_cinta_reforzada
-				_falta = not c.recta
+				_cinta.q[0] = id_cinta_reforzada
+				_falta = not _cinta.recta
 			}
 		#endregion
 		return not _falta

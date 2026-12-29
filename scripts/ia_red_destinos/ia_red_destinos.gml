@@ -1,11 +1,12 @@
 function ia_red_destinos(){
 	with control{
+		var i = 0, a = 0, b = 0, _cintas = array_create(0, null_edificio), _nombres = array_create(0, ""), e = null_edificio
+		var _conversion = {cola : array_create(0, 0), sigue_a : 0, sigue_b : 0}
 		if ia_version_destinos = ia_red_version
 			exit
 		ia_version_destinos = ia_red_version
-		var _cintas = ia_cintas(), i, e, a, b
+		_cintas = ia_cintas()
 		#region Marcar líneas mezclables
-			var _nombres, _conversion
 			ds_grid_clear(ia_mezclable, 0)
 			ia_conversiones = {}
 			for(i = array_length(_cintas) - 1; i >= 0; i--)

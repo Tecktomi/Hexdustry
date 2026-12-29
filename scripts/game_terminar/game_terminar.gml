@@ -1,5 +1,6 @@
 function game_terminar(motivo, destino = MENU_PRINCIPAL){
 	with control{
+		var a = 0
 		if menu != MENU_JUEGO and menu != MENU_EDITOR_JUEGO
 			return false
 		if menu = MENU_EDITOR_JUEGO{
@@ -48,7 +49,7 @@ function game_terminar(motivo, destino = MENU_PRINCIPAL){
 		audio_stop_sound(snd_rain)
 		audio_stop_sound(snd_wind)
 		if sonido{
-			for(var a = 0; a < SONIDOS_MAX; a++)
+			for(a = 0; a < SONIDOS_MAX; a++)
 				audio_pause_sound(sonido_id[a])
 		}
 		return true

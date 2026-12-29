@@ -1,6 +1,6 @@
 function add_modulo(edificio = control.null_edificio, manual = false, _cheat = control.cheat){
 	with control{
-		var a, b, _jugador = edificio.jugador
+		var a = 0, b = 0, _jugador = edificio.jugador
 		if edificio.modulo
 			exit
 		b = edificio_modulo_tier[edificio.index]

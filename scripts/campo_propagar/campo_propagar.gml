@@ -1,11 +1,12 @@
 function campo_propagar(_campo, _cubos, _d0, _paso = 0, _tope = infinity){
 	with control{
-		var g = _campo.dis, l = _campo.lab, _equipo = _campo.equipo, _terrenos_validos = _campo.agua ? tag_agua : terreno_caminable, d = _d0 + _paso, n = 0, _arr, k, _idx, a, b, _bmod, j, _aa, _bb, _nd, _lb, _edificio, w
+		var g = _campo.dis, l = _campo.lab, _equipo = _campo.equipo, _terrenos_validos = _campo.agua ? tag_agua : terreno_caminable, d = _d0 + _paso, n = 0, _arr = array_create(0, 0), k = 0, _idx = 0, a = 0, b = 0, _bmod = 0, j = 0, _aa = 0, _bb = 0, _nd = 0, _lb = 0, _edificio = null_edificio, w = 0
+		var len = 0
 		while d - _d0 < array_length(_cubos) and n < _tope{
 			_arr = _cubos[d - _d0]
 			n += array_length(_arr)
-			var len_arr = array_length(_arr)
-			for(k = 0; k < len_arr; k++){
+			len = array_length(_arr)
+			for(k = 0; k < len; k++){
 				_idx = _arr[k]
 				a = _idx mod xsize
 				b = _idx div xsize

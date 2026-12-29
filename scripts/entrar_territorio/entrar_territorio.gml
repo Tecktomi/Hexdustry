@@ -1,6 +1,6 @@
 function entrar_territorio(territorio){
 	with control{
-		var buffer, _cargada = false
+		var buffer = -1, _cargada = false
 		territorio_actual = territorio
 		if (territorio = campanna_en_curso or territorio = campanna_defensa or world_visible[territorio] = 2) and file_exists($"Tutorial/territorio{territorio}.save"){
 			buffer = buffer_load($"Tutorial/territorio{territorio}.save")

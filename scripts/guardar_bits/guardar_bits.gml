@@ -1,5 +1,5 @@
 function guardar_bits(buffer, lista_1, lista_2){
-	var a, b = 0, c = 0, len = array_length(lista_1)
+	var a = 0, b = 0, c = 0, len = array_length(lista_1)
 	for(a = 0; a < len; a++){
 		if lista_1[a]
 			b |= 1 << (a mod 64)

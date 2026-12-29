@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"ia_distancia_liquido",
   "parent":{
-    "name":"ia_medir_agua",
-    "path":"folders/SCRIPTS/IA/ia_medir_agua.yy",
+    "name":"IA",
+    "path":"folders/SCRIPTS/IA.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

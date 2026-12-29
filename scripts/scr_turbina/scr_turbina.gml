@@ -2,6 +2,7 @@ function scr_turbina(edificio = control.null_edificio){
 	with control{
 		var index = edificio.index
 		var flujo = edificio.flujo, flujo_power = flujo.eficiencia
+		var carga = array_create(0, 0)
 		//Ya está encendido
 		if edificio.fuel > 0{
 			edificio.fuel--
@@ -12,7 +13,7 @@ function scr_turbina(edificio = control.null_edificio){
 			}
 		}
 		if edificio.fuel = 0 and flujo.liquido = idl_agua{
-			var carga = edificio.carga
+			carga = edificio.carga
 			//Encender
 			if not edificio.eliminar and (carga[idr_carbon] > 0 or carga[idr_compuesto_incendiario] > 0) and flujo_power > 0{
 				if carga[idr_compuesto_incendiario] > 0{

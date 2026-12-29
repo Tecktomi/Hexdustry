@@ -1,9 +1,10 @@
 function menu_pausa(_juego = true, _input_layer = 0){
 	with control{
-		var a, b, xpos, ypos, key, char
+		var a = 0, b = 0, xpos = 0, ypos = 0, key = 0, char = ""
 		var _show_idioma = true
+		var color = 0, _max_width = 0
 		image_index--
-		var color = draw_get_color()
+		color = draw_get_color()
 		draw_set_color(c_black)
 		draw_set_alpha(0.2)
 		draw_rectangle(0, 0, room_width, room_height, false)
@@ -19,7 +20,7 @@ function menu_pausa(_juego = true, _input_layer = 0){
 		ypos = DEVISE ? 300 : 200
 		//Ajustes generales
 		if pausa_setting = pausa_general{
-			var _max_width = max(string_width(L.pausa_continuar), string_width(L.guardado), string_width(L.guardar), string_width(L.abrir_en_LAN),
+			_max_width = max(string_width(L.pausa_continuar), string_width(L.guardado), string_width(L.guardar), string_width(L.abrir_en_LAN),
 				string_width(L.descargar_para_jugar_en_LAN), string_width(L.ajustes), string_width(L.controles), string_width(L.salir)) + 8
 			if _juego{
 				//Continuar

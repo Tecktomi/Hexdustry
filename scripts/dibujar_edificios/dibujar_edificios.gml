@@ -1,7 +1,7 @@
 function dibujar_edificios(){
 	with control{
 		var xpos = CHUNK_WIDTH * 48 * zoom, ypos = CHUNK_HEIGHT * 14 * zoom
-		var prev_camx = camx, prev_camy = camy, prev_zoom = zoom, a, b, surf, chunk, len, c, edificio
+		var prev_camx = camx, prev_camy = camy, prev_zoom = zoom, a = 0, b = 0, surf = -1, chunk = array_create(0, null_edificio), len = 0, c = 0, edificio = null_edificio
 		for(a = min_chunka; a < max_chunka; a++)
 			for(b = min_chunkb; b < max_chunkb; b++){
 				chunk = chunk_edificios_estatico[# a, b]

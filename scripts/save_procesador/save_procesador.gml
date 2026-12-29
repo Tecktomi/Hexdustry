@@ -1,6 +1,6 @@
 function save_procesador(buffer, edificio = control.null_edificio){
 	with control{
-		var size = array_length(edificio.instruccion), a, size_2, b, esreal
+		var size = array_length(edificio.instruccion), a = 0, size_2 = 0, b = 0, esreal = false
 		buffer_write(buffer, buffer_u32, PROCESADOR_VERSION)
 		buffer_write(buffer, buffer_u16, real(size))
 		for(a = 0; a < size; a++){

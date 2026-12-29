@@ -1,6 +1,7 @@
 function ordenar_edificios(){
 	with control{
-		var a, b, c, _lista
+		var a = 0, b = 0, c = 0, _lista = array_create(0, null_edificio)
+		var len = 0
 		for(a = 0; a < edificio_max; a++){
 			ordenar_lista(edificios_index[a], ptre_index)
 			_lista = edificios_activos[a]
@@ -10,8 +11,8 @@ function ordenar_edificios(){
 			ordenar_lista(_lista, ptre_activo)
 		}
 		array_resize(edificios_cargando, 0)
-		var len_edificios_totales = array_length(edificios_totales)
-		for(a = 0; a < len_edificios_totales; a++)
+		len = array_length(edificios_totales)
+		for(a = 0; a < len; a++)
 			if edificios_totales[a].punteros[ptre_cargando] >= 0
 				array_push(edificios_cargando, edificios_totales[a])
 		ordenar_lista(edificios_cargando, ptre_cargando)

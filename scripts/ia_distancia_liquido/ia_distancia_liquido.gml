@@ -1,6 +1,6 @@
 function ia_distancia_liquido(_grid, _cola){
 	with control{
-		var a, b, c, d, i, aa, bb
+		var a = 0, b = 0, c = 0, d = 0, i = 0, aa = 0, bb = 0
 		for(c = 0; c < array_length(_cola); c += 2){
 			a = _cola[c]
 			b = _cola[c + 1]

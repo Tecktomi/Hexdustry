@@ -6,11 +6,12 @@ function check_colision(a, b, index, dir){
 		var temp_sobre_liquido = tag_construible_en_liquido[index]
 		var es_taladro_pesado = tag_edificio_taladro_pesado[index]
 		var es_taladro = tag_edificio_taladro[index]
-		var i, aa, bb, edificio, temp_terreno
+		var i = 0, aa = 0, bb = 0, edificio = null_edificio, temp_terreno = 0
+		var len = 0
 		if (es_taladro and not CARGANDO) or tag_edificio_requiere_terreno[index]
 			flag = false
-		var len_size = array_length(size)
-		for(i = 0; i < len_size;){
+		len = array_length(size)
+		for(i = 0; i < len;){
 			aa = size[i++]
 			bb = size[i++]
 			if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize

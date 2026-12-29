@@ -1,13 +1,14 @@
 function categorias_disponibles(){
 	with control{
-		var a, b, len = array_length(categoria_nombre)
+		var a = 0, b = 0, len = array_length(categoria_nombre)
+		var len_2 = 0
 		categoria_nombre_disponible = array_create(0, "")
 		categoria_index_disponible = array_create(0, 0)
 		categoria_edificios_disponible = array_create(len)
 		for(a = 0; a < len - 1; a++){
 			categoria_edificios_disponible[a] = array_create(0, 0)
-			var len_categoria_edificios = array_length(categoria_edificios[a])
-			for(b = 0; b < len_categoria_edificios; b++)
+			len_2 = array_length(categoria_edificios[a])
+			for(b = 0; b < len_2; b++)
 				if mision_edificios[categoria_edificios[a, b]]
 					array_push(categoria_edificios_disponible[a], categoria_edificios[a, b])
 			if array_length(categoria_edificios_disponible[a]) > 0{

@@ -1,7 +1,7 @@
 function calcular_edificios_adyascentes(edificio = control.null_edificio, set_receptor = true){
 	var index = edificio.index, a = edificio.a, b = edificio.b, dir = edificio.dir, _jugador = edificio.jugador
+	var i = 0, c = 0, aa = 0, bb = 0, len = 0, temp_list = array_create(0, 0), temp_edificio = control.null_edificio
 	with control{
-		var i, temp_edificio, c, aa, bb, temp_list
 		for(i = array_length(edificio.inputs) - 1; i >= 0; i--){
 			temp_edificio = edificio.inputs[i]
 			array_remove(temp_edificio.outputs, edificio)
@@ -29,8 +29,8 @@ function calcular_edificios_adyascentes(edificio = control.null_edificio, set_re
 		}
 		else{
 			temp_list = get_arround(a, b, dir, edificio_size[index])
-			var len_temp_list = array_length(temp_list)
-			for(c = 0; c < len_temp_list;){
+			len = array_length(temp_list)
+			for(c = 0; c < len;){
 				aa = temp_list[c++]
 				bb = temp_list[c++]
 				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or not edificio_bool[# aa, bb]

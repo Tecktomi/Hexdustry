@@ -1,6 +1,7 @@
 function set_terreno(a, b, index){
 	with control{
-		var terreno_prev = terreno[# a, b], bmod = b & 1, aa, bb, i
+		var terreno_prev = terreno[# a, b], bmod = b & 1, aa = 0, bb = 0, i = 0
+		var c = 0, d = 0, _len = 0, _sombra = 0, j = 0, _aa = 0, _bb = 0, _cerca = array_create(0, 0)
 		if terreno_prev != index{
 			if terreno_prev = idt_agua_salada or terreno_prev = idt_lava
 				ds_grid_add(tile_animado_chunk, floor(a / CHUNK_WIDTH), floor(b / CHUNK_HEIGHT), -1)
@@ -53,7 +54,6 @@ function set_terreno(a, b, index){
 			ds_grid_set(terreno, a, b, real(index))
 			//Post cambio
 			if terreno_pared[index]{
-				var c = 0
 				for(i = 0; i < 3; i++){
 					aa = a + DESFACE_A[bmod, i + 3]
 					bb = b + DESFACE_B[bmod, i + 3]
@@ -67,7 +67,6 @@ function set_terreno(a, b, index){
 				ds_grid_set(ore_amount, a, b, 0)
 			}
 			if index = idt_agua_salada{
-				var d = 0
 				for(i = 0; i < 6; i++){
 					aa = a + DESFACE_A[bmod, i]
 					bb = b + DESFACE_B[bmod, i]
@@ -80,7 +79,8 @@ function set_terreno(a, b, index){
 			}
 			#region Sombra de las paredes cercanas
 				if terreno_pared[terreno_prev] != terreno_pared[index]{
-					var _cerca = get_size(a, b, 0, 5), _len = array_length(_cerca), _sombra, j, _aa, _bb
+					_cerca = get_size(a, b, 0, 5)
+					_len = array_length(_cerca)
 					for(j = 0; j < _len; j += 2){
 						aa = _cerca[j]
 						bb = _cerca[j + 1]

@@ -1,8 +1,8 @@
 function ia_salida_libre(a, b, dir, _index, _rss, _al_nucleo, _tiles_usados){
 	with control{
-		var v = GET_ARROUND[b & 1, dir & 1][edificio_size[_index] - 1], _res = {a : -1, b : -1, dis : infinity, vecinos : false}, i, t, aa, bb
-		var len_v = array_length(v)
-		for(i = 0; i < len_v; i += 2){
+		var v = (edificio_size[_index] = 2.5) ? GET_ARROUND_2_5[b & 1, dir] : GET_ARROUND[b & 1, dir & 1][edificio_size[_index] - 1], _res = {a : -1, b : -1, dis : infinity, vecinos : false}, i = 0, t = 0, aa = 0, bb = 0
+		var len = array_length(v)
+		for(i = 0; i < len; i += 2){
 			aa = a + v[i]
 			bb = b + v[i + 1]
 			if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize

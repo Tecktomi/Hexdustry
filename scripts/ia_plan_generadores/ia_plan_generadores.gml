@@ -1,6 +1,7 @@
 function ia_plan_generadores(_pide, _index, _dir, a, b, _tiles_usados){
 	with control{
-		var m = ceil(_pide / -edificio_energia_consumo[id_generador]), _carbon = ia_find_rss(ido_carbon, _tiles_usados, false, [a, b]), _centro = edificio_centro(_index, _dir, a, b), _gen = array_create(0, 0), _fuentes = array_create(0, 0), _anillo, _ma, _mb, _min, d, _xy, i, aa, bb
+		var m = ceil(_pide / -ia_consumo[id_generador]), _carbon = ia_find_rss(ido_carbon, _tiles_usados, false, [a, b]), _centro = edificio_centro(_index, _dir, a, b), _gen = array_create(0, 0), _fuentes = array_create(0, 0), _anillo = array_create(0, 0), _ma = 0, _mb = 0, _min = 0, d = 0, _xy = array_create(0, 0), i = 0, aa = 0, bb = 0
+		var len = 0
 		if not _carbon.flag
 			return false
 		_anillo = get_arround(_carbon.ta, _carbon.tb, _carbon.dir, edificio_size[id_taladro])
@@ -8,8 +9,8 @@ function ia_plan_generadores(_pide, _index, _dir, a, b, _tiles_usados){
 			_ma = -1
 			_mb = -1
 			_min = infinity
-			var len_anillo = array_length(_anillo)
-			for(i = 0; i < len_anillo; i += 2){
+			len = array_length(_anillo)
+			for(i = 0; i < len; i += 2){
 				aa = _anillo[i]
 				bb = _anillo[i + 1]
 				if aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or _tiles_usados[# aa, bb] or not check_colision(aa, bb, id_generador, 0) or not ia_permitido(id_generador, 0, aa, bb)
@@ -36,8 +37,8 @@ function ia_plan_generadores(_pide, _index, _dir, a, b, _tiles_usados){
 			return false
 		#region Sin cables si algún generador toca el edificio
 			_anillo = get_size(a, b, _dir, edificio_size[_index])
-			var len_gen = array_length(_gen)
-			for(i = 0; i < len_gen; i += 2)
+			len = array_length(_gen)
+			for(i = 0; i < len; i += 2)
 				if ia_contactos(_gen[i], _gen[i + 1], _anillo) > 0
 					return true
 		#endregion

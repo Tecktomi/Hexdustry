@@ -1,11 +1,15 @@
 function mover_dron(dron = control.null_dron, x, y, manual = false){
 	with control{
+		var index = 0, aa = 0, bb = 0, _orden = 0, dis = 0, edificio = null_edificio
 		if (GRABANDO or online) and manual{
 			server_mover_dron(x, y, dron)
 			if online and not servidor
 				exit
 		}
-		var index = dron.index, aa = xytoa(x, y), bb = xytob(x, y), _orden = dron.orden
+		index = dron.index
+		aa = xytoa(x, y)
+		bb = xytob(x, y)
+		_orden = dron.orden
 		dron.orden = -1
 		if dron.index = idd_mula{
 			if edificio_bool[# aa, bb] and edificio_id[# aa, bb].index = id_puerto_de_carga{
@@ -30,7 +34,7 @@ function mover_dron(dron = control.null_dron, x, y, manual = false){
 		}
 		else if tag_drones_de_ataque[index]{
 			if edificio_bool[# aa, bb]{
-				var edificio = edificio_id[# aa, bb]
+				edificio = edificio_id[# aa, bb]
 				if aliados[# edificio.jugador, dron.jugador]{
 					x = edificio.center_x
 					y = edificio.center_y
@@ -49,6 +53,8 @@ function mover_dron(dron = control.null_dron, x, y, manual = false){
 				}
 			}
 		}
+		if not (tag_drones_de_ataque[index] or tag_dron_marino[index])
+			exit
 		dron.modo = DRON_MOVER
 		if index = idd_bombardero{
 			dron.move_xmove = x
@@ -65,7 +71,7 @@ function mover_dron(dron = control.null_dron, x, y, manual = false){
 			dron.move_dis = floor(sqrt(dron.orden.usos / ORDEN_DRONES_POR_CELDA))
 		}
 		else{
-			var dis = max(1, point_distance(dron.x, dron.y, x, y))
+			dis = max(1, point_distance(dron.x, dron.y, x, y))
 			dron.move_xmove = (x - dron.x) / dis
 			dron.move_ymove = (y - dron.y) / dis
 			dron.move_dis = dis / dron_vel[index]

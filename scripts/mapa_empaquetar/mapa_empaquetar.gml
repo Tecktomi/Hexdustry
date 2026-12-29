@@ -1,6 +1,6 @@
 function mapa_empaquetar(){
 	with control{
-		var a, b, c, buffer = buffer_create(4 * xsize * ysize, buffer_grow, 1)
+		var a = 0, b = 0, c = 0, buffer = buffer_create(4 * xsize * ysize, buffer_grow, 1)
 		buffer_write(buffer, buffer_u16, spawn_x)
 		buffer_write(buffer, buffer_u16, spawn_y)
 		for(a = 0; a < xsize; a++)

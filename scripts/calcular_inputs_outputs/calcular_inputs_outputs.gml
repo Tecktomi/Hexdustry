@@ -1,5 +1,5 @@
 function calcular_inputs_outputs(edificio = control.null_edificio){
-	var index = edificio.index, a
+	var index = edificio.index, a = 0
 	with control{
 		if edificio_input_all[index]{
 			edificio.carga_max = array_create(rss_max, edificio_carga_max[index])

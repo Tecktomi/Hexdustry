@@ -1,5 +1,7 @@
 function aplicar_dificultad(){
 	with control{
+		if dificultad >= 0
+			ia_dificultad = ia_dificultades[dificultad]
 		if dificultad = 0{
 			tecnologia = false
 			oleadas_tiempo_primera = 240
@@ -36,6 +38,7 @@ function aplicar_dificultad(){
 		else if game_mode = GAMEMODE_MISIONES{
 			modo_misiones = true
 			misiones = array_create(0, null_mision)
+			misiones_pasadas = 0
 			add_mision()
 			mision_actual = -1
 		}
@@ -44,6 +47,8 @@ function aplicar_dificultad(){
 			misiones[0].objetivo = idm_destruir_edificio
 			misiones[0].target_id = id_nucleo
 			misiones[0].target_num = 1
+			misiones[0].tiempo = ia_dificultad.tiempo
+			misiones[0].tiempo_show = true
 		}
 	}
 }

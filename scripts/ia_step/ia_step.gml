@@ -1,6 +1,26 @@
 function ia_step(){
 	with control{
-		var a, b, c, d, e, f, i, j, k, l, m, n, o, p, q, r, t, v, aa, bb, dir, index, _lista, _res, _ok, _tiles_usados = usable_grid_bool
+		var a = 0, b = 0, c = 0, d = 0, e = null_edificio, f = null_fuente, i = 0, j = 0, k = 0, l = null_linea, m = 0, n = 0, o = 0, p = array_create(0, 0), q = array_create(0, 0), r = null_receta, t = 0, v = array_create(0, 0), aa = 0, bb = 0, dir = 0, index = 0, _lista = array_create(0, null_edificio), _res = array_create(0, null_linea), _ok = false, _tiles_usados = usable_grid_bool
+		var len = 0, len_2 = 0, _elegido = 0, _puede = 0, _salud = 1, _basica = infinity, _dron = 0, _puntos = 0, _min = 0, instruction = 0, _dato = 0
+		var _fallos = 0, _apagados = 0, _intentos = 0, len_3 = 0, _recuerdos = 0, _primero = 0, _hueco = 0, _dis = infinity
+		var _activa = false, _libre = false, _parada = false, _listo = true, _alguno = false, _pendiente = false, _antes_mulas = false, _frena = false
+		var _relevo = false, _desviar = false, _salada = false, _tocan = array_create(0, 0), _dueno = array_create(0, 0)
+		var _ordenes = array_create(0, array_create(3, 0)), _demanda = array_create(0, 0), _previa = array_create(0, 0)
+		var _mejoras = array_create(0, array_create(0, 0)), _tramo = array_create(0, 0), _marcas = array_create(0, 0), _chunks = array_create(0, 0)
+		var _celdas = array_create(0, array_create(0, 0)), _huella = array_create(0, 0), _centrales = array_create(0, null_central), _linea = array_create(0, 0)
+		var _origenes = array_create(0, array_create(2, 0)), _destinos = array_create(0, array_create(2, 0)), _parejas = array_create(0, array_create(5, 0))
+		var _sueltas = array_create(0, null_edificio), temp_complex = array_create(0, 0), _borde = array_create(0, 0), _orden = array_create(0, 0)
+		var _mulas = array_create(0, null_dron), _reparar = array_create(0, 0), _opciones = array_create(0, array_create(0, 0))
+		var _orillas = array_create(0, array_create(0, 0)), _fuentes = array_create(0, null_fuente), _pareja = array_create(0, 0)
+		var _plantillas = array_create(0, null_plantilla), _cercanas = array_create(0, array_create(0, 0)), _receta_previa = null_receta
+		var _struct_find_rss = null_fuente, edificio = null_edificio, _campo = null_campo, _puerto = null_edificio
+		var _incompleta = {fabrica : null_edificio, faltan : array_create(0, 0), lineas : array_create(0, array_create(0, 0))}, _apagada = null_edificio
+		var _taladro = null_fuente, _relevada = null_linea, _yacimiento = null_yacimiento, _red = null_red, _central = null_central, _opcion = null_linea
+		var _torre = null_nodo, _camino = null_camino, _ruta = null_ruta, _obra = null_obra, _primera = null_fuente, _segunda = null_fuente
+		var _floja = {edificio : null_edificio, falta : 0}, _otro = null_edificio, _receptor = null_edificio, _bateria = {red : null_red, faltan : 0}
+		var _potencia = {edificios : array_create(0, null_edificio), cintas : array_create(0, null_edificio)}, _receta = undefined, _salida = undefined
+		var _construye = (timer mod ia_dificultad.construir = 0), _planifica = (timer mod ia_dificultad.planificar = 0), _espera_max = IA_TEMPORIZADOR div ia_dificultad.planificar
+		var _fabrica_parada = undefined, _cuello = {puntos : 0, camino : array_create(0, 0)}
 		#region Medir ingresos
 			for(i = 0; i < rss_max; i++)
 				ia_ingreso[i] += max(0, jugador_recursos[JUGADOR_IA, i] - ia_stock[i])
@@ -14,55 +34,215 @@ function ia_step(){
 			IA = false
 			exit
 		}
+		ia_linea_tope = IA_CINTA_TALADROS
+		if ia_desbloqueado(id_cinta_rapida) and jugador_recursos[JUGADOR_IA, idr_bronce] >= IA_TRONCO_BRONCE
+			ia_linea_tope *= edificio_proceso[id_cinta_transportadora] / edificio_proceso[id_cinta_rapida]
 		#region Vender taladros agotados y rutas obsoletas
 			if timer mod IA_ESTRATEGIA_ESPERA = 0{
 				_lista = array_concat(edificios_jugador_index[JUGADOR_IA, id_taladro], edificios_jugador_index[JUGADOR_IA, id_taladro_electrico])
-				var len_lista = array_length(_lista)
-				for(i = 0; i < len_lista; i++){
+				len = array_length(_lista)
+				for(i = 0; i < len; i++){
 					e = _lista[i]
 					if ia_taladro_rss(e.a, e.b, e.dir, e.index) = -1
+						ia_vender(e)
+				}
+				_lista = edificios_jugador_index[JUGADOR_IA, id_taladro_de_explosion]
+				for(i = array_length(_lista) - 1; i >= 0; i--){
+					e = _lista[i]
+					v = get_size(e.a, e.b, e.dir, edificio_size[e.index] + 2)
+					for(j = array_length(v) - 2; j >= 0; j -= 2)
+						if v[j] >= 0 and v[j + 1] >= 0 and v[j] < xsize and v[j + 1] < ysize and ore[# v[j], v[j + 1]] = ido_uranio
+							break
+					if j < 0
 						ia_vender(e)
 				}
 				if is_undefined(ia_plan)
 					remove_ruta_obsoleta(_tiles_usados)
 			}
 		#endregion
+		#region Cuidar las rutas de Mulas
+			if timer mod IA_ESTRATEGIA_ESPERA = 0 and array_length(ia_rutas_mula) > 0{
+				#region Quitar las rutas rotas y rehacer las instrucciones perdidas
+					for(i = array_length(ia_rutas_mula) - 1; i >= 0; i--){
+						q = ia_rutas_mula[i]
+						_ok = true
+						for(j = 5; j > 0 and _ok; j -= 2){
+							if q[j] < 0
+								break
+							e = edificio_id[# q[j], q[j + 1]]
+							_ok = (e.a = q[j] and e.b = q[j + 1] and e.jugador = JUGADOR_IA and not tag_camino_o_tunel[e.index])
+							if j = 5
+								_puerto = e
+						}
+						if _ok{
+							if q[1] < 0
+								continue
+							for(k = array_length(_puerto.instruccion) - 1; k >= 0; k--){
+								_orden = _puerto.instruccion[k]
+								if _orden[0] = q[0] and _orden[1] = q[1] and _orden[2] = q[2] and _orden[3] = q[3] and _orden[4] = q[4]
+									break
+							}
+							if k < 0
+								array_push(_puerto.instruccion, [q[0], q[1], q[2], q[3], q[4]])
+							continue
+						}
+						j += 2
+						if ia_por_reparar(q[j], q[j + 1])
+							continue
+						if j = 1 and array_get_index(ore_recurso, q[0]) >= 0
+							q[1] = -1
+						else
+							swap_pop(ia_rutas_mula, i)
+					}
+				#endregion
+				#region Repartir las Mulas entre los puertos
+					_lista = edificios_jugador_index[JUGADOR_IA, id_puerto_de_carga]
+					_mulas = drones_jugador_index[JUGADOR_IA, idd_mula]
+					len = array_length(_lista)
+					len_2 = array_length(_mulas)
+					_tocan = array_create(len, 0)
+					_dueno = array_create(len_2, -1)
+					for(i = 0; i < len_2; i++)
+						for(j = 0; j < len; j++)
+							if _mulas[i].modo != DRON_IDLE and _mulas[i].target = _lista[j]{
+								_dueno[i] = j
+								_tocan[j]++
+							}
+					for(i = 0; i < len_2; i++){
+						_elegido = -1
+						_puede = 0
+						for(j = 0; j < len; j++)
+							if j != _dueno[i] and array_length(_lista[j].instruccion) / (_tocan[j] + 1) > _puede{
+								_puede = array_length(_lista[j].instruccion) / (_tocan[j] + 1)
+								_elegido = j
+							}
+						if _elegido < 0 or (_dueno[i] >= 0 and array_length(_lista[_dueno[i]].instruccion) > 0 and (_tocan[_elegido] > 0 or _tocan[_dueno[i]] < 2))
+							continue
+						if _dueno[i] >= 0
+							_tocan[_dueno[i]]--
+						_tocan[_elegido]++
+						mover_dron(_mulas[i], _lista[_elegido].x, _lista[_elegido].y)
+					}
+				#endregion
+			}
+		#endregion
 		#region Elegir las próximas órdenes
-			var _activa = array_length(ia_queue) > 0 and ia_orden_activa
+			_activa = array_length(ia_queue) > 0 and ia_orden_activa
 			if _activa and timer - ia_orden_tiempo > IA_ORDEN_PACIENCIA{
 				ia_cancelar_proyecto()
 				_activa = false
 			}
 			if array_length(ia_queue) = 0 or timer mod IA_ESTRATEGIA_ESPERA = 0{
-				var _ordenes = array_create(0, array_create(3, 0)), _demanda = array_create(rss_max, 0), _libre, _parada, _listo = true, _alguno = false, _salud = 1
+				_demanda = array_create(rss_max, 0)
 				array_resize(ia_queue, _activa ? 1 : 0)
-				var len_ia_recetas = array_length(ia_recetas)
-				for(i = 0; i < len_ia_recetas; i++)
-					if ia_recetas[i].fabrica < 0
-						_salud = min(_salud, ia_ritmo[ia_recetas[i].rss] / (ia_recetas[i].meta * IA_SALUD_META))
-				#region Proponer la fábrica de drones
-					var _mejoras = ia_mejoras
-					_libre = array_contains(ia_tacticas, id_fabrica_de_drones) and terreno_caminable[terreno[# spawn_x, spawn_y]] and not is_infinity(campo_de_equipo(JUGADOR_IA, false).dis[# spawn_x, spawn_y]) and array_length(edificios_jugador_index[JUGADOR_IA, id_fabrica_de_drones]) = 0
-					_lista = repair_array[JUGADOR_IA]
-					len_lista = array_length(_lista)
-					for(k = 0; k < len_lista and _libre; k += REPAIR_SIZE)
-						_libre = (_lista[k + 2] != id_fabrica_de_drones)
-					for(k = array_length(dron_precio_id[ia_dron]) - 1; k >= 0 and _libre; k--)
-						_libre = (ia_ritmo[dron_precio_id[ia_dron, k]] >= dron_precio_num[ia_dron, k] * IA_EJERCITO_RITMO)
-					if _libre{
-						if not ia_desbloqueado(id_fabrica_de_drones) or not ia_desbloqueado(id_tunel)
-							_mejoras = array_concat(ia_mejoras, [[id_tunel, IA_PUNTOS_EJERCITO], [id_fabrica_de_drones, IA_PUNTOS_EJERCITO]])
-						else if not ia_demandar(_demanda, edificio_precio_id[id_fabrica_de_drones], edificio_precio_num[id_fabrica_de_drones])
-							ia_proponer(_ordenes, ia_queue_mejorar, IA_MEJORAR_EJERCITO, IA_PUNTOS_EJERCITO * _salud)
+				ia_receta(idr_aluminio).opcional = not ia_mulas_posibles or ia_ritmo[idr_vidrio] = 0
+				_antes_mulas = (ia_mulas_posibles and ia_mulas_espera < IA_MULAS_ESPERA and ia_orden_fallos[ia_queue_producir * 100 + idr_aluminio] < IA_FALLOS_RENDIRSE and ia_orden_fallos[ia_queue_mejorar * 100 + IA_MEJORAR_MULAS] < IA_FALLOS_RENDIRSE and (array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) = 0 or not ia_desbloqueado(id_puerto_de_carga)))
+				if ia_mulas_posibles and ia_ritmo[idr_aluminio] > 0 and array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) < DRONES_TIPO
+					ia_demandar(_demanda, [idr_bronce], [IA_MULAS_BRONCE])
+				len = array_length(ia_recetas)
+				for(i = 0; i < len; i++){
+					r = ia_recetas[i]
+					if r.fabrica < 0
+						_salud = min(_salud, ia_ritmo[r.rss] / (r.meta * IA_SALUD_META))
+					if r.posible and not r.opcional and ia_ritmo[r.rss] = 0 and ia_orden_fallos[ia_queue_producir * 100 + r.rss] = 0{
+						_basica = min(_basica, r.etapa)
+						#region Ver si ya se puede intentar una obligatoria
+							_libre = not _pendiente and ia_alcanzable(r.previo_id, r.previo_num) and (r.modo < 0 or array_length(ia_plantas(r.modo)) = 0)
+							for(j = array_length(r.edificios) - 1; j >= 0 and _libre; j--)
+								if not ia_desbloqueado(r.edificios[j]){
+									t = ia_tecnologia_siguiente(r.edificios[j])
+									_libre = ia_alcanzable(tecnologia_precio_id[t], ia_tecnologia_precio(t))
+								}
+							if _libre{
+								_previa = ia_requisito(r)
+								_pendiente = is_undefined(_previa) or (_previa[0] >= 0 and ia_orden_fallos[_previa[0] * 100 + _previa[1]] = 0)
+							}
+						#endregion
 					}
+				}
+				_salud = max(_salud, ia_personalidad.salud)
+				#region Proponer las fábricas de drones
+					_mejoras = ia_mejoras
+					for(i = 0; i < 2; i++){
+						_dron = (i = 0) ? idd_mula : ia_dron
+						_puntos = (i = 0) ? IA_PUNTOS_MULAS : IA_PUNTOS_EJERCITO * ia_personalidad.ejercito
+						_libre = (i = 0) ? ia_mulas_posibles : (array_contains(ia_tacticas, id_fabrica_de_drones) and terreno_caminable[terreno[# spawn_x, spawn_y]] and not is_infinity(campo_de_equipo(JUGADOR_IA, false).dis[# spawn_x, spawn_y]))
+						_lista = edificios_jugador_index[JUGADOR_IA, id_fabrica_de_drones]
+						for(k = array_length(_lista) - 1; k >= 0 and _libre; k--)
+							if _lista[k].select = _dron{
+								_libre = false
+								#region Vender la que ya no puede recibir algún material
+									r = ia_receta_dron
+									r.entradas = array_create(0, array_create(0, 0))
+									len = array_length(dron_precio_id[_dron])
+									for(j = 0; j < len; j++)
+										array_push(r.entradas, [dron_precio_id[_dron, j]])
+									_incompleta = (ia_orden_activa and ia_queue[0][0] = ia_queue_mejorar) ? undefined : ia_fabrica_parada(_lista[k], r)
+									if not is_undefined(_incompleta){
+										ia_vender(_lista[k])
+										break
+									}
+								#endregion
+								if i = 0
+									_mejoras = array_concat(_mejoras, [[id_puerto_de_carga, IA_PUNTOS_MULAS]])
+							}
+						_reparar = repair_array[JUGADOR_IA]
+						len = array_length(_reparar)
+						for(k = 0; k < len and _libre; k += REPAIR_SIZE)
+							_libre = (_reparar[k + 2] != id_fabrica_de_drones)
+						for(k = array_length(dron_precio_id[_dron]) - 1; k >= 0 and _libre; k--)
+							if ia_ritmo[dron_precio_id[_dron, k]] < equipo_dron_precio_num[JUGADOR_IA][_dron, k] * IA_EJERCITO_RITMO{
+								_libre = false
+								if i = 1 and ia_personalidad.ejercito > 1
+									_demanda[dron_precio_id[_dron, k]] = IA_DEMANDA_PESO
+							}
+						if _libre{
+							if not ia_desbloqueado(id_fabrica_de_drones) or not ia_desbloqueado(id_tunel)
+								_mejoras = array_concat(_mejoras, [[id_tunel, _puntos], [id_fabrica_de_drones, _puntos]])
+							else if ia_sin_toma[i] >= 0{
+								if ia_orden_fallos[ia_queue_producir * 100 + ia_sin_toma[i]] = 0
+									ia_proponer(_ordenes, ia_queue_producir, ia_sin_toma[i], _puntos * _salud)
+								else
+									ia_sin_toma[i] = -1
+							}
+							else if not ia_demandar(_demanda, edificio_precio_id[id_fabrica_de_drones], equipo_precio_num[JUGADOR_IA][id_fabrica_de_drones])
+								ia_proponer(_ordenes, ia_queue_mejorar, (i = 0) ? IA_MEJORAR_MULAS : IA_MEJORAR_EJERCITO, _puntos * _salud)
+						}
+					}
+				#endregion
+				#region Proponer trabajo para las Mulas paradas
+					if ia_desbloqueado(id_puerto_de_carga){
+						_mulas = drones_jugador_index[JUGADOR_IA, idd_mula]
+						n = 0
+						for(i = array_length(_mulas) - 1; i >= 0; i--)
+							n += (_mulas[i].modo = DRON_IDLE or (_mulas[i].modo = DRON_BUSCAR_INSTRUCCION and point_distance(_mulas[i].x, _mulas[i].y, _mulas[i].temp_target.center_x, _mulas[i].temp_target.center_y) <= 2 * dron_alcance[idd_mula]))
+						if n > 0 and array_length(ia_rutas_mula) < array_length(_mulas) * IA_MULA_RUTAS
+							ia_proponer(_ordenes, ia_queue_mejorar, IA_MEJORAR_RUTAS, IA_PUNTOS_RUTAS * _salud)
+					}
+				#endregion
+				#region Reunir materiales para investigar
+					for(i = array_length(ia_tacticas) - 1; i >= 0 and ia_personalidad.curiosidad > 0; i--)
+						if not ia_desbloqueado(ia_tacticas[i]){
+							t = ia_tecnologia_siguiente(ia_tacticas[i])
+							if ia_alcanzable(tecnologia_precio_id[t], ia_tecnologia_precio(t)) and not ia_demandar(_demanda, tecnologia_precio_id[t], ia_tecnologia_precio(t))
+								_mejoras = array_concat(_mejoras, [[t, ia_personalidad.curiosidad]])
+						}
 				#endregion
 				for(i = array_length(ia_recetas) - 1; i >= 0; i--){
 					r = ia_recetas[i]
-					if not r.posible
+					if not r.posible or (r.opcional and (_pendiente or r.etapa > _basica)) or (r.modo >= 0 and array_length(ia_plantas(r.modo)) > 0)
 						continue
+					_previa = ia_requisito(r)
+					if not is_undefined(_previa) and _previa[0] < 0
+						continue
+					if _antes_mulas and (r.fabrica = id_refineria_de_petroleo or r.fabrica = id_ensambladora or (not is_undefined(_previa) and _previa[0] = ia_queue_producir and _previa[1] = idr_plastico)){
+						_listo = false
+						_frena = _frena or (r.fabrica = id_refineria_de_petroleo and ia_alcanzable(r.previo_id, r.previo_num))
+						continue
+					}
 					_libre = true
-					var len_edificios = array_length(r.edificios)
-					for(j = 0; j < len_edificios and _libre; j++)
+					len = array_length(r.edificios)
+					for(j = 0; j < len and _libre; j++)
 						if not ia_desbloqueado(r.edificios[j]){
 							_libre = false
 							t = ia_tecnologia_siguiente(r.edificios[j])
@@ -80,12 +260,28 @@ function ia_step(){
 					}
 					if r.etapa <= ia_nivel + 1 and ia_orden_fallos[ia_queue_producir * 100 + r.rss] < IA_FALLOS_RENDIRSE
 						_listo = false
+					if not is_undefined(_previa){
+						#region Pedir antes lo que necesita
+							_receta_previa = (_previa[0] = ia_queue_producir) ? ia_receta(_previa[1]) : (_previa[1] = IA_MEJORAR_ACIDO ? ia_receta_acido : null_receta)
+							for(j = array_length(_receta_previa.edificios) - 1; j >= 0; j--)
+								if not ia_desbloqueado(_receta_previa.edificios[j])
+									break
+							if j >= 0{
+								t = ia_tecnologia_siguiente(_receta_previa.edificios[j])
+								if not ia_demandar(_demanda, tecnologia_precio_id[t], ia_tecnologia_precio(t))
+									ia_proponer(_ordenes, ia_queue_investigar, t, _salud * r.peso)
+							}
+							else if not ia_demandar(_demanda, _receta_previa.previo_id, _receta_previa.previo_num)
+								ia_proponer(_ordenes, _previa[0], _previa[1], d * r.peso * _salud)
+						#endregion
+						continue
+					}
 					#region Buscar una fábrica parada
 						_parada = false
 						if r.fabrica >= 0 and array_length(r.entradas) > 0{
 							_lista = edificios_jugador_index[JUGADOR_IA, r.fabrica]
-							len_lista = array_length(_lista)
-							for(j = 0; j < len_lista and not _parada; j++)
+							len = array_length(_lista)
+							for(j = 0; j < len and not _parada; j++)
 								_parada = not is_undefined(ia_fabrica_parada(_lista[j], r))
 						}
 					#endregion
@@ -93,86 +289,170 @@ function ia_step(){
 						ia_proponer(_ordenes, ia_queue_producir, r.rss, d * IA_PESO_REABASTECER * _salud)
 						continue
 					}
+					if r.fabrica = id_ensambladora and array_length(edificios_jugador_index[JUGADOR_IA, id_ensambladora]) >= IA_ENSAMBLADORAS_MAX
+						continue
 					if ia_demandar(_demanda, r.previo_id, r.previo_num)
 						continue
 					ia_proponer(_ordenes, ia_queue_producir, r.rss, d * (r.peso + _demanda[r.rss]) * (r.fabrica < 0 ? 1 : _salud))
 				}
-				var len_mejoras = array_length(_mejoras)
-				for(i = 0; i < len_mejoras; i++)
+				if _frena and timer mod IA_ESTRATEGIA_ESPERA = 0
+					ia_mulas_espera++
+				if ia_desalar and jugador_recursos[JUGADOR_IA, idr_vidrio] > 0
+					_mejoras = array_concat(_mejoras, [[id_planta_desalinizadora, IA_PUNTOS_DESALADORA]])
+				if is_comprable(edificio_precio_id[id_bateria], equipo_precio_num[JUGADOR_IA][id_bateria], JUGADOR_IA, false) and ia_red_bateria().faltan > 0{
+					if ia_desbloqueado(id_bateria)
+						ia_proponer(_ordenes, ia_queue_mejorar, IA_MEJORAR_BATERIAS, IA_PUNTOS_BATERIAS * _salud)
+					else
+						_mejoras = array_concat(_mejoras, [[id_bateria, IA_PUNTOS_BATERIAS]])
+				}
+				if is_comprable(edificio_precio_id[id_laser], equipo_precio_num[JUGADOR_IA][id_laser], JUGADOR_IA, false)
+					_mejoras = array_concat(_mejoras, [[id_laser, IA_PUNTOS_LASER], [id_torre_de_alta_tension, IA_PUNTOS_ALTA_TENSION]])
+				#region Proponer cintas rápidas donde convergen las rutas
+					_cuello = ia_cuello_cintas()
+					len = array_length(_cuello.camino) div 2
+					if len > 0{
+						if not ia_desbloqueado(id_cinta_rapida)
+							_mejoras = array_concat(_mejoras, [[id_cinta_rapida, _cuello.puntos]])
+						else if not ia_demandar(_demanda, edificio_precio_id[id_cinta_rapida], [equipo_precio_num[JUGADOR_IA][id_cinta_rapida, 0] * len, equipo_precio_num[JUGADOR_IA][id_cinta_rapida, 1] * len])
+							ia_proponer(_ordenes, ia_queue_mejorar, IA_MEJORAR_CINTAS, _cuello.puntos * _salud)
+					}
+				#endregion
+				len = array_length(_mejoras)
+				for(i = 0; i < len; i++)
 					if not ia_desbloqueado(_mejoras[i][0]){
 						t = ia_tecnologia_siguiente(_mejoras[i][0])
 						if is_comprable(tecnologia_precio_id[t], ia_tecnologia_precio(t), JUGADOR_IA, false)
 							ia_proponer(_ordenes, ia_queue_investigar, t, _salud * _mejoras[i][1])
 					}
-				if ia_desbloqueado(id_cinta_rapida_reforzada) and _demanda[idr_bronce] = 0 and jugador_recursos[JUGADOR_IA, idr_bronce] >= IA_MEJORAR_BRONCE
-					ia_proponer(_ordenes, ia_queue_mejorar, 0, 0.3)
 				if timer mod IA_ESTRATEGIA_ESPERA = 0{
-					t = ia_sin_energia
+					_apagada = ia_sin_energia
 					ia_sin_energia = ia_red_floja().edificio
-					if ia_sin_energia != null_edificio and not is_undefined(t) and ia_sin_energia = t
+					if ia_sin_energia != null_edificio and not is_undefined(_apagada) and ia_sin_energia = _apagada
 						ia_proponer(_ordenes, ia_queue_mejorar, IA_MEJORAR_ENERGIA, IA_PUNTOS_ENERGIA * _salud)
 				}
+				#region Proponer líneas que potencian edificios
+					for(i = _pendiente ? -1 : array_length(ia_opcionales) - 1; i >= 0; i--)
+						if array_length(ia_potenciables(ia_opcionales[i]).edificios) > 0 and (array_length(ia_vetas[ia_opcionales[i]]) = 0 or (ia_desbloqueado(id_taladro_electrico) and not ia_demandar(_demanda, edificio_precio_id[id_taladro_electrico], equipo_precio_num[JUGADOR_IA][id_taladro_electrico])))
+							ia_proponer(_ordenes, ia_queue_mejorar, IA_POTENCIAR + ia_opcionales[i], ((ia_desbloqueado(id_puerto_de_carga) and array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) > 0) ? IA_PUNTOS_ESTRATEGICAS : IA_PUNTOS_POTENCIAR) * _salud)
+				#endregion
 				#region Proponer defensas
 					if ia_ultimo_ataque > ia_ataque_visto + IA_ATAQUE_MEMORIA{
 						ia_ataque_visto = ia_ultimo_ataque
-						ds_grid_clear(ia_chunk_defendidos, false)
+						ia_ataques++
 					}
-					n = array_length(ia_chunk_construidos_array)
+					ia_medir_defensa()
+					n = 0
 					k = 0
-					for(i = 0; i < n; i++)
-						if not ia_chunk_defendidos[# ia_chunk_construidos_array[i][0], ia_chunk_construidos_array[i][1]]
-							k++
+					for(i = array_length(ia_chunk_construidos_array) - 1; i >= 0; i--){
+						t = ia_chunk_defensa[# ia_chunk_construidos_array[i][0], ia_chunk_construidos_array[i][1]]
+						k += max(0, -t)
+						n += max(IA_DEFENSA_MINIMA * ia_personalidad.torres, -t)
+					}
 					if k > 0
-						ia_proponer(_ordenes, ia_queue_defender, 0, 0.7 * _salud * k / n + ((timer - ia_ultimo_ataque < IA_ATAQUE_MEMORIA and ia_ataque_visto > 0) ? 0.5 : 0))
+						ia_proponer(_ordenes, ia_queue_defender, 0, IA_PUNTOS_DEFENSA * _salud * k / n + ((timer - ia_ultimo_ataque < IA_ATAQUE_MEMORIA and ia_ataque_visto > 0) ? IA_PUNTOS_ATAQUE : 0))
 				#endregion
 				if _listo and _alguno and ia_nivel < IA_NIVEL_MAX
 					ia_nivel++
 				array_sort(_ordenes, function(p, q){
 					return p[2] = q[2] ? (p[0] * 100 + p[1]) - (q[0] * 100 + q[1]) : sign(q[2] - p[2])
 				})
-				var len_ordenes = array_length(_ordenes)
-				for(i = 0; i < len_ordenes and array_length(ia_queue) < IA_ORDENES_MAX; i++)
+				len = array_length(_ordenes)
+				for(i = 0; i < len and array_length(ia_queue) < IA_ORDENES_MAX; i++)
 					array_push(ia_queue, [_ordenes[i][0], _ordenes[i][1]])
 			}
 		#endregion
 		ia_zonas = 0
 		#region Reparar
-			_lista = repair_array[JUGADOR_IA]
-			n = array_length(_lista) div REPAIR_SIZE
-			if n > 0 and timer - ia_ultimo_ataque >= IA_ATAQUE_ESPERA{
+			_reparar = repair_array[JUGADOR_IA]
+			n = array_length(_reparar) div REPAIR_SIZE
+			if n > 0 and _construye and timer - ia_ultimo_ataque >= IA_ATAQUE_ESPERA{
 				ia_reparar_pos = (ia_reparar_pos + 1) mod n
 				k = ia_reparar_pos * REPAIR_SIZE
-				a = _lista[k]
-				b = _lista[k + 1]
-				index = _lista[k + 2]
-				dir = _lista[k + 3]
+				a = _reparar[k]
+				b = _reparar[k + 1]
+				index = _reparar[k + 2]
+				dir = _reparar[k + 3]
 				if (not tag_edificio_construible[index] and index != id_tunel_salida) or not check_colision(a, b, index, dir) or not ia_permitido(index, dir, a, b) or (edificio_bool[# a, b] and edificio_id[# a, b].jugador != JUGADOR_IA){
-					array_delete(_lista, k, REPAIR_SIZE)
+					array_delete(_reparar, k, REPAIR_SIZE)
 					exit
 				}
-				if is_comprable(edificio_precio_id[index], edificio_precio_num[index], JUGADOR_IA, false) and reconstruir(_lista, k, false, JUGADOR_IA, false) != null_edificio{
+				if is_comprable(edificio_precio_id[index], equipo_precio_num[JUGADOR_IA][index], JUGADOR_IA, false) and reconstruir(_reparar, k, false, JUGADOR_IA, false) != null_edificio{
 					ia_red_version++
 					exit
 				}
 			}
 		#endregion
 		#region Relevar los taladros agotados
-			if is_undefined(ia_plan){
+			if is_undefined(ia_plan) and _construye{
+				#region Poner otro taladro a las rutas de Mulas
+					if timer mod IA_ESTRATEGIA_ESPERA = 0
+						for(i = array_length(ia_rutas_mula) - 1; i >= 0; i--){
+							q = ia_rutas_mula[i]
+							o = array_get_index(ore_recurso, q[0])
+							if o < 0 or (q[1] >= 0 and edificio_id[# q[1], q[2]].index != id_taladro)
+								continue
+							if q[1] >= 0{
+								if array_length(ia_rutas_mula) >= array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) * IA_MULA_RUTAS
+									continue
+								n = 0
+								for(j = array_length(ia_rutas_mula) - 1; j >= 0; j--)
+									n += (ia_rutas_mula[j][0] = q[0] and ia_rutas_mula[j][3] = q[3] and ia_rutas_mula[j][4] = q[4])
+								if n >= ceil(ia_demanda_taladros(edificio_id[# q[3], q[4]], q[0], (q[0] = idr_hierro) ? idr_acero : -1) - IA_DEMANDA_MARGEN)
+									continue
+							}
+							p = (q[1] < 0) ? [q[5], q[6]] : undefined
+							#region Buscar el puerto con sitio más cercano
+								_lista = edificios_jugador_index[JUGADOR_IA, id_puerto_de_carga]
+								n = infinity
+								for(j = (q[1] < 0) ? -1 : array_length(_lista) - 1; j >= 0; j--){
+									d = ia_distancia_celdas(q[5], q[6], _lista[j].a, _lista[j].b)
+									if d < n and ia_puerto_rutas(_lista[j].a, _lista[j].b) < PUERTO_CARGA_INSTRUCCIONES{
+										n = d
+										p = [_lista[j].a, _lista[j].b]
+									}
+								}
+							#endregion
+							if is_undefined(p)
+								continue
+							if not is_comprable(edificio_precio_id[id_taladro], equipo_precio_num[JUGADOR_IA][id_taladro], JUGADOR_IA, false) or jugador_recursos[JUGADOR_IA, idr_cobre] < IA_RESERVA_COBRE
+								continue
+							ia_zonas = ia_zona_recurso(q[0])
+							ia_preparar_recalculo(_tiles_usados)
+							n = array_length(ia_build_queue)
+							_taladro = ia_find_rss(o, _tiles_usados, false, [q[5], q[6]])
+							array_resize(ia_build_queue, n)
+							ia_zonas = 0
+							_ok = _taladro.flag and not _taladro.conectado
+							if _ok and ia_construir(id_taladro, _taladro.dir, _taladro.ta, _taladro.tb, idl_agua) != null_edificio{
+								ia_red_version++
+								ia_marcar_construido(_taladro.ta, _taladro.tb)
+								v = [q[0], _taladro.ta, _taladro.tb, q[3], q[4], p[0], p[1]]
+								if q[1] < 0
+									ia_rutas_mula[i] = v
+								else
+									array_push(ia_rutas_mula, v)
+								array_push(edificio_id[# p[0], p[1]].instruccion, [v[0], v[1], v[2], v[3], v[4]])
+							}
+							else if q[1] < 0
+								swap_pop(ia_rutas_mula, i)
+							exit
+						}
+				#endregion
 				#region Quitar de las líneas los taladros perdidos
-					var len_ia_lineas = array_length(ia_lineas)
-					for(i = 0; i < len_ia_lineas; i++){
+					len = array_length(ia_lineas)
+					for(i = 0; i < len; i++){
 						l = ia_lineas[i]
 						for(j = array_length(l.activos) - 1; j >= 0; j--){
 							a = l.activos[j][0]
 							b = l.activos[j][1]
 							e = edificio_id[# a, b]
 							if e.index != id_taladro or e.jugador != JUGADOR_IA{
-								_lista = repair_array[JUGADOR_IA]
-								len_lista = array_length(_lista)
-								for(k = 0; k < len_lista; k += REPAIR_SIZE)
-									if _lista[k] = a and _lista[k + 1] = b and _lista[k + 2] = id_taladro
+								_reparar = repair_array[JUGADOR_IA]
+								len_2 = array_length(_reparar)
+								for(k = 0; k < len_2; k += REPAIR_SIZE)
+									if _reparar[k] = a and _reparar[k + 1] = b and _reparar[k + 2] = id_taladro
 										break
-								if k < array_length(_lista)
+								if k < array_length(_reparar)
 									continue
 							}
 							else{
@@ -185,13 +465,13 @@ function ia_step(){
 					}
 				#endregion
 				#region Colocar la siguiente pieza de una línea
-					len_ia_lineas = array_length(ia_lineas)
-					for(i = 0; i < len_ia_lineas; i++){
+					len = array_length(ia_lineas)
+					for(i = 0; i < len; i++){
 						l = ia_lineas[i]
 						if not l.abierta or l = ia_linea_activa or array_length(l.activos) >= l.pedidos
 							continue
-						var len_cola = array_length(l.cola)
-						for(; l.pos < len_cola; l.pos++){
+						len_2 = array_length(l.cola)
+						for(; l.pos < len_2; l.pos++){
 							q = l.cola[l.pos]
 							index = q[0]
 							if index = id_taladro{
@@ -204,10 +484,10 @@ function ia_step(){
 								array_resize(l.cola, l.pos)
 								break
 							}
-							if not is_comprable(edificio_precio_id[index], edificio_precio_num[index], JUGADOR_IA, false)
+							if not is_comprable(edificio_precio_id[index], equipo_precio_num[JUGADOR_IA][index], JUGADOR_IA, false)
 								break
 							k = array_get_index(edificio_precio_id[index], idr_cobre)
-							if k >= 0 and l.rss != idr_cobre and jugador_recursos[JUGADOR_IA, idr_cobre] - edificio_precio_num[index, k] < IA_RESERVA_COBRE
+							if k >= 0 and l.rss != idr_cobre and jugador_recursos[JUGADOR_IA, idr_cobre] - equipo_precio_num[JUGADOR_IA][index, k] < IA_RESERVA_COBRE
 								break
 							if ia_construir(index, q[1], q[2], q[3], idl_agua) = null_edificio
 								break
@@ -222,8 +502,8 @@ function ia_step(){
 						}
 					}
 				#endregion
-				var len_ia_lineas_2 = array_length(ia_lineas)
-				for(i = 0; i < len_ia_lineas_2; i++){
+				len = array_length(ia_lineas)
+				for(i = 0; i < len; i++){
 					l = ia_lineas[i]
 					if not l.abierta or l = ia_linea_activa or array_length(l.activos) >= max(1, l.pedidos) or timer < l.espera or ia_taladros_quedan(l) > 0
 						continue
@@ -237,7 +517,8 @@ function ia_step(){
 							l.espera = timer + IA_SUMINISTRO_ESPERA
 							if edificio_id[# l.fa, l.fb].jugador != JUGADOR_IA
 								exit
-							var _tramo = array_create(0, 0), _min = IA_SUMINISTRO_RADIO + 1
+							_tramo = array_create(0, 0)
+							_min = IA_SUMINISTRO_RADIO + 1
 							repeat(IA_SUMINISTRO_TRAMO){
 								array_push(_tramo, e.a, e.b)
 								p = ia_avanzar(e)
@@ -249,9 +530,10 @@ function ia_step(){
 							}
 							o = array_get_index(ore_recurso, l.rss)
 							aa = -1
-							var len_a = min(xsize - 1, l.sa + IA_SUMINISTRO_RADIO), len_b = min(ysize - 1, l.sb + 2 * IA_SUMINISTRO_RADIO)
-							for(a = max(0, l.sa - IA_SUMINISTRO_RADIO); a <= len_a; a++)
-								for(b = max(0, l.sb - 2 * IA_SUMINISTRO_RADIO); b <= len_b; b++){
+							len = min(xsize - 1, l.sa + IA_SUMINISTRO_RADIO)
+							len_2 = min(ysize - 1, l.sb + 2 * IA_SUMINISTRO_RADIO)
+							for(a = max(0, l.sa - IA_SUMINISTRO_RADIO); a <= len; a++)
+								for(b = max(0, l.sb - 2 * IA_SUMINISTRO_RADIO); b <= len_2; b++){
 									if ore[# a, b] != o or edificio_bool[# a, b] or ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA
 										continue
 									n = ia_distancia_celdas(a, b, l.sa, l.sb)
@@ -267,17 +549,17 @@ function ia_step(){
 							_res = ia_trazar_lineas(ia_crear_yacimiento(o, ia_celdas_mena(aa, bb), true), _tiles_usados, 1, _tramo, [l.sa, l.sb])
 							if array_length(_res) = 0
 								exit
-							p = _res[0]
+							_relevada = _res[0]
 							n = 0
-							len_cola = array_length(p.cola)
-							for(k = 0; k < len_cola and n < IA_SUMINISTRO_RELEVOS * l.limite; k++)
-								n += (p.cola[k][0] = id_taladro)
-							array_resize(p.cola, k)
-							l.cola = p.cola
+							len = array_length(_relevada.cola)
+							for(k = 0; k < len and n < IA_SUMINISTRO_RELEVOS * l.limite; k++)
+								n += (_relevada.cola[k][0] = id_taladro)
+							array_resize(_relevada.cola, k)
+							l.cola = _relevada.cola
 							l.pos = 0
-							l.tronco = p.tronco
-							l.sa = p.sa
-							l.sb = p.sb
+							l.tronco = _relevada.tronco
+							l.sa = _relevada.sa
+							l.sb = _relevada.sb
 							l.espera = 0
 							l.intentos = 0
 							exit
@@ -286,17 +568,17 @@ function ia_step(){
 					if array_length(l.activos) > 0
 						continue
 					#region Volver a trazar un yacimiento agotado
-						d = l.yacimiento
-						len_ia_lineas = array_length(ia_lineas)
-						for(j = 0; j < len_ia_lineas; j++)
-							if ia_lineas[j].yacimiento = d and (array_length(ia_lineas[j].activos) > 0 or ia_taladros_quedan(ia_lineas[j]) > 0)
+						_yacimiento = l.yacimiento
+						len_2 = array_length(ia_lineas)
+						for(j = 0; j < len_2; j++)
+							if ia_lineas[j].yacimiento = _yacimiento and (array_length(ia_lineas[j].activos) > 0 or ia_taladros_quedan(ia_lineas[j]) > 0)
 								break
 						if j < array_length(ia_lineas)
 							continue
 						n = 0
 						for(j = array_length(ia_lineas) - 1; j >= 0; j--){
 							l = ia_lineas[j]
-							if l.yacimiento != d
+							if l.yacimiento != _yacimiento
 								continue
 							n += l.pedidos
 							#region Quitar las cintas sin uso
@@ -312,11 +594,11 @@ function ia_step(){
 							array_delete(ia_lineas, j, 1)
 						}
 						ia_preparar_recalculo(_tiles_usados)
-						_res = ia_trazar_lineas(d, _tiles_usados)
+						_res = ia_trazar_lineas(_yacimiento, _tiles_usados)
 						if array_length(_res) = 0
-							swap_pop(ia_yacimientos, array_get_index(ia_yacimientos, d))
-						var len_res = array_length(_res)
-						for(j = 0; j < len_res; j++){
+							swap_pop(ia_yacimientos, array_get_index(ia_yacimientos, _yacimiento))
+						len = array_length(_res)
+						for(j = 0; j < len; j++){
 							l = _res[j]
 							l.pedidos = min(l.limite, n)
 							l.abierta = l.pedidos > 0
@@ -334,7 +616,21 @@ function ia_step(){
 			if not is_undefined(ia_plan) and ia_plan.version = ia_red_version
 				exit
 			ia_plan = undefined
-			var instruction = ia_queue[0][0], _dato = ia_queue[0][1], _receta = undefined
+			instruction = ia_queue[0][0]
+			_dato = ia_queue[0][1]
+			#region Esperar el turno de planificar
+				if instruction = ia_queue_mejorar and _dato = IA_MEJORAR_CINTAS and ia_temporizador > 0{
+					if not _construye
+						exit
+				}
+				else if _planifica
+					ia_segunda = IA_SEGUNDA_LIBRE
+				else{
+					if ia_segunda != IA_SEGUNDA_LISTA
+						exit
+					ia_segunda = IA_SEGUNDA_USADA
+				}
+			#endregion
 			if not ia_orden_activa{
 				ia_orden_activa = true
 				ia_orden_tiempo = timer
@@ -355,18 +651,18 @@ function ia_step(){
 				b = floor(e.b / CHUNK_HEIGHT)
 				ds_grid_set_region(ia_chunk_extrae, max(0, a - 1), max(0, b - 1), min(chunk_xsize - 1, a + 1), min(chunk_ysize - 1, b + 1), -1)
 				_lista = array_concat(edificios_jugador_index[JUGADOR_IA, id_taladro], edificios_jugador_index[JUGADOR_IA, id_taladro_electrico])
-				len_lista = array_length(_lista)
-				for(i = 0; i < len_lista; i++){
+				len = array_length(_lista)
+				for(i = 0; i < len; i++){
 					e = _lista[i]
 					k = ia_taladro_rss(e.a, e.b, e.dir, e.index)
 					if k >= 0
 						ia_reclamar_chunk(e.a, e.b, k + 1)
 				}
-				var len_ia_industrias = array_length(ia_industrias)
-				for(i = 0; i < len_ia_industrias; i++){
+				len = array_length(ia_industrias)
+				for(i = 0; i < len; i++){
 					_lista = edificios_jugador_index[JUGADOR_IA, ia_industrias[i]]
-					len_lista = array_length(_lista)
-					for(j = 0; j < len_lista; j++){
+					len_2 = array_length(_lista)
+					for(j = 0; j < len_2; j++){
 						e = _lista[j]
 						k = ia_chunk_rss[# floor(e.a / CHUNK_WIDTH), floor(e.b / CHUNK_HEIGHT)]
 						if k >= 0 and (k & ~IA_ZONA_ARENA) = 0
@@ -383,21 +679,21 @@ function ia_step(){
 			#endregion
 			#region Medir las redes eléctricas con energía de sobra
 				ia_centrales = array_create(0, null_central)
-				var len_redes = array_length(redes)
-				for(i = 0; i < len_redes; i++){
-					r = redes[i]
-					if array_length(r.edificios) = 0 or r.edificios[0].jugador != JUGADOR_IA or r.generacion <= 0
+				len = array_length(redes)
+				for(i = 0; i < len; i++){
+					_red = redes[i]
+					if array_length(_red.edificios) = 0 or _red.edificios[0].jugador != JUGADOR_IA or _red.generacion <= 0
 						continue
-					c = {fuentes : array_create(0, 0), sobra : red_produccion(r)}
-					len_edificios = array_length(r.edificios)
-					for(j = 0; j < len_edificios; j++){
-						e = r.edificios[j]
-						c.sobra -= max(0, edificio_energia_consumo[e.index])
+					_central = {fuentes : array_create(0, 0), sobra : red_produccion(_red)}
+					len_2 = array_length(_red.edificios)
+					for(j = 0; j < len_2; j++){
+						e = _red.edificios[j]
+						_central.sobra -= max(0, ia_consumo[e.index])
 						if e.index = id_cable or tag_edificio_generador[e.index]
-							array_push(c.fuentes, e.a, e.b, e.center_x, e.center_y, e.index = id_cable)
+							array_push(_central.fuentes, e.a, e.b, e.center_x, e.center_y, e.index = id_cable)
 					}
-					if c.sobra > 0
-						array_push(ia_centrales, c)
+					if _central.sobra > 0
+						array_push(ia_centrales, _central)
 				}
 			#endregion
 			if instruction = ia_queue_producir{
@@ -409,51 +705,51 @@ function ia_step(){
 				ia_build_rss = _dato
 				#region Ampliar una línea o abrir otra
 					ia_linea_activa = undefined
-					len_ia_lineas = array_length(ia_lineas)
-					for(i = 0; i < len_ia_lineas; i++){
+					len = array_length(ia_lineas)
+					for(i = 0; i < len; i++){
 						l = ia_lineas[i]
 						if l.abierta and not l.suministro and l.rss = _receta.rss and l.pedidos < l.limite and array_length(l.activos) >= l.pedidos and ia_tomar_piezas(l)
 							exit
 					}
 					repeat(IA_LINEA_INTENTOS){
 						#region Elegir la más barata
-							_lista = array_create(0, [0, 0, 0, null_linea])
-							len_ia_lineas = array_length(ia_lineas)
-							for(i = 0; i < len_ia_lineas; i++){
+							_opciones = array_create(0, [0, 0, 0, null_linea])
+							len = array_length(ia_lineas)
+							for(i = 0; i < len; i++){
 								l = ia_lineas[i]
 								if l.abierta or l.rss != _receta.rss
 									continue
 								n = ia_taladros_quedan(l)
 								if n > 0
-									array_push(_lista, [ia_coste_taladro(l.tronco, n), i, l.tronco, l])
+									array_push(_opciones, [ia_coste_taladro(l.tronco, n), i, l.tronco, l])
 							}
-							var len_ia_yacimientos = array_length(ia_yacimientos)
-							for(i = 0; i < len_ia_yacimientos; i++){
-								d = ia_yacimientos[i]
-								if d.ore = _receta.ore and not d.trazado
-									array_push(_lista, [d.valor, IA_YACIMIENTO + i, d.dis, d])
+							len = array_length(ia_yacimientos)
+							for(i = 0; i < len; i++){
+								_yacimiento = ia_yacimientos[i]
+								if _yacimiento.ore = _receta.ore and not _yacimiento.trazado
+									array_push(_opciones, [_yacimiento.valor, IA_YACIMIENTO + i, _yacimiento.dis, _yacimiento])
 							}
-							array_sort(_lista, ia_comparar)
+							array_sort(_opciones, ia_comparar)
 							l = undefined
-							n = jugador_recursos[JUGADOR_IA, idr_cobre] - edificio_precio_num[id_taladro, 0] - (_receta.rss = idr_cobre ? 0 : IA_RESERVA_COBRE)
-							len_lista = min(IA_YACIMIENTO_INTENTOS, array_length(_lista))
-							for(i = 0; i < len_lista; i++){
-								if _lista[i][2] > n
+							n = jugador_recursos[JUGADOR_IA, idr_cobre] - equipo_precio_num[JUGADOR_IA][id_taladro, 0] - (_receta.rss = idr_cobre ? 0 : IA_RESERVA_COBRE)
+							len = min(IA_YACIMIENTO_INTENTOS, array_length(_opciones))
+							for(i = 0; i < len; i++){
+								if _opciones[i][2] > n
 									continue
-								d = _lista[i][3]
-								if _lista[i][1] < IA_YACIMIENTO{
-									l = d
+								_opcion = _opciones[i][3]
+								if _opciones[i][1] < IA_YACIMIENTO{
+									l = _opcion
 									break
 								}
 								ds_grid_copy(ia_tiles_copia, _tiles_usados)
-								_res = ia_trazar_lineas(d, _tiles_usados)
+								_res = ia_trazar_lineas(_opcion, _tiles_usados)
 								if array_length(_res) > 0{
-									d.trazado = true
+									_opcion.trazado = true
 									ia_lineas = array_concat(ia_lineas, _res)
 									l = _res[0]
 									break
 								}
-								swap_pop(ia_yacimientos, array_get_index(ia_yacimientos, d))
+								swap_pop(ia_yacimientos, array_get_index(ia_yacimientos, _opcion))
 								ds_grid_copy(_tiles_usados, ia_tiles_copia)
 							}
 						#endregion
@@ -465,9 +761,9 @@ function ia_step(){
 					}
 				#endregion
 				#region Colocar un taladro suelto
-					var _struct_find_rss = ia_find_rss(_receta.ore, _tiles_usados)
+					_struct_find_rss = ia_find_rss(_receta.ore, _tiles_usados)
 					if not _struct_find_rss.flag{
-						if _struct_find_rss.espera and jugador_recursos[JUGADOR_IA, idr_hierro] > 0 and ++ia_temporizador <= IA_TEMPORIZADOR
+						if _struct_find_rss.espera and jugador_recursos[JUGADOR_IA, idr_hierro] > 0 and ++ia_temporizador <= _espera_max
 							exit
 						ia_temporizador = 0
 						ia_cancelar_proyecto()
@@ -476,7 +772,7 @@ function ia_step(){
 					if _struct_find_rss.dis > 0{
 						array_push(ia_build_queue, [-2, ia_build_rss, _struct_find_rss.ta, _struct_find_rss.tb])
 						if not ia_camino_nucleo(_struct_find_rss.a, _struct_find_rss.b, ia_build_rss, _tiles_usados){
-							if ia_puente_espera and not _struct_find_rss.conectado and ++ia_temporizador <= IA_TEMPORIZADOR{
+							if ia_puente_espera and not _struct_find_rss.conectado and ++ia_temporizador <= _espera_max{
 								array_resize(ia_build_queue, 0)
 								exit
 							}
@@ -494,7 +790,7 @@ function ia_step(){
 			else if instruction = ia_queue_defender{
 				ia_build_rss = -1
 				#region Medir la munición cerca de cada chunk
-					var _marcas = array_create(chunk_xsize * chunk_ysize, 0)
+					_marcas = array_create(chunk_xsize * chunk_ysize, 0)
 					_lista = ia_cintas()
 					for(i = array_length(_lista) - 1; i >= 0; i--){
 						e = _lista[i]
@@ -504,8 +800,10 @@ function ia_step(){
 					m = ceil(IA_TORRE_DISTANCIA / CHUNK_WIDTH)
 					n = ceil(IA_TORRE_DISTANCIA / CHUNK_HEIGHT)
 					ds_grid_clear(ia_chunk_municion, 0)
-					var len_ia_torres = array_length(ia_torres)
-					for(k = 0; k < len_ia_torres; k++){
+					len = array_length(ia_torres)
+					for(k = 0; k < len; k++){
+						if array_length(ia_torres[k].procesos) = 0
+							continue
 						v = ia_torres[k].procesos[0].usa[0]
 						t = 0
 						for(i = array_length(v) - 1; i >= 0; i--)
@@ -521,50 +819,73 @@ function ia_step(){
 					}
 				#endregion
 				#region Colocar una torre
-					var _fallos = 0, _chunks = array_barajar(ia_chunk_construidos_array), _celdas, _huella, _intentos
-					var len_chunks = array_length(_chunks)
-					for(i = 0; i < len_chunks and _fallos < IA_TORRE_INTENTOS; i++){
-						a = _chunks[i, 0]
-						b = _chunks[i, 1]
-						if ia_chunk_defendidos[# a, b]
-							continue
+					_apagados = (ia_mulas_posibles and jugador_recursos[JUGADOR_IA, idr_aluminio] < IA_RESERVA_ALUMINIO) ? IA_LASER_INTENTOS : 0
+					#region Ordenar los chunks por la defensa que les falta
+						ia_medir_defensa()
+						for(i = array_length(ia_chunk_construidos_array) - 1; i >= 0; i--){
+							a = ia_chunk_construidos_array[i][0]
+							b = ia_chunk_construidos_array[i][1]
+							if ia_chunk_defensa[# a, b] < 0
+								array_push(_chunks, [ia_chunk_defensa[# a, b] * random_range(IA_DEFENSA_AZAR, 1), a, b])
+						}
+						array_sort(_chunks, ia_comparar)
+					#endregion
+					len = array_length(_chunks)
+					for(i = ia_temporizador; i < len and _fallos = 0; i++){
+						a = _chunks[i, 1]
+						b = _chunks[i, 2]
 						_celdas = array_create(0, array_create(2, 0))
-						var len_aa = min(xsize, (a + 1) * CHUNK_WIDTH), len_bb = min(ysize, (b + 1) * CHUNK_HEIGHT)
-						for(aa = a * CHUNK_WIDTH; aa < len_aa; aa++)
-							for(bb = b * CHUNK_HEIGHT; bb < len_bb; bb++)
+						e = edificios_jugador_index[JUGADOR_IA, id_nucleo][0]
+						n = (a = e.a div CHUNK_WIDTH and b = e.b div CHUNK_HEIGHT) ? 1 : 0
+						len_2 = min(xsize, (a + 1 + n) * CHUNK_WIDTH)
+						len_3 = min(ysize, (b + 1 + n) * CHUNK_HEIGHT)
+						for(aa = max(0, a - n) * CHUNK_WIDTH; aa < len_2; aa++)
+							for(bb = max(0, b - n) * CHUNK_HEIGHT; bb < len_3; bb++)
 								array_push(_celdas, [aa, bb])
 						_celdas = array_barajar(_celdas)
-						len_ia_torres = array_length(ia_torres)
-						for(k = 0; k < len_ia_torres and _fallos < IA_TORRE_INTENTOS; k++){
-							t = ia_torres[k]
-							if (ia_chunk_municion[# a, b] & (1 << k)) = 0 or (t.index != id_torre_basica and (not ia_desbloqueado(t.index) or not is_comprable(t.construir_id, t.construir_num, JUGADOR_IA, false)))
+						len_2 = array_length(ia_torres)
+						for(k = 0; k < len_2 and _fallos = 0; k++){
+							_torre = ia_torres[k]
+							if (array_length(_torre.procesos) = 0 ? _apagados >= IA_LASER_INTENTOS : (ia_chunk_municion[# a, b] & (1 << k)) = 0) or (_torre.index != id_torre_basica and (not ia_desbloqueado(_torre.index) or not is_comprable(_torre.construir_id, _torre.construir_num, JUGADOR_IA, false)))
 								continue
 							_intentos = 0
 							for(j = array_length(_celdas) - 1; j >= 0 and _intentos < IA_TORRE_INTENTOS; j--){
 								aa = _celdas[j, 0]
 								bb = _celdas[j, 1]
-								if ia_grid_real[# aa, bb] >= IA_PUENTE_DISTANCIA or not ia_permitido(t.index, 0, aa, bb) or not check_colision(aa, bb, t.index, 0)
+								if n > 0 and point_distance(pre_abtox[# aa + 1, bb + 1], pre_abtoy[# aa + 1, bb + 1], e.center_x, e.center_y) + TILE_WIDTH > edificio_alcance[_torre.index]
 									continue
-								_huella = get_size(aa, bb, 0, edificio_size[t.index])
-								var len_huella = array_length(_huella)
-								for(m = 0; m < len_huella; m += 2)
+								if ia_grid_real[# aa, bb] >= IA_PUENTE_DISTANCIA or not ia_permitido(_torre.index, 0, aa, bb) or not check_colision(aa, bb, _torre.index, 0)
+									continue
+								_huella = get_size(aa, bb, 0, edificio_size[_torre.index])
+								len_3 = array_length(_huella)
+								for(m = 0; m < len_3; m += 2)
 									if _tiles_usados[# _huella[m], _huella[m + 1]]
 										break
 								if m < array_length(_huella)
 									continue
-								array_push(ia_build_queue, [t.index, 0, aa, bb])
+								if array_length(_torre.procesos) = 0
+									ds_grid_copy(ia_tiles_copia, _tiles_usados)
+								array_push(ia_build_queue, [_torre.index, 0, aa, bb])
 								ia_marcar_celdas(_huella, _tiles_usados, true)
+								if array_length(_torre.procesos) = 0{
+									if ia_plan_energia(_torre.index, 0, aa, bb, _tiles_usados, true)
+										exit
+									array_resize(ia_build_queue, 0)
+									ds_grid_copy(_tiles_usados, ia_tiles_copia)
+									_apagados++
+									break
+								}
 								ds_grid_clear(usable_grid_real, infinity)
-								if edificio_size[t.index] = 1{
-									r = ia_camino_recurso(aa, bb, t.procesos[0].usa[0], usable_grid_real, IA_TORRE_DISTANCIA, _tiles_usados)
-									if r.done and ia_camino_atob(r.a, r.b, aa, bb, usable_grid_real, _tiles_usados, r.rss)
+								if edificio_size[_torre.index] = 1{
+									_camino = ia_camino_recurso(aa, bb, _torre.procesos[0].usa[0], usable_grid_real, IA_TORRE_DISTANCIA, _tiles_usados)
+									if _camino.done and ia_camino_atob(_camino.a, _camino.b, aa, bb, usable_grid_real, _tiles_usados, _camino.rss)
 										exit
 								}
 								else{
 									#region Entrar por una celda vecina libre
-										v = get_arround(aa, bb, 0, edificio_size[t.index])
-										var len_v = array_length(v)
-										for(m = 0; m < len_v; m += 2){
+										v = get_arround(aa, bb, 0, edificio_size[_torre.index])
+										len_3 = array_length(v)
+										for(m = 0; m < len_3; m += 2){
 											aa = v[m]
 											bb = v[m + 1]
 											if aa >= 0 and bb >= 0 and aa < xsize and bb < ysize and not _tiles_usados[# aa, bb] and not edificio_bool[# aa, bb] and not ia_contacto_ajeno(aa, bb, -1, _tiles_usados) and terreno_cinta[terreno[# aa, bb]]
@@ -572,8 +893,8 @@ function ia_step(){
 										}
 										if m < array_length(v){
 											ds_grid_copy(ia_tiles_copia, _tiles_usados)
-											r = ia_camino_recurso(aa, bb, t.procesos[0].usa[0], usable_grid_real, IA_TORRE_DISTANCIA, _tiles_usados)
-											if r.done and ia_camino_atob(r.a, r.b, aa, bb, usable_grid_real, _tiles_usados, r.rss){
+											_camino = ia_camino_recurso(aa, bb, _torre.procesos[0].usa[0], usable_grid_real, IA_TORRE_DISTANCIA, _tiles_usados)
+											if _camino.done and ia_camino_atob(_camino.a, _camino.b, aa, bb, usable_grid_real, _tiles_usados, _camino.rss){
 												for(n = 0; n < 6; n++){
 													q = next_to(aa, bb, n)
 													if check_tile_usado(q[0], q[1], _huella)
@@ -588,7 +909,7 @@ function ia_step(){
 								}
 								array_resize(ia_build_queue, 0)
 								ia_marcar_celdas(_huella, _tiles_usados, false)
-								if t.index = id_torre_basica{
+								if _torre.index = id_torre_basica{
 									_fallos++
 									break
 								}
@@ -596,15 +917,17 @@ function ia_step(){
 							}
 						}
 					}
+					if _fallos > 0 and ++ia_temporizador < IA_TORRE_INTENTOS
+						exit
 					ia_cancelar_proyecto()
 				#endregion
 			}
 			else if instruction = ia_queue_producir{
-				if _receta.espera >= 0 and not is_comprable(edificio_precio_id[_receta.espera], edificio_precio_num[_receta.espera], JUGADOR_IA, false){
+				if _receta.espera >= 0 and not is_comprable(edificio_precio_id[_receta.espera], equipo_precio_num[JUGADOR_IA][_receta.espera], JUGADOR_IA, false){
 					#region Esperar los materiales
 						if ia_temporizador = 0
 							ia_espera = ia_avance_precio(_receta.espera)
-						if ++ia_temporizador <= IA_TEMPORIZADOR
+						if ++ia_temporizador <= _espera_max
 							exit
 						ia_temporizador = 0
 						if ia_avance_precio(_receta.espera) <= ia_espera
@@ -612,35 +935,49 @@ function ia_step(){
 						exit
 					#endregion
 				}
-				var _recuerdos = array_length(ia_fallos_horno)
+				_recuerdos = array_length(ia_fallos_horno)
 				ia_temporizador = 0
 				ia_plan_culpa = -1
 				#region Reabastecer una fábrica parada
-					var _intentos = 0, _centrales, _linea, _relevo
+					_intentos = 0
+					_fabrica_parada = undefined
 					_lista = edificios_jugador_index[JUGADOR_IA, _receta.fabrica]
-					len_lista = array_length(_lista)
-					for(i = 0; i < len_lista and _intentos < IA_REABASTECER_INTENTOS; i++){
-						p = ia_fabrica_parada(_lista[i], _receta)
-						if is_undefined(p)
+					len = array_length(_lista)
+					for(i = 0; i < len and _intentos < IA_REABASTECER_INTENTOS; i++){
+						_incompleta = ia_fabrica_parada(_lista[i], _receta)
+						if is_undefined(_incompleta)
 							continue
-						var len_faltan = array_length(p.faltan)
+						_fabrica_parada = _incompleta
+						len_2 = array_length(_fabrica_parada.faltan)
 						#region Ver si queda algún relevo de lo que falta
 							for(j = array_length(ia_lineas) - 1; j >= 0; j--){
 								l = ia_lineas[j]
-								if not l.suministro or l.fa != p.fabrica.a or l.fb != p.fabrica.b
+								if not l.suministro or l.fa != _fabrica_parada.fabrica.a or l.fb != _fabrica_parada.fabrica.b
 									continue
-								for(k = len_faltan - 1; k >= 0; k--)
-									if array_contains(_receta.entradas[p.faltan[k]], l.rss)
+								for(k = len_2 - 1; k >= 0; k--)
+									if array_contains(_receta.entradas[_fabrica_parada.faltan[k]], l.rss)
 										break
 								if k >= 0
 									break
 							}
 							_relevo = (j >= 0)
 						#endregion
-						if array_length(p.lineas) < len_faltan{
+						if array_length(_fabrica_parada.lineas) < len_2{
 							if _relevo
 								continue
-							ia_vender(p.fabrica)
+							#region Reabastecerla con Mulas
+								_ok = (array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) > 0)
+								if _ok{
+									ia_plan_fuentes = [array_create(0, 0), array_create(0, 0)]
+									for(j = 0; j < len_2 and _ok; j++){
+										f = ia_find_fuente(_receta.entradas[_fabrica_parada.faltan[j]], _tiles_usados, [_fabrica_parada.fabrica.a, _fabrica_parada.fabrica.b])
+										_ok = f.flag and not is_undefined(f.orig) and ia_ruta_mula([f.sale], f.orig, [_fabrica_parada.fabrica.index, _fabrica_parada.fabrica.dir, _fabrica_parada.fabrica.a, _fabrica_parada.fabrica.b], _tiles_usados)
+									}
+									if _ok and ia_energia_cola(_tiles_usados)
+										exit
+								}
+							#endregion
+							ia_vender(_fabrica_parada.fabrica)
 							ia_cancelar_proyecto()
 							exit
 						}
@@ -651,9 +988,9 @@ function ia_step(){
 						ia_plan_fuentes = [array_create(0, 0), array_create(0, 0)]
 						array_push(ia_build_queue, [-1, -1])
 						_ok = true
-						for(j = 0; j < len_faltan and _ok; j++){
-							k = p.faltan[j]
-							_linea = p.lineas[j]
+						for(j = 0; j < len_2 and _ok; j++){
+							k = _fabrica_parada.faltan[j]
+							_linea = _fabrica_parada.lineas[j]
 							m = 2 * (array_length(_linea) div 4)
 							f = ia_find_fuente(_receta.entradas[k], _tiles_usados, [_linea[m], _linea[m + 1]])
 							_ok = f.flag
@@ -664,9 +1001,9 @@ function ia_step(){
 							_ok = (ia_distancia_celdas(f.a, f.b, _linea[m], _linea[m + 1]) <= IA_REABASTECER_DISTANCIA)
 							if _ok{
 								#region Unir la fuente con la línea seca
-									r = ia_bfs(f.a, f.b, _linea, _tiles_usados, IA_BFS_MAX, f.sale)
-									_ok = r.done and ia_camino_atob(f.a, f.b, _linea[0], _linea[1], r.bfs, _tiles_usados, f.sale)
-									ds_grid_destroy(r.bfs)
+									_ruta = ia_bfs(f.a, f.b, _linea, _tiles_usados, IA_BFS_MAX, f.sale)
+									_ok = _ruta.done and ia_camino_atob(f.a, f.b, _linea[0], _linea[1], _ruta.bfs, _tiles_usados, f.sale)
+									ds_grid_destroy(_ruta.bfs)
 								#endregion
 							}
 							if not _ok
@@ -674,14 +1011,10 @@ function ia_step(){
 						}
 						if _ok{
 							#region Dar energía a lo planeado
-								for(j = ia_siguiente_consumo(array_length(ia_build_queue) - 1); j >= 0; j = ia_siguiente_consumo(j - 1)){
-									q = ia_build_queue[j]
-									if not ia_plan_energia(q[0], q[1], q[2], q[3], _tiles_usados){
-										ia_plan_culpa = -1
-										ia_recordar_fallo()
-										_ok = false
-										break
-									}
+								_ok = ia_energia_cola(_tiles_usados)
+								if not _ok{
+									ia_plan_culpa = -1
+									ia_recordar_fallo()
 								}
 							#endregion
 						}
@@ -691,22 +1024,27 @@ function ia_step(){
 						ds_grid_copy(_tiles_usados, ia_tiles_copia)
 						ia_centrales = variable_clone(_centrales)
 						if not _relevo{
-							ia_vender(p.fabrica)
+							ia_vender(_fabrica_parada.fabrica)
 							ia_cancelar_proyecto()
 							exit
 						}
-						array_push(ia_fallos_horno, IA_FABRICA + _receta.fabrica, p.fabrica.a, p.fabrica.b)
+						array_push(ia_fallos_horno, IA_FABRICA + _receta.fabrica, _fabrica_parada.fabrica.a, _fabrica_parada.fabrica.b)
 					}
 					ia_plan_culpa = -1
 				#endregion
 				_ok = is_comprable(_receta.previo_id, _receta.previo_num, JUGADOR_IA, false)
+				if not _ok and is_undefined(_fabrica_parada){
+					array_shift(ia_queue)
+					ia_orden_activa = false
+					exit
+				}
 				if _ok and array_length(_receta.entradas) = 0{
 					#region Planear junto a un depósito
-						v = ia_orillas[_receta.liquido]
-						len_v = array_length(v)
-						for(i = 0; i < len_v; i++){
-							a = v[i][1]
-							b = v[i][2]
+						_orillas = ia_orillas[_receta.liquido]
+						len = array_length(_orillas)
+						for(i = 0; i < len; i++){
+							a = _orillas[i][1]
+							b = _orillas[i][2]
 							if ia_fallo_horno(a, b, IA_DEPOSITO + _receta.liquido)
 								continue
 							ia_plan_fuentes = [[IA_DEPOSITO + _receta.liquido, a, b], array_create(0, 0)]
@@ -715,10 +1053,29 @@ function ia_step(){
 						}
 					#endregion
 				}
+				else if _ok and _receta.fabrica = id_ensambladora{
+					if ia_planear_tomas(_receta, _receta.plantillas, _receta.rss, [idr_cobre, idr_plastico], ia_orden_fallos[ia_queue_producir * 100 + _receta.rss], _tiles_usados)
+						exit
+				}
+				else if _ok and ia_pegado_fallo != ia_red_version and _receta.fabrica >= 0 and _receta.liquido < 0 and array_length(_receta.entradas) = 2 and array_length(_receta.extras) = 0{
+					#region Planear pegado a una cinta
+						ia_plan_fuentes = [array_create(0, 0), array_create(0, 0)]
+						_obra = ia_crear_obra(_receta.plantillas, array_create(0, {a : 0, b : 0, rss : 0}), _receta.rss)
+						_obra.pegado = true
+						ia_iniciar_plan(_receta, _obra, 0, 0, _tiles_usados)
+						ia_plan.fase = IA_FASE_PEGAR
+						exit
+					#endregion
+				}
+				else if _ok and array_length(_receta.entradas) = 1{
+					if ia_planear_fuente(_receta, ia_orden_fallos[ia_queue_producir * 100 + _receta.rss], _tiles_usados)
+						exit
+				}
 				else if _ok{
 					#region Planear entre dos fuentes
-						var _primero = _receta.primero, _desviar = _receta.desviar
-						v = [undefined, undefined]
+						_primero = _receta.primero
+						_desviar = _receta.desviar
+						_fuentes = [undefined, undefined]
 						for(k = 0; k < 2; k++)
 							if ia_en_linea(_receta.entradas[k]){
 								_primero = 1 - k
@@ -728,14 +1085,15 @@ function ia_step(){
 						repeat(2){
 							_ok = false
 							if _desviar and k != _primero{
-								p = v[_primero]
+								_primera = _fuentes[_primero]
 								ds_grid_clear(usable_grid_real, infinity)
-								f = ia_camino_recurso(p.a, p.b, _receta.entradas[k], usable_grid_real, IA_HORNO_DISTANCIA, _tiles_usados, get_arround(p.ta, p.tb, p.dir, edificio_size[p.index]))
+								f = ia_camino_recurso(_primera.a, _primera.b, _receta.entradas[k], usable_grid_real, IA_HORNO_DISTANCIA, _tiles_usados, get_arround(_primera.ta, _primera.tb, _primera.dir, edificio_size[_primera.index]))
 								_ok = f.done
 							}
 							if _ok{
 								f.sale = f.rss
 								f.index = -1
+								f.orig = undefined
 								ia_plan_fuentes[k] = array_create(0, 0)
 							}
 							else{
@@ -747,23 +1105,24 @@ function ia_step(){
 							}
 							if k = _primero
 								_tiles_usados[# f.a, f.b] = true
-							v[k] = f
+							_fuentes[k] = f
 							k = 1 - k
 						}
 						if _ok{
-							p = v[0]
-							q = v[1]
-							_tiles_usados[# p.a, p.b] = true
-							_tiles_usados[# q.a, q.b] = true
-							a = p.a
-							b = p.b
-							if p.index != id_taladro_electrico{
-								aa = floor((pre_abtox[# p.a + 1, p.b + 1] + pre_abtox[# q.a + 1, q.b + 1]) / 2)
-								bb = floor((pre_abtoy[# p.a + 1, p.b + 1] + pre_abtoy[# q.a + 1, q.b + 1]) / 2)
+							_primera = _fuentes[0]
+							_segunda = _fuentes[1]
+							_tiles_usados[# _primera.a, _primera.b] = true
+							_tiles_usados[# _segunda.a, _segunda.b] = true
+							a = _primera.a
+							b = _primera.b
+							if _primera.index != id_taladro_electrico{
+								aa = floor((pre_abtox[# _primera.a + 1, _primera.b + 1] + pre_abtox[# _segunda.a + 1, _segunda.b + 1]) / 2)
+								bb = floor((pre_abtoy[# _primera.a + 1, _primera.b + 1] + pre_abtoy[# _segunda.a + 1, _segunda.b + 1]) / 2)
 								a = clamp(xytoa(aa, bb), 0, xsize - 1)
 								b = clamp(xytob(aa, bb), 0, ysize - 1)
 							}
-							ia_iniciar_plan(_receta, ia_crear_obra(_receta.plantillas, [{a : p.a, b : p.b, rss : p.sale}, {a : q.a, b : q.b, rss : q.sale}], _receta.rss, _receta.extras), a, b, _tiles_usados)
+							_salada = array_length(_receta.saladas) > 0 and ia_grid_dulce[# a, b] > ia_grid_salada[# a, b] + IA_AGUA_VENTAJA and (ia_orden_fallos[ia_queue_producir * 100 + _receta.rss] & 1) = 0 and ia_desbloqueado(id_planta_desalinizadora) and is_comprable(edificio_precio_id[id_planta_desalinizadora], equipo_precio_num[JUGADOR_IA][id_planta_desalinizadora], JUGADOR_IA, false)
+							ia_iniciar_plan(_receta, ia_crear_obra(_salada ? _receta.saladas : _receta.plantillas, [{a : _primera.a, b : _primera.b, rss : _primera.sale, orig : _primera.orig}, {a : _segunda.a, b : _segunda.b, rss : _segunda.sale, orig : _segunda.orig}], _receta.rss, _salada ? array_concat(_receta.extras, [ia_edificio_sale[id_planta_desalinizadora]]) : _receta.extras), a, b, _tiles_usados)
 							exit
 						}
 					#endregion
@@ -773,144 +1132,295 @@ function ia_step(){
 			else if instruction = ia_queue_mejorar{
 				if _dato = IA_MEJORAR_ENERGIA{
 					#region Reforzar la red eléctrica más floja
-						r = ia_red_floja()
-						e = r.edificio
+						_floja = ia_red_floja()
+						e = _floja.edificio
 						_ok = false
 						if e != null_edificio{
-							if r.falta >= -edificio_energia_consumo[id_turbina] / 2 and ia_plan_central(r.falta, e.a, e.b, _tiles_usados)
+							if _floja.falta >= -ia_consumo[id_turbina] / 2 and ia_plan_central(_floja.falta, e.a, e.b, _tiles_usados)
 								_ok = ia_cables(ia_centrales[array_length(ia_centrales) - 1].fuentes, e.index, e.dir, e.a, e.b, _tiles_usados)
 							else
-								_ok = ia_plan_generadores(min(r.falta, -IA_REFUERZO_MAX * edificio_energia_consumo[id_generador]), e.index, e.dir, e.a, e.b, _tiles_usados)
+								_ok = ia_plan_generadores(min(_floja.falta, -IA_REFUERZO_MAX * ia_consumo[id_generador]), e.index, e.dir, e.a, e.b, _tiles_usados)
 						}
 						if not _ok
 							ia_cancelar_proyecto()
 					#endregion
 				}
-				else if _dato = IA_MEJORAR_EJERCITO{
-					#region Planear la fábrica de drones
-						var _pide = variable_clone(dron_precio_id[ia_dron]), _tomas = array_create(array_length(_pide)), _centros = array_create(0, array_create(3, 0)), _fuentes = array_create(0, {a : 0, b : 0, rss : 0}), _min, _marca
-						m = 0
-						#region Reunir las celdas donde se puede abrir una toma de cada material
-							_lista = ia_cintas()
-							ia_version_destinos = -1
-							ds_grid_copy(ia_tiles_copia, _tiles_usados)
-							ds_grid_clear(usable_grid_real, infinity)
-							var len_pide = array_length(_pide)
-							for(k = 0; k < len_pide; k++){
-								_tomas[k] = array_create(0, {a : 0, b : 0, oa : 0, ob : 0, ca : 0, cb : 0})
-								_marca = ia_nueva_marca()
-								len_lista = array_length(_lista)
-								for(i = 0; i < len_lista; i++){
-									e = _lista[i]
-									for(j = 0; j < 6 and ia_grid_camino[# e.a, e.b] & (1 << _pide[k]); j++){
-										p = next_to(e.a, e.b, j)
-										if p[0] < 0 or p[1] < 0 or p[0] >= xsize or p[1] >= ysize or ia_visitas[# p[0], p[1]] = _marca or _tiles_usados[# p[0], p[1]] or edificio_bool[# p[0], p[1]] or not terreno_cinta[terreno[# p[0], p[1]]]
-											continue
-										ia_visitas[# p[0], p[1]] = _marca
-										if ia_contacto_ajeno(p[0], p[1], _pide[k], _tiles_usados)
-											continue
-										r = ia_camino_recurso(p[0], p[1], [_pide[k]], usable_grid_real, 3, _tiles_usados)
-										if r.done{
-											array_push(_tomas[k], {a : r.a, b : r.b, oa : p[0], ob : p[1], ca : e.a, cb : e.b})
-											array_resize(ia_build_queue, 0)
-											ds_grid_copy(_tiles_usados, ia_tiles_copia)
-										}
-										ds_grid_set_region(usable_grid_real, max(0, p[0] - 4), max(0, p[1] - 4), min(xsize - 1, p[0] + 4), min(ysize - 1, p[1] + 4), infinity)
-									}
-								}
-								if array_length(_tomas[k]) < array_length(_tomas[m])
-									m = k
+				else if _dato = IA_MEJORAR_ACIDO{
+					if is_comprable(ia_receta_acido.previo_id, ia_receta_acido.previo_num, JUGADOR_IA, false) and ia_planear_fuente(ia_receta_acido, ia_orden_fallos[ia_queue_mejorar * 100 + IA_MEJORAR_ACIDO], _tiles_usados)
+						exit
+					ia_cancelar_proyecto()
+				}
+				else if _dato = IA_MEJORAR_RUTAS{
+					#region Reforzar con Mulas lo que ya existe
+						#region Reunir lo que tiene sobras
+							_lista = array_concat(edificios_jugador_index[JUGADOR_IA, id_taladro], edificios_jugador_index[JUGADOR_IA, id_taladro_electrico])
+							for(i = array_length(_lista) - 1; i >= 0; i--){
+								e = _lista[i]
+								c = ia_sale(e)
+								if c >= 0 and e.carga[c] >= IA_RUTA_SOBRA and not ia_con_mula(1, e.a, e.b)
+									array_push(_origenes, [e, c])
+							}
+							for(i = array_length(ia_industrias) - 1; i >= 0; i--){
+								_lista = edificios_jugador_index[JUGADOR_IA, ia_industrias[i]]
+								v = edificio_output_id[ia_industrias[i]]
+								for(j = array_length(_lista) - 1; j >= 0; j--)
+									for(k = array_length(v) - 1; k >= 0; k--)
+										if _lista[j].carga[v[k]] >= IA_RUTA_SOBRA and not ia_con_mula(1, _lista[j].a, _lista[j].b)
+											array_push(_origenes, [_lista[j], v[k]])
 							}
 						#endregion
-						#region Buscar dónde pasan más juntas
-							_lista = array_create(0, array_create(3, 0))
-							n = array_length(_tomas[m])
-							for(i = 0; i < n; i += max(1, n div IA_EJERCITO_MUESTRAS)){
-								e = _tomas[m][i]
-								d = 0
-								for(k = 0; k < len_pide; k++){
-									_min = infinity
-									for(j = array_length(_tomas[k]) - 1; j >= 0 and k != m; j--)
-										_min = min(_min, ia_distancia_celdas(e.a, e.b, _tomas[k][j].a, _tomas[k][j].b))
-									if k != m
-										d += _min
-								}
-								array_push(_lista, [d, e.ca, e.cb])
+						#region Reunir lo que va corto
+							for(i = array_length(ia_lineas) - 1; i >= 0; i--){
+								l = ia_lineas[i]
+								if not l.suministro
+									continue
+								e = edificio_id[# l.fa, l.fb]
+								if e.jugador = JUGADOR_IA and ia_es_industria[e.index] and e.carga[l.rss] < 1
+									array_push(_destinos, [e, l.rss])
 							}
-							array_sort(_lista, ia_comparar)
-							len_lista = array_length(_lista)
-							for(i = 0; i < len_lista; i++){
-								var len_centros = array_length(_centros)
-								for(j = 0; j < len_centros; j++)
-									if ia_distancia_celdas(_lista[i][1], _lista[i][2], _centros[j][1], _centros[j][2]) < IA_EJERCITO_SEPARACION
+							for(i = array_length(ia_industrias) - 1; i >= 0; i--){
+								if ia_industrias[i] = id_horno
+									continue
+								_lista = edificios_jugador_index[JUGADOR_IA, ia_industrias[i]]
+								for(j = array_length(_lista) - 1; j >= 0; j--)
+									array_push(_destinos, [_lista[j], -1])
+							}
+						#endregion
+						#region Emparejar sobras y faltas
+							e = edificios_jugador_index[JUGADOR_IA, id_nucleo][0]
+							for(i = array_length(_origenes) - 1; i >= 0; i--){
+								_otro = _origenes[i][0]
+								c = _origenes[i][1]
+								for(j = array_length(_destinos) - 1; j >= 0; j--){
+									_receptor = _destinos[j][0]
+									if _receptor = _otro or (_destinos[j][1] >= 0 ? _destinos[j][1] != c : (_receptor.carga_max[c] < IA_RUTA_SOBRA or _receptor.carga[recurso_comun(c, _receptor.index)] >= 2)) or mula_hueco(c, _receptor) < IA_RUTA_SOBRA or ia_con_mula(3, _receptor.a, _receptor.b, [c])
+										continue
+									array_push(_parejas, [point_distance(_otro.center_x, _otro.center_y, _receptor.center_x, _receptor.center_y) / IA_RUTA_LEJOS - ((array_contains(ia_opcionales, c) or ia_subproducto[c] >= 0) ? IA_BONO_ESTRATEGICA : IA_RUTA_BONO), array_length(_parejas), _otro, _receptor, c])
+								}
+								if not is_undefined(ia_receta(c))
+									array_push(_parejas, [point_distance(_otro.center_x, _otro.center_y, e.center_x, e.center_y) / IA_RUTA_LEJOS - IA_RUTA_FALTA * ia_falta(ia_receta(c)), array_length(_parejas), _otro, e, c])
+							}
+							array_sort(_parejas, ia_comparar)
+						#endregion
+						n = 0
+						len = array_length(_parejas)
+						_hueco = floor(array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) * IA_MULA_RUTAS * IA_RUTAS_NUCLEO)
+						for(i = array_length(ia_rutas_mula) - 1; i >= 0; i--)
+							_hueco -= (ia_rutas_mula[i][3] = e.a and ia_rutas_mula[i][4] = e.b)
+						for(i = 0; i < len and n < IA_RUTA_LISTA; i++){
+							_pareja = _parejas[i]
+							if ia_con_mula(1, _pareja[2].a, _pareja[2].b) or (_pareja[3].index != id_nucleo and ia_con_mula(3, _pareja[3].a, _pareja[3].b, [_pareja[4]]))
+								continue
+							if _pareja[3].index = id_nucleo and _hueco-- <= 0
+								continue
+							n += ia_ruta_mula([_pareja[4]], [_pareja[2].index, _pareja[2].dir, _pareja[2].a, _pareja[2].b], [_pareja[3].index, _pareja[3].dir, _pareja[3].a, _pareja[3].b], _tiles_usados, true)
+						}
+						if n = 0
+							ia_cancelar_proyecto()
+						exit
+					#endregion
+				}
+				else if _dato = IA_MEJORAR_BATERIAS{
+					#region Colocar baterías junto a los generadores
+						_bateria = ia_red_bateria()
+						_lista = _bateria.red.edificios
+						n = min(_bateria.faltan, jugador_recursos[JUGADOR_IA, idr_bateria] div equipo_precio_num[JUGADOR_IA][id_bateria, array_get_index(edificio_precio_id[id_bateria], idr_bateria)])
+						len = array_length(_lista)
+						for(i = 0; i < len and n > 0; i++){
+							e = _lista[i]
+							if not tag_edificio_generador[e.index] or e.index = id_bateria
+								continue
+							v = get_arround(e.a, e.b, e.dir, edificio_size[e.index])
+							for(j = array_length(v) - 2; j >= 0 and n > 0; j -= 2){
+								if v[j] < 0 or v[j + 1] < 0 or v[j] >= xsize or v[j + 1] >= ysize or not ia_solido_libre(v[j], v[j + 1], 0, 1, _tiles_usados)
+									continue
+								for(k = 0; k < 6; k++){
+									p = next_to(v[j], v[j + 1], k)
+									if p[0] >= 0 and p[1] >= 0 and p[0] < xsize and p[1] < ysize and edificio_bool[# p[0], p[1]] and (tag_camino_o_tunel[edificio_id[# p[0], p[1]].index] or tag_edificio_taladro[edificio_id[# p[0], p[1]].index])
 										break
-								if j = len_centros
-									array_push(_centros, _lista[i])
+								}
+								if k < 6
+									continue
+								array_push(ia_build_queue, [id_bateria, 0, v[j], v[j + 1]])
+								_tiles_usados[# v[j], v[j + 1]] = true
+								n--
 							}
-						#endregion
-						if array_length(_centros) > 0{
-							c = _centros[ia_orden_fallos[ia_queue_mejorar * 100 + IA_MEJORAR_EJERCITO] mod array_length(_centros)]
-							array_push(_tomas, _tomas[m])
-							array_push(_pide, _pide[m])
-							array_delete(_tomas, m, 1)
-							array_delete(_pide, m, 1)
-							len_pide = array_length(_pide)
-							for(k = 0; k < len_pide; k++)
-								array_push(_fuentes, {a : c[1], b : c[2], rss : _pide[k]})
-							ia_plan_culpa = -1
-							ia_plan_fuentes = [array_create(0, 0), array_create(0, 0)]
-							ia_iniciar_plan({zonas : IA_ZONA_CARBON, liquido : -1}, ia_crear_obra(ia_plantillas_ejercito, _fuentes, -1,,,, _tomas), c[1], c[2], _tiles_usados)
+						}
+						if array_length(ia_build_queue) = 0{
+							if len > 0
+								array_push(ia_fallos_horno, IA_POTENCIA + idr_bateria, _lista[0].a, _lista[0].b)
+							ia_cancelar_proyecto()
+						}
+						exit
+					#endregion
+				}
+				else if _dato = IA_MEJORAR_MEZCLA or _dato = IA_MEJORAR_MEZCLA + 1{
+					#region Mezclar otro producto en una refinería
+						_lista = edificios_jugador_index[JUGADOR_IA, id_refineria_de_petroleo]
+						k = (_dato = IA_MEJORAR_MEZCLA) ? idr_compuesto_incendiario : idr_azufre
+						for(i = array_length(_lista) - 1; i >= 0; i--){
+							e = _lista[i]
+							if e.select != REFINERIA_PLASTICO or array_length(e.outputs) = 0
+								continue
+							array_push(ia_build_queue, [-4, k = idr_azufre ? IA_MEZCLA_AZUFRE : IA_MEZCLA_INCENDIARIO, e.a, e.b])
+							for(j = array_length(e.outputs) - 1; j >= 0; j--)
+								array_push(ia_build_queue, [-3, k, e.outputs[j].a, e.outputs[j].b])
 							exit
 						}
 						ia_cancelar_proyecto()
 					#endregion
 				}
-				else{
-					#region Mejorar las cintas más cargadas
-						if ia_temporizador = 0{
-							if jugador_recursos[JUGADOR_IA, idr_bronce] < 1{
-								ia_cancelar_proyecto()
-								exit
-							}
-							#region Elegir la línea
-								ia_mejorar_camino = array_create(0, 0)
-								k = 0
-								_lista = edificios_jugador_index[JUGADOR_IA, id_taladro]
-								for(i = array_length(_lista) - 1; i >= 0; i--){
-									e = _lista[i]
-									for(j = array_length(e.outputs) - 1; j >= 0; j--){
-										o = e.outputs[j]
-										if o.jugador != JUGADOR_IA or not tag_edificio_cinta[o.index] or _tiles_usados[# o.a, o.b]
+				else if _dato = IA_MEJORAR_EJERCITO or _dato = IA_MEJORAR_MULAS{
+					#region Planear la fábrica de drones
+						_dron = (_dato = IA_MEJORAR_MULAS) ? idd_mula : ia_dron
+						_plantillas = variable_clone(ia_plantillas_ejercito)
+						for(k = array_length(_plantillas) - 1; k >= 0; k--)
+							_plantillas[k].piezas[0][4] = _dron
+						if ia_planear_tomas({zonas : IA_ZONA_CARBON, liquido : -1, ore : -1}, _plantillas, -1, dron_precio_id[_dron], ia_orden_fallos[ia_queue_mejorar * 100 + _dato], _tiles_usados)
+							exit
+						ia_cancelar_proyecto()
+					#endregion
+				}
+				else if _dato >= IA_POTENCIAR{
+					#region Llevar un recurso que potencia edificios
+						d = _dato - IA_POTENCIAR
+						_potencia = ia_potenciables(d)
+						_sueltas = array_filter(_potencia.cintas, function(p){
+							return control.ia_grid_camino[# p.a, p.b] = 0
+						})
+						ds_grid_copy(ia_tiles_copia, _tiles_usados)
+						_ok = false
+						len = min(array_length(_potencia.edificios), IA_REABASTECER_INTENTOS)
+						len_2 = array_length(_sueltas)
+						len_3 = array_length(_potencia.cintas)
+						for(i = 0; i < len and not _ok; i++){
+							e = _potencia.edificios[i]
+							_huella = get_size(e.a, e.b, e.dir, edificio_size[e.index])
+							ia_plan_fuentes = [array_create(0, 0), array_create(0, 0)]
+							array_push(ia_build_queue, [-1, -1])
+							#region Llevarlo con Mulas
+								if ia_desbloqueado(id_puerto_de_carga) and array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) > 0{
+									p = undefined
+									n = infinity
+									for(j = array_length(ia_emisores) - 1; j >= 0; j--){
+										if tag_camino_o_tunel[ia_emisores[j]]
 											continue
-										p = ia_seguir_linea(o.a, o.b, IA_ENRUTADORES_MAX)
-										ia_marcar_celdas(p, _tiles_usados, true)
-										v = ia_evaluar_linea(p)
-										if v[0] >= 0 and v[1] >= IA_SATURACION_MIN and v[1] > k{
-											ia_mejorar_camino = p
-											k = v[1]
+										_lista = edificios_jugador_index[JUGADOR_IA, ia_emisores[j]]
+										for(k = array_length(_lista) - 1; k >= 0; k--){
+											_otro = _lista[k]
+											if (array_length(_otro.outputs) > 0 and _otro.carga[d] < IA_RUTA_SOBRA) or ia_sale(_otro) != d or ia_distancia_celdas(_otro.a, _otro.b, e.a, e.b) >= n
+												continue
+											n = ia_distancia_celdas(_otro.a, _otro.b, e.a, e.b)
+											p = [_otro.index, _otro.dir, _otro.a, _otro.b]
 										}
+									}
+									if is_undefined(p) and array_length(ia_vetas[d]) > 0{
+										f = ia_find_fuente([d], _tiles_usados, [e.a, e.b])
+										if f.flag and not is_undefined(f.orig){
+											ia_plan_fuentes[0] = [f.rss, f.ta, f.tb]
+											p = f.orig
+										}
+									}
+									_ok = not is_undefined(p) and ia_ruta_mula([d], p, [e.index, e.dir, e.a, e.b], _tiles_usados, true)
+									if not _ok{
+										array_resize(ia_build_queue, 1)
+										ds_grid_copy(_tiles_usados, ia_tiles_copia)
+										ia_version_cruzables = -1
 									}
 								}
 							#endregion
-						}
-						if ++ia_temporizador <= IA_TEMPORIZADOR{
-							v = ia_evaluar_linea(ia_mejorar_camino)
-							if v[0] >= 0 and v[1] >= IA_SATURACION_MIN{
-								e = edificio_id[# ia_mejorar_camino[v[0]], ia_mejorar_camino[v[0] + 1]]
-								n = ia_red_version
-								construir(e.index = id_cinta_transportadora ? id_cinta_rapida : id_cinta_rapida_reforzada, e.dir, e.a, e.b, false, false, JUGADOR_IA)
-								ia_red_version = n
-								ia_orden_tiempo = timer
-								exit
+							#region Tomarlo de la línea más cercana que lo lleva
+								_cercanas = array_create(0, array_create(3, 0))
+								for(j = 0; j < len_3; j++)
+									array_push(_cercanas, [ia_distancia_celdas(e.a, e.b, _potencia.cintas[j].a, _potencia.cintas[j].b), _potencia.cintas[j].a, _potencia.cintas[j].b])
+								array_sort(_cercanas, ia_comparar)
+								_intentos = 0
+								for(j = 0; j < len_2; j++)
+									ia_grid_camino[# _sueltas[j].a, _sueltas[j].b] = 1 << d
+								for(j = 0; j < len_3 and not _ok and _intentos < IA_TOMA_INTENTOS and _cercanas[j][0] <= IA_REABASTECER_DISTANCIA; j++)
+									for(k = 0; k < 6 and not _ok and _intentos < IA_TOMA_INTENTOS; k++){
+										p = next_to(_cercanas[j][1], _cercanas[j][2], k)
+										if p[0] < 0 or p[1] < 0 or p[0] >= xsize or p[1] >= ysize or _tiles_usados[# p[0], p[1]] or edificio_bool[# p[0], p[1]] or not terreno_cinta[terreno[# p[0], p[1]]] or ia_contacto_ajeno(p[0], p[1], d, _tiles_usados)
+											continue
+										ds_grid_clear(usable_grid_real, infinity)
+										_camino = ia_camino_recurso(p[0], p[1], [d], usable_grid_real, 3, _tiles_usados)
+										if not _camino.done
+											continue
+										_intentos++
+										_ruta = ia_bfs(_camino.a, _camino.b, _huella, _tiles_usados, IA_TOMA_CELDAS, d,, IA_PUENTE_EDIFICIOS)
+										_ok = _ruta.done and ia_camino_atob(_camino.a, _camino.b, e.a, e.b, _ruta.bfs, _tiles_usados, d, IA_PUENTE_EDIFICIOS)
+										ds_grid_destroy(_ruta.bfs)
+										if not _ok{
+											array_resize(ia_build_queue, 1)
+											ds_grid_copy(_tiles_usados, ia_tiles_copia)
+											ia_version_cruzables = -1
+										}
+									}
+								for(j = 0; j < len_2; j++)
+									ia_grid_camino[# _sueltas[j].a, _sueltas[j].b] = 0
+								ia_version_destinos = -1
+							#endregion
+							if not _ok and array_length(ia_vetas[d]) > 0{
+								#region Sacarlo con un taladro nuevo
+									f = ia_find_fuente([d], _tiles_usados, [e.a, e.b])
+									if f.flag and ia_distancia_celdas(f.a, f.b, e.a, e.b) <= IA_REABASTECER_DISTANCIA{
+										ia_plan_fuentes[0] = [f.rss, f.ta, f.tb]
+										_ruta = ia_bfs(f.a, f.b, _huella, _tiles_usados, IA_BFS_MAX, d)
+										_ok = _ruta.done and ia_camino_atob(f.a, f.b, e.a, e.b, _ruta.bfs, _tiles_usados, d)
+										ds_grid_destroy(_ruta.bfs)
+									}
+								#endregion
+							}
+							if not _ok{
+								array_resize(ia_build_queue, 0)
+								ds_grid_copy(_tiles_usados, ia_tiles_copia)
+								ia_version_cruzables = -1
+								array_push(ia_fallos_horno, IA_POTENCIA + d, e.a, e.b)
 							}
 						}
-						ia_cancelar_proyecto()
+						if not _ok{
+							ia_cancelar_proyecto()
+							exit
+						}
+						ia_plan_culpa = -1
+						ia_iniciar_plan({zonas : IA_ZONA_CARBON, liquido : -1, ore : -1}, ia_crear_obra(array_create(0, null_plantilla), array_create(0, {a : 0, b : 0, rss : 0}), d), e.a, e.b, _tiles_usados)
+						ia_plan.fase = IA_FASE_ENERGIA
+						ia_plan.pos = array_length(ia_plan.cola) - 1
+					#endregion
+				}
+				else{
+					#region Mejorar las cintas hasta donde convergen las rutas
+						if ia_temporizador = 0
+							ia_mejorar_camino = ia_cuello_cintas().camino
+						_ok = false
+						n = ia_red_version
+						while array_length(ia_mejorar_camino) > 0{
+							a = ia_mejorar_camino[0]
+							b = ia_mejorar_camino[1]
+							e = edificio_id[# a, b]
+							_ok = (edificio_bool[# a, b] and e.jugador = JUGADOR_IA and tag_edificio_cinta[e.index] and not tag_edificio_cinta_veloz[e.index])
+							if not _ok{
+								array_delete(ia_mejorar_camino, 0, 2)
+								continue
+							}
+							if construir(tag_edificio_cinta_reforzada[e.index] ? id_cinta_rapida_reforzada : id_cinta_rapida, e.dir, a, b, false, false, JUGADOR_IA) != null_edificio{
+								array_delete(ia_mejorar_camino, 0, 2)
+								ia_temporizador = 0
+							}
+							break
+						}
+						ia_red_version = n
+						if _ok and ++ia_temporizador <= IA_TEMPORIZADOR div ia_dificultad.construir{
+							ia_orden_tiempo = timer
+							exit
+						}
+						ia_cancelar_proyecto(not _ok)
 					#endregion
 				}
 			}
 		}
-		else{
-			var temp_complex = ia_build_queue[ia_build_pos]
+		else if _construye{
+			temp_complex = ia_build_queue[ia_build_pos]
 			index = temp_complex[0]
 			if index < 0{
 				if index = -1
@@ -923,10 +1433,10 @@ function ia_step(){
 							e = edificio_id[# a, b]
 							if e.jugador = JUGADOR_IA and e.index = id_taladro
 								for(i = array_length(e.outputs) - 1; i >= 0; i--){
-									o = e.outputs[i]
-									if o.jugador != JUGADOR_IA
+									_otro = e.outputs[i]
+									if _otro.jugador != JUGADOR_IA
 										continue
-									if o.index = id_nucleo or ((tag_edificio_cinta[o.index] or o.index = id_enrutador) and ia_grid_camino[# o.a, o.b] & (1 << temp_complex[1]) and o.carga_total < edificio_carga_max[o.index] and array_length(ia_seguir_linea(o.a, o.b, IA_ENRUTADORES_MAX)) > 0){
+									if _otro.index = id_nucleo or ((tag_edificio_cinta[_otro.index] or _otro.index = id_enrutador) and ia_grid_camino[# _otro.a, _otro.b] & (1 << temp_complex[1]) and _otro.carga_total < edificio_carga_max[_otro.index] and array_length(ia_seguir_linea(_otro.a, _otro.b, IA_ENRUTADORES_MAX)) > 0){
 										ia_cancelar_proyecto(true)
 										exit
 									}
@@ -942,7 +1452,7 @@ function ia_step(){
 							if a < 0 or b < 0 or a >= xsize or b >= ysize or not edificio_bool[# a, b]
 								break
 							e = edificio_id[# a, b]
-							if e.jugador != JUGADOR_IA or (not tag_edificio_cinta[e.index] and e.index != id_selector and not tag_edificio_tunel[e.index]) or ia_grid_camino[# a, b] & (1 << temp_complex[1])
+							if e.jugador != JUGADOR_IA or (not tag_edificio_cinta[e.index] and e.index != id_selector and not tag_edificio_tunel[e.index] and not ia_pegado(e)) or ia_grid_camino[# a, b] & (1 << temp_complex[1])
 								break
 							ia_grid_camino[# a, b] += 1 << temp_complex[1]
 							p = ia_avanzar(e)
@@ -950,6 +1460,22 @@ function ia_step(){
 							b = p[1]
 						}
 					#endregion
+				}
+				else if index = -5{
+					#region Dar la ruta a un puerto
+						e = edificio_id[# temp_complex[2], temp_complex[3]]
+						_receptor = edificio_id[# temp_complex[4], temp_complex[5]]
+						_otro = edificio_id[# temp_complex[6], temp_complex[7]]
+						if e.jugador = JUGADOR_IA and _receptor.jugador = JUGADOR_IA and _otro.jugador = JUGADOR_IA and _otro.index = id_puerto_de_carga{
+							array_push(_otro.instruccion, [temp_complex[1], e.a, e.b, _receptor.a, _receptor.b])
+							array_push(ia_rutas_mula, [temp_complex[1], e.a, e.b, _receptor.a, _receptor.b, _otro.a, _otro.b])
+						}
+					#endregion
+				}
+				else if index = -4{
+					e = edificio_id[# temp_complex[2], temp_complex[3]]
+					if e.index = id_refineria_de_petroleo and e.jugador = JUGADOR_IA
+						set_edificio(e.mode, temp_complex[1], e)
 				}
 				if ++ia_build_pos = array_length(ia_build_queue)
 					ia_cancelar_proyecto(true)
@@ -965,25 +1491,29 @@ function ia_step(){
 				exit
 			#region Guardar la reserva de cobre
 				i = array_get_index(edificio_precio_id[index], idr_cobre)
-				if i >= 0 and (array_length(ia_queue) = 0 or ia_queue[0][0] != ia_queue_producir or ia_queue[0][1] != idr_cobre) and jugador_recursos[JUGADOR_IA, idr_cobre] - edificio_precio_num[index, i] < IA_RESERVA_COBRE
+				if i >= 0 and (array_length(ia_queue) = 0 or ia_queue[0][0] != ia_queue_producir or ia_queue[0][1] != idr_cobre) and jugador_recursos[JUGADOR_IA, idr_cobre] - equipo_precio_num[JUGADOR_IA][index, i] < IA_RESERVA_COBRE
 					exit
 			#endregion
-			if is_comprable(edificio_precio_id[index], edificio_precio_num[index], JUGADOR_IA, false){
-				var edificio = ia_construir(index, temp_complex[1], a, b, (tag_edificio_tuberia[index] and array_length(temp_complex) > 4) ? temp_complex[4] : idl_agua)
+			if is_comprable(edificio_precio_id[index], equipo_precio_num[JUGADOR_IA][index], JUGADOR_IA, false){
+				edificio = ia_construir(index, temp_complex[1], a, b, (tag_edificio_tuberia[index] and array_length(temp_complex) > 4) ? temp_complex[4] : idl_agua)
 				if edificio != null_edificio{
 					ia_red_version++
 					if index = id_selector
 						set_edificio(true, temp_complex[4], edificio)
+					else if index = id_planta_quimica
+						set_edificio(edificio.mode, temp_complex[4], edificio)
 					else if index = id_enrutador and array_length(temp_complex) > 4
 						ia_grid_camino[# a, b] = 1 << temp_complex[4]
 					else if (tag_edificio_cinta[index] or tag_edificio_tunel[index]) and array_length(temp_complex) = 4
 						ia_grid_camino[# a, b] = (ia_build_rss < 0) ? 0 : 1 << ia_build_rss
 					else if tag_edificio_fabrica_drones[index]{
-						set_edificio(true, ia_dron, edificio)
-						#region Reservar la salida hasta el spawn
-							var _campo = campo_orden(JUGADOR_IA, false, spawn_x, spawn_y), _borde = get_arround(a, b, temp_complex[1], edificio_size[index]), _dis = infinity, _salida = undefined
-							var len_borde = array_length(_borde)
-							for(i = 0; i < len_borde; i += 2){
+						set_edificio(true, temp_complex[4], edificio)
+						if not dron_aereo[temp_complex[4]]{
+							#region Reservar la salida hasta el spawn
+							_campo = campo_orden(JUGADOR_IA, false, spawn_x, spawn_y)
+							_borde = get_arround(a, b, temp_complex[1], edificio_size[index])
+							len = array_length(_borde)
+							for(i = 0; i < len; i += 2){
 								aa = _borde[i]
 								bb = _borde[i + 1]
 								if aa >= 0 and bb >= 0 and aa < xsize and bb < ysize and _campo.dis[# aa, bb] < _dis{
@@ -996,17 +1526,13 @@ function ia_step(){
 								ia_reservar_camino(_campo, _salida[0], _salida[1], _tiles_usados)
 							}
 							campo_soltar(_campo)
-						#endregion
+							#endregion
+						}
 					}
 					ia_orden_tiempo = timer
 					if ++ia_build_pos = array_length(ia_build_queue)
 						ia_cancelar_proyecto(true)
 					ia_marcar_construido(a, b)
-					if not is_undefined(ia_nodos[index]) and ia_nodos[index].grupo = IA_GRUPO_DEFENSA{
-						var chunk_a = floor(a / CHUNK_WIDTH), chunk_b = floor(b / CHUNK_HEIGHT)
-						j = max(1, round(edificio_alcance[index] / (CHUNK_WIDTH * 48)))
-						ds_grid_set_region(ia_chunk_defendidos, max(chunk_a - j, 0), max(chunk_b - j, 0), min(chunk_a + j, chunk_xsize - 1), min(chunk_b + j, chunk_ysize - 1), true)
-					}
 				}
 			}
 		}

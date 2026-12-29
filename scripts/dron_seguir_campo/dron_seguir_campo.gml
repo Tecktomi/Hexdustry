@@ -1,6 +1,6 @@
 function dron_seguir_campo(dron, a, b, _campo, _tx, _ty, _vel){
 	with control{
-		var g = _campo.dis, _bmod = b & 1, i, _aa, _bb, _min, _min_eu, _eu, c, _dir = -1, _nx, _ny
+		var g = _campo.dis, _bmod = b & 1, i = 0, _aa = 0, _bb = 0, _min = 0, _min_eu = 0, _eu = 0, c = 0, _dir = -1, _nx = 0, _ny = 0
 		_aa = a + DESFACE_A[_bmod, dron.move_dir]
 		_bb = b + DESFACE_B[_bmod, dron.move_dir]
 		if dron.change_pos or _aa < 0 or _bb < 0 or _aa >= xsize or _bb >= ysize or g[# _aa, _bb] >= g[# a, b]{

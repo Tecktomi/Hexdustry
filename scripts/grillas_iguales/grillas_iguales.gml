@@ -1,5 +1,5 @@
 function grillas_iguales(a, b){
-	var w = ds_grid_width(a), h = ds_grid_height(a), d, r
+	var w = ds_grid_width(a), h = ds_grid_height(a), d = -1, r = false
 	if w != ds_grid_width(b) or h != ds_grid_height(b)
 		return false
 	d = ds_grid_create(w, h)

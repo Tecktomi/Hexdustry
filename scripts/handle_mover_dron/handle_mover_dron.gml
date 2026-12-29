@@ -4,10 +4,10 @@ function handle_mover_dron(buffer){
 		var _x = real(buffer_read(buffer, buffer_f32))
 		var _y = real(buffer_read(buffer, buffer_f32))
 		var index = 0
+		var a = 0, flag = false, cambio = null_cambio
 		if online and servidor{
 			index = real(buffer_read(buffer, buffer_u32))
-			var flag = false
-			for(var a = array_length(drones) - 1; a >= 0; a--)
+			for(a = array_length(drones) - 1; a >= 0; a--)
 				if drones[a].dron_counter = index{
 					index = drones[a].punteros[ptrd_total]
 					flag = true
@@ -23,7 +23,7 @@ function handle_mover_dron(buffer){
 			server_mover_dron(_x, _y, drones[index])
 		}
 		else{
-			var cambio = {
+			cambio = {
 				step : _timer,
 				tipo : cambio_mover_dron,
 				data : {

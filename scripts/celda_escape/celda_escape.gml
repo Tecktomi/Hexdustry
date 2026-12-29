@@ -1,6 +1,6 @@
 function celda_escape(a, b, _agua){
 	with control{
-		var _terrenos_validos = _agua ? tag_agua : terreno_caminable, _cola = [a, b, -1], _pos = 0, _x, _y, _dir, j, _aa, _bb, _escape
+		var _terrenos_validos = _agua ? tag_agua : terreno_caminable, _cola = [a, b, -1], _pos = 0, _x = 0, _y = 0, _dir = 0, j = 0, _aa = 0, _bb = 0, _escape = -1
 		campo_stamp++
 		campo_marca[# a, b] = campo_stamp
 		while _pos < array_length(_cola) and _pos < ESCAPE_MAX * ESCAPE_SIZE{

@@ -1,6 +1,6 @@
 function ia_solido_libre(a, b, dir, _size, _tiles_usados, _mascara = IA_SUELO_TODO){
 	with control{
-		var v = GET_SIZE[b & 1, dir & 1][_size - 1], i, aa, bb
+		var v = (_size = 2.5) ? SIZE_2_5[b & 1, dir] : GET_SIZE[b & 1, dir & 1][_size - 1], i = 0, aa = 0, bb = 0
 		for(i = array_length(v) - 2; i >= 0; i -= 2){
 			aa = a + v[i]
 			bb = b + v[i + 1]

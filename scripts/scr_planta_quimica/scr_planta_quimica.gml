@@ -53,11 +53,13 @@ function scr_planta_quimica(edificio = control.null_edificio){
 				else if edificio.select = 1{
 					carga[idr_compuesto_incendiario]--
 					carga[idr_explosivo]++
+					jugador_producido[# edificio.jugador, idr_explosivo]++
 				}
 				//Baterías
 				else if edificio.select = 2{
 					carga[idr_cobre] -= 2
 					carga[idr_bateria]++
+					jugador_producido[# edificio.jugador, idr_bateria]++
 					edificio.carga_total--
 				}
 				edificio_encender(edificio, false)

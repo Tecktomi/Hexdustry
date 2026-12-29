@@ -1,10 +1,13 @@
 function scr_torres_basicas(edificio = control.null_edificio){
 	with control{
 		var index = edificio.index, center_x = edificio.center_x, center_y = edificio.center_y, _jugador = edificio.jugador, alcance = edificio_alcance[index] * clima_vision
+		var target_x = 0, target_y = 0, dmg_factor = 1, angle_spd = 0, angle = 0, dis = 0, tiro = -1, arma = 0, b = 0, len = 0, disi = 0, x1 = 0, y1 = 0, x2 = 0
+		var y2 = 0, total_dmg = 0, c = 0, d = 0, temp_array_dron = array_create(0, null_dron), flujo = null_flujo, dron = null_dron
+		var target_edificio = null_edificio, tiro_struct = {recurso : 0, cantidad : 0, dmg : 0}, temp_dron = null_dron, municion = null_municion
 		if index = id_lanzallamas
 			edificio.array_real[5] = 0
 		if edificio_flujo[index]
-			var flujo = edificio.flujo
+			flujo = edificio.flujo
 		//Buscar enemigos
 		if ((timer mod 10) = 0 and edificio.target = null_dron) or edificio.target.vida <= 0{
 			if edificio.target != null_dron
@@ -13,7 +16,7 @@ function scr_torres_basicas(edificio = control.null_edificio){
 			if array_length(drones_jugador[_jugador]) < array_length(drones)
 				turret_target(edificio)
 		}
-		var dron = edificio.target
+		dron = edificio.target
 		//Buscar edificios
 		if dron = null_dron and (((timer mod 10) = 0 and edificio.target_edificio = null_edificio) or (edificio.target_edificio != null_edificio and edificio.target_edificio.vida <= 0)){
 			if edificio.target_edificio != null_edificio
@@ -22,9 +25,8 @@ function scr_torres_basicas(edificio = control.null_edificio){
 			if array_length(edificios_jugador[_jugador]) < array_length(edificios_totales)
 				turret_target(edificio)
 		}
-		var target_edificio = edificio.target_edificio
+		target_edificio = edificio.target_edificio
 		if dron != null_dron or target_edificio != null_edificio{
-			var target_x = 0, target_y = 0
 			if dron != null_dron{
 				target_x = dron.x
 				target_y = dron.y
@@ -33,7 +35,7 @@ function scr_torres_basicas(edificio = control.null_edificio){
 				target_x = target_edificio.center_x
 				target_y = target_edificio.center_y
 			}
-			var dmg_factor = 1, angle_spd = (index = id_mortero ? 2 : 3)
+			angle_spd = (index = id_mortero ? 2 : 3)
 			if ((index = id_torre_basica or index = id_rifle) and flujo.liquido = idl_lubricante) or (index = id_lanzallamas and flujo.liquido = idl_petroleo){
 				change_flujo(edificio_flujo_consumo[index], edificio)
 				if index = id_torre_basica or index = id_rifle{
@@ -50,11 +52,11 @@ function scr_torres_basicas(edificio = control.null_edificio){
 					edificio.proceso += 0.3
 			}
 			//Disparo
-			var angle = radtodeg(arctan2(center_y - target_y, target_x - center_x))
+			angle = radtodeg(arctan2(center_y - target_y, target_x - center_x))
 			edificio.select += clamp(angle_difference(angle, edificio.select), -angle_spd, angle_spd)
 			if ++edificio.proceso >= edificio_proceso[index] and abs(angle_difference(angle, edificio.select)) < 0.5{
 				edificio.proceso = 0
-				var dis = point_distance(center_x, center_y, target_x, target_y)
+				dis = point_distance(center_x, center_y, target_x, target_y)
 				if dis > alcance{
 					if dron != null_dron{
 						array_disorder_remove(dron.torres, edificio, ptre_torre_dron)
@@ -66,9 +68,9 @@ function scr_torres_basicas(edificio = control.null_edificio){
 					}
 					continue
 				}
-				var tiro = -1, arma = edificio_arma[index], b, tiro_struct
-				var len_armas = array_length(armas[arma])
-				for(b = 0; b < len_armas; b++){
+				arma = edificio_arma[index]
+				len = array_length(armas[arma])
+				for(b = 0; b < len; b++){
 					tiro_struct = armas[arma, b]
 					if edificio.carga[tiro_struct.recurso] >= tiro_struct.cantidad{
 						tiro = b
@@ -92,9 +94,12 @@ function scr_torres_basicas(edificio = control.null_edificio){
 								edificio.sound = sound_play(snd_flame_cont, center_x, center_y, 0.1)
 							}
 							if dron != null_dron{
-								var disi = alcance, x1 = center_x + disi * cos(degtorad(angle) + pi / 6), y1 = center_y - disi * sin(degtorad(angle) + pi / 6)
-								var x2 = center_x + disi * cos(degtorad(angle) - pi / 6), y2 = center_y - disi * sin(degtorad(angle) - pi / 6), total_dmg = tiro_struct.dmg * dmg_factor
-								var c, d, temp_dron, temp_array_dron
+								disi = alcance
+								x1 = center_x + disi * cos(degtorad(angle) + pi / 6)
+								y1 = center_y - disi * sin(degtorad(angle) + pi / 6)
+								x2 = center_x + disi * cos(degtorad(angle) - pi / 6)
+								y2 = center_y - disi * sin(degtorad(angle) - pi / 6)
+								total_dmg = tiro_struct.dmg * dmg_factor
 								for(d = 1; d < EQUIPO_LIMIT; d++) if aliados[# _jugador, d]{
 									temp_array_dron = ds_grid_get(chunk_dron_jugador[d], dron.chunk_x, dron.chunk_y)
 									for(c = array_length(temp_array_dron) - 1; c >= 0; c--){
@@ -105,10 +110,6 @@ function scr_torres_basicas(edificio = control.null_edificio){
 										}
 									}
 								}
-								if edificio.jugador = jugador
-									dmg_causado += total_dmg
-								else
-									dmg_recibido += total_dmg
 							}
 						}
 						else if index = id_torre_basica
@@ -117,7 +118,6 @@ function scr_torres_basicas(edificio = control.null_edificio){
 							sound_play(snd_rifle, center_x, center_y, 0.2)
 						edificio.carga[tiro_struct.recurso] -= tiro_struct.cantidad
 						edificio.carga_total -= tiro_struct.cantidad
-						var municion
 						if index = id_lanzallamas{
 							b = degtorad(angle) + random_range(-pi / 24, pi / 24)
 							municion = add_municion(center_x, center_y, 20 * cos(b), -20 * sin(b), municion_tipo_fuego, dis / 20, tiro_struct.dmg * dmg_factor,, dron, target_edificio,,, _jugador)

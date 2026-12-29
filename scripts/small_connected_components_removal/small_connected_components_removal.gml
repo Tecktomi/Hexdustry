@@ -1,6 +1,6 @@
 function small_connected_components_removal(target = idt_agua_salada_profunda, set = idt_pasto, size = 25){
 	with control{
-		var visitado = usable_grid_bool, cola = array_create(2 * xsize * ysize, 0), b, bmod, a, j, fin, aa, bb, c, aaa, bbb
+		var visitado = usable_grid_bool, cola = array_create(2 * xsize * ysize, 0), b = 0, bmod = 0, a = 0, j = 0, fin = 0, aa = 0, bb = 0, c = 0, aaa = 0, bbb = 0
 		ds_grid_clear(visitado, false)
 		for(b = 0; b < ysize; b++){
 			for(a = 0; a < xsize; a++){

@@ -1,7 +1,8 @@
 function add_mision(){
 	with control{
+		var a = 0, b = 0, c = 0
 		mision = def_mision()
-		var a = irandom(1), b, c
+		a = irandom(1)
 		//Producir recursos
 		if a = 0{
 			mision.objetivo = idm_conseguir

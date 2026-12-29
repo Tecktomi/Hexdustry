@@ -1,5 +1,6 @@
 function menu_principal(){
 	with control{
+		var ypos = 160, a = 0, xpos = 160, buffer = -1, prev_online_nombre = ""
 		if image_index mod 3600 > 1800 and camx < xsize * 48 - room_width and camy < ysize * 14 - room_height{
 			camx += 0.5
 			camy += 0.5
@@ -16,7 +17,6 @@ function menu_principal(){
 		draw_set_halign(fa_left)
 		draw_set_font(font_titulo)
 		draw_set_color(c_white)
-		var ypos = 160, a, xpos = 160
 		draw_text_ypos(xpos, ypos, L.menu_hexdustry)
 		draw_set_font(font_normal)
 		xpos = 180
@@ -29,7 +29,7 @@ function menu_principal(){
 			ypos += 2 * text_y
 		if hay_guardado{
 			if draw_boton(xpos, ypos, L.continuar, ui_verde){
-				var buffer = buffer_load("last_save.save")
+				buffer = buffer_load("last_save.save")
 				if not load_game_buffer(buffer)
 					show_message(L.archivo_obsoleto)
 				buffer_delete(buffer)
@@ -150,7 +150,7 @@ function menu_principal(){
 			else if get_file = 3{
 				a = draw_lista_archivos("Saves", ".save", partidas, partidas_png)
 				if a >= 0{
-					var buffer = buffer_load("Saves/" + partidas[a])
+					buffer = buffer_load("Saves/" + partidas[a])
 					if not load_game_buffer(buffer)
 						show_message(L.archivo_obsoleto)
 					buffer_delete(buffer)
@@ -170,7 +170,7 @@ function menu_principal(){
 				draw_set_halign(fa_center)
 				draw_boton_text_counter = 0
 				ypos += text_y * 1.2
-				var prev_online_nombre = online_nombre
+				prev_online_nombre = online_nombre
 				online_nombre = draw_boton_text(room_width / 2, ypos, online_nombre, false,, true, 1)
 				if draw_sprite_boton(spr_random, 0, (room_width + text_x) / 2, ypos,,, 1){
 					online_nombre = $"jugador_{irandom(255)}"

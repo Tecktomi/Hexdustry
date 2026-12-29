@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"ia_siguiente_consumo",
   "parent":{
-    "name":"ia_step",
-    "path":"folders/SCRIPTS/IA/step/ia_step.yy",
+    "name":"IA",
+    "path":"folders/SCRIPTS/IA.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",
