@@ -138,7 +138,7 @@ function scr_torres_basicas(edificio = control.null_edificio){
 						array_push(municiones, municion)
 						if index = id_lanzallamas{
 							b = degtorad(angle) + random_range(-pi / 24, pi / 24)
-							array_push(fuegos, add_fuego(center_x + 20 * cos(b), center_y - 20 * sin(b), edificio.a, edificio.b, 12 * cos(b), -12 * sin(b), 40))
+							array_push(fuegos, add_particula(center_x + 20 * cos(b), center_y - 20 * sin(b), edificio.a, edificio.b, 12 * cos(b), -12 * sin(b), 40))
 						}
 						mover_in(edificio)
 					}

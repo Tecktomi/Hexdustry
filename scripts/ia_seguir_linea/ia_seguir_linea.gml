@@ -27,7 +27,7 @@ function ia_seguir_linea(a, b, _enrutadores, _marca = ia_nueva_marca()){
 			}
 			if tag_edificio_cinta[e.index]
 				array_push(_camino, a, b)
-			else if e.index != id_selector and e.index != id_enrutador and not tag_edificio_tunel[e.index]
+			else if not tag_edificio_desvio[e.index] and e.index != id_enrutador and not tag_edificio_tunel[e.index]
 				return array_create(0, 0)
 			_pos = ia_avanzar(e)
 			a = _pos[0]

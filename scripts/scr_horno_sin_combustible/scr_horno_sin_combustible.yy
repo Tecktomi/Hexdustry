@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_horno_sin_combustible",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_horno_sin_combustible",
+  "parent":{
+    "name":"ACCIONES",
+    "path":"folders/SCRIPTS/EDIFICIOS/ACCIONES.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

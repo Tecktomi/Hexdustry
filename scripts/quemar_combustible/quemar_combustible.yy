@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"quemar_combustible",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"quemar_combustible",
+  "parent":{
+    "name":"EDIFICIOS",
+    "path":"folders/SCRIPTS/EDIFICIOS.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

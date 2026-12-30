@@ -20,8 +20,7 @@ function handle_hello(socket, buffer, slot, player_name){
 				construir(id_nucleo, 0, new_nucleo_x, new_nucleo_y, true, true, slot + 2)
 			}
 		#endregion
-		array_push(chat, string(L.server_jugador_unido, player_name))
-		array_push(chat_time, image_index)
+		chat_mensaje(string(L.server_jugador_unido, player_name))
 		server_jugadores_nombre[slot] = player_name
 		server_jugadores_timeout[slot] = -TIMEOUT_GRACIA_UNION
 		limite = calcular_equipo_limite(slot)

@@ -52,8 +52,11 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 					if (aa = destino_a and bb = destino_b) or c = 0 or (c < dis and (edificio_bool[# aa, bb] or not _tiles_usados[# aa, bb]))
 						break
 				}
-				if m = n
+				if m = n{
+					ia_atob_fin_a = a
+					ia_atob_fin_b = b
 					return false
+				}
 			#endregion
 			ia_marcar_celdas(_cruzados, _tiles_usados, true)
 			len = array_length(_piezas)
@@ -85,12 +88,19 @@ function ia_camino_atob(origen_a, origen_b, destino_a, destino_b, _distances, _t
 				_cinta = _cintas[i]
 				if not _falta and not ia_contacto_ajeno(_cinta.q[2], _cinta.q[3], _rss, _tiles_usados, _cinta.q[1])
 					continue
-				if (i = 0 and _colector) or (_cinta.tunel and not _cinta.recta)
+				if (i = 0 and _colector) or (_cinta.tunel and not _cinta.recta){
+					ia_atob_fin_a = _cinta.q[2]
+					ia_atob_fin_b = _cinta.q[3]
 					return false
+				}
 				_cinta.q[0] = id_cinta_reforzada
 				_falta = not _cinta.recta
 			}
 		#endregion
+		if _falta{
+			ia_atob_fin_a = origen_a
+			ia_atob_fin_b = origen_b
+		}
 		return not _falta
 	}
 }

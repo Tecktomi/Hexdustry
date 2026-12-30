@@ -453,6 +453,15 @@ function ia_analizar_mapa(){
 			ia_mulas_posibles = true
 			for(i = array_length(ia_para_mulas) - 1; i >= 0; i--)
 				ia_mulas_posibles = ia_mulas_posibles and ia_receta(ia_para_mulas[i]).posible
+			#region Ver si puede llegar al misil nuclear
+				ia_nuclear = permitir_nuclear
+				_precio = [idr_uranio_bruto, idr_electronicos, idr_aluminio]
+				for(i = array_length(_precio) - 1; i >= 0; i--)
+					ia_nuclear = ia_nuclear and ia_receta(_precio[i]).posible
+				ia_obligatorios = ia_nuclear ? array_concat(ia_metas, ia_metas_nucleares) : ia_metas
+				ia_subproducto[idr_uranio_bruto] = ia_nuclear ? id_taladro_de_explosion : -1
+				ia_subproducto[idr_uranio_enriquecido] = ia_nuclear ? id_refineria_de_metales : -1
+			#endregion
 		#endregion
 	}
 }

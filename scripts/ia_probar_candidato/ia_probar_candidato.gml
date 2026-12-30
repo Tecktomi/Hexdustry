@@ -1,10 +1,10 @@
 function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 	with control{
 		var _pl = c[1], _fuentes = _obra.fuentes, _ok = true, _seguido = is_undefined(_prueba), _inicio = 0, _boca = array_create(0, 0), _toma = array_create(0, 0), e = array_create(0, 0), f = null_fuente, i = 0, k = 0, p = array_create(0, 0), q = array_create(0, 0)
-		var len = 0, _copia_mula = -1, _corte = 0, _min = 0, len_2 = 0, a = 0, b = 0, m = 0, d = 0, j = 0, _mula = false, _prioritaria = false, _fallo = false
+		var len = 0, _copia_mula = -1, _corte = 0, _min = 0, len_2 = 0, a = 0, b = 0, m = 0, d = 0, j = 0, _mula = false, _prioritaria = false, _fallo = false, _evitar = false
 		var _extras = array_create(0, 0), _tomas = array_create(0, null_toma), _celdas = array_create(0, 0), t = null_toma, _nucleo = null_edificio
 		var _salida = {a : -1, b : -1, dis : 0, vecinos : 0}, _ruta = null_ruta, _elegida = null_toma
-		var _tuberia = {ruta : array_create(0, 0), bombas : array_create(0, 0)}, _almacen = undefined, _carbon = undefined, _bomba = array_create(0, 0)
+		var _tuberia = {ruta : array_create(0, 0), bombas : array_create(0, 0)}, _almacen = undefined, _carbon = undefined, _bomba = array_create(0, 0), _lista = array_create(0, null_edificio)
 		if _seguido
 			_prueba = {paso : -1, activa : false}
 		do{
@@ -26,7 +26,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 						if i = _pl.toma
 							_toma = e
 						k = (_obra.producto < 0) ? _fuentes[0].rss : _obra.producto
-						if e[0] = id_enrutador and _obra.pegado
+						if _obra.pegado and (e[0] = id_enrutador or e[0] = id_overflow)
 							k = rss_max
 						else if e[0] = id_enrutador
 							e[4] = k
@@ -35,11 +35,17 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 						array_push(ia_build_queue, e)
 						ia_marcar_celdas(get_size(p[0], p[1], e[1], edificio_size[e[0]]), _tiles_usados, ia_emite[e[0]] ? IA_USADO_EMISOR + k : 1)
 					}
+					for(i = array_length(_pl.reserva) - 1; i >= 0; i--){
+						p = ia_plantilla_celda(_pl.reserva[i][1], _pl.reserva[i][2], c[2], c[3])
+						array_push(ia_build_queue, [-6, _pl.reserva[i][0], p[0], p[1]])
+						ia_marcar_celdas(get_size(p[0], p[1], _pl.reserva[i][0], edificio_size[id_planta_de_enriquecimiento]), _tiles_usados, IA_USADO_EMISOR + _obra.producto)
+					}
 					for(i = array_length(_fuentes) - 1; i >= 0 and is_undefined(_obra.tomas); i--)
 						_tiles_usados[# _fuentes[i].a, _fuentes[i].b] = true
 					_prueba.boca = _boca
 					_prueba.toma = _toma
 					_prueba.fallidas = array_create(0, 0)
+					_prueba.aguas = array_create(0, 0)
 					_prueba.intentos = 0
 					_prueba.abierta = -1
 					_prueba.bombas = _pl.bombas
@@ -55,8 +61,10 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 				#region Conectar la salida con el núcleo
 					_nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0]
 					if _obra.pegado{
+						_extras = array_concat([_obra.producto], _obra.extras)
 						for(i = array_length(c[6]) - 2; i >= 0; i -= 2)
-							array_push(ia_build_queue, [-3, _obra.producto, c[6][i], c[6][i + 1]])
+							for(j = array_length(_extras) - 1; j >= 0; j--)
+								array_push(ia_build_queue, [-3, _extras[j], c[6][i], c[6][i + 1]])
 					}
 					else if _obra.producto >= 0 and not _prueba.activa and ia_subproducto[_obra.producto] < 0 and _pl.desecho < 0 and ia_ruta_mula(array_concat([_obra.producto], _boca[0] = id_taladro_de_explosion ? ia_arranca(_boca, _obra.producto) : _obra.extras), _boca, [id_nucleo, 0, _nucleo.a, _nucleo.b], _tiles_usados)
 						_ok = true
@@ -72,7 +80,25 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 						_ok = _salida.a >= 0 and ia_camino_nucleo(_salida.a, _salida.b, _obra.producto, _tiles_usados, _seguido ? undefined : _prueba)
 						if _prueba.activa
 							return false
+						#region Anotar por dónde sigue la línea a la que se une
+							_prueba.aguas = array_create(0, 0)
+							a = ia_atob_fin_a
+							b = ia_atob_fin_b
+							for(i = xsize * ysize; i > 0 and _ok and _obra.producto = idr_uranio_enriquecido; i--){
+								if a < 0 or b < 0 or a >= xsize or b >= ysize or not edificio_bool[# a, b] or not tag_camino_o_tunel[edificio_id[# a, b].index]
+									break
+								array_push(_prueba.aguas, a, b)
+								p = ia_avanzar(edificio_id[# a, b])
+								a = p[0]
+								b = p[1]
+							}
+						#endregion
 						_extras = (_boca[0] = id_taladro_de_explosion) ? ia_arranca(_boca, _obra.producto) : _obra.extras
+						if array_length(_pl.reserva) > 0{
+							_extras = array_concat([_obra.producto], _extras)
+							p = ia_plantilla_celda(_pl.piezas[1][2], _pl.piezas[1][3], c[2], c[3])
+							_salida = {a : p[0], b : p[1]}
+						}
 						len = array_length(_extras)
 						for(i = 0; i < len; i++)
 							array_push(ia_build_queue, [-3, _extras[i], _salida.a, _salida.b])
@@ -159,15 +185,16 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 							_celdas = get_size(_boca[2], _boca[3], _boca[1], edificio_size[_boca[0]])
 							_ok = false
 							_fallo = false
+							_evitar = false
 							if _prueba.abierta < 0{
 								_prueba.largo = array_length(ia_build_queue)
 								ds_grid_copy(ia_tiles_toma, _tiles_usados)
 								ds_grid_clear(ia_grid_contorno, 0)
 								ia_version_destinos = -1
 								for(j = array_length(_tomas) - 1; j >= 0 and not _ok; j--){
-									if array_contains(_prueba.fallidas, j)
-										continue
 									t = _tomas[j]
+									if array_contains(_prueba.fallidas, j) or check_tile_usado(t.ca, t.cb, _prueba.aguas)
+										continue
 									if check_tile_usado(t.a, t.b, _celdas){
 										_ok = ia_abrir_toma(t, f.rss, _celdas, _tiles_usados)
 										if not _ok{
@@ -176,7 +203,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 											ds_grid_copy(_tiles_usados, ia_tiles_toma)
 										}
 									}
-									else if not _tiles_usados[# t.a, t.b] and ia_distancia_celdas(_boca[2], _boca[3], t.a, t.b) <= IA_TOMA_DISTANCIA
+									else if not _tiles_usados[# t.a, t.b] and ia_distancia_celdas(_boca[2], _boca[3], t.a, t.b) <= _obra.alcance * IA_TOMA_DISTANCIA
 										ia_grid_contorno[# t.a, t.b] = j + 1
 								}
 								d = infinity
@@ -189,7 +216,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 								}
 								if not is_infinity(d){
 									ia_version_cruzables = -1
-									_ruta = ia_bfs(_elegida.a, _elegida.b, _celdas, _tiles_usados, IA_TOMA_CELDAS, f.rss,, IA_PUENTE_EDIFICIOS, true, _seguido ? undefined : _prueba)
+									_ruta = ia_bfs(_elegida.a, _elegida.b, _celdas, _tiles_usados, _obra.alcance * IA_TOMA_CELDAS, f.rss,, IA_PUENTE_EDIFICIOS, true, _seguido ? undefined : _prueba)
 									if is_undefined(_ruta){
 										ds_grid_clear(ia_eje_plan, -1)
 										return false
@@ -211,7 +238,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 									t = _tomas[m]
 									if not _prueba.activa
 										ia_version_cruzables = -1
-									_ruta = ia_bfs(t.a, t.b, _celdas, _tiles_usados, IA_TOMA_CELDAS, f.rss,, IA_PUENTE_EDIFICIOS,, _seguido ? undefined : _prueba)
+									_ruta = ia_bfs(t.a, t.b, _celdas, _tiles_usados, _obra.alcance * IA_TOMA_CELDAS, f.rss,, IA_PUENTE_EDIFICIOS,, _seguido ? undefined : _prueba)
 									if is_undefined(_ruta){
 										ds_grid_clear(ia_eje_plan, -1)
 										return false
@@ -219,6 +246,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 									_prueba.abierta = -1
 									_ok = _ruta.done and ia_camino_atob(t.a, t.b, _boca[2], _boca[3], _ruta.bfs, _tiles_usados, f.rss, IA_PUENTE_EDIFICIOS)
 									_fallo = not _ok
+									_evitar = _fallo and _ruta.done and (ia_atob_fin_a != t.a or ia_atob_fin_b != t.b)
 									if _seguido
 										ds_grid_destroy(_ruta.bfs)
 								#endregion
@@ -226,8 +254,11 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 							if _fallo{
 								array_resize(ia_build_queue, _prueba.largo)
 								ds_grid_copy(_tiles_usados, ia_tiles_toma)
-								array_push(_prueba.fallidas, m)
-								_fallo = (++_prueba.intentos < IA_TOMA_INTENTOS)
+								if _evitar
+									_tiles_usados[# ia_atob_fin_a, ia_atob_fin_b] = true
+								else
+									array_push(_prueba.fallidas, m)
+								_fallo = (++_prueba.intentos < IA_TOMA_INTENTOS * _obra.alcance)
 							}
 							ia_version_cruzables = -1
 							if _fallo or _prueba.abierta >= 0{
@@ -236,6 +267,15 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 							}
 							_prueba.fallidas = array_create(0, 0)
 							_prueba.intentos = 0
+							if _boca[0] = id_silo_de_misiles and not _ok{
+								#region Traerlo con Mulas desde donde se produce
+									_lista = array_create(0, null_edificio)
+									for(j = array_length(ia_industrias) - 1; j >= 0; j--)
+										_lista = array_concat(_lista, edificios_jugador_index[JUGADOR_IA, ia_industrias[j]])
+									for(j = array_length(_lista) - 1; j >= 0 and not _ok; j--)
+										_ok = (ia_sale(_lista[j]) = f.rss and _lista[j].carga[f.rss] >= IA_RUTA_SOBRA and ia_ruta_mula([f.rss], [_lista[j].index, _lista[j].dir, _lista[j].a, _lista[j].b], _boca, _tiles_usados))
+								#endregion
+							}
 						#endregion
 					}
 					if not _ok
@@ -334,7 +374,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 						k = 0
 						for(i = array_length(ia_build_queue) - 1; i >= _inicio; i--)
 							k += (ia_build_queue[i][0] >= 0 and tag_edificio_cinta[ia_build_queue[i][0]])
-						if k > IA_PLAN_CINTAS * (_boca[0] = id_taladro_de_explosion ? IA_URANIO_CINTAS : 1){
+						if k > IA_PLAN_CINTAS * ((_boca[0] = id_taladro_de_explosion or _boca[0] = id_silo_de_misiles) ? IA_URANIO_CINTAS : 1){
 							ia_plan_culpa = -1
 							_ok = false
 						}

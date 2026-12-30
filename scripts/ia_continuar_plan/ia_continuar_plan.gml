@@ -7,6 +7,7 @@ function ia_continuar_plan(){
 		var _sitios = array_create(0, array_create(0, 0)), _cerca = array_create(0, 0), _tomas = array_create(0, null_toma)
 		var _bombas = array_create(0, array_create(0, 0)), _receta = null_receta, e = null_edificio, _siguiente = null_edificio, _vecino = null_edificio
 		var _fuente = null_fuente, _sitio = null_sitio, _plantilla = null_plantilla, _ruta = null_ruta
+		var _nuclear = (p.obra.pegado and ia_queue[0][0] = ia_queue_mejorar), _clave = p.obra.pegado ? IA_PEGADO + (_nuclear ? rss_max + p.receta.fabrica : p.receta.rss) : 0, _lejos = 0
 		ia_zonas = p.receta.zonas
 		ia_medir_bloqueo()
 		ia_build_queue = p.cola
@@ -19,14 +20,16 @@ function ia_continuar_plan(){
 				_quedan = IA_PEGADO_PASO
 				ia_red_destinos()
 				ia_medir_lineas()
-				for(k = 0; k < 2; k++)
-					for(i = array_length(_receta.entradas[k]) - 1; i >= 0; i--)
-						_mask[k] |= 1 << _receta.entradas[k][i]
+				for(k = 0; k < 2; k++){
+					m = min(k, array_length(_receta.entradas) - 1)
+					for(i = array_length(_receta.entradas[m]) - 1; i >= 0; i--)
+						_mask[k] |= 1 << _receta.entradas[m][i]
+				}
 				len = array_length(_cintas)
 				for(; p.pos < len and _quedan > 0; p.pos++){
 					e = _cintas[p.pos]
 					_marca = ia_grid_camino[# e.a, e.b]
-					if tag_edificio_cinta_reforzada[e.index] or ia_mezclable[# e.a, e.b] <= 0 or ia_tiles_plan[# e.a, e.b] or (_marca & (_mask[0] | _mask[1])) = 0 or ia_linea_carga[ia_grid_linea[# e.a, e.b]] < IA_PEGADO_TALADROS
+					if tag_edificio_cinta_reforzada[e.index] or ia_mezclable[# e.a, e.b] <= 0 or ia_tiles_plan[# e.a, e.b] or (_marca & (_mask[0] | _mask[1])) = 0 or (_nuclear ? ia_mezclable[# e.a, e.b] != 1 : ia_linea_carga[ia_grid_linea[# e.a, e.b]] < IA_PEGADO_TALADROS)
 						continue
 					k = (_marca & _mask[0]) ? ((_marca & _mask[1]) ? 2 : 0) : 1
 					_frente = next_to(e.a, e.b, e.dir)
@@ -48,7 +51,7 @@ function ia_continuar_plan(){
 								if v[j] < 0 or v[j + 1] < 0 or v[j] >= xsize or v[j + 1] >= ysize or not ia_solido_libre(v[j], v[j + 1], m, _size, ia_tiles_plan)
 									continue
 								_pie = get_size(v[j], v[j + 1], m, _size)
-								if not check_tile_usado(_lado[0], _lado[1], _pie) or ia_fallo_horno(v[j], v[j + 1], IA_PEGADO + _receta.rss)
+								if not check_tile_usado(_lado[0], _lado[1], _pie) or ia_fallo_horno(v[j], v[j + 1], _clave)
 									continue
 								#region Ver qué toca
 									_borde = get_arround(v[j], v[j + 1], m, _size)
@@ -79,7 +82,7 @@ function ia_continuar_plan(){
 												if not check_tile_usado(_boca[0], _boca[1], _pie)
 													continue
 											}
-											_ok = (ia_mezclable[# _vecino.a, _vecino.b] > 0)
+											_ok = _nuclear ? ia_mezclable[# _vecino.a, _vecino.b] = 1 and (ia_grid_camino[# _vecino.a, _vecino.b] & _mask[0]) != 0 : ia_mezclable[# _vecino.a, _vecino.b] > 0
 											array_push(_salidas, _vecino.a, _vecino.b)
 										}
 										else
@@ -112,7 +115,14 @@ function ia_continuar_plan(){
 						array_resize(_sitios, 0)
 						for(i = array_length(p.sitios[k]) - 1; i >= 0; i--){
 							_sitio = p.sitios[k][i]
-							if k = 2 or ia_solido_libre(_sitio.a, _sitio.b, _sitio.dir, _size, ia_tiles_plan)
+							if _nuclear{
+								_lejos = ia_grid_liquido(_receta.liquido, true)[# _sitio.a, _sitio.b]
+								if _receta.liquido = idl_agua
+									_lejos = min(_lejos, ia_grid_salada[# _sitio.a, _sitio.b])
+								if not is_infinity(_lejos)
+									array_push(_sitios, [_lejos + IA_NUCLEAR_PESO * max(0, IA_NUCLEAR_MARGEN - ia_grid_real[# _sitio.a, _sitio.b]), i, _sitio])
+							}
+							else if k = 2 or ia_solido_libre(_sitio.a, _sitio.b, _sitio.dir, _size, ia_tiles_plan)
 								array_push(_sitios, [k = 2 ? ia_grid_real[# _sitio.a, _sitio.b] : ia_distancia_celdas(_sitio.a, _sitio.b, _fuente.a, _fuente.b), i, _sitio])
 						}
 						if array_length(_sitios) = 0
@@ -130,7 +140,12 @@ function ia_continuar_plan(){
 							continue
 						w = _sitio.eb - _sitio.b
 						_plantilla = variable_clone(null_plantilla)
-						_plantilla.piezas = [[_receta.fabrica, _sitio.dir, 0, 0], [id_enrutador, _sitio.edir, _sitio.ea - _sitio.a - ((_sitio.b & 1) and (w & 1)), w]]
+						_plantilla.piezas = [[_receta.fabrica, _sitio.dir, 0, 0], [_nuclear ? id_overflow : id_enrutador, _sitio.edir, _sitio.ea - _sitio.a - ((_sitio.b & 1) and (w & 1)), w]]
+						if _nuclear{
+							_plantilla.piezas[1][4] = true
+							_plantilla.liquido = (_receta.liquido = idl_agua and ia_grid_salada[# _sitio.a, _sitio.b] < ia_grid_dulce[# _sitio.a, _sitio.b]) ? idl_agua_salada : _receta.liquido
+							_plantilla.bombas = (_receta.liquido = idl_agua) ? IA_NUCLEAR_BOMBAS : 0
+						}
 						array_push(p.cands, [_sitios[i][0], _plantilla, _sitio.a, _sitio.b, _sitio.a, _sitio.b, _sitio.salidas])
 					}
 					if k != 2 and _fuente.flag
@@ -151,16 +166,16 @@ function ia_continuar_plan(){
 				_tomas = p.obra.tomas[p.pos]
 				len = array_length(_tomas)
 				for(i = 0; i < len; i++)
-					if ia_distancia_celdas(p.ma, p.mb, _tomas[i].a, _tomas[i].b) <= IA_TOMA_DISTANCIA
+					if ia_distancia_celdas(p.ma, p.mb, _tomas[i].a, _tomas[i].b) <= p.obra.alcance * IA_TOMA_DISTANCIA
 						array_push(v, _tomas[i].a, _tomas[i].b)
-				_ruta = ia_bfs(p.ma, p.mb, v, ia_tiles_plan, IA_TOMA_CELDAS, p.obra.fuentes[p.pos].rss,, IA_PUENTE_EDIFICIOS, IA_CONTORNO_ENTERO, p.prueba)
+				_ruta = ia_bfs(p.ma, p.mb, v, ia_tiles_plan, p.obra.alcance * IA_TOMA_CELDAS, p.obra.fuentes[p.pos].rss,, IA_PUENTE_EDIFICIOS, IA_CONTORNO_ENTERO, p.prueba)
 				if is_undefined(_ruta){
 					p.cola = ia_build_queue
 					ia_build_queue = array_create(0, array_create(0, 0))
 					exit
 				}
 				ds_grid_add_grid_region(ia_grid_tomas, _ruta.bfs, 0, 0, xsize - 1, ysize - 1, 0, 0)
-				if is_infinity(ds_grid_get_min(ia_grid_tomas, max(0, p.ma - IA_TOMA_DISTANCIA), max(0, p.mb - IA_TOMA_DISTANCIA), min(xsize - 1, p.ma + IA_TOMA_DISTANCIA), min(ysize - 1, p.mb + IA_TOMA_DISTANCIA))){
+				if is_undefined(p.obra.hueco) and is_infinity(ds_grid_get_min(ia_grid_tomas, max(0, p.ma - IA_TOMA_DISTANCIA), max(0, p.mb - IA_TOMA_DISTANCIA), min(xsize - 1, p.ma + IA_TOMA_DISTANCIA), min(ysize - 1, p.mb + IA_TOMA_DISTANCIA))){
 					ia_falta_toma(p.obra.fuentes[p.pos].rss)
 					ia_fallar_receta(p.receta, p.recuerdos)
 					exit
@@ -168,18 +183,22 @@ function ia_continuar_plan(){
 			#endregion
 			if ++p.pos = array_length(p.obra.tomas){
 				#region Elegir los mejores sitios
-					_lista = array_create(0, array_create(4, 0))
+					_lista = is_undefined(p.obra.hueco) ? array_create(0, array_create(4, 0)) : [p.obra.hueco]
 					_distancia = campo_de_equipo(JUGADOR_IA, false).dis
 					_q = p.obra.plantillas[0].piezas[0]
-					len = min(xsize - 1, p.ma + IA_TOMA_DISTANCIA)
+					len = is_undefined(p.obra.hueco) ? min(xsize - 1, p.ma + IA_TOMA_DISTANCIA) : -1
 					len_2 = min(ysize - 1, p.mb + IA_TOMA_DISTANCIA)
 					for(a = max(0, p.ma - IA_TOMA_DISTANCIA); a <= len; a++)
 						for(b = max(0, p.mb - IA_TOMA_DISTANCIA); b <= len_2; b++)
 							if not is_infinity(ia_grid_tomas[# a, b]) and (_q[0] != id_fabrica_de_drones or dron_aereo[_q[4]] or not is_infinity(_distancia[# a, b]))
-								for(m = 0; m < 2; m++)
-									if ia_solido_libre(a, b, m, edificio_size[_q[0]], ia_tiles_plan) and not ia_fallo_horno(a, b, IA_TOMA_SITIO + _q[0])
-										array_push(_lista, [ia_grid_tomas[# a, b], a, b, m])
-					p.cands = ia_evaluar_anclas(_lista, p.obra, ia_tiles_plan)
+								for(m = 0; m < 2; m++){
+									_lejos = p.obra.plantillas[0].liquido >= 0 ? ia_grid_liquido(p.obra.plantillas[0].liquido, true)[# a, b] : 0
+									if array_length(p.obra.plantillas[0].reserva) > 0
+										_lejos += min(ia_grid_dulce[# a, b], ia_grid_salada[# a, b])
+									if not is_infinity(_lejos) and ia_solido_libre(a, b, m, edificio_size[_q[0]], ia_tiles_plan) and not ia_fallo_horno(a, b, IA_TOMA_SITIO + _q[0])
+										array_push(_lista, [ia_grid_tomas[# a, b] + _lejos, a, b, m])
+								}
+					p.cands = is_undefined(p.obra.hueco) ? ia_evaluar_anclas(_lista, p.obra, ia_tiles_plan) : [[0, p.obra.plantillas[p.obra.hueco[2]], p.ma, p.mb, p.ma, p.mb]]
 				#endregion
 				p.pos = 0
 				p.sitio = true
@@ -209,7 +228,7 @@ function ia_continuar_plan(){
 				if not is_undefined(p.obra.tomas)
 					array_push(ia_fallos_horno, IA_TOMA_SITIO + p.obra.plantillas[0].piezas[0][0], p.cands[p.pos][4], p.cands[p.pos][5])
 				if p.obra.pegado
-					array_push(ia_fallos_horno, IA_PEGADO + p.receta.rss, p.cands[p.pos][4], p.cands[p.pos][5])
+					array_push(ia_fallos_horno, _clave, p.cands[p.pos][4], p.cands[p.pos][5])
 				if ++p.pos >= array_length(p.cands){
 					_fallo = p.sitio
 					p.sitio = true

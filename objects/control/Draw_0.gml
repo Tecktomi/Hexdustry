@@ -118,7 +118,7 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 						(index = id_generador_geotermico and (edificio.flujo.liquido != -1 and tag_liquido_agua[edificio.flujo.liquido])) or
 						(index = id_refineria_de_petroleo and edificio.flujo.liquido = idl_petroleo and edificio.red.eficiencia > 0)){
 						dir = viento_dir + random_range(-pi / 4, pi / 4)
-						array_push(humos, add_humo(center_x, center_y, edificio.a, edificio.b, cos(dir) * viento_mag, sin(dir) * viento_mag, irandom_range(70, 100)))
+						array_push(humos, add_particula(center_x, center_y, edificio.a, edificio.b, cos(dir) * viento_mag, sin(dir) * viento_mag, irandom_range(70, 100)))
 					}
 				}
 				//Mensajes
@@ -234,19 +234,19 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 	for(a = array_length(fuegos) - 1; a >= 0; a--){
 		fuego = fuegos[a]
 		if fuego.a >= mina and fuego.b >= minb and fuego.a < maxa and fuego.b < maxb{
-			draw_set_color(fuegos_color[fuego.intensidad])
+			draw_set_color(fuegos_color[fuego.time])
 			draw_circle_off(fuego.x, fuego.y, 10, false)
 			fuego.x += fuego.hmove
 			fuego.y += fuego.vmove
 			fuego.hmove *= 0.9
 			fuego.vmove *= 0.9
 			if random(1) < 0.05 and grafic_humo
-				array_push(humos, add_humo(fuego.x, fuego.y, fuego.a, fuego.b, random_range(-1, 1), random_range(-1, 1), 15))
+				array_push(humos, add_particula(fuego.x, fuego.y, fuego.a, fuego.b, random_range(-1, 1), random_range(-1, 1), 15))
 		}
-		if --fuego.intensidad <= 0{
+		if --fuego.time <= 0{
 			swap_pop(fuegos, a)
 			if grafic_humo and fuego.a >= mina and fuego.b >= minb and fuego.a < maxa and fuego.b < maxb
-				array_push(humos, add_humo(fuego.x, fuego.y, fuego.a, fuego.b, random_range(-1, 1), random_range(-1, 1), 15))
+				array_push(humos, add_particula(fuego.x, fuego.y, fuego.a, fuego.b, random_range(-1, 1), random_range(-1, 1), 15))
 		}
 	}
 	draw_set_alpha(1)
@@ -2088,8 +2088,7 @@ if array_length(chat) > 0{
 			keyboard_clear(vk_enter)
 			chat_input = false
 			get_keyboard_string = -1
-			array_push(chat, chat_text)
-			array_push(chat_time, image_index)
+			chat_mensaje(chat_text)
 			if online
 				server_mensaje(online_nombre, chat_text)
 			chat_text = ""

@@ -20,6 +20,13 @@ function ia_evaluar_anclas(_anclas, _obra, _tiles_usados){
 					continue
 				oa = v[1] - e[2] - ((v[2] - e[3]) & e[3] & 1)
 				ob = v[2] - e[3]
+				for(k = array_length(p.reserva) - 1; k >= 0; k--){
+					c = ia_plantilla_celda(p.reserva[k][1], p.reserva[k][2], oa, ob)
+					if not ia_solido_libre(c[0], c[1], p.reserva[k][0], edificio_size[id_planta_de_enriquecimiento], _tiles_usados)
+						break
+				}
+				if k >= 0
+					continue
 				#region Comprobar que caben todas las piezas
 					for(k = array_length(p.piezas) - 1; k >= 0; k--){
 						e = p.piezas[k]

@@ -38,6 +38,7 @@ function save_game_buffer(buffer){
 		buffer_write(buffer, buffer_s8, dificultad)
 		buffer_write(buffer, buffer_u8, ia_dificultad.indice)
 		buffer_write(buffer, buffer_u8, ia_personalidad.indice)
+		buffer_write(buffer, buffer_bool, permitir_nuclear)
 		buffer_write(buffer, buffer_bool, modo_misiones)
 		buffer_write(buffer, buffer_u16, misiones_pasadas)
 		buffer_write(buffer, buffer_u8, clima)
@@ -395,6 +396,21 @@ function save_game_buffer(buffer){
 						buffer_write(buffer, buffer_u16, a)
 						buffer_write(buffer, buffer_u16, b)
 					}
+			#region Sitios para taladros
+				len = array_length(ia_sitios_uranio)
+				buffer_write(buffer, buffer_u16, len)
+				for(a = 0; a < len; a++)
+					buffer_write(buffer, buffer_u16, ia_sitios_uranio[a])
+				temp_array = array_create(0, 0)
+				for(a = 0; a < xsize; a++)
+					for(b = 0; b < ysize; b++)
+						if ia_grid_sitio[# a, b] > 0
+							array_push(temp_array, a, b, ia_grid_sitio[# a, b])
+				len = array_length(temp_array)
+				buffer_write(buffer, buffer_u16, len div 3)
+				for(a = 0; a < len; a++)
+					buffer_write(buffer, buffer_u16, temp_array[a])
+			#endregion
 			#region Líneas de taladros
 				buffer_write(buffer, buffer_u16, array_length(ia_yacimientos))
 				len = array_length(ia_yacimientos)

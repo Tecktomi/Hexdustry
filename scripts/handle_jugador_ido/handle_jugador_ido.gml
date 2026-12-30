@@ -17,8 +17,7 @@ function handle_jugador_ido(buffer){
 		buffer_delete(buffer_2)
 		server_jugadores[pos] = -1
 		server_jugadores_timeout[pos] = 0
-		array_push(chat, string(L.server_jugador_ido, player_name))
-		array_push(chat_time, image_index)
+		chat_mensaje(string(L.server_jugador_ido, player_name))
 		if servidor
 			eliminar_jugador(pos, limite)
 		else

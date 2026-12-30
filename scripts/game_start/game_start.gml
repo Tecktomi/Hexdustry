@@ -6,7 +6,7 @@ function game_start(_nucleo = true){
 		var _cola = array_create(0, 0), _pos = array_create(0, 0), _lista = array_create(0, 0), temp_queue = array_create(0, 0), temp_list = array_create(0, 0)
 		var _cubetas = array_create(0, array_create(0, 0)), _pasos = array_create(0, null_paso)
 		var e = {cadena : array_create(0, 0), cero : 0, taladros : array_create(0, array_create(4, 0))}, _campo = null_campo, nucleo = null_edificio
-		var _yacimiento = null_yacimiento, _menas = array_create(0, 0), _salto = 0, _largo = 0
+		var _yacimiento = null_yacimiento, _sitios = array_create(0, array_create(4, 0)), _menas = array_create(0, 0), _salto = 0, _largo = 0
 		if GRABANDO{
 			grabacion_end($"Grabaciones/grabacion_{day_format()}.rec")
 			buffer_write(buffer_grabacion, buffer_u32, GRABACION_VERSION)
@@ -49,6 +49,7 @@ function game_start(_nucleo = true){
 			buffer_write(buffer_grabacion, buffer_f64, multiplicador_vida_enemigos)
 			buffer_write(buffer_grabacion, buffer_s8, dificultad)
 			buffer_write(buffer_grabacion, buffer_u8, ia_dificultad.indice)
+			buffer_write(buffer_grabacion, buffer_bool, permitir_nuclear)
 			buffer_write(buffer_grabacion, buffer_bool, tecnologia)
 			buffer_write(buffer_grabacion, buffer_f64, tecnologia_precio_multiplicador)
 			buffer_write(buffer_grabacion, buffer_u8, game_mode)
@@ -474,7 +475,6 @@ function game_start(_nucleo = true){
 					_agua = usable_grid_real
 					_cubetas = array_create(0, array_create(0, 0))
 					ia_borrar_pasos()
-					ia_marcar_agua(_agua)
 					ia_indexar_pasos(_agua)
 					len = array_length(ia_pasos_celdas)
 					for(i = 0; i < len; i += 2){
@@ -554,6 +554,63 @@ function game_start(_nucleo = true){
 						}
 						_yacimiento.dis = ia_grid_real[# e.cadena[2 * e.cero], e.cadena[2 * e.cero + 1]]
 						_yacimiento.valor = ia_coste_taladro(_yacimiento.dis, n)
+					}
+				#endregion
+				#region Medir los sitios para taladros eléctricos
+					ds_grid_clear(ia_grid_sitio, 0)
+					len_2 = IA_SITIO_LLENO * array_length(GET_SIZE[0, 0][edificio_size[id_taladro_electrico] - 1]) / 2
+					for(o = 0; o < rss_max; o++){
+						if array_get_index(ore_recurso, o) >= 0 or array_length(ia_vetas[o]) = 0
+							continue
+						_sitios = array_create(0, array_create(3, 0))
+						_lista = array_concat(array_create(0, array_create(3, 0)), ia_vetas[o])
+						array_sort(_lista, ia_comparar)
+						len = min(array_length(_lista), IA_SITIOS_CHUNKS)
+						for(i = 0; i < len; i++)
+							for(k = CHUNK_WIDTH * CHUNK_HEIGHT - 1; k >= 0; k--){
+								a = _lista[i][1] + k mod CHUNK_WIDTH
+								b = _lista[i][2] + k div CHUNK_WIDTH
+								if a < xsize and b < ysize and ia_grid_real[# a, b] < IA_PUENTE_DISTANCIA and ia_contar_terreno(a, b, o, _tiles_usados) >= len_2
+									array_push(_sitios, [ia_grid_real[# a, b], a, b])
+							}
+						array_sort(_sitios, ia_comparar)
+						_lista = array_create(0, 0)
+						len = array_length(_sitios)
+						for(i = 0; i < len; i++){
+							for(j = array_length(_lista) - 2; j >= 0; j -= 2)
+								if ia_distancia_celdas(_sitios[i][1], _sitios[i][2], _lista[j], _lista[j + 1]) < IA_SITIO_HUECO
+									break
+							if j >= 0
+								continue
+							array_push(_lista, _sitios[i][1], _sitios[i][2])
+							ia_grid_sitio[# _sitios[i][1], _sitios[i][2]] = o + 1
+						}
+					}
+				#endregion
+				#region Medir los sitios para taladros de explosión
+					_sitios = array_create(0, array_create(4, 0))
+					_lista = ia_vetas[idr_uranio_bruto]
+					for(i = array_length(_lista) - 1; i >= 0; i--)
+						for(k = CHUNK_WIDTH * CHUNK_HEIGHT - 1; k >= 0; k--){
+							a = _lista[i][1] + k mod CHUNK_WIDTH
+							b = _lista[i][2] + k div CHUNK_WIDTH
+							if a >= xsize or b >= ysize or ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA
+								continue
+							for(d = 0; d < 2; d++){
+								n = ia_solido_libre(a, b, d, edificio_size[id_taladro_de_explosion], _tiles_usados) ? ia_rendimiento_uranio(a, b, d) : 0
+								if n > 0
+									array_push(_sitios, [ia_grid_real[# a, b] - IA_URANIO_PESO * n, a, b, d])
+							}
+						}
+					array_sort(_sitios, ia_comparar)
+					ia_sitios_uranio = array_create(0, 0)
+					len = array_length(_sitios)
+					for(i = 0; i < len and array_length(ia_sitios_uranio) < 3 * IA_URANIO_SITIOS; i++){
+						for(j = array_length(ia_sitios_uranio) - 3; j >= 0; j -= 3)
+							if ia_distancia_celdas(_sitios[i][1], _sitios[i][2], ia_sitios_uranio[j], ia_sitios_uranio[j + 1]) < IA_SITIO_SEPARACION
+								break
+						if j < 0
+							array_push(ia_sitios_uranio, _sitios[i][1], _sitios[i][2], _sitios[i][3])
 					}
 				#endregion
 			}

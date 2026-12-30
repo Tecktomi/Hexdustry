@@ -32,6 +32,7 @@ function grabacion_read(){
 		multiplicador_vida_enemigos = buffer_read(buffer_grabacion, buffer_f64)
 		dificultad = buffer_read(buffer_grabacion, buffer_s8)
 		ia_dificultad = ia_dificultades[buffer_read(buffer_grabacion, buffer_u8)]
+		permitir_nuclear = buffer_read(buffer_grabacion, buffer_bool)
 		tecnologia = buffer_read(buffer_grabacion, buffer_bool)
 		tecnologia_precio_multiplicador = buffer_read(buffer_grabacion, buffer_f64)
 		game_mode = buffer_read(buffer_grabacion, buffer_u8)

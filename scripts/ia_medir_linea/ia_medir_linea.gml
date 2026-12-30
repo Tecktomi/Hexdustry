@@ -11,7 +11,7 @@ function ia_medir_linea(a, b){
 				_estado = 1
 				break
 			}
-			if not tag_edificio_cinta[e.index] and e.index != id_selector and e.index != id_enrutador and not tag_edificio_tunel[e.index]
+			if not tag_edificio_cinta[e.index] and not tag_edificio_desvio[e.index] and e.index != id_enrutador and not tag_edificio_tunel[e.index]
 				break
 			_valor = ia_mezclable[# a, b]
 			if _valor != 0{
@@ -20,6 +20,11 @@ function ia_medir_linea(a, b){
 			}
 			ia_mezclable[# a, b] = IA_LINEA_MUERTA
 			array_push(_camino, a, b)
+			if e.index = id_overflow and e.mode{
+				_pos = ia_avanzar(e)
+				_estado = (ia_medir_linea(_pos[0], _pos[1]) = IA_LINEA_MUERTA) ? IA_LINEA_MUERTA : IA_LINEA_FIJA
+				break
+			}
 			if e.index = id_enrutador and not ia_pegado(e){
 				_llegan = 0
 				_sigue = null_edificio
@@ -74,7 +79,7 @@ function ia_medir_linea(a, b){
 						_previo = true
 						array_push(_cola, [id_cinta_transportadora, dir, a, b, -1])
 					}
-					else if _sigue.dir = (dir + 2 * _lado + 6) mod 6
+					else if _sigue.dir = (dir + 2 * _lado + 6) mod 6 or tag_edificio_cinta_reforzada[_sigue.index]
 						break
 					_libre = ia_desvio_posible(ca, cb, dir, _lado, _rama.dir)
 					if is_undefined(_libre) or not ia_sigue_aceptando(_rama)

@@ -19,7 +19,7 @@ function remove_ruta_obsoleta(_tiles_usados){
 			}
 		#endregion
 		#region Vender lo que ya no lleva nada
-			_lista = array_concat(ia_cintas(), edificios_jugador_index[JUGADOR_IA, id_enrutador], edificios_jugador_index[JUGADOR_IA, id_selector], edificios_jugador_index[JUGADOR_IA, id_tunel], edificios_jugador_index[JUGADOR_IA, id_tunel_salida], edificios_jugador_index[JUGADOR_IA, id_taladro], edificios_jugador_index[JUGADOR_IA, id_taladro_electrico], edificios_jugador_index[JUGADOR_IA, id_generador], edificios_jugador_index[JUGADOR_IA, id_almacen])
+			_lista = array_concat(ia_cintas(), edificios_jugador_index[JUGADOR_IA, id_enrutador], edificios_jugador_index[JUGADOR_IA, id_selector], edificios_jugador_index[JUGADOR_IA, id_overflow], edificios_jugador_index[JUGADOR_IA, id_tunel], edificios_jugador_index[JUGADOR_IA, id_tunel_salida], edificios_jugador_index[JUGADOR_IA, id_taladro], edificios_jugador_index[JUGADOR_IA, id_taladro_electrico], edificios_jugador_index[JUGADOR_IA, id_generador], edificios_jugador_index[JUGADOR_IA, id_almacen])
 			if _libre
 				_lista = array_concat(_lista, edificios_jugador_index[JUGADOR_IA, id_cable], edificios_jugador_index[JUGADOR_IA, id_torre_de_alta_tension])
 			while array_length(_lista) > 0{
@@ -41,7 +41,7 @@ function remove_ruta_obsoleta(_tiles_usados){
 						_sobra = true
 					else if array_length(e.inputs) = 0 and e.carga_total = 0{
 						f = ia_fin_linea(e)
-						_sobra = (f = null_edificio or f.index = id_nucleo or f.index = id_enrutador or f.index = id_selector)
+						_sobra = (f = null_edificio or f.index = id_nucleo or f.index = id_enrutador or f.index = id_selector) and (array_length(edificios_jugador_index[JUGADOR_IA, id_refineria_de_metales]) = 0 or (ia_grid_camino[# e.a, e.b] & (1 << idr_uranio_bruto)) = 0)
 					}
 					else
 						_sobra = false
@@ -87,7 +87,7 @@ function remove_ruta_obsoleta(_tiles_usados){
 				}
 				_quieta = (_tiles_usados[# a, b] != 0)
 				for(j = 5; j >= 0 and not _quieta; j--){
-					p = next_to(a, b, j)
+					p = ia_saltar_cruces(a, b, j)
 					_quieta = p[0] >= 0 and p[1] >= 0 and p[0] < xsize and p[1] < ysize and _tiles_usados[# p[0], p[1]] != 0 and not edificio_bool[# p[0], p[1]]
 				}
 				if _quieta

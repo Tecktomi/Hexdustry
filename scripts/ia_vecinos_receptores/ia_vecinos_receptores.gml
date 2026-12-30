@@ -34,7 +34,7 @@ function ia_vecinos_receptores(_celdas, _rss, _tiles_usados = undefined){
 						_res = ia_linea_llena(e) ? 2 : 1
 					continue
 				}
-				if ia_es_industria[e.index] or e.index = id_selector or e.index = id_tunel
+				if ia_es_industria[e.index] or tag_edificio_desvio[e.index] or e.index = id_tunel
 					return -1
 			}
 		}

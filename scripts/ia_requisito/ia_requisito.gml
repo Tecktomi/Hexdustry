@@ -5,8 +5,16 @@ function ia_requisito(r){
 			return ia_en_linea(r.entradas[0]) ? undefined : [-1, -1]
 		if r.fabrica = id_ensambladora
 			return ia_en_linea([idr_plastico]) ? undefined : [ia_queue_producir, idr_plastico]
+		if r.fabrica = id_refineria_de_metales and not ia_en_linea([idr_uranio_bruto])
+			return [ia_queue_producir, idr_uranio_bruto]
+		if r.fabrica = id_planta_de_enriquecimiento
+			return array_length(edificios_jugador_index[JUGADOR_IA, id_refineria_de_metales]) > 0 ? undefined : [-1, -1]
+		if r.fabrica = id_silo_de_misiles
+			return (array_length(edificios_jugador_index[JUGADOR_IA, id_planta_de_enriquecimiento]) > 0 or (array_length(edificios_jugador_index[JUGADOR_IA, id_refineria_de_metales]) > 0 and ia_orden_fallos[ia_queue_mejorar * 100 + IA_MEJORAR_ENRIQUECER] >= IA_FALLOS_RENDIRSE)) ? undefined : [-1, -1]
 		if r.liquido != idl_acido
 			return undefined
+		if r.rss = idr_bateria and ia_nuclear and ia_orden_fallos[ia_queue_mejorar * 100 + IA_MEJORAR_REFINAR] < IA_FALLOS_RENDIRSE
+			return [-1, -1]
 		if array_length(ia_plantas(0)) = 0{
 			if ia_en_linea([idr_azufre]) or (array_length(ia_vetas[idr_piedra_sulfatada]) > 0 and ia_orden_fallos[ia_queue_mejorar * 100 + IA_MEJORAR_ACIDO] < IA_ACIDO_INTENTOS)
 				return [ia_queue_mejorar, IA_MEJORAR_ACIDO]

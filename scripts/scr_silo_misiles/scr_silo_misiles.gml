@@ -44,61 +44,49 @@ function scr_silo_misiles(edificio = control.null_edificio){
 			}
 		}
 		if edificio.mode{
-			//Misil de Crucero
-			if edificio.select = 0 and edificio.array_real[2] != -1{
-				if --edificio.fuel > 160
+			if edificio.select = 2 and edificio.fuel = 0{
+				audio_play_sound(snd_rocket, 0, false)
+				edificio.fuel = 450
+				win = aliados[# edificio.jugador, jugador] ? 2 : 1
+				mision_camara_step = 60
+				mision_actual = 0
+				if array_length(misiones) = 0
+					array_resize(misiones, 1)
+				misiones[0] = def_mision(,,,,,,,,,,, edificio.center_x, edificio.center_y)
+				mision = misiones[0]
+				mision_camera_x_start = camx
+				mision_camera_y_start = camy
+			}
+			else if edificio.select = 2 or edificio.array_real[2] != -1{
+				if --edificio.fuel > misiles_humo[edificio.select]
 					for(a = 0; a < 2; a++){
 						dir = sim_random_range(a * pi, (a + 1) * pi)
-						array_push(humos, add_humo(edificio.center_x, edificio.center_y, edificio.a, edificio.b, cos(dir), sin(dir), sim_irandom_range(120, 180)))
+						array_push(humos, add_particula(edificio.center_x, edificio.center_y, edificio.a, edificio.b, cos(dir), sin(dir), sim_irandom_range(120, 180)))
 					}
-				if edificio.fuel = 0{
-					explosion(edificio.array_real[2] + random_range(-10, 10), edificio.array_real[3] + random_range(-10, 10),,,,, edificio.jugador)
-					clear_silo_de_misiles(edificio)
-				}
-				draw_circle_off(edificio.array_real[2], edificio.array_real[3], edificio.fuel, true)
-			}
-			//Misil de Racimo
-			else if edificio.select = 1 and edificio.array_real[2] != -1{
-				if --edificio.fuel > 140
-					for(a = 0; a < 2; a++){
-						dir = sim_random_range(a * pi, (a + 1) * pi)
-						array_push(humos, add_humo(edificio.center_x, edificio.center_y, edificio.a, edificio.b, cos(dir), sin(dir), sim_irandom_range(120, 180)))
-					}
-				if edificio.fuel < 50 and edificio.fuel mod 10 = 0{
-					explosion(edificio.array_real[2] + random_range(-50, 50), edificio.array_real[3] + random_range(-50, 50),,,,, edificio.jugador)
-					if edificio.fuel = 0
-						clear_silo_de_misiles(edificio)
-				}
-				draw_circle_off(edificio.array_real[2], edificio.array_real[3], edificio.fuel, true)
-			}
-			//Misil Nuclear
-			else if edificio.select = 2{
-				if edificio.fuel = 0{
-					audio_play_sound(snd_rocket, 0, false)
-					edificio.fuel = 450
-					win = aliados[# edificio.jugador, jugador] ? 2 : 1
-					mision_camara_step = 60
-					mision_actual = 0
-					if array_length(misiones) = 0
-						array_resize(misiones, 1)
-					misiones[0] = def_mision(,,,,,,,,,,, edificio.center_x, edificio.center_y)
-					mision = misiones[0]
-					mision_camera_x_start = camx
-					mision_camera_y_start = camy
-				}
-				else{
-					if --edificio.fuel > 300
-						for(a = 0; a < 2; a++){
-							dir = sim_random_range(a * pi, (a + 1) * pi)
-							array_push(humos, add_humo(edificio.center_x, edificio.center_y, edificio.a, edificio.b, cos(dir), sin(dir), sim_irandom_range(120, 180)))
-						}
+				//Misil de Crucero
+				if edificio.select = 0{
 					if edificio.fuel = 0{
-						nuclear_x = -1
-						nuclear_y = -1
-						nuclear_step = 300
-						audio_play_sound(snd_nuclear_explosion, 0, false)
+						explosion(edificio.array_real[2] + random_range(-10, 10), edificio.array_real[3] + random_range(-10, 10),,,,, edificio.jugador)
 						clear_silo_de_misiles(edificio)
 					}
+					draw_circle_off(edificio.array_real[2], edificio.array_real[3], edificio.fuel, true)
+				}
+				//Misil de Racimo
+				else if edificio.select = 1{
+					if edificio.fuel < 50 and edificio.fuel mod 10 = 0{
+						explosion(edificio.array_real[2] + random_range(-50, 50), edificio.array_real[3] + random_range(-50, 50),,,,, edificio.jugador)
+						if edificio.fuel = 0
+							clear_silo_de_misiles(edificio)
+					}
+					draw_circle_off(edificio.array_real[2], edificio.array_real[3], edificio.fuel, true)
+				}
+				//Misil Nuclear
+				else if edificio.fuel = 0{
+					nuclear_x = -1
+					nuclear_y = -1
+					nuclear_step = 300
+					audio_play_sound(snd_nuclear_explosion, 0, false)
+					clear_silo_de_misiles(edificio)
 				}
 			}
 		}

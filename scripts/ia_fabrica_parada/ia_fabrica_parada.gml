@@ -62,7 +62,7 @@ function ia_fabrica_parada(f, r){
 								_trae |= (1 << _procesos[j].da[k]) & _filtro
 						continue
 					}
-					else if c.index = id_enrutador or c.index = id_selector{
+					else if c.index = id_enrutador or tag_edificio_desvio[c.index]{
 						_seca = false
 						k = ia_grid_camino[# c.a, c.b]
 						if c.index = id_enrutador and k != 0 and (k & (k - 1)) = 0

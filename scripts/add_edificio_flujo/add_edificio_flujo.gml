@@ -76,7 +76,7 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 			flujo.liquido = my_liquido
 			array_disorder_push(flujos, flujo, 0)
 			struct_set(edificio, flujo_name, flujo)
-			array_disorder_push_flujo(flujo, edificio)
+			array_disorder_push(flujo.edificios, edificio, flujo_puntero(flujo, edificio))
 		}
 		//Este edificio es una tubería
 		else if array_length(temp_list_flujos) > 1{
@@ -91,7 +91,7 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 						    temp_edificio.flujo = flujo
 						else if temp_edificio.flujo_2 = temp_flujo
 						    temp_edificio.flujo_2 = flujo
-						array_disorder_push_flujo(flujo, temp_edificio)
+						array_disorder_push(flujo.edificios, temp_edificio, flujo_puntero(flujo, temp_edificio))
 					}
 					if flujo.liquido = -1
 						flujo.liquido = temp_flujo.liquido
@@ -106,7 +106,7 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 			}
 			array_disorder_push(flujos, flujo, 0)
 			struct_set(edificio, flujo_name, flujo)
-			array_disorder_push_flujo(flujo, edificio)
+			array_disorder_push(flujo.edificios, edificio, flujo_puntero(flujo, edificio))
 		}
 		//Este edificio es normal
 		else{
@@ -114,7 +114,7 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 			if my_liquido != -1
 				flujo.liquido = my_liquido
 			struct_set(edificio, flujo_name, flujo)
-			array_disorder_push_flujo(flujo, edificio)
+			array_disorder_push(flujo.edificios, edificio, flujo_puntero(flujo, edificio))
 		}
 		if not tag_edificio_tuberia[index]
 			flujo.liquido_forzado++

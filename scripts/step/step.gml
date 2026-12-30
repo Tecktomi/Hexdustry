@@ -134,7 +134,7 @@ function step(){
 				array_disorder_remove(edificios_fuego, edificio, ptre_fuego)
 			herir_edificio(0.2, edificio)
 			if grafic_humo and image_index mod 10 = a mod 10
-				array_push(humos, add_humo(edificio.center_x, edificio.center_y, edificio.a, edificio.b, sim_random_range(-1, 1), sim_random_range(-1, 1), 30))
+				array_push(humos, add_particula(edificio.center_x, edificio.center_y, edificio.a, edificio.b, sim_random_range(-1, 1), sim_random_range(-1, 1), 30))
 		}
 		procesar_pendientes()
 		//Drones
@@ -165,7 +165,7 @@ function step(){
 				muna = trazo_celdas[2 * b]
 				munb = trazo_celdas[2 * b + 1]
 				if grafic_humo and municion.humo
-					array_push(humos, add_humo(municion.x, municion.y, muna, munb, sim_random_range(-1, 1), sim_random_range(-1, 1), sim_irandom_range(20, 30)))
+					array_push(humos, add_particula(municion.x, municion.y, muna, munb, sim_random_range(-1, 1), sim_random_range(-1, 1), sim_irandom_range(20, 30)))
 				//Colisión Edificio
 				if muna >= 0 and munb >= 0 and muna < xsize and munb < ysize and edificio_bool[# muna, munb]{
 					edificio = edificio_id[# muna, munb]
@@ -226,7 +226,14 @@ function step(){
 				temp_complex_list = get_size(spawn_x, spawn_y, 0, 7)
 				len = min(array_length(temp_complex_list), ++oleada_count + 2)
 				i = 0
-				for(_dron_count = 0; _dron_count < len;){
+				_dron_count = 0
+				#region Traer una Mula en lugar de un par de unidades
+					if IA and (array_length(edificios_jugador_index[JUGADOR_IA, id_puerto_de_carga]) > 0 or is_comprable(edificio_precio_id[id_puerto_de_carga], equipo_precio_num[JUGADOR_IA][id_puerto_de_carga], JUGADOR_IA, false)) and array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) < DRONES_TIPO and irandom(IA_OLEADA_MULA - 1) = 0{
+						add_dron(clamp(temp_complex_list[0], 0, xsize - 1), clamp(temp_complex_list[1], 0, ysize - 1), idd_mula, JUGADOR_IA)
+						_dron_count = IA_OLEADA_MULA_PESO
+					}
+				#endregion
+				while _dron_count < len{
 					aa = clamp(temp_complex_list[i++], 0, xsize - 1)
 					bb = clamp(temp_complex_list[i++], 0, ysize - 1)
 					i = i mod array_length(temp_complex_list)

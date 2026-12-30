@@ -23,7 +23,7 @@ function scr_taladro(edificio = control.null_edificio){
 			if flujo.liquido = idl_lubricante
 				temp_progreso *= (1 + 0.3 * flujo.eficiencia)
 			if temp_progreso > 0
-				sound_play_edificio(3, edificio.center_x, edificio.center_y, 0.4)
+				sound_play(3, edificio.center_x, edificio.center_y, 0.4, true)
 			edificio.proceso += temp_progreso
 			if edificio.proceso >= edificio_proceso[index]{
 				if carga[idr_alumina] > 0.1{

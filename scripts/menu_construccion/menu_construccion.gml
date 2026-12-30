@@ -5,7 +5,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 		var construible = true, _en_rueda = false
 		var xpos = 0, index = 0, temp_modulo_tier = 0, c = 0, aaa = 0, bbb = 0, liquido = -1, count = 0, u = 0.85, angle = 0, _mina = 0, _minb = 0, _maxa = 0
 		var _maxb = 0, k = 0, mxc = 0, myc = 0, aaaa = 0, bbbb = 0, dir = 0, dis = 0, temp_dis = 0, temp_dis_2 = 0, chunk_x = 0, chunk_y = 0, _chunk_alcance_x = 0
-		var _chunk_alcance_y = 0, mini = 0, minj = 0, maxi = 0, maxj = 0, _change = false, _comprable = true, flag_2 = true, flag_3 = false, temp_text = ""
+		var _chunk_alcance_y = 0, _alcance = 0, mini = 0, minj = 0, maxi = 0, maxj = 0, _change = false, _comprable = true, flag_2 = true, flag_3 = false, temp_text = ""
 		var temp_array_2 = array_create(0, 0), temp_complex2 = array_create(0, 0), temp_complex3 = array_create(0, 0), conexiones = array_create(0, null_edificio)
 		var temp_complex_4 = array_create(0, 0), temp_complex_6 = array_create(0, 0), temp_complex_5 = array_create(0, 0), temp_complex_7 = array_create(0, 0)
 		var centro = array_create(0, 0), temp_array_edificio = array_create(0, null_edificio), temp_list = array_create(0, 0), temp_edificio = null_edificio
@@ -822,6 +822,28 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 						}
 						else{
 							draw_edificio(temp_complex[0], temp_complex[1], build_index, build_dir, 0.5)
+							#region Buscar los edificios a su alcance
+								_alcance = (build_index = id_torre_reparadora) ? edificio_alcance[build_index] : ((build_index = id_planta_de_reciclaje) ? PLANTA_RECICLAJE_RANGE : 0)
+								if _change and _alcance > 0{
+									chunk_x = clamp(floor(temp_mx / CHUNK_WIDTH), 0, chunk_xsize - 1)
+									chunk_y = clamp(floor(temp_my / CHUNK_HEIGHT), 0, chunk_ysize - 1)
+									_chunk_alcance_x = ceil(_alcance / CHUNK_WIDTH / 48)
+									_chunk_alcance_y = ceil(_alcance / CHUNK_HEIGHT / 14)
+									mini = max(chunk_x - _chunk_alcance_x, 0)
+									minj = max(chunk_y - _chunk_alcance_y, 0)
+									maxi = min(chunk_x + _chunk_alcance_x, chunk_xsize - 1)
+									maxj = min(chunk_y + _chunk_alcance_y, chunk_ysize - 1)
+									for(i = mini; i <= maxi; i++)
+										for(j = minj; j <= maxj; j++){
+											temp_array_edificio = ds_grid_get(chunk_edificios_jugador[jugador], i, j)
+											for(k = array_length(temp_array_edificio) - 1; k >= 0; k--){
+												temp_edificio = temp_array_edificio[k]
+												if point_distance(temp_complex[0], temp_complex[1], temp_edificio.center_x, temp_edificio.center_y) < _alcance
+													array_push(build_array_edificios, temp_edificio)
+											}
+										}
+								}
+							#endregion
 							//Torres de alta tensión
 							if build_index = id_torre_de_alta_tension{
 								draw_set_color(ui_color_energia)
@@ -832,26 +854,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							else if build_index = id_torre_reparadora{
 								draw_set_color(ui_color_reparadora)
 								draw_circle_off(temp_complex[0], temp_complex[1], edificio_alcance[build_index], true)
-								if _change{
-									temp_complex = abtoxy(mx, my)
-									chunk_x = clamp(floor(mx / CHUNK_WIDTH), 0, chunk_xsize - 1)
-									chunk_y = clamp(floor(my / CHUNK_HEIGHT), 0, chunk_ysize - 1)
-									_chunk_alcance_x = ceil(edificio_alcance[build_index] / CHUNK_WIDTH / 48)
-									_chunk_alcance_y = ceil(edificio_alcance[build_index] / CHUNK_HEIGHT / 14)
-									mini = max(chunk_x - _chunk_alcance_x, 0)
-									minj = max(chunk_y - _chunk_alcance_y, 0)
-									maxi = min(chunk_x + _chunk_alcance_x, chunk_xsize - 1)
-									maxj = min(chunk_y + _chunk_alcance_y, chunk_ysize - 1)
-									for(i = mini; i <= maxi; i++)
-										for(j = minj; j <= maxj; j++){
-											temp_array_edificio = ds_grid_get(chunk_edificios_jugador[jugador], i, j)
-											for(k = array_length(temp_array_edificio) - 1; k >= 0; k--){
-												temp_edificio = temp_array_edificio[k]
-												if point_distance(temp_complex[0], temp_complex[1], temp_edificio.center_x, temp_edificio.center_y) < edificio_alcance[build_index]
-													array_push(build_array_edificios, temp_edificio)
-											}
-										}
-								}
 								for(a = array_length(build_array_edificios) - 1; a >= 0; a--)
 									draw_edificio_borde(build_array_edificios[a], ui_color_reparadora, _parpadeo)
 							
@@ -917,26 +919,6 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 									build_agua = temp_complex_array.agua
 									build_agua_x = temp_complex_array.agua_x
 									build_agua_y = temp_complex_array.agua_y
-									if build_index = id_planta_de_reciclaje{
-										temp_complex = abtoxy(mx, my)
-										chunk_x = clamp(floor(mx / CHUNK_WIDTH), 0, chunk_xsize - 1)
-										chunk_y = clamp(floor(my / CHUNK_HEIGHT), 0, chunk_ysize - 1)
-										_chunk_alcance_x = ceil(PLANTA_RECICLAJE_RANGE / CHUNK_WIDTH / 48)
-										_chunk_alcance_y = ceil(PLANTA_RECICLAJE_RANGE / CHUNK_HEIGHT / 14)
-										mini = max(chunk_x - _chunk_alcance_x, 0)
-										minj = max(chunk_y - _chunk_alcance_y, 0)
-										maxi = min(chunk_x + _chunk_alcance_x, chunk_xsize - 1)
-										maxj = min(chunk_y + _chunk_alcance_y, chunk_ysize - 1)
-										for(i = mini; i <= maxi; i++)
-											for(j = minj; j <= maxj; j++){
-												temp_array_edificio = ds_grid_get(chunk_edificios_jugador[jugador], i, j)
-												for(k = array_length(temp_array_edificio) - 1; k >= 0; k--){
-													temp_edificio = temp_array_edificio[k]
-													if point_distance(temp_complex[0], temp_complex[1], temp_edificio.center_x, temp_edificio.center_y) < PLANTA_RECICLAJE_RANGE
-														array_push(build_array_edificios, temp_edificio)
-												}
-											}
-									}
 								}
 								draw_set_color(ui_boton_azul)
 								for(a = array_length(build_array_edificios_input) - 1; a >= 0; a--){

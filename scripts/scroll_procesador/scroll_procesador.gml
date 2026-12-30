@@ -2,7 +2,7 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 	with control{
 		var xpos = param.xpos, ypos = param.ypos, edificio = param.edificio, size = param.size
 		var pc = edificio.instruccion[a], pc0 = pc[0], signs = array_create(0, ""), temp_val = 0
-		var val = 0, flag = true, signs_subindex = array_create(0, false)
+		var val = 0, flag = true, signs_subindex = array_create(0, false), b = 0, len = 0
 		xpos = 150
 		draw_set_color(c_green)
 		card_begin(xpos, ypos)
@@ -185,90 +185,13 @@ function scroll_procesador(a = 0, param = {xpos : 0, ypos : 0, edificio : null_e
 			temp_val = scroll_list_begin(xpos, ypos, pc[3], signs,, 10)
 			if pc[3] != temp_val
 				set_edificio_instruccion(edificio, cambio_instruccion_set, {instruccion : a, pos : 3, valor : temp_val}, true)
-			if pc[3] = 0
-				xpos = draw_text_xpos(xpos + text_x, ypos, "()")
-			else if pc[3] = 1
-				xpos = draw_text_xpos(xpos + text_x, ypos, "()")
-			else if pc[3] = 2{
-				xpos = draw_text_xpos(xpos + text_x, ypos, "(R:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 4, 5, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", G:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 6, 7, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", B:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 8, 9, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ")")
+			signs = procesador_draw_campos[pc[3]]
+			len = array_length(signs)
+			for(b = 0; b < len; b++){
+				xpos = draw_text_xpos(xpos + text_x, ypos, $"{b = 0 ? "(" : ", "}{signs[b]}:")
+				procesador_valor(edificio, a, xpos, ypos, pc, 4 + 2 * b, 5 + 2 * b, signs[b] != "text")
 			}
-			else if pc[3] = 3{
-				xpos = draw_text_xpos(xpos + text_x, ypos, "(H:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 4, 5, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", S:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 6, 7, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", V:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 8, 9, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ")")
-			}
-			else if pc[3] = 4{
-				xpos = draw_text_xpos(xpos + text_x, ypos, "(X:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 4, 5, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", Y:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 6, 7, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", width:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 8, 9, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", height:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 10, 11, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ")")
-			}
-			else if pc[3] = 5{
-				xpos = draw_text_xpos(xpos + text_x, ypos, "(X1:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 4, 5, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", Y1:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 6, 7, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", X2:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 8, 9, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", Y2:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 10, 11, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ")")
-			}
-			else if pc[3] = 6{
-				xpos = draw_text_xpos(xpos + text_x, ypos, "(X1:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 4, 5, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", Y1:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 6, 7, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", X2:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 8, 9, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", Y2:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 10, 11, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", X3:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 12, 13, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", Y3:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 14, 15, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ")")
-			}
-			else if pc[3] = 7{
-				xpos = draw_text_xpos(xpos + text_x, ypos, "(X:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 4, 5, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", Y:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 6, 7, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", radio:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 8, 9, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ")")
-			}
-			else if pc[3] = 8{
-				xpos = draw_text_xpos(xpos + text_x, ypos, "(X:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 4, 5, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", Y:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 6, 7, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", text:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 8, 9, false)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ")")
-			}
-			else if pc[3] = 9{
-				xpos = draw_text_xpos(xpos + text_x, ypos, "(X:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 4, 5, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ", Y:")
-				procesador_valor(edificio, a, xpos, ypos, pc, 6, 7, true)
-				xpos = draw_text_xpos(xpos + text_x, ypos, ")")
-			}
+			xpos = draw_text_xpos(xpos + text_x, ypos, len = 0 ? "()" : ")")
 		}
 		card_end(xpos, ypos + text_y)
 		if procesador_link_handle != -1 and mouse_y > ypos and mouse_y < ypos + text_y and edificio.instruccion[procesador_link_handle, 0] = 4{

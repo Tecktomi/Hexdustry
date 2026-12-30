@@ -1,25 +1,37 @@
 function ia_meta(){
 	with control{
-		var i = 0, j = 0, k = 0, t = 0, len = array_length(ia_obligatorios), len_2 = 0, r = null_receta, _objetivo = null_receta, _min = infinity, _tarda = 0
+		var i = 0, j = 0, k = 0, n = 0, t = 0, len = array_length(ia_obligatorios), len_2 = 0, r = null_receta, _objetivo = null_receta, _min = infinity, _tarda = 0
 		var _previa = array_create(0, 0), _orden = array_create(0, 0), _reserva = array_create(0, 0), _precio = array_create(0, 0), _cola = array_create(0, 0)
 		var _meta = {orden : array_create(2, -1), reserva : array_create(rss_max, 0)}
+		if ia_nuclear and array_contains(ia_tacticas, id_fabrica_de_drones) and array_length(edificios_jugador_index[JUGADOR_IA, id_fabrica_de_drones]) = 0 and ia_orden_fallos[ia_queue_mejorar * 100 + IA_MEJORAR_EJERCITO] < IA_FALLOS_RENDIRSE
+			len = array_length(ia_metas)
 		for(i = 0; i < len and is_infinity(_min); i++){
 			len_2 = array_length(ia_obligatorios[i])
 			for(j = 0; j < len_2; j++){
-				r = ia_receta(ia_obligatorios[i, j])
-				if not r.posible or ia_ritmo[r.rss] > 0 or (r.modo >= 0 and array_length(ia_plantas(r.modo)) > 0)
+				n = ia_obligatorios[i, j]
+				r = (n >= 0) ? ia_receta(n) : ia_receta_mejora[-n]
+				if not r.posible or (n >= 0 ? ia_ritmo[n] > 0 : array_length(edificios_jugador_index[JUGADOR_IA, r.fabrica]) > 0) or (r.modo >= 0 and array_length(ia_plantas(r.modo)) > 0)
 					continue
+				#region Esperar a que se repare
+					if n < 0{
+						for(k = array_length(repair_array[JUGADOR_IA]) - REPAIR_SIZE; k >= 0; k -= REPAIR_SIZE)
+							if repair_array[JUGADOR_IA][k + 2] = r.fabrica
+								break
+						if k >= 0
+							continue
+					}
+				#endregion
 				_previa = ia_requisito(r)
 				if not is_undefined(_previa) and _previa[0] < 0
 					continue
 				#region Elegir la siguiente orden
 					_objetivo = r
-					_orden = [ia_queue_producir, r.rss]
+					_orden = (n >= 0) ? [ia_queue_producir, n] : [ia_queue_mejorar, -n]
 					for(k = array_length(r.edificios) - 1; k >= 0; k--)
 						if not ia_desbloqueado(r.edificios[k])
 							break
 					if k < 0 and not is_undefined(_previa){
-						_objetivo = (_previa[0] = ia_queue_producir) ? ia_receta(_previa[1]) : (_previa[1] = IA_MEJORAR_ACIDO ? ia_receta_acido : null_receta)
+						_objetivo = ia_receta_orden(_previa)
 						_orden = _previa
 						for(k = array_length(_objetivo.edificios) - 1; k >= 0; k--)
 							if not ia_desbloqueado(_objetivo.edificios[k])

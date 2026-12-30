@@ -1,14 +1,37 @@
 function ia_camino_nucleo(a, b, rss, _tiles_usados, _ruta = undefined){
 	with control{
 		var nucleo = edificios_jugador_index[JUGADOR_IA, id_nucleo][0], _destino = array_create(0, 0), _costes = array_create(array_length(ia_tiles_nucleo) div 2, 0), i = 0, j = 0, k = 0, aa = 0, bb = 0, _struct = null_ruta, _ok = false, _marca = 0, _coste = 0, e = null_edificio, _inicio = array_length(ia_build_queue), _puentes = (ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA), _mineral = array_contains(ore_recurso, rss)
-		var len = 0, _conecta = false, _estado = array_create(0, 0), _islas = array_create(0, 0), _pasos = array_create(0, null_paso)
+		var len = 0, _previos = array_create(0, null_edificio), _conecta = false, _estado = array_create(0, 0), _islas = array_create(0, 0), _pasos = array_create(0, null_paso)
 		var _cola = array_create(0, array_create(5, 0)), _pos = array_create(0, 0), _conversion = {cola : array_create(0, 0), sigue_a : 0, sigue_b : 0}
 		if is_undefined(_ruta) or not _ruta.activa{
-			array_copy(_destino, 0, ia_tiles_nucleo, 0, array_length(ia_tiles_nucleo))
 			ia_puente_espera = false
 			ia_isla_cerrada = 0
 			ia_red_destinos()
-			len = array_length(ia_red_salidas)
+			#region Llevar el Uranio a las cintas que pasan por la refinería
+				if rss = idr_uranio_bruto{
+					_costes = array_create(0, 0)
+					_marca = ia_nueva_marca()
+					for(i = array_length(edificios_jugador_index[JUGADOR_IA, id_refineria_de_metales]) - 1; i >= 0; i--)
+						_previos = array_concat(_previos, edificios_jugador_index[JUGADOR_IA, id_refineria_de_metales][i].inputs)
+					while array_length(_previos) > 0{
+						e = array_pop(_previos)
+						if not tag_camino_o_tunel[e.index] or ia_visitas[# e.a, e.b] = _marca
+							continue
+						ia_visitas[# e.a, e.b] = _marca
+						_previos = array_concat(_previos, e.inputs)
+						if tag_edificio_cinta[e.index] and ia_mezclable[# e.a, e.b] != IA_LINEA_MUERTA and ia_grid_camino[# e.a, e.b] & (1 << rss){
+							array_push(_destino, e.a, e.b)
+							array_push(_costes, 0)
+						}
+					}
+				}
+			#endregion
+			len = 0
+			if array_length(_destino) = 0{
+				_costes = array_create(array_length(ia_tiles_nucleo) div 2, 0)
+				array_copy(_destino, 0, ia_tiles_nucleo, 0, array_length(ia_tiles_nucleo))
+				len = array_length(ia_red_salidas)
+			}
 			for(i = 0; i < len; i += 2){
 				aa = ia_red_salidas[i]
 				bb = ia_red_salidas[i + 1]
@@ -83,7 +106,7 @@ function ia_camino_nucleo(a, b, rss, _tiles_usados, _ruta = undefined){
 						b = _conversion.sigue_b
 						continue
 					}
-					if not tag_edificio_cinta[e.index] and e.index != id_selector and e.index != id_enrutador and not tag_edificio_tunel[e.index]
+					if not tag_edificio_cinta[e.index] and not tag_edificio_desvio[e.index] and e.index != id_enrutador and not tag_edificio_tunel[e.index]
 						break
 					_pos = ia_avanzar(e)
 					a = _pos[0]

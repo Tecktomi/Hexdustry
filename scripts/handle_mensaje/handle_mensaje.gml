@@ -4,9 +4,7 @@ function handle_mensaje(buffer){
 		var mensaje = string(buffer_read(buffer, buffer_string))
 		if servidor
 			server_mensaje(_jugador, mensaje)
-		if _jugador != online_nombre{
-			array_push(chat, $"{_jugador}: {mensaje}")
-			array_push(chat_time, image_index)
-		}
+		if _jugador != online_nombre
+			chat_mensaje($"{_jugador}: {mensaje}")
 	}
 }

@@ -55,7 +55,7 @@ if type = network_type_data{
 	else if msg = net_jugador_ido
 		handle_jugador_ido(buffer)
 	else if msg = net_jugador_eliminado
-		handle_jugador_eliminado(buffer)
+		handle_jugador_eliminado(buffer, L.server_jugador_ido)
 	else if msg = net_server_break
 		handle_server_break()
 	else if msg = net_error{
@@ -66,9 +66,9 @@ if type = network_type_data{
 			show_message(L.server_error_lleno)
 	}
 	else if msg = net_expulsado
-		handle_jugador_expulsado(buffer)
+		handle_jugador_eliminado(buffer, L.server_jugador_expulsado, L.server_expulsado)
 	else if msg = net_timeout
-		handle_jugador_expulsado(buffer, true)
+		handle_jugador_eliminado(buffer, L.server_jugador_desconectado, L.server_desconectado)
 	else if msg = net_heartbeat{
 		handle_timeout(buffer)
 		//Timeout jugadores

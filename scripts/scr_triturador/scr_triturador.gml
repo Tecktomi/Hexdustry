@@ -22,7 +22,7 @@ function scr_triturador(edificio = control.null_edificio){
 				edificio.start = true
 			}
 			edificio.proceso += next_proceso
-			sound_play_edificio(1, edificio.center_x, edificio.center_y)
+			sound_play(1, edificio.center_x, edificio.center_y,, true)
 			//Producir / apagar
 			if edificio.proceso >= edificio_proceso[index]{
 				edificio.proceso -= edificio_proceso[index]

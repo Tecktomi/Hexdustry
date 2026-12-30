@@ -55,6 +55,7 @@ function load_game_buffer(buffer){
 		dificultad = buffer_read(buffer, buffer_s8)
 		ia_dificultad = ia_dificultades[buffer_read(buffer, buffer_u8)]
 		ia_personalidad = ia_personalidades[buffer_read(buffer, buffer_u8)]
+		permitir_nuclear = buffer_read(buffer, buffer_bool)
 		ia_aplicar_ventaja()
 		modo_misiones = buffer_read(buffer, buffer_bool)
 		misiones_pasadas = real(buffer_read(buffer, buffer_u16))
@@ -417,7 +418,6 @@ function load_game_buffer(buffer){
 						for(a = 0; a < xsize and not _lejos; a++)
 							_lejos = (ia_grid_real[# a, b] >= IA_PUENTE_DISTANCIA and not is_infinity(ia_grid_real[# a, b]))
 					if _lejos{
-						ia_marcar_agua(_agua)
 						ia_indexar_pasos(_agua)
 						ia_indexar_islas()
 					}
@@ -432,6 +432,18 @@ function load_game_buffer(buffer){
 					b = real(buffer_read(buffer, buffer_u16))
 					ia_reservado[# b, real(buffer_read(buffer, buffer_u16))] = true
 				}
+				#region Sitios para taladros
+					len = real(buffer_read(buffer, buffer_u16))
+					ia_sitios_uranio = array_create(len, 0)
+					for(a = 0; a < len; a++)
+						ia_sitios_uranio[a] = real(buffer_read(buffer, buffer_u16))
+					ds_grid_clear(ia_grid_sitio, 0)
+					repeat(real(buffer_read(buffer, buffer_u16))){
+						a = real(buffer_read(buffer, buffer_u16))
+						b = real(buffer_read(buffer, buffer_u16))
+						ia_grid_sitio[# a, b] = real(buffer_read(buffer, buffer_u16))
+					}
+				#endregion
 				#region Líneas de taladros
 					ia_yacimientos = array_create(buffer_read(buffer, buffer_u16), undefined)
 					len = array_length(ia_yacimientos)

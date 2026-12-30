@@ -1,10 +1,10 @@
-function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos, _tiles_usados){
+function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos, _tiles_usados, _extras = array_create(0, 0), _hueco = undefined){
 	with control{
 		var _pide = variable_clone(_materiales), _tomas = array_create(array_length(_pide)), _centros = array_create(0, array_create(3, 0)), _fuentes = array_create(0, {a : 0, b : 0, rss : 0}), _min = 0, _marca = 0, _viva = 0, _lista = array_create(0, null_edificio), m = -1, _mineral = array_create(array_length(_pide), false), d = 0, e = null_edificio, i = 0, j = 0, k = 0, n = 0, p = array_create(0, 0)
 		var len = 0, _ore = 0, _suma = 0, _base = 0, len_3 = 0, len_2 = 0, _emisor = 0, _clave = "", _fabricas = array_create(0, null_edificio)
 		var _cambios = array_create(0, array_create(0, 0)), _celdas = array_create(0, 0), _cola = array_create(0, null_edificio), _celda = array_create(0, 0)
 		var _cercanas = array_create(0, array_create(0, 0)), _centro = array_create(0, 0), _queda = {}, _camino = null_camino, _receta_toma = null_receta
-		var _toma = null_toma, _fuente = null_fuente
+		var _obra = null_obra, _toma = null_toma, _fuente = null_fuente, _sigue = false, _origen = array_create(0, null_edificio)
 		#region Reunir las celdas donde se puede abrir una toma de cada material
 			_lista = ia_cintas()
 			ia_version_destinos = -1
@@ -13,17 +13,19 @@ function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos,
 			len = array_length(_pide)
 			for(k = 0; k < len; k++){
 				_tomas[k] = array_create(0, {a : 0, b : 0, oa : 0, ob : 0, ca : 0, cb : 0, pieza : array_create(0, 0)})
-				_mineral[k] = (array_get_index(ore_recurso, _pide[k]) >= 0)
-				if _mineral[k]{
-					#region Marcar las cintas a las que aún les llega mineral
+				_mineral[k] = (_pide[k] != idr_uranio_bruto and array_get_index(ore_recurso, _pide[k]) >= 0)
+				_sigue = _mineral[k] or (_pide[k] = idr_uranio_enriquecido and _producto < 0)
+				if _sigue{
+					#region Marcar las cintas a las que aún les llega mineral o lo que sale de la planta de enriquecimiento
 						_queda = {}
 						_ore = array_get_index(ore_recurso, _pide[k])
 						_cola = array_create(0, null_edificio)
-						for(i = array_length(edificios_jugador_index[JUGADOR_IA, id_taladro]) - 1; i >= 0; i--){
-							e = edificios_jugador_index[JUGADOR_IA, id_taladro][i]
-							if ia_taladro_rss(e.a, e.b, e.dir) != _pide[k]
+						_origen = edificios_jugador_index[JUGADOR_IA, _mineral[k] ? id_taladro : id_planta_de_enriquecimiento]
+						for(i = array_length(_origen) - 1; i >= 0; i--){
+							e = _origen[i]
+							if _mineral[k] and ia_taladro_rss(e.a, e.b, e.dir) != _pide[k]
 								continue
-							_suma = ia_taladro_reserva(e.a, e.b, e.dir, _ore)
+							_suma = _mineral[k] ? ia_taladro_reserva(e.a, e.b, e.dir, _ore) : IA_TOMA_MENA
 							_viva = ia_nueva_marca()
 							array_push(_cola, e)
 							while array_length(_cola) > 0{
@@ -43,11 +45,11 @@ function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos,
 				len_2 = array_length(_lista)
 				for(i = 0; i < len_2; i++){
 					e = _lista[i]
-					if _mineral[k] and (_queda[$ string(e.a + e.b * xsize)] ?? 0) < IA_TOMA_MENA
+					if _sigue and (_queda[$ string(e.a + e.b * xsize)] ?? 0) < IA_TOMA_MENA
 						continue
 					for(j = 0; j < 6 and ia_grid_camino[# e.a, e.b] & (1 << _pide[k]); j++){
 						p = next_to(e.a, e.b, j)
-						if p[0] < 0 or p[1] < 0 or p[0] >= xsize or p[1] >= ysize or ia_visitas[# p[0], p[1]] = _marca or _tiles_usados[# p[0], p[1]] or edificio_bool[# p[0], p[1]] or not terreno_cinta[terreno[# p[0], p[1]]]
+						if not ia_celda_libre(p[0], p[1], _tiles_usados) or ia_visitas[# p[0], p[1]] = _marca
 							continue
 						ia_visitas[# p[0], p[1]] = _marca
 						if ia_contacto_ajeno(p[0], p[1], _pide[k], _tiles_usados)
@@ -63,12 +65,12 @@ function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos,
 				}
 				#region Añadir las celdas junto a las fábricas que lo producen
 					_receta_toma = ia_receta(_pide[k])
-					_fabricas = ((array_length(_tomas[k]) > 0 and (_fallos & 1) = 0) or is_undefined(_receta_toma) or _receta_toma.fabrica < 0 or _receta_toma.fabrica = id_refineria_de_petroleo) ? array_create(0, null_edificio) : edificios_jugador_index[JUGADOR_IA, _receta_toma.fabrica]
+					_fabricas = (_pide[k] = idr_uranio_bruto or (array_length(_tomas[k]) > 0 and (_fallos & 1) = 0) or is_undefined(_receta_toma) or _receta_toma.fabrica < 0 or _receta_toma.fabrica = id_refineria_de_petroleo) ? array_create(0, null_edificio) : (_receta_toma.modo >= 0 ? ia_plantas(_receta_toma.modo) : edificios_jugador_index[JUGADOR_IA, _receta_toma.fabrica])
 					for(i = array_length(_fabricas) - 1; i >= 0; i--){
 						e = _fabricas[i]
 						#region Ver si está haciendo ese producto
 							_cambios = ia_transformaciones[e.index]
-							if not is_undefined(_cambios){
+							if not is_undefined(_cambios) and _receta_toma.modo < 0{
 								for(j = array_length(_cambios) - 1; j >= 0; j--)
 									if (e.carga[_cambios[j][0]] > 0 or e.carga[_cambios[j][1]] > 0) != (_cambios[j][1] = _pide[k])
 										break
@@ -79,7 +81,7 @@ function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos,
 						_celdas = get_arround(e.a, e.b, e.dir, edificio_size[e.index])
 						for(n = array_length(_celdas) - 2; n >= 0; n -= 2){
 							p = [_celdas[n], _celdas[n + 1]]
-							if p[0] < 0 or p[1] < 0 or p[0] >= xsize or p[1] >= ysize or _tiles_usados[# p[0], p[1]] or edificio_bool[# p[0], p[1]] or not terreno_cinta[terreno[# p[0], p[1]]]
+							if not ia_celda_libre(p[0], p[1], _tiles_usados)
 								continue
 							for(j = 5; j >= 0; j--){
 								_celda = next_to(p[0], p[1], j)
@@ -100,7 +102,7 @@ function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos,
 		#endregion
 		#region Buscar dónde pasan más juntas
 			_cercanas = array_create(0, array_create(3, 0))
-			for(_base = len - 1; _base >= 0; _base--){
+			for(_base = is_undefined(_hueco) ? len - 1 : -1; _base >= 0; _base--){
 				if _mineral[_base]
 					continue
 				n = array_length(_tomas[_base])
@@ -129,6 +131,8 @@ function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos,
 					array_push(_centros, _cercanas[i])
 			}
 		#endregion
+		if not is_undefined(_hueco) and (array_length(_tomas[m]) > 0 or (array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) > 0 and ia_desbloqueado(id_puerto_de_carga)))
+			_centros = [[0, _hueco[0], _hueco[1]]]
 		if array_length(_centros) = 0{
 			ia_falta_toma(_pide[m])
 			return false
@@ -168,6 +172,8 @@ function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos,
 			array_push(_fuentes, {a : _centro[1], b : _centro[2], rss : _pide[k]})
 		ia_plan_culpa = -1
 		ia_plan_fuentes = [array_create(0, 0), array_create(0, 0)]
-		return ia_iniciar_plan(_receta, ia_crear_obra(_plantillas, _fuentes, _producto,,,, _tomas), _centro[1], _centro[2], _tiles_usados)
+		_obra = ia_crear_obra(_plantillas, _fuentes, _producto, _extras,,, _tomas)
+		_obra.hueco = _hueco
+		return ia_iniciar_plan(_receta, _obra, _centro[1], _centro[2], _tiles_usados)
 	}
 }

@@ -68,6 +68,13 @@ function ia_cancelar_proyecto(_exito = false, _aplazar = false){
 				}
 		if _exito{
 			ia_orden_fallos[k] = 0
+			#region Dar tiempo a que le llegue al silo
+				for(i = ia_nuclear ? array_length(misiles_precio_id[MISIL_NUCLEAR]) - 1 : -1; i >= 0; i--){
+					j = misiles_precio_id[MISIL_NUCLEAR, i]
+					if k = ia_queue_mejorar * 100 + IA_MEJORAR_SILO or k = ia_queue_mejorar * 100 + IA_POTENCIAR + j or k = ia_queue_producir * 100 + j
+						ia_orden_espera[ia_queue_mejorar * 100 + IA_POTENCIAR + j] = timer + IA_SILO_ESPERA
+				}
+			#endregion
 			if ia_meta_orden = k
 				ia_meta_orden = -1
 			if _orden[0] = ia_queue_producir{

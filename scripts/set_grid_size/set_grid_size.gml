@@ -158,6 +158,8 @@ function set_grid_size(limpiar = true){
 		ds_grid_clear(ia_grid_tomas, 0)
 		ds_grid_resize(ia_grid_linea, xsize, ysize)
 		ds_grid_clear(ia_grid_linea, 0)
+		ds_grid_resize(ia_grid_sitio, xsize, ysize)
+		ds_grid_clear(ia_grid_sitio, 0)
 		ds_grid_resize(ia_mezclable, xsize, ysize)
 		ds_grid_clear(ia_mezclable, 0)
 		ds_grid_resize(ia_chunk_construidos, chunk_xsize, chunk_ysize)

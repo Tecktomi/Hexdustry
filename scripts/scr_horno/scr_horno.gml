@@ -1,25 +1,15 @@
 function scr_horno(edificio = control.null_edificio){
 	with control{
 		var index = edificio.index
-		var carga = edificio.carga, _quemar = not edificio.eliminar and (carga[idr_carbon] > 0 or carga[idr_compuesto_incendiario] > 0)
+		var _encendido = false
 		if edificio.fuel > 0{
 			edificio.fuel--
-			sound_play_edificio(2, edificio.center_x, edificio.center_y)
+			sound_play(2, edificio.center_x, edificio.center_y,, true)
 		}
-		if horno_receta_disponible(carga) and (_quemar or edificio.fuel > 0){
-			if edificio.fuel = 0{
-				if carga[idr_compuesto_incendiario] > 0{
-					edificio.fuel = recurso_combustion[idr_compuesto_incendiario]
-					carga[idr_compuesto_incendiario]--
-				}
-				else if carga[idr_carbon] > 0{
-					edificio.fuel = recurso_combustion[idr_carbon]
-					carga[idr_carbon]--
-				}
+		_encendido = edificio.fuel > 0
+		if horno_receta_disponible(edificio.carga) and (_encendido or quemar_combustible(edificio) >= 0){
+			if not _encendido
 				edificio_encender(edificio,, false, false)
-				edificio.carga_total--
-				mover_in(edificio)
-			}
 			edificio.proceso++
 			if edificio.proceso >= edificio_proceso[index]{
 				horno_producir(edificio)
