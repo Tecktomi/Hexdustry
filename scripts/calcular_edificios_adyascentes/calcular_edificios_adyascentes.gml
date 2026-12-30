@@ -8,7 +8,7 @@ function calcular_edificios_adyascentes(edificio = control.null_edificio, set_re
 		}
 		edificio.inputs = array_create(0, null_edificio)
 		if set_receptor
-			edificio.receptor = edificio_receptor[index]
+			edificio.receptor = edificio_receptor[index] and (index != id_bomba_hidraulica or edificio.mode)
 		for(i = array_length(edificio.outputs) - 1; i >= 0; i--){
 			temp_edificio = edificio.outputs[i]
 			array_remove(temp_edificio.inputs, edificio)

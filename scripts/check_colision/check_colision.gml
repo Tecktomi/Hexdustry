@@ -2,7 +2,7 @@ function check_colision(a, b, index, dir){
 	with control{
 		var size = get_size(a, b, dir, edificio_size[index]), flag = true
 		var temp_es_camino = (tag_camino_o_tunel[index] or index = id_cruce)
-		var temp_sobre_hielo = (edificio_size[index] = 1 or index = id_extractor_atmosferico)
+		var temp_sobre_hielo = (edificio_size[index] = 1 or index = id_extractor_atmosferico or index = id_bomba_hidraulica)
 		var temp_sobre_liquido = tag_construible_en_liquido[index]
 		var es_taladro_pesado = tag_edificio_taladro_pesado[index]
 		var es_taladro = tag_edificio_taladro[index]
@@ -35,7 +35,7 @@ function check_colision(a, b, index, dir){
 			if not flag{
 				if es_taladro and (ore[# aa, bb] >= 0 or (es_taladro_pesado and terreno_recurso_bool[temp_terreno]))
 					flag = true
-				else if index = id_bomba_hidraulica and terreno_liquido[temp_terreno]
+				else if index = id_bomba_hidraulica and (terreno_liquido[temp_terreno] or temp_terreno = idt_hielo)
 					flag = true
 				else if index = id_bomba_de_evaporacion and tag_agua_baja[temp_terreno]
 					flag = true

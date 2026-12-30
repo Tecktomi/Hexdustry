@@ -50,6 +50,8 @@ function save_game_buffer(buffer){
 			buffer_write(buffer, buffer_u16, ia_despeje_a)
 			buffer_write(buffer, buffer_u16, ia_despeje_b)
 		}
+		buffer_write(buffer, buffer_s16, ia_pozo_a)
+		buffer_write(buffer, buffer_s16, ia_pozo_b)
 		#region Menas
 			for(a = 0; a < xsize; a++)
 				for(b = 0; b < ysize; b++){
@@ -370,7 +372,9 @@ function save_game_buffer(buffer){
 			for(a = 0; a < len; a++)
 				buffer_write(buffer, buffer_u16, ia_fallos[a])
 			buffer_write(buffer, buffer_bool, ia_pegado_fallo = ia_red_version)
-			buffer_write(buffer, buffer_u8, ia_mulas_espera)
+			buffer_write(buffer, buffer_s16, ia_meta_orden)
+			for(a = 0; a < rss_max; a++)
+				buffer_write(buffer, buffer_u32, ia_meta_precio[a])
 			len = array_length(ia_fallos_horno)
 			buffer_write(buffer, buffer_u16, len)
 			for(a = 0; a < len; a++)

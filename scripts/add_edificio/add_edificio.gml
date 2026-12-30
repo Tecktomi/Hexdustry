@@ -31,6 +31,7 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 			carga_id : 0,
 			carga_total : 0,
 			fuel : 0,
+			liquido : -1,
 			select : -1,
 			mode : false,
 			waiting : false,
@@ -145,6 +146,29 @@ function add_edificio(index, dir, a, b, _jugador = jugador, def = false, _carga 
 			if index = id_planta_quimica
 				edificio.proceso = -1
 		}
+		#region Líquido que saca la bomba
+			if index = id_bomba_hidraulica{
+				edificio.select = 0
+				len = array_length(edificio.coordenadas)
+				for(c = 0; c < len;){
+					aa = edificio.coordenadas[c++]
+					bb = edificio.coordenadas[c++]
+					d = terreno[# aa, bb]
+					if d = idt_hielo{
+						edificio.liquido = idl_agua
+						edificio.mode = true
+					}
+					else if tag_terreno_liquido[d] >= 0
+						edificio.liquido = tag_terreno_liquido[d]
+					else
+						continue
+					edificio.select++
+					if tag_agua_profunda[d]
+						edificio.select += 0.2
+				}
+				edificio.receptor = edificio.mode
+			}
+		#endregion
 		calcular_inputs_outputs(edificio)
 		if not edificio_inerte[edificio.index]
 			array_disorder_push(edificios_activos[index], edificio, ptre_activo)

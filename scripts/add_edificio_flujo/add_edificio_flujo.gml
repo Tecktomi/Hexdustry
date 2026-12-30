@@ -9,34 +9,8 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 		if tag_edificio_tuberia[index] and array_length(liquido_choose_array) > 1{
 			my_liquido = liquido_choose_array[liquido_choose]
 		}
-		if index = id_bomba_hidraulica{
-			edificio.select = 0
-			for(c = 0; c < len;){
-				aa = temp_list_size[c++]
-				bb = temp_list_size[c++]
-				if terreno[# aa, bb] = idt_agua or terreno[# aa, bb] = idt_agua_profunda{
-					edificio.select++
-					if terreno[# aa, bb] = idt_agua_profunda
-						edificio.select += 0.2
-					edificio.fuel = idl_agua
-				}
-				else if terreno[# aa, bb] = idt_petroleo{
-					edificio.select++
-					edificio.fuel = idl_petroleo
-				}
-				else if terreno[# aa, bb] = idt_lava{
-					edificio.select++
-					edificio.fuel = idl_lava
-				}
-				else if tag_agua_salada[terreno[# aa, bb]]{
-					edificio.select++
-					if terreno[# aa, bb] = idt_agua_salada_profunda
-						edificio.select += 0.2
-					edificio.fuel = idl_agua_salada
-				}
-			}
-			my_liquido = edificio.fuel
-		}
+		if index = id_bomba_hidraulica
+			my_liquido = edificio.liquido
 		//Conexión con tuberías subterráneas
 		if index = id_tuberia_subterranea{
 			temp_list = get_size(a, b, 0, 7)
@@ -145,7 +119,7 @@ function add_edificio_flujo(edificio = control.null_edificio, flujo_name = "fluj
 		if not tag_edificio_tuberia[index]
 			flujo.liquido_forzado++
 		flujo.almacen_max += edificio_flujo_almacen[index]
-		if index = id_bomba_hidraulica and (flujo.liquido = -1 or flujo.liquido = edificio.fuel)
+		if index = id_bomba_hidraulica and (flujo.liquido = -1 or flujo.liquido = edificio.liquido)
 			change_flujo(edificio_flujo_consumo[index], edificio)
 		else if (index = id_bomba_de_evaporacion or index = id_generador_geotermico or index = id_extractor_atmosferico) and (flujo.liquido = -1 or flujo.liquido = idl_agua){
 			change_flujo(edificio_flujo_consumo[index], edificio)

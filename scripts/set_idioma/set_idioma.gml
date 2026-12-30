@@ -140,7 +140,7 @@ function set_idioma(){
 				edificio_descripcion[id_antena] = "Sends and Recibes data from a processor through a certain frecuence"
 				edificio_descripcion[id_bateria] = "Stores surplus energy so it can be used later"
 				edificio_descripcion[id_bomba_de_evaporacion] = "Slowly extracts Water through evaporation"
-				edificio_descripcion[id_bomba_hidraulica] = "Extracts liquids from the ground using energy"
+				edificio_descripcion[id_bomba_hidraulica] = "Extracts liquids from the ground using energy. On Ice it extracts Water, but it must also burn Coal or Incendiary Compound"
 				edificio_descripcion[id_cable] = "Connects nearby buildings to the power grid"
 				edificio_descripcion[id_cinta_grande] = "Transports drones between factories"
 				edificio_descripcion[id_cinta_rapida] = "Improved version of the Conveyor Belt that carries items faster"
@@ -466,10 +466,11 @@ function set_idioma(){
 			variable_struct_set(L, "conectarse_a", "Connect to")
 			variable_struct_set(L, "construir_combinar_liquidos", "Cannot mix liquids")
 			variable_struct_set(L, "construir_enemigos_cerca", "Enemies too close!")
+			variable_struct_set(L, "construir_hielo_combustible", "On Ice it needs to burn Coal or Incendiary Compound")
 			variable_struct_set(L, "construir_ocupado", "Occupied terrain")
 			variable_struct_set(L, "construir_recursos_insuficientes", "Insufficient resources")
 			variable_struct_set(L, "construir_sobre_agua", "Must be built over water")
-			variable_struct_set(L, "construir_sobre_agua_lava", "Must be built over water, oil, or lava")
+			variable_struct_set(L, "construir_sobre_agua_lava", "Must be built over water, oil, lava, or ice")
 			variable_struct_set(L, "construir_sobre_lava", "Must be built over lava")
 			variable_struct_set(L, "construir_sobre_minerales", "Must be built over minerals")
 			variable_struct_set(L, "construir_sobre_minerales_piedra", "Must be built over minerals, stone, or sand")
@@ -907,7 +908,7 @@ function set_idioma(){
 				edificio_descripcion[id_cable] = "Conecta edificios cercanos a la red de energía"
 				edificio_descripcion[id_bateria] = "Almacena el excedente de energía para usarlo más tarde"
 				edificio_descripcion[id_panel_solar] = "Genera energía limpia del sol"
-				edificio_descripcion[id_bomba_hidraulica] = "Extrae líquidos del terreno usando energía"
+				edificio_descripcion[id_bomba_hidraulica] = "Extrae líquidos del terreno usando energía. Sobre Hielo saca Agua, pero además tiene que quemar Carbón o Compuesto Incendiario"
 				edificio_descripcion[id_tuberia] = "Conecta estructuras para llevar líquidos entre ellas"
 				edificio_descripcion[id_tunel_salida] = "Conecta bajo tierra con otro Túnel para pasar recursos entre ellos"
 				edificio_descripcion[id_energia_infinita] = "Genera energía a partir de magia"
@@ -1220,10 +1221,11 @@ function set_idioma(){
 			variable_struct_set(L, "conectarse_a", "Conectarse a")
 			variable_struct_set(L, "construir_combinar_liquidos", "No se puede combinar líquidos")
 			variable_struct_set(L, "construir_enemigos_cerca", "¡Hay enemigos demasiado cerca!")
+			variable_struct_set(L, "construir_hielo_combustible", "Sobre Hielo necesita quemar Carbón o Compuesto Incendiario")
 			variable_struct_set(L, "construir_ocupado", "Terreno ocupado")
 			variable_struct_set(L, "construir_recursos_insuficientes", "Recursos insuficientes")
 			variable_struct_set(L, "construir_sobre_agua", "Necesita ser construido sobre agua")
-			variable_struct_set(L, "construir_sobre_agua_lava", "Necesita ser construido sobre agua, petróleo o lava")
+			variable_struct_set(L, "construir_sobre_agua_lava", "Necesita ser construido sobre agua, petróleo, lava o hielo")
 			variable_struct_set(L, "construir_sobre_lava", "Necesita ser construido sobre lava")
 			variable_struct_set(L, "construir_sobre_minerales", "Necesita ser construido sobre minerales")
 			variable_struct_set(L, "construir_sobre_minerales_piedra", "Necesita ser construido sobre minerales, piedra o arena")
@@ -1648,7 +1650,7 @@ function set_idioma(){
 				edificio_descripcion[id_antena] = "Он отправляет и принимает данные от процессора с определенной частотой"
 				edificio_descripcion[id_bateria] = "Накапливает избыток энергии, чтобы использовать его позже"
 				edificio_descripcion[id_bomba_de_evaporacion] = "Медленно добывает воду через испарение"
-				edificio_descripcion[id_bomba_hidraulica] = "Добывает жидкости из земли, используя энергию"
+				edificio_descripcion[id_bomba_hidraulica] = "Добывает жидкости из земли, используя энергию. На льду добывает воду, но при этом должен сжигать уголь или зажигательную смесь"
 				edificio_descripcion[id_cable] = "Подключает соседние здания к энергосети"
 				edificio_descripcion[id_cinta_grande] = "Перевозит дронов между фабриками"
 				edificio_descripcion[id_cinta_rapida] = "Улучшенная версия конвейера, перемещает предметы быстрее"
@@ -1974,10 +1976,11 @@ function set_idioma(){
 			variable_struct_set(L, "conectarse_a", "Подключиться к")
 			variable_struct_set(L, "construir_combinar_liquidos", "Нельзя смешивать жидкости")
 			variable_struct_set(L, "construir_enemigos_cerca", "Слишком близко враги!")
+			variable_struct_set(L, "construir_hielo_combustible", "На льду должен сжигать уголь или зажигательную смесь")
 			variable_struct_set(L, "construir_ocupado", "Участок занят")
 			variable_struct_set(L, "construir_recursos_insuficientes", "Недостаточно ресурсов")
 			variable_struct_set(L, "construir_sobre_agua", "Должно быть построено на воде")
-			variable_struct_set(L, "construir_sobre_agua_lava", "Должно быть построено на воде, нефти или лаве")
+			variable_struct_set(L, "construir_sobre_agua_lava", "Должно быть построено на воде, нефти, лаве или льду")
 			variable_struct_set(L, "construir_sobre_lava", "Должно быть построено на лаве")
 			variable_struct_set(L, "construir_sobre_minerales", "Должно быть построено на минералах")
 			variable_struct_set(L, "construir_sobre_minerales_piedra", "Должно быть построено на минералах, камне или песке")

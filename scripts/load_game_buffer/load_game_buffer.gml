@@ -71,6 +71,10 @@ function load_game_buffer(buffer){
 			despejar_nucleo(ia_despeje_a, ia_despeje_b, true)
 			ia_spawn_preparado = true
 		}
+		ia_pozo_a = real(buffer_read(buffer, buffer_s16))
+		ia_pozo_b = real(buffer_read(buffer, buffer_s16))
+		if ia_pozo_a >= 0
+			ia_crear_pozo(ia_pozo_a, ia_pozo_b)
 		#region Menas
 			for(a = 0; a < xsize; a++)
 				for(b = 0; b < ysize; b++){
@@ -399,7 +403,9 @@ function load_game_buffer(buffer){
 				for(a = 0; a < len; a++)
 					ia_fallos[a] = real(buffer_read(buffer, buffer_u16))
 				ia_pegado_fallo = bool(buffer_read(buffer, buffer_bool)) ? ia_red_version : -1
-				ia_mulas_espera = real(buffer_read(buffer, buffer_u8))
+				ia_meta_orden = real(buffer_read(buffer, buffer_s16))
+				for(a = 0; a < rss_max; a++)
+					ia_meta_precio[a] = real(buffer_read(buffer, buffer_u32))
 				ia_fallos_horno = array_create(real(buffer_read(buffer, buffer_u16)), 0)
 				len = array_length(ia_fallos_horno)
 				for(a = 0; a < len; a++)

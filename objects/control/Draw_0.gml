@@ -447,7 +447,7 @@ ymouse = (mouse_y + camy) / zoom
 					else if _edificio.edificio_index < tip_inicio
 						continue
 					else if _index = id_bomba_hidraulica{
-						if not tip_visto[TIP_AGUA_SALADA] and _edificio.fuel = idl_agua_salada
+						if not tip_visto[TIP_AGUA_SALADA] and _edificio.liquido = idl_agua_salada
 							tip_actual = TIP_AGUA_SALADA
 					}
 					else if _index = id_refineria_de_petroleo{
@@ -801,7 +801,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 							}
 						}
 						else{
-							if array_contains(edificio_input_id[index], puerto_carga_rss) or edificio_input_all[index]{
+							if (array_contains(edificio_input_id[index], puerto_carga_rss) and (index != id_bomba_hidraulica or edificio.mode)) or edificio_input_all[index]{
 								set_edificio_instruccion(puerto_carga_link, cambio_instrucciones_cambio_output, {instruccion : puerto_carga_instruccion, a : edificio.a, b : edificio.b}, true)
 								puerto_carga_select = 0
 							}
@@ -925,7 +925,7 @@ if pausa != 1 and not outside and not (show_menu and show_menu_build.index = id_
 				}
 			}
 			//Mostrar combustión
-			if tag_mostrar_combustion[index]
+			if tag_mostrar_combustion[index] or (index = id_bomba_hidraulica and edificio.mode)
 				temp_text += $"{L.almacen_combustion}: {floor(edificio.fuel * LOGIC_DT)} s\n"
 			//Mostrar rango de cables
 			if index = id_cable{
@@ -1294,7 +1294,7 @@ if puerto_carga_select > 0 or (procesador_select != null_edificio) or (misil_set
 					len = array_length(edificios_jugador_index[jugador, a])
 					for(b = 0; b < len; b++){
 						temp_edificio = edificios_jugador_index[jugador, a][b]
-						if temp_edificio.a > mina and temp_edificio.b > minb and temp_edificio.a < maxa and temp_edificio.b < maxb and temp_edificio != temp_edificio_2{
+						if temp_edificio.a > mina and temp_edificio.b > minb and temp_edificio.a < maxa and temp_edificio.b < maxb and temp_edificio != temp_edificio_2 and (a != id_bomba_hidraulica or temp_edificio.mode){
 							draw_edificio_borde(temp_edificio, ui_boton_azul, _parpadeo)
 							if temp_edificio = edificio
 								draw_arrow_off(temp_edificio_2.center_x, temp_edificio_2.center_y, edificio.center_x, edificio.center_y, 8)

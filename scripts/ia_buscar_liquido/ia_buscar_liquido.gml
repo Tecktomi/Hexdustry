@@ -5,7 +5,7 @@ function ia_buscar_liquido(_index, _dir, f, q, _liquido, _dulce, _tiles_usados){
 		})
 		#region Saltos de tubería subterránea
 			var _celdas = array_create(0, 0), _saltos = [array_create(0, 0), array_create(0, 0)]
-			var len = 0, len_2 = 0, _mejor = 0, _max = 0, _apto = false, _orillas = array_create(0, 0), _pie = array_create(0, 0)
+			var len = 0, len_2 = 0, _mejor = 0, _max = 0, _apto = false, _orillas = array_create(0, 0), _pie = array_create(0, 0), _hielo = (ia_hielo and _liquido = idl_agua)
 			for(p = 0; p < 2; p++){
 				_celdas = get_size(0, p, 0, 7)
 				len = array_length(_celdas)
@@ -44,17 +44,17 @@ function ia_buscar_liquido(_index, _dir, f, q, _liquido, _dulce, _tiles_usados){
 				#region Buscar sitio para la bomba
 					for(i = 0; i < 6 and is_undefined(_fin); i++){
 						w = next_to(a, b, i)
-						if w[0] < 0 or w[1] < 0 or w[0] >= xsize or w[1] >= ysize or tag_terreno_liquido[terreno[# w[0], w[1]]] != _liquido
+						if w[0] < 0 or w[1] < 0 or w[0] >= xsize or w[1] >= ysize or (_hielo ? terreno[# w[0], w[1]] != idt_hielo : tag_terreno_liquido[terreno[# w[0], w[1]]] != _liquido)
 							continue
 						v = get_size(w[0], w[1], 0, 3)
 						len = array_length(v)
 						for(j = 0; j < len and is_undefined(_fin); j += 2)
 							for(d = 0; d < 2 and is_undefined(_fin); d++){
 								_pie = get_size(v[j], v[j + 1], d, edificio_size[id_bomba_hidraulica])
-								_apto = check_tile_usado(w[0], w[1], _pie)
+								_apto = check_tile_usado(w[0], w[1], _pie) and (not _hielo or ia_permitido(id_bomba_hidraulica, d, v[j], v[j + 1]))
 								len_2 = array_length(_pie)
 								for(m = 0; m < len_2 and _apto; m += 2)
-									_apto = _pie[m] >= 0 and _pie[m + 1] >= 0 and _pie[m] < xsize and _pie[m + 1] < ysize and not _tiles_usados[# _pie[m], _pie[m + 1]] and not edificio_bool[# _pie[m], _pie[m + 1]] and tag_terreno_liquido[terreno[# _pie[m], _pie[m + 1]]] = _liquido and not ia_reservado[# _pie[m], _pie[m + 1]]
+									_apto = _pie[m] >= 0 and _pie[m + 1] >= 0 and _pie[m] < xsize and _pie[m + 1] < ysize and not _tiles_usados[# _pie[m], _pie[m + 1]] and not edificio_bool[# _pie[m], _pie[m + 1]] and (_hielo ? terreno[# _pie[m], _pie[m + 1]] = idt_hielo : tag_terreno_liquido[terreno[# _pie[m], _pie[m + 1]]] = _liquido) and not ia_reservado[# _pie[m], _pie[m + 1]]
 								len_2 = array_length(_ruta)
 								for(m = 0; m < len_2 and _apto; m += 3)
 									_apto = not check_tile_usado(_ruta[m], _ruta[m + 1], _pie)

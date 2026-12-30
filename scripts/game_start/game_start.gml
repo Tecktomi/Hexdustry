@@ -6,7 +6,7 @@ function game_start(_nucleo = true){
 		var _cola = array_create(0, 0), _pos = array_create(0, 0), _lista = array_create(0, 0), temp_queue = array_create(0, 0), temp_list = array_create(0, 0)
 		var _cubetas = array_create(0, array_create(0, 0)), _pasos = array_create(0, null_paso)
 		var e = {cadena : array_create(0, 0), cero : 0, taladros : array_create(0, array_create(4, 0))}, _campo = null_campo, nucleo = null_edificio
-		var _yacimiento = null_yacimiento
+		var _yacimiento = null_yacimiento, _menas = array_create(0, 0), _salto = 0, _largo = 0
 		if GRABANDO{
 			grabacion_end($"Grabaciones/grabacion_{day_format()}.rec")
 			buffer_write(buffer_grabacion, buffer_u32, GRABACION_VERSION)
@@ -130,6 +130,8 @@ function game_start(_nucleo = true){
 		detect_features()
 		EQUIPO_LIMIT = 3
 		ia_spawn_preparado = false
+		ia_pozo_a = -1
+		ia_pozo_b = -1
 		ds_grid_clear(ia_reservado, false)
 		pvp_rivales = false
 		array_resize(equipos_derrotados, 0)
@@ -267,7 +269,8 @@ function game_start(_nucleo = true){
 					ia_yacimientos = array_create(0, null_yacimiento)
 					ia_lineas = array_create(0, null_linea)
 					ia_rutas_mula = array_create(0, array_create(7, 0))
-					ia_mulas_espera = 0
+					ia_meta_orden = -1
+					ia_meta_precio = array_create(rss_max, 0)
 					ia_sin_toma = array_create(2, -1)
 					ia_linea_activa = undefined
 					ds_grid_clear(ia_chunk_construidos, false)
@@ -329,29 +332,64 @@ function game_start(_nucleo = true){
 			#endregion
 			if IA{
 				#region Generar menas cercanas
-					_cubetas = array_create(IA_MENAS_DIS_MAX - IA_MENAS_DIS_MIN + 1)
+					_cubetas = array_create(max(IA_URANIO_ALCANCE, IA_PETROLEO_ALCANCE) - IA_MENAS_DIS_MIN + 1)
 					len = array_length(_cubetas)
 					for(i = 0; i < len; i++)
 						_cubetas[i] = array_create(0, 0)
 					for(b = 0; b < ysize; b++)
 						for(a = 0; a < xsize; a++){
 							d = ia_grid_real[# a, b]
-							if d >= IA_MENAS_DIS_MIN and d <= IA_MENAS_DIS_MAX
+							if d >= IA_MENAS_DIS_MIN and d - IA_MENAS_DIS_MIN < len
 								array_push(_cubetas[d - IA_MENAS_DIS_MIN], a, b)
 						}
-					len = array_length(nucleo_ores)
+					_menas = array_concat(nucleo_ores, [ido_uranio])
+					len = array_length(_menas)
 					for(i = 0; i < len; i++){
-						o = nucleo_ores[i]
-						n = 0
+						o = _menas[i]
 						len_2 = array_length(ia_ores[o])
-						for(k = 0; k < len_2; k++)
-							if ia_grid_real[# ia_ores[o][k][0], ia_ores[o][k][1]] <= IA_MENAS_DISTANCIA
-								n++
-						if n >= IA_MENAS_MIN
-							continue
 						_ok = false
-						len_2 = array_length(_cubetas)
-						for(d = 0; d < len_2 and not _ok; d++){
+						if o = ido_uranio{
+							#region Ver si cabe un Taladro de Explosión en alguna mena alcanzable
+								_salto = IA_URANIO_DISTANCIA - IA_MENAS_DIS_MIN
+								_largo = IA_URANIO_ALCANCE - IA_MENAS_DIS_MIN + 1
+								for(k = 0; k < len_2 and not _ok; k++){
+									_lista = get_size(ia_ores[o][k][0], ia_ores[o][k][1], 0, edificio_size[id_taladro_de_explosion] + 2)
+									for(j = array_length(_lista) - 2; j >= 0 and not _ok; j -= 2){
+										a = _lista[j]
+										b = _lista[j + 1]
+										if a < 0 or b < 0 or a >= xsize or b >= ysize or ia_grid_real[# a, b] > IA_URANIO_ALCANCE
+											continue
+										_ok = true
+										_area = get_size(a, b, 0, edificio_size[id_taladro_de_explosion])
+										for(d = array_length(_area) - 2; d >= 0 and _ok; d -= 2){
+											aa = _area[d]
+											bb = _area[d + 1]
+											_ok = not (aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or edificio_bool[# aa, bb] or not terreno_cinta[terreno[# aa, bb]] or terreno[# aa, bb] = idt_hielo or ia_reservado[# aa, bb])
+										}
+										if not _ok
+											continue
+										n = 0
+										_area = get_size(a, b, 0, edificio_size[id_taladro_de_explosion] + 2)
+										for(d = array_length(_area) - 2; d >= 0; d -= 2)
+											n += (_area[d] >= 0 and _area[d + 1] >= 0 and _area[d] < xsize and _area[d + 1] < ysize and ore[# _area[d], _area[d + 1]] = o)
+										_ok = (n >= IA_URANIO_CELDAS)
+									}
+								}
+							#endregion
+						}
+						else{
+							_salto = 0
+							_largo = IA_MENAS_DIS_MAX - IA_MENAS_DIS_MIN + 1
+							n = 0
+							for(k = 0; k < len_2; k++)
+								if ia_grid_real[# ia_ores[o][k][0], ia_ores[o][k][1]] <= IA_MENAS_DISTANCIA
+									n++
+							_ok = (n >= IA_MENAS_MIN)
+						}
+						if _ok
+							continue
+						for(n = 0; n < _largo and not _ok; n++){
+							d = (_salto + n) mod _largo
 							len_3 = array_length(_cubetas[d])
 							for(k = 0; k < len_3 and not _ok; k += 2){
 								a = _cubetas[d][k]
@@ -385,6 +423,50 @@ function game_start(_nucleo = true){
 							ore_amount[# aa, bb] = ore_size[o]
 							array_push(ia_ores[o], [aa, bb])
 							update_background(aa, bb)
+						}
+					}
+				#endregion
+				#region Generar un pozo de petróleo si no hay ninguno al alcance
+					_ok = false
+					for(b = 0; b < ysize and not _ok; b++)
+						for(a = 0; a < xsize and not _ok; a++){
+							if terreno[# a, b] != idt_petroleo
+								continue
+							#region Ver si cabe una bomba junto a una orilla alcanzable
+								for(k = 0; k < 2 and not _ok; k++){
+									_area = get_size(a, b, k, edificio_size[id_bomba_hidraulica])
+									_ok = true
+									for(j = array_length(_area) - 2; j >= 0 and _ok; j -= 2)
+										_ok = _area[j] >= 0 and _area[j + 1] >= 0 and _area[j] < xsize and _area[j + 1] < ysize and terreno[# _area[j], _area[j + 1]] = idt_petroleo
+									if not _ok
+										continue
+									_ok = false
+									_area = get_size(a, b, 0, 7)
+									for(j = array_length(_area) - 2; j >= 0 and not _ok; j -= 2)
+										_ok = _area[j] >= 0 and _area[j + 1] >= 0 and _area[j] < xsize and _area[j + 1] < ysize and ia_grid_real[# _area[j], _area[j + 1]] <= IA_PETROLEO_ALCANCE
+								}
+							#endregion
+						}
+					_salto = IA_PETROLEO_DISTANCIA - IA_MENAS_DIS_MIN
+					_largo = IA_PETROLEO_ALCANCE - IA_MENAS_DIS_MIN + 1
+					for(n = 0; n < _largo and not _ok; n++){
+						d = (n < _largo - _salto) ? _salto + n : _largo - 1 - n
+						len = array_length(_cubetas[d])
+						for(k = 0; k < len and not _ok; k += 2){
+							_area = get_size(_cubetas[d][k], _cubetas[d][k + 1], 0, 7)
+							_ok = true
+							for(j = array_length(_area) - 2; j >= 0 and _ok; j -= 2){
+								aa = _area[j]
+								bb = _area[j + 1]
+								_ok = not (aa < 0 or bb < 0 or aa >= xsize or bb >= ysize or ore[# aa, bb] >= 0 or edificio_bool[# aa, bb] or not terreno_cinta[terreno[# aa, bb]] or ia_reservado[# aa, bb] or is_infinity(ia_grid_real[# aa, bb]))
+							}
+							if not _ok
+								continue
+							ia_crear_pozo(_cubetas[d][k], _cubetas[d][k + 1])
+							for(j = array_length(_area) - 2; j >= 0; j -= 2)
+								if terreno[# _area[j], _area[j + 1]] = idt_petroleo
+									ia_grid_real[# _area[j], _area[j + 1]] = infinity
+							campos_recalcular()
 						}
 					}
 				#endregion

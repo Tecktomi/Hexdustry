@@ -4,7 +4,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 		var len = 0, _copia_mula = -1, _corte = 0, _min = 0, len_2 = 0, a = 0, b = 0, m = 0, d = 0, j = 0, _mula = false, _prioritaria = false, _fallo = false
 		var _extras = array_create(0, 0), _tomas = array_create(0, null_toma), _celdas = array_create(0, 0), t = null_toma, _nucleo = null_edificio
 		var _salida = {a : -1, b : -1, dis : 0, vecinos : 0}, _ruta = null_ruta, _elegida = null_toma
-		var _tuberia = {ruta : array_create(0, 0), bombas : array_create(0, 0)}, _almacen = undefined
+		var _tuberia = {ruta : array_create(0, 0), bombas : array_create(0, 0)}, _almacen = undefined, _carbon = undefined, _bomba = array_create(0, 0)
 		if _seguido
 			_prueba = {paso : -1, activa : false}
 		do{
@@ -44,6 +44,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 					_prueba.abierta = -1
 					_prueba.bombas = _pl.bombas
 					_prueba.puestas = 0
+					_prueba.carbon = undefined
 					_prueba.tubo = [_toma[0], _toma[1], _toma[2], _toma[3]]
 				#endregion
 			}
@@ -140,7 +141,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 					if _mula
 						_ok = true
 					else if is_undefined(_obra.tomas){
-						_prioritaria = (_obra.pegado or _obra.producto >= 0 and (ia_receta(_obra.producto).prioritaria or ia_receta(_obra.producto).opcional) and ia_orden_fallos[ia_queue_producir * 100 + _obra.producto] > 0) ? IA_PUENTE_EDIFICIOS : false
+						_prioritaria = (_obra.pegado or _obra.producto >= 0 and ia_receta(_obra.producto).opcional and ia_orden_fallos[ia_queue_producir * 100 + _obra.producto] > 0) ? IA_PUENTE_EDIFICIOS : false
 						_tiles_usados[# f.a, f.b] = false
 						_ruta = ia_bfs(f.a, f.b, get_size(_boca[2], _boca[3], _boca[1], edificio_size[_boca[0]]), _tiles_usados, _boca[0] = id_taladro_de_explosion ? IA_BFS_TOPE : IA_BFS_MAX, f.rss,, _prioritaria,, _seguido ? undefined : _prueba)
 						if is_undefined(_ruta){
@@ -247,33 +248,59 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 				#region Llevar el líquido
 					if _pl.liquido >= 0{
 						e = _prueba.tubo
-						if _prueba.bombas > 0 and ia_desbloqueado(id_bomba_hidraulica){
+						if (_prueba.bombas > 0 or not is_undefined(_prueba.carbon)) and ia_desbloqueado(id_bomba_hidraulica){
 							#region Colocar una bomba
-								_prueba.bombas--
-								k = array_length(ia_build_queue)
-								_tuberia = ia_buscar_liquido(e[0], e[1], e[2], e[3], _pl.liquido, true, _tiles_usados)
-								if is_undefined(_tuberia)
-									_prueba.bombas = 0
-								else{
-									ia_colocar_tuberia(_tuberia.ruta, _pl.liquido, _tiles_usados)
-									array_push(ia_build_queue, [id_bomba_hidraulica, _tuberia.bombas[2], _tuberia.bombas[0], _tuberia.bombas[1]])
-									ia_marcar_celdas(get_size(_tuberia.bombas[0], _tuberia.bombas[1], _tuberia.bombas[2], edificio_size[id_bomba_hidraulica]), _tiles_usados, true)
-									if ia_plan_energia(id_bomba_hidraulica, _tuberia.bombas[2], _tuberia.bombas[0], _tuberia.bombas[1], _tiles_usados, true){
-										_prueba.puestas++
+								if is_undefined(_prueba.carbon){
+									_prueba.bombas--
+									_prueba.corte = array_length(ia_build_queue)
+									ds_grid_copy(ia_tiles_toma, _tiles_usados)
+									_tuberia = ia_buscar_liquido(e[0], e[1], e[2], e[3], _pl.liquido, true, _tiles_usados)
+									_ok = not is_undefined(_tuberia)
+									if _ok{
+										ia_colocar_tuberia(_tuberia.ruta, _pl.liquido, _tiles_usados)
+										_bomba = [id_bomba_hidraulica, _tuberia.bombas[2], _tuberia.bombas[0], _tuberia.bombas[1]]
+										array_push(ia_build_queue, _bomba)
+										ia_marcar_celdas(get_size(_bomba[2], _bomba[3], _bomba[1], edificio_size[id_bomba_hidraulica]), _tiles_usados, true)
 										k = array_length(_tuberia.ruta) - 3
-										e = [id_tuberia, 0, _tuberia.ruta[k], _tuberia.ruta[k + 1]]
-										_prueba.tubo = e
+										_prueba.tramo = [id_tuberia, 0, _tuberia.ruta[k], _tuberia.ruta[k + 1]]
+										_ok = ia_plan_energia(id_bomba_hidraulica, _bomba[1], _bomba[2], _bomba[3], _tiles_usados, true)
 									}
-									else{
-										len = array_length(ia_build_queue)
-										for(i = k; i < len; i++){
-											q = ia_build_queue[i]
-											if q[0] >= 0
-												ia_marcar_celdas(get_size(q[2], q[3], q[1], edificio_size[q[0]]), _tiles_usados, false)
+									if _ok and ia_hielo and _pl.liquido = idl_agua{
+										_carbon = ia_find_rss(ido_carbon, _tiles_usados, false, [_bomba[2], _bomba[3]])
+										_ok = _carbon.flag
+										if _ok{
+											_prueba.bomba = _bomba
+											_prueba.carbon = _carbon
+											continue
 										}
-										array_resize(ia_build_queue, k)
-										_prueba.bombas = 0
 									}
+								}
+								else{
+									#region Llevar carbón a la bomba que está sobre hielo
+										_carbon = _prueba.carbon
+										_bomba = _prueba.bomba
+										ia_cruces_plan(_inicio, _tiles_usados)
+										_ruta = ia_bfs(_carbon.a, _carbon.b, get_size(_bomba[2], _bomba[3], _bomba[1], edificio_size[id_bomba_hidraulica]), _tiles_usados, IA_BFS_MAX, idr_carbon,,,, _seguido ? undefined : _prueba)
+										if is_undefined(_ruta){
+											ds_grid_clear(ia_eje_plan, -1)
+											return false
+										}
+										_prueba.carbon = undefined
+										_ok = _ruta.done and ia_camino_atob(_carbon.a, _carbon.b, _bomba[2], _bomba[3], _ruta.bfs, _tiles_usados, idr_carbon)
+										ds_grid_clear(ia_eje_plan, -1)
+										if _seguido
+											ds_grid_destroy(_ruta.bfs)
+									#endregion
+								}
+								if _ok{
+									_prueba.puestas++
+									_prueba.tubo = _prueba.tramo
+									e = _prueba.tubo
+								}
+								else{
+									array_resize(ia_build_queue, _prueba.corte)
+									ds_grid_copy(_tiles_usados, ia_tiles_toma)
+									_prueba.bombas = 0
 								}
 								if _prueba.bombas > 0 or (not _seguido and _prueba.puestas = 0)
 									continue
@@ -287,7 +314,7 @@ function ia_probar_candidato(c, _obra, _tiles_usados, _prueba = undefined){
 								_ok = true
 							}
 						}
-						if not _ok and _pl.evaporar and ia_desbloqueado(id_bomba_de_evaporacion){
+						if not _ok and _pl.evaporar and not ia_hielo and ia_desbloqueado(id_bomba_de_evaporacion){
 							_tuberia = ia_buscar_liquido(e[0], e[1], e[2], e[3], _pl.liquido, false, _tiles_usados)
 							if not is_undefined(_tuberia){
 								ia_colocar_tuberia(_tuberia.ruta, _pl.liquido, _tiles_usados)

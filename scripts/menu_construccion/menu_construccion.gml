@@ -167,7 +167,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 								temp_text = L.modulo_aturdir
 							//Más producción líquido
 							else if index = id_bomba_hidraulica
-								temp_text = $"{L.modulo_mas_liquido} {texto_liquido(temp_edificio.fuel)}\n"
+								temp_text = $"{L.modulo_mas_liquido} {texto_liquido(temp_edificio.liquido)}\n"
 							//Menos consumo electricidad
 							else if tag_modulo_electricidad[index]
 								temp_text = L.modulo_menos_electricidad
@@ -252,7 +252,7 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					for(a = 0; a < len;){
 						aa = build_list[a++]
 						bb = build_list[a++]
-						if terreno[# aa, bb] = idt_hielo and edificio_size[build_index] > 1 and build_index != id_extractor_atmosferico{
+						if terreno[# aa, bb] = idt_hielo and edificio_size[build_index] > 1 and build_index != id_extractor_atmosferico and build_index != id_bomba_hidraulica{
 							comprable_texto += $"{L.construir_terreno_hielo}\n"
 							comprable = false
 							break
@@ -282,12 +282,13 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 					}
 					else if build_index = id_bomba_hidraulica{
 						flag = false
+						i = 0
 						for(a = 0; a < len;){
 							aa = build_list[a++]
 							bb = build_list[a++]
-							if terreno_liquido[terreno[# aa, bb]]{
+							if terreno_liquido[terreno[# aa, bb]] or terreno[# aa, bb] = idt_hielo{
 								flag = true
-								if tag_agua_dulce[terreno[# aa, bb]]{
+								if tag_agua_dulce[terreno[# aa, bb]] or terreno[# aa, bb] = idt_hielo{
 									if liquido != -1 and liquido != idl_agua{
 										flag = false
 										comprable_texto += $"{L.construir_combinar_liquidos}\n"
@@ -296,6 +297,8 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 									count++
 									if terreno[# aa, bb] = idt_agua_profunda
 										count += 0.2
+									if terreno[# aa, bb] = idt_hielo
+										i++
 									liquido = idl_agua
 								}
 								else if terreno[# aa, bb] = idt_petroleo{
@@ -333,8 +336,11 @@ function menu_construccion(mx, my, xmouse, ymouse, just_pressed = false, prev_ch
 							comprable = false
 							comprable_texto += $"{L.construir_sobre_agua_lava}\n"
 						}
-						else
+						else{
 							comprable_texto += $"{L.game_producira} {round(abs(edificio_flujo_consumo[build_index]) * count / 3)} {texto_liquido(liquido)}/s\n"
+							if i > 0
+								comprable_texto += $"{L.construir_hielo_combustible}\n"
+						}
 					}
 					else if build_index = id_generador_geotermico{
 						i = 0

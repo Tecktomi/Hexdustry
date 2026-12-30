@@ -1,7 +1,7 @@
-function ia_cancelar_proyecto(_exito = false){
+function ia_cancelar_proyecto(_exito = false, _aplazar = false){
 	with control{
 		var i = 0, j = 0, k = 0, e = null_edificio, f = null_edificio, l = null_linea, o = null_edificio, q = array_create(0, 0), r = null_receta, _rss = 0, _orden = array_create(0, 0)
-		var len = 0, len_2 = 0
+		var len = 0, len_2 = 0, _meta = null_meta, _fallos = 0
 		#region Registrar suministros
 			if _exito and array_length(ia_queue) > 0 and (ia_queue[0][0] = ia_queue_producir or (ia_queue[0][0] = ia_queue_mejorar and (ia_queue[0][1] = IA_MEJORAR_MULAS or ia_queue[0][1] = IA_MEJORAR_EJERCITO))){
 				r = (ia_queue[0][0] = ia_queue_producir) ? ia_receta(ia_queue[0][1]) : ia_receta_dron
@@ -68,6 +68,8 @@ function ia_cancelar_proyecto(_exito = false){
 				}
 		if _exito{
 			ia_orden_fallos[k] = 0
+			if ia_meta_orden = k
+				ia_meta_orden = -1
 			if _orden[0] = ia_queue_producir{
 				r = ia_receta(_orden[1])
 				ia_ritmo[_orden[1]] += r.credito
@@ -80,10 +82,16 @@ function ia_cancelar_proyecto(_exito = false){
 				#endregion
 			}
 		}
+		else if _aplazar
+			ia_orden_espera[k] = timer + IA_ESTRATEGIA_ESPERA
 		else{
 			if ia_dificultad.segunda and ia_segunda = IA_SEGUNDA_LIBRE
 				ia_segunda = IA_SEGUNDA_LISTA
-			ia_orden_espera[k] = timer + IA_FALLO_ESPERA * power(2, ia_orden_fallos[k])
+			_meta = ia_meta()
+			_fallos = ia_orden_fallos[k]
+			if array_equals(_meta.orden, _orden) or (_orden[0] = ia_queue_producir and _meta.reserva[_orden[1]] > jugador_recursos[JUGADOR_IA, _orden[1]])
+				_fallos = min(_fallos, IA_META_FALLOS)
+			ia_orden_espera[k] = timer + IA_FALLO_ESPERA * power(2, _fallos)
 			ia_orden_fallos[k] = min(ia_orden_fallos[k] + 1, IA_FALLOS_RENDIRSE)
 		}
 	}

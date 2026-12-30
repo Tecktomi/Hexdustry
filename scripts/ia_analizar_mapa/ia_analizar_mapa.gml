@@ -10,7 +10,7 @@ function ia_analizar_mapa(){
 		var ncarga = array_create(0, 0), nodo = array_create(0, false), padre = array_create(0, 0), padre_e = array_create(0, 0), cel = array_create(0, 0)
 		var cel2 = array_create(0, 0), dist = array_create(0, 0), prev = array_create(0, 0), prev_e = array_create(0, 0), done = array_create(0, 0)
 		var lados = array_create(0, 0), zcor = array_create(0, false), cand = array_create(0, 0), _indice = array_create(0, array_create(0, array_create(0, 0)))
-		var _vecinos = array_create(0, 0), _veta = array_create(0, 0), e = null_edificio, g = null_zona, _receta = null_receta
+		var _vecinos = array_create(0, 0), _veta = array_create(0, 0), e = null_edificio, g = null_zona, _receta = null_receta, _precio = array_create(0, 0), _cambia = true
 		#region Clasificar los chunks
 			n = chunk_xsize * chunk_ysize
 			suelo = array_create(n, 0)
@@ -425,14 +425,34 @@ function ia_analizar_mapa(){
 					_receta.posible = ia_fuente_posible(idr_azufre, false)
 				if _receta.posible and _receta.fabrica >= 0 and _receta.ore >= 0
 					_receta.posible = array_length(ia_vetas[_receta.rss]) > 0
-				ia_desalar = ia_desalar or (_seco and _receta.posible and array_length(_receta.saladas) > 0)
 			}
+			#region Descartar las que cuestan algo imposible
+				while _cambia{
+					_cambia = false
+					for(i = 0; i < len; i++){
+						_receta = ia_recetas[i]
+						if not _receta.posible or _receta.fabrica < 0
+							continue
+						_precio = edificio_precio_id[_receta.fabrica]
+						for(j = array_length(_receta.entradas) - 1; j >= 0; j--)
+							if array_length(_receta.entradas[j]) = 1{
+								_precio = array_concat(_precio, _receta.entradas[j])
+								k = ia_subproducto[_receta.entradas[j][0]]
+								if k >= 0
+									_precio = array_concat(_precio, edificio_precio_id[k])
+							}
+						for(j = array_length(_precio) - 1; j >= 0 and _receta.posible; j--)
+							for(k = 0; k < len and _receta.posible; k++)
+								_receta.posible = (ia_recetas[k].rss != _precio[j] or ia_recetas[k].posible)
+						_cambia = _cambia or not _receta.posible
+					}
+				}
+			#endregion
+			for(i = 0; i < len and not ia_desalar; i++)
+				ia_desalar = (_seco and ia_recetas[i].posible and array_length(ia_recetas[i].saladas) > 0)
 			ia_mulas_posibles = true
 			for(i = array_length(ia_para_mulas) - 1; i >= 0; i--)
 				ia_mulas_posibles = ia_mulas_posibles and ia_receta(ia_para_mulas[i]).posible
-			for(i = 0; i < len; i++)
-				if ia_recetas[i].prioritaria
-					ia_recetas[i].opcional = not ia_mulas_posibles
 		#endregion
 	}
 }

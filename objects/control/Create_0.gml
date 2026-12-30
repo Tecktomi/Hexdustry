@@ -20,9 +20,9 @@ randomize()
 #region MACROS
 	#region VERSION
 		#macro ESCENARIO_VERSION 2026_12_26
-		#macro FILE_VERSION 2027_01_01
+		#macro FILE_VERSION 2027_01_03
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2027_01_11
+		#macro GRABACION_VERSION 2027_01_13
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -1149,7 +1149,6 @@ L = {}
 			plantillas : array_create(0, null_plantilla),
 			saladas : array_create(0, null_plantilla),
 			opcional : false,
-			prioritaria : false,
 			modo : -1,
 			entradas : array_create(0, array_create(0, 0)),
 			primero : 0,
@@ -1159,6 +1158,10 @@ L = {}
 			espera : -1,
 			previo_id : array_create(0, 0),
 			previo_num : array_create(0, 0)
+		}
+		null_meta = {
+			orden : array_create(2, -1),
+			reserva : array_create(0, 0)
 		}
 	#endregion
 	IA = false
@@ -1196,6 +1199,8 @@ L = {}
 	#macro IA_ORDEN_PACIENCIA 3600
 	#macro IA_FALLO_ESPERA 1200
 	#macro IA_FALLOS_RENDIRSE 4
+	#macro IA_META_FALLOS 2
+	#macro IA_META_FALTA 3
 	#macro IA_PUNTOS_MIN 0.1
 	#macro IA_DEMANDA_PESO 0.4
 	#macro IA_RITMO_PESO 0.15
@@ -1322,6 +1327,10 @@ L = {}
 	#macro IA_URANIO_CELDAS 4
 	#macro IA_URANIO_VETAS 6
 	#macro IA_URANIO_CINTAS 2
+	#macro IA_URANIO_DISTANCIA 20
+	#macro IA_URANIO_ALCANCE 100
+	#macro IA_PETROLEO_DISTANCIA 60
+	#macro IA_PETROLEO_ALCANCE 100
 	#macro IA_TOMA_SALTO 15
 	#macro IA_PUNTOS_EJERCITO 0.5
 	#macro IA_MEJORAR_MULAS 7
@@ -1330,9 +1339,7 @@ L = {}
 	#macro IA_RUTAS_NUCLEO 0.5
 	#macro IA_PUNTOS_ESTRATEGICAS 0.65
 	#macro IA_BONO_ESTRATEGICA 2
-	#macro IA_MULAS_ESPERA 30
 	#macro IA_MULAS_BRONCE 90
-	ia_mulas_espera = 0
 	#macro IA_RUTA_LEJOS 500
 	#macro IA_PUERTO_DESVIO 500
 	#macro IA_PUERTO_PESO 1.5
@@ -1394,6 +1401,7 @@ L = {}
 	ia_centrales = array_create(0, null_central)
 	ia_hay_deposito = false
 	ia_desalar = false
+	ia_hielo = false
 	ia_grid_petroleo = ds_grid_create(xsize, ysize)
 	ia_grid_agua = ds_grid_create(xsize, ysize)
 	ia_grid_dulce = ds_grid_create(xsize, ysize)
@@ -1417,6 +1425,8 @@ L = {}
 	#macro IA_ZONA_SAL 64
 	ia_despeje_a = -1
 	ia_despeje_b = -1
+	ia_pozo_a = -1
+	ia_pozo_b = -1
 	#macro IA_RESERVA_ANCHO 3
 	#macro IA_CRUCE_MAX 3
 	#macro IA_TALADRO_PESO 0.05
@@ -2420,7 +2430,7 @@ function def_edificio_2(energia = 0, agua = 0, agua_consumo = 0, agua_tipo = arr
 	id_cable = def_edificio("Cable", 1, spr_cable,, 30,,,,,, [idr_cobre, idr_hierro], [5, 1]); def_edificio_2(,,,,,, true)
 	id_bateria = def_edificio("Batería", 1, spr_bateria,, 60,,, scr_draw_bateria, false,, [idr_cobre, idr_bateria], [20, 3]); def_edificio_2(,,,,,, true, 2)
 	id_panel_solar = def_edificio("Panel Solar", 2, spr_panel_solar,, 150,, scr_panel_solar,,,, [idr_cobre, idr_hierro, idr_vidrio, idr_electronicos], [25, 5, 10, 10]); def_edificio_2(-30,,,,,,, 2)
-	id_bomba_hidraulica = def_edificio("Bomba Hidráulica", 2, spr_bomba,, 200,, scr_bomba_hidraulica, scr_draw_bomba_par, false,, [idr_bronce, idr_hierro], [30, 10]); def_edificio_2(40, 60, -80,,,,, 2)
+	id_bomba_hidraulica = def_edificio("Bomba Hidráulica", 2, spr_bomba,, 200,, scr_bomba_hidraulica, scr_draw_bomba_par, false,, [idr_bronce, idr_hierro], [30, 10], 20, true, false, [idr_carbon, idr_compuesto_incendiario], [10, 10]); def_edificio_2(40, 60, -80,,,,, 2)
 	id_tuberia = def_edificio("Tubería", 1, spr_tuberia, spr_tuberia_color, 30,,, scr_draw_tuberia, false,, [idr_bronce], [2]); def_edificio_2(, 10,,,,, true)
 	id_tunel_salida = def_edificio("Túnel salida", 1, spr_tunel_salida,, 60, 10, scr_caminos, scr_draw_camino, false,, [idr_cobre, idr_hierro], [4, 4], 1,,,,, true, true); def_edificio_2()
 	id_energia_infinita = def_edificio("Energía Infinita", 1, spr_energia_infinita,, 100); def_edificio_2(-999_999,,,,,, true, 99)
@@ -2712,6 +2722,7 @@ edificio_key[id_recurso_infinito] = "1Z"
 			tag_generadores_de_humo[id_turbina] = true
 			tag_generadores_de_humo[id_planta_nuclear] = true
 			tag_generadores_de_humo[id_horno] = true
+			tag_generadores_de_humo[id_bomba_hidraulica] = true
 			tag_generadores_de_humo[id_generador_geotermico] = true
 			tag_generadores_de_humo[id_refineria_de_petroleo] = true
 		#endregion
@@ -2735,6 +2746,7 @@ edificio_key[id_recurso_infinito] = "1Z"
 			tag_apagado_gradual[id_turbina] = true
 			tag_apagado_gradual[id_planta_nuclear] = true
 			tag_apagado_gradual[id_planta_quimica] = true
+			tag_apagado_gradual[id_bomba_hidraulica] = true
 		#endregion
 		#region liquido_obligatorio
 			tag_liquido_obligatorio = array_create(edificio_max, false)
@@ -2767,6 +2779,7 @@ edificio_key[id_recurso_infinito] = "1Z"
 			tag_generadores_de_humo_combustion[id_turbina] = true
 			tag_generadores_de_humo_combustion[id_planta_nuclear] = true
 			tag_generadores_de_humo_combustion[id_horno] = true
+			tag_generadores_de_humo_combustion[id_bomba_hidraulica] = true
 		#endregion
 		#region edificio_seteable
 			tag_edificio_seteable = array_create(edificio_max, false)
@@ -3453,7 +3466,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							n.sale_liquidos = [idl_acido]
 						for(i = 0; i < len_3; i++){
 							_insumo = edificio_input_id[index, i]
-							if array_contains(ia_opcionales, _insumo)
+							if index = id_bomba_hidraulica or array_contains(ia_opcionales, _insumo)
 								continue
 							array_push((recurso_combustion[_insumo] > 0 and _grupo = IA_GRUPO_INDUSTRIA and n.energia = 0) ? _combustible : _entra, _insumo)
 						}
@@ -3603,7 +3616,6 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 							plantillas : array_create(0, null_plantilla),
 							saladas : array_create(0, null_plantilla),
 							opcional : not _basicos[_rss],
-							prioritaria : not _basicos[_rss] and array_contains(ia_para_mulas, _rss),
 							modo : _proceso.modo,
 							entradas : _proceso.usa,
 							primero : 0,
@@ -3731,6 +3743,9 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 				for(i = 0; i < 2; i++)
 					array_push(ia_receta_acido.plantillas, {piezas : [[id_planta_quimica, i, 0, 0, 0]], boca : 0, toma : 0, desecho : -1, salida : array_create(0, 0), liquido : -1, bombas : 0, evaporar : false})
 			#endregion
+			ia_obligatorios = [[idr_cobre], [idr_hierro], [idr_bronce, idr_acero], [idr_vidrio, idr_concreto], [idr_explosivo], [idr_uranio_bruto]]
+			ia_meta_orden = -1
+			ia_meta_precio = array_create(rss_max, 0)
 			_mejoras = [[id_cinta_rapida_reforzada, 0.4], [id_rifle, 0.35], [id_triturador, 0.3], [id_turbina, 0.25], [id_tuberia_subterranea, 0.2]]
 			ia_mejoras = array_filter(_mejoras, function(p){
 				return p[0] = control.id_cinta_rapida_reforzada or array_contains(control.ia_tacticas, p[0])

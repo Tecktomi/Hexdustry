@@ -1,9 +1,9 @@
 function ia_step(){
 	with control{
 		var a = 0, b = 0, c = 0, d = 0, e = null_edificio, f = null_fuente, i = 0, j = 0, k = 0, l = null_linea, m = 0, n = 0, o = 0, p = array_create(0, 0), q = array_create(0, 0), r = null_receta, t = 0, v = array_create(0, 0), aa = 0, bb = 0, dir = 0, index = 0, _lista = array_create(0, null_edificio), _res = array_create(0, null_linea), _ok = false, _tiles_usados = usable_grid_bool
-		var len = 0, len_2 = 0, _elegido = 0, _puede = 0, _salud = 1, _basica = infinity, _dron = 0, _puntos = 0, _min = 0, instruction = 0, _dato = 0
+		var len = 0, len_2 = 0, _elegido = 0, _puede = 0, _salud = 1, _dron = 0, _puntos = 0, _min = 0, instruction = 0, _dato = 0
 		var _fallos = 0, _apagados = 0, _intentos = 0, len_3 = 0, _recuerdos = 0, _primero = 0, _hueco = 0, _dis = infinity
-		var _activa = false, _libre = false, _parada = false, _listo = true, _alguno = false, _pendiente = false, _antes_mulas = false, _frena = false
+		var _activa = false, _libre = false, _parada = false, _listo = true, _alguno = false, _propia = false
 		var _relevo = false, _desviar = false, _salada = false, _tocan = array_create(0, 0), _dueno = array_create(0, 0)
 		var _ordenes = array_create(0, array_create(3, 0)), _demanda = array_create(0, 0), _previa = array_create(0, 0)
 		var _mejoras = array_create(0, array_create(0, 0)), _tramo = array_create(0, 0), _marcas = array_create(0, 0), _chunks = array_create(0, 0)
@@ -20,7 +20,7 @@ function ia_step(){
 		var _floja = {edificio : null_edificio, falta : 0}, _otro = null_edificio, _receptor = null_edificio, _bateria = {red : null_red, faltan : 0}
 		var _potencia = {edificios : array_create(0, null_edificio), cintas : array_create(0, null_edificio)}, _receta = undefined, _salida = undefined
 		var _construye = (timer mod ia_dificultad.construir = 0), _planifica = (timer mod ia_dificultad.planificar = 0), _espera_max = IA_TEMPORIZADOR div ia_dificultad.planificar
-		var _fabrica_parada = undefined, _cuello = {puntos : 0, camino : array_create(0, 0)}
+		var _meta = null_meta, _total = array_create(0, 0), _fabrica_parada = undefined, _cuello = {puntos : 0, camino : array_create(0, 0)}
 		#region Medir ingresos
 			for(i = 0; i < rss_max; i++)
 				ia_ingreso[i] += max(0, jugador_recursos[JUGADOR_IA, i] - ia_stock[i])
@@ -129,14 +129,19 @@ function ia_step(){
 		#region Elegir las próximas órdenes
 			_activa = array_length(ia_queue) > 0 and ia_orden_activa
 			if _activa and timer - ia_orden_tiempo > IA_ORDEN_PACIENCIA{
+				#region Recordar una meta que se queda a medias
+					if ia_build_pos > 0 and ia_build_pos < array_length(ia_build_queue) and array_equals(ia_meta().orden, ia_queue[0]){
+						ia_meta_orden = ia_queue[0][0] * 100 + ia_queue[0][1]
+						ia_meta_precio = array_create(rss_max, 0)
+					}
+				#endregion
 				ia_cancelar_proyecto()
 				_activa = false
 			}
 			if array_length(ia_queue) = 0 or timer mod IA_ESTRATEGIA_ESPERA = 0{
 				_demanda = array_create(rss_max, 0)
+				_meta = ia_meta()
 				array_resize(ia_queue, _activa ? 1 : 0)
-				ia_receta(idr_aluminio).opcional = not ia_mulas_posibles or ia_ritmo[idr_vidrio] = 0
-				_antes_mulas = (ia_mulas_posibles and ia_mulas_espera < IA_MULAS_ESPERA and ia_orden_fallos[ia_queue_producir * 100 + idr_aluminio] < IA_FALLOS_RENDIRSE and ia_orden_fallos[ia_queue_mejorar * 100 + IA_MEJORAR_MULAS] < IA_FALLOS_RENDIRSE and (array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) = 0 or not ia_desbloqueado(id_puerto_de_carga)))
 				if ia_mulas_posibles and ia_ritmo[idr_aluminio] > 0 and array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) < DRONES_TIPO
 					ia_demandar(_demanda, [idr_bronce], [IA_MULAS_BRONCE])
 				len = array_length(ia_recetas)
@@ -144,21 +149,6 @@ function ia_step(){
 					r = ia_recetas[i]
 					if r.fabrica < 0
 						_salud = min(_salud, ia_ritmo[r.rss] / (r.meta * IA_SALUD_META))
-					if r.posible and not r.opcional and ia_ritmo[r.rss] = 0 and ia_orden_fallos[ia_queue_producir * 100 + r.rss] = 0{
-						_basica = min(_basica, r.etapa)
-						#region Ver si ya se puede intentar una obligatoria
-							_libre = not _pendiente and ia_alcanzable(r.previo_id, r.previo_num) and (r.modo < 0 or array_length(ia_plantas(r.modo)) = 0)
-							for(j = array_length(r.edificios) - 1; j >= 0 and _libre; j--)
-								if not ia_desbloqueado(r.edificios[j]){
-									t = ia_tecnologia_siguiente(r.edificios[j])
-									_libre = ia_alcanzable(tecnologia_precio_id[t], ia_tecnologia_precio(t))
-								}
-							if _libre{
-								_previa = ia_requisito(r)
-								_pendiente = is_undefined(_previa) or (_previa[0] >= 0 and ia_orden_fallos[_previa[0] * 100 + _previa[1]] = 0)
-							}
-						#endregion
-					}
 				}
 				_salud = max(_salud, ia_personalidad.salud)
 				#region Proponer las fábricas de drones
@@ -230,16 +220,11 @@ function ia_step(){
 				#endregion
 				for(i = array_length(ia_recetas) - 1; i >= 0; i--){
 					r = ia_recetas[i]
-					if not r.posible or (r.opcional and (_pendiente or r.etapa > _basica)) or (r.modo >= 0 and array_length(ia_plantas(r.modo)) > 0)
+					if not r.posible or (r.modo >= 0 and array_length(ia_plantas(r.modo)) > 0)
 						continue
 					_previa = ia_requisito(r)
 					if not is_undefined(_previa) and _previa[0] < 0
 						continue
-					if _antes_mulas and (r.fabrica = id_refineria_de_petroleo or r.fabrica = id_ensambladora or (not is_undefined(_previa) and _previa[0] = ia_queue_producir and _previa[1] = idr_plastico)){
-						_listo = false
-						_frena = _frena or (r.fabrica = id_refineria_de_petroleo and ia_alcanzable(r.previo_id, r.previo_num))
-						continue
-					}
 					_libre = true
 					len = array_length(r.edificios)
 					for(j = 0; j < len and _libre; j++)
@@ -253,7 +238,7 @@ function ia_step(){
 							ia_proponer(_ordenes, ia_queue_investigar, t, _salud * (r.peso + _demanda[r.rss]))
 						continue
 					}
-					d = ia_falta(r)
+					d = ia_falta(r, (r.fabrica >= 0 and _meta.reserva[r.rss] > jugador_recursos[JUGADOR_IA, r.rss]) ? IA_META_FALTA : 1)
 					if d < IA_PUNTOS_MIN{
 						_alguno = true
 						continue
@@ -295,8 +280,6 @@ function ia_step(){
 						continue
 					ia_proponer(_ordenes, ia_queue_producir, r.rss, d * (r.peso + _demanda[r.rss]) * (r.fabrica < 0 ? 1 : _salud))
 				}
-				if _frena and timer mod IA_ESTRATEGIA_ESPERA = 0
-					ia_mulas_espera++
 				if ia_desalar and jugador_recursos[JUGADOR_IA, idr_vidrio] > 0
 					_mejoras = array_concat(_mejoras, [[id_planta_desalinizadora, IA_PUNTOS_DESALADORA]])
 				if is_comprable(edificio_precio_id[id_bateria], equipo_precio_num[JUGADOR_IA][id_bateria], JUGADOR_IA, false) and ia_red_bateria().faltan > 0{
@@ -331,7 +314,7 @@ function ia_step(){
 						ia_proponer(_ordenes, ia_queue_mejorar, IA_MEJORAR_ENERGIA, IA_PUNTOS_ENERGIA * _salud)
 				}
 				#region Proponer líneas que potencian edificios
-					for(i = _pendiente ? -1 : array_length(ia_opcionales) - 1; i >= 0; i--)
+					for(i = array_length(ia_opcionales) - 1; i >= 0; i--)
 						if array_length(ia_potenciables(ia_opcionales[i]).edificios) > 0 and (array_length(ia_vetas[ia_opcionales[i]]) = 0 or (ia_desbloqueado(id_taladro_electrico) and not ia_demandar(_demanda, edificio_precio_id[id_taladro_electrico], equipo_precio_num[JUGADOR_IA][id_taladro_electrico])))
 							ia_proponer(_ordenes, ia_queue_mejorar, IA_POTENCIAR + ia_opcionales[i], ((ia_desbloqueado(id_puerto_de_carga) and array_length(drones_jugador_index[JUGADOR_IA, idd_mula]) > 0) ? IA_PUNTOS_ESTRATEGICAS : IA_PUNTOS_POTENCIAR) * _salud)
 				#endregion
@@ -353,6 +336,33 @@ function ia_step(){
 				#endregion
 				if _listo and _alguno and ia_nivel < IA_NIVEL_MAX
 					ia_nivel++
+				#region Dejar solo lo que respeta la reserva de la meta
+					for(i = array_length(_ordenes) - 1; i >= 0; i--){
+						_orden = _ordenes[i]
+						_ok = (_orden[0] != _meta.orden[0] or _orden[1] != _meta.orden[1])
+						if _ok and _orden[0] = ia_queue_investigar
+							_ok = ia_sobra(tecnologia_precio_id[_orden[1]], ia_tecnologia_precio(_orden[1]), _meta.reserva)
+						else if _ok and _orden[0] = ia_queue_producir{
+							r = ia_receta(_orden[1])
+							_ok = ia_sobra(r.previo_id, r.previo_num, _meta.reserva)
+						}
+						if not _ok
+							swap_pop(_ordenes, i)
+					}
+				#endregion
+				#region Poner la meta la primera cuando ya se puede pagar
+					_orden = _meta.orden
+					if _orden[0] = ia_queue_investigar
+						_ok = is_comprable(tecnologia_precio_id[_orden[1]], ia_tecnologia_precio(_orden[1]), JUGADOR_IA, false)
+					else{
+						r = (_orden[0] = ia_queue_producir) ? ia_receta(_orden[1]) : (_orden[1] = IA_MEJORAR_ACIDO ? ia_receta_acido : null_receta)
+						_ok = (_orden[0] >= 0 and is_comprable(r.previo_id, r.previo_num, JUGADOR_IA, false))
+						for(i = (ia_meta_orden = _orden[0] * 100 + _orden[1]) ? rss_max - 1 : -1; i >= 0 and _ok; i--)
+							_ok = (jugador_recursos[JUGADOR_IA, i] >= ia_meta_precio[i])
+					}
+					if _ok and not (_activa and array_equals(ia_queue[0], _orden))
+						array_push(_ordenes, [_orden[0], _orden[1], infinity])
+				#endregion
 				array_sort(_ordenes, function(p, q){
 					return p[2] = q[2] ? (p[0] * 100 + p[1]) - (q[0] * 100 + q[1]) : sign(q[2] - p[2])
 				})
@@ -636,6 +646,14 @@ function ia_step(){
 				ia_orden_tiempo = timer
 			}
 			if instruction = ia_queue_investigar{
+				if not ia_desbloqueado(_dato){
+					_meta = ia_meta()
+					t = ia_tecnologia_siguiente(_dato)
+					if (_meta.orden[0] != ia_queue_investigar or _meta.orden[1] != t) and not ia_sobra(tecnologia_precio_id[t], ia_tecnologia_precio(t), _meta.reserva){
+						ia_cancelar_proyecto(false, true)
+						exit
+					}
+				}
 				if ia_investigar(_dato)
 					ia_cancelar_proyecto(true)
 				exit
@@ -1390,8 +1408,14 @@ function ia_step(){
 				}
 				else{
 					#region Mejorar las cintas hasta donde convergen las rutas
-						if ia_temporizador = 0
+						if ia_temporizador = 0{
 							ia_mejorar_camino = ia_cuello_cintas().camino
+							n = array_length(ia_mejorar_camino) div 2
+							if not ia_sobra(edificio_precio_id[id_cinta_rapida], [n * equipo_precio_num[JUGADOR_IA][id_cinta_rapida, 0], n * equipo_precio_num[JUGADOR_IA][id_cinta_rapida, 1]], ia_meta().reserva){
+								ia_cancelar_proyecto(false, true)
+								exit
+							}
+						}
 						_ok = false
 						n = ia_red_version
 						while array_length(ia_mejorar_camino) > 0{
@@ -1420,6 +1444,32 @@ function ia_step(){
 			}
 		}
 		else if _construye{
+			#region Respetar la reserva de la meta antes de empezar
+				if ia_build_pos = 0 and array_length(ia_queue) > 0 and ia_queue[0][0] != ia_queue_defender and (ia_queue[0][0] != ia_queue_producir or ia_receta(ia_queue[0][1]).fabrica >= 0){
+					_meta = ia_meta()
+					_propia = array_equals(_meta.orden, ia_queue[0])
+					if not _propia or ia_meta_orden = ia_queue[0][0] * 100 + ia_queue[0][1]{
+						_total = array_create(rss_max, 0)
+						for(i = array_length(ia_build_queue) - 1; i >= 0; i--){
+							index = ia_build_queue[i][0]
+							for(j = (index < 0) ? -1 : array_length(edificio_precio_id[index]) - 1; j >= 0; j--)
+								_total[edificio_precio_id[index, j]] += equipo_precio_num[JUGADOR_IA][index, j]
+						}
+						_ok = true
+						for(i = rss_max - 1; i >= 0 and _ok; i--)
+							if _total[i] > 0{
+								c = jugador_recursos[JUGADOR_IA, i] - _total[i]
+								_ok = _propia ? c >= 0 or i = idr_cobre or i = idr_hierro : _meta.reserva[i] = 0 or c >= _meta.reserva[i]
+							}
+						if not _ok{
+							if _propia
+								ia_meta_precio = _total
+							ia_cancelar_proyecto(false, true)
+							exit
+						}
+					}
+				}
+			#endregion
 			temp_complex = ia_build_queue[ia_build_pos]
 			index = temp_complex[0]
 			if index < 0{
@@ -1493,6 +1543,13 @@ function ia_step(){
 				i = array_get_index(edificio_precio_id[index], idr_cobre)
 				if i >= 0 and (array_length(ia_queue) = 0 or ia_queue[0][0] != ia_queue_producir or ia_queue[0][1] != idr_cobre) and jugador_recursos[JUGADOR_IA, idr_cobre] - equipo_precio_num[JUGADOR_IA][index, i] < IA_RESERVA_COBRE
 					exit
+			#endregion
+			#region Respetar la reserva de la meta en las líneas de extracción
+				if array_length(ia_queue) > 0 and ia_queue[0][0] = ia_queue_producir and ia_receta(ia_queue[0][1]).fabrica < 0{
+					_meta = ia_meta()
+					if not array_equals(_meta.orden, ia_queue[0]) and not ia_sobra(edificio_precio_id[index], equipo_precio_num[JUGADOR_IA][index], _meta.reserva)
+						exit
+				}
 			#endregion
 			if is_comprable(edificio_precio_id[index], equipo_precio_num[JUGADOR_IA][index], JUGADOR_IA, false){
 				edificio = ia_construir(index, temp_complex[1], a, b, (tag_edificio_tuberia[index] and array_length(temp_complex) > 4) ? temp_complex[4] : idl_agua)
