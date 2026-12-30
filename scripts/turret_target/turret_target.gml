@@ -1,7 +1,7 @@
 function turret_target(edificio = control.null_edificio){
 	with control{
 		var dis = edificio_alcance[edificio.index] * clima_vision, dron_final = null_dron, center_x = edificio.center_x, center_y = edificio.center_y
-		var temp_array_dron = array_create(0, null_dron), _jugador = edificio.jugador, alc_min = (edificio.index = id_mortero) ? MORTERO_MIN_RANGE : -1
+		var temp_array_dron = array_create(0, null_dron), _jugador = edificio.jugador, alc_min = (edificio.index = id_mortero) ? MORTERO_MIN_RANGE : -1, _target_air = tag_edificio_target_air[edificio.index]
 		var a = 0, b = 0, c = 0, temp_complex = array_create(0, 0), temp_dis = 0, dron = null_dron, temp_edificio = null_edificio, temp_array_edificio = array_create(0, null_edificio)
 		var prev_enemigo = null_edificio, edificio_final = null_edificio, prev_edificio = null_edificio
 		for(a = array_length(edificio.target_chunks) - 1; a >= 0; a--){
@@ -10,7 +10,7 @@ function turret_target(edificio = control.null_edificio){
 				temp_array_dron = ds_grid_get(chunk_dron_jugador[c], temp_complex[0], temp_complex[1])
 				for(b = array_length(temp_array_dron) - 1; b >= 0; b--){
 					dron = temp_array_dron[b]
-					if dron.vida <= 0
+					if dron.vida <= 0 or (dron_aereo[dron.index] and not _target_air)
 						continue
 					temp_dis = point_distance(center_x, center_y, dron.x, dron.y)
 					if temp_dis < dis and temp_dis > alc_min{

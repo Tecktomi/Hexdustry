@@ -3,8 +3,8 @@ function ia_cancelar_proyecto(_exito = false, _aplazar = false){
 		var i = 0, j = 0, k = 0, e = null_edificio, f = null_edificio, l = null_linea, o = null_edificio, q = array_create(0, 0), r = null_receta, _rss = 0, _orden = array_create(0, 0)
 		var len = 0, len_2 = 0, _meta = null_meta, _fallos = 0
 		#region Registrar suministros
-			if _exito and array_length(ia_queue) > 0 and (ia_queue[0][0] = ia_queue_producir or (ia_queue[0][0] = ia_queue_mejorar and (ia_queue[0][1] = IA_MEJORAR_MULAS or ia_queue[0][1] = IA_MEJORAR_EJERCITO))){
-				r = (ia_queue[0][0] = ia_queue_producir) ? ia_receta(ia_queue[0][1]) : ia_receta_dron
+			if _exito and array_length(ia_queue) > 0 and (ia_queue[0][0] = ia_queue_producir or (ia_queue[0][0] = ia_queue_mejorar and ia_queue[0][1] >= IA_MEJORAR_DRON)){
+				r = ia_receta_orden(ia_queue[0])
 				len = array_length(ia_build_queue)
 				for(i = 0; i < len and r.fabrica >= 0; i++){
 					q = ia_build_queue[i]
@@ -60,11 +60,11 @@ function ia_cancelar_proyecto(_exito = false, _aplazar = false){
 		_orden = array_shift(ia_queue)
 		k = _orden[0] * 100 + _orden[1]
 		if _orden[0] = ia_queue_producir
-			for(i = 0; i < 2; i++)
+			for(i = dron_max - 1; i >= 0; i--)
 				if ia_sin_toma[i] = _orden[1]{
 					ia_sin_toma[i] = -1
 					if _exito
-						ia_orden_espera[ia_queue_mejorar * 100 + (i = 0 ? IA_MEJORAR_MULAS : IA_MEJORAR_EJERCITO)] = timer
+						ia_orden_espera[ia_queue_mejorar * 100 + IA_MEJORAR_DRON + i] = timer
 				}
 		if _exito{
 			ia_orden_fallos[k] = 0

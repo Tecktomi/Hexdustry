@@ -94,6 +94,7 @@ function game_start(_nucleo = true){
 		clima_step = 0
 		audio_stop_sound(snd_rain)
 		audio_stop_sound(snd_wind)
+		clima_volumen = 0
 		win = 0
 		oleada_count = 0
 		recursos_obtenidos = array_create(rss_max, 0)
@@ -272,7 +273,7 @@ function game_start(_nucleo = true){
 					ia_rutas_mula = array_create(0, array_create(7, 0))
 					ia_meta_orden = -1
 					ia_meta_precio = array_create(rss_max, 0)
-					ia_sin_toma = array_create(2, -1)
+					ia_sin_toma = array_create(dron_max, -1)
 					ia_linea_activa = undefined
 					ds_grid_clear(ia_chunk_construidos, false)
 					ia_ataques = 0

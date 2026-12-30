@@ -48,9 +48,10 @@ function game_terminar(motivo, destino = MENU_PRINCIPAL){
 		}
 		audio_stop_sound(snd_rain)
 		audio_stop_sound(snd_wind)
-		if sonido{
-			for(a = 0; a < SONIDOS_MAX; a++)
-				audio_pause_sound(sonido_id[a])
+		clima_volumen = 0
+		for(a = 0; a < SONIDOS_MAX; a++){
+			volumen[a] = 0
+			audio_pause_sound(sonido_id[a])
 		}
 		return true
 	}

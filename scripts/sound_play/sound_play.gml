@@ -1,4 +1,4 @@
-function sound_play(sound, x, y, volume = 1, _continuo = false){
+function sound_play(sound, x, y, volume = 1, _continuo = false, _tono = 0){
 	with control{
 		var dis = 0
 		if not sonido
@@ -8,7 +8,7 @@ function sound_play(sound, x, y, volume = 1, _continuo = false){
 			return undefined
 		volume = clamp(zoom * 100 / (100 + dis), 0, volume)
 		if not _continuo
-			return audio_play_sound(sound, 0, false, volume)
+			return audio_play_sound(sound, 0, false, volume, 0, _tono > 0 ? _tono * sim_random_range(TONO_MIN, TONO_MAX) : 1)
 		volumen[sound] = max(volumen[sound], volume)
 	}
 }

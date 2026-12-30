@@ -113,23 +113,23 @@ function scr_torres_basicas(edificio = control.null_edificio){
 							}
 						}
 						else if index = id_torre_basica
-							sound_play(snd_disparo, center_x, center_y, 0.1)
+							sound_play(snd_disparo, center_x, center_y, 0.1,, 1)
 						else
-							sound_play(snd_rifle, center_x, center_y, 0.2)
+							sound_play(snd_rifle, center_x, center_y, TONO_VOLUMEN,, index = id_mortero ? TONO_MORTERO : 1)
 						edificio.carga[tiro_struct.recurso] -= tiro_struct.cantidad
 						edificio.carga_total -= tiro_struct.cantidad
 						if index = id_lanzallamas{
 							b = degtorad(angle) + random_range(-pi / 24, pi / 24)
-							municion = add_municion(center_x, center_y, 20 * cos(b), -20 * sin(b), municion_tipo_fuego, dis / 20, tiro_struct.dmg * dmg_factor,, dron, target_edificio,,, _jugador)
+							municion = add_municion(center_x, center_y, 20 * cos(b), -20 * sin(b), municion_tipo_gas, dis / 20, tiro_struct.dmg * dmg_factor,, dron, target_edificio,,, _jugador, true)
 						}
 						else if index = id_mortero{
 							if edificio.carga[idr_compuesto_incendiario] > 0{
 								edificio.carga[idr_compuesto_incendiario]--
 								edificio.carga_total--
-								municion = add_municion(center_x, center_y, 20 * (target_x - center_x) / dis, 20 * (target_y - center_y) / dis, municion_tipo_misil_incendiario, dis / 20, tiro_struct.dmg * dmg_factor, 100, dron, target_edificio,,, _jugador)
+								municion = add_mortero(center_x, center_y, MORTERO_VELOCIDAD, tiro_struct.dmg * dmg_factor, 100, dron, target_edificio,,, _jugador, true)
 							}
 							else
-								municion = add_municion(center_x, center_y, 20 * (target_x - center_x) / dis, 20 * (target_y - center_y) / dis, municion_tipo_misil, dis / 20, tiro_struct.dmg * dmg_factor, 70, dron, target_edificio,,, _jugador)
+								municion = add_mortero(center_x, center_y, MORTERO_VELOCIDAD, tiro_struct.dmg * dmg_factor, 70, dron, target_edificio,,, _jugador)
 						}
 						else if index = id_rifle
 							municion = add_municion(center_x, center_y, 45 * (target_x - center_x) / dis, 45 * (target_y - center_y) / dis, municion_tipo_perforadora, dis / 45 + 2, tiro_struct.dmg * dmg_factor,, dron, target_edificio,,, _jugador)

@@ -9,6 +9,8 @@ function ia_planear_fuente(r, _fallos, _tiles_usados){
 			e = edificios_jugador_index[JUGADOR_IA, id_nucleo][0]
 			if r.liquido = idl_acido{
 				_lista = ia_plantas(0)
+				if array_length(_lista) = 0
+					return false
 				e = _lista[_fallos mod array_length(_lista)]
 				ia_medir_acido(_lista)
 			}

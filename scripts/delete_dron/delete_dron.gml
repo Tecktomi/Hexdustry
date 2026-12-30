@@ -56,7 +56,8 @@ function delete_dron(dron = control.null_dron){
 				break
 			}
 		}
-		array_push(efectos, add_efecto(spr_arana_muerta, 0, dron.x, dron.y, 5, 1))
+		if dron.vida > 0 or not (dron_aereo[index] or tag_dron_marino[index])
+			array_push(efectos, add_efecto(spr_arana_muerta, 0, dron.x, dron.y, 5, 1))
 		dron.vida = 0
 		delete dron
 	}

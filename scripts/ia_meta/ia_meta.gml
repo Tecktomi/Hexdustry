@@ -3,7 +3,7 @@ function ia_meta(){
 		var i = 0, j = 0, k = 0, n = 0, t = 0, len = array_length(ia_obligatorios), len_2 = 0, r = null_receta, _objetivo = null_receta, _min = infinity, _tarda = 0
 		var _previa = array_create(0, 0), _orden = array_create(0, 0), _reserva = array_create(0, 0), _precio = array_create(0, 0), _cola = array_create(0, 0)
 		var _meta = {orden : array_create(2, -1), reserva : array_create(rss_max, 0)}
-		if ia_nuclear and array_contains(ia_tacticas, id_fabrica_de_drones) and array_length(edificios_jugador_index[JUGADOR_IA, id_fabrica_de_drones]) = 0 and ia_orden_fallos[ia_queue_mejorar * 100 + IA_MEJORAR_EJERCITO] < IA_FALLOS_RENDIRSE
+		if ia_nuclear and array_contains(ia_tacticas, id_fabrica_de_drones) and array_length(edificios_jugador_index[JUGADOR_IA, id_fabrica_de_drones]) + array_length(edificios_jugador_index[JUGADOR_IA, id_fabrica_de_drones_grande]) = 0 and ia_orden_fallos[ia_queue_mejorar * 100 + IA_MEJORAR_DRON + idd_arana] < IA_FALLOS_RENDIRSE and ia_dron_posible(idd_arana)
 			len = array_length(ia_metas)
 		for(i = 0; i < len and is_infinity(_min); i++){
 			len_2 = array_length(ia_obligatorios[i])

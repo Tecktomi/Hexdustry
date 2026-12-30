@@ -52,8 +52,8 @@ function atacar_dron(dron = control.null_dron, edificio = control.null_edificio,
 				if dron.step++ = dron_step[index] + 45
 					dron.step = 0
 				disparar = true
-				vel = 10
-				tipo = municion_tipo_misil
+				vel = MORTERO_VELOCIDAD_TITAN
+				tipo = municion_tipo_mortero
 				dmg = 100
 				humo = true
 			}
@@ -84,8 +84,8 @@ function atacar_dron(dron = control.null_dron, edificio = control.null_edificio,
 		else if index = idd_destructor{
 			if dron.step <= 80 and dron.step mod 20 = 0{
 				disparar = true
-				vel = 20
-				tipo = municion_tipo_misil
+				vel = MORTERO_VELOCIDAD
+				tipo = municion_tipo_mortero
 				dmg = 50
 				dispersion = 25
 			}
@@ -95,22 +95,24 @@ function atacar_dron(dron = control.null_dron, edificio = control.null_edificio,
 		if disparar and (target != null_dron or edificio != null_edificio){
 			a = dron.x
 			b = dron.y
-			if target != null_dron{
-				target_x = target.x
-				target_y = target.y
-			}
+			if tipo = municion_tipo_mortero
+				array_push(municiones, add_mortero(a, b, vel, dmg, radio, target, edificio, humo, dispersion, _jugador))
 			else{
-				target_x = edificio.center_x
-				target_y = edificio.center_y
+				if target != null_dron{
+					target_x = target.x
+					target_y = target.y
+				}
+				else{
+					target_x = edificio.center_x
+					target_y = edificio.center_y
+				}
+				dis = point_distance(a, b, target_x, target_y) + 1
+				array_push(municiones, add_municion(a, b, vel * (target_x - a) / dis, vel * (target_y - b) / dis, tipo, dis / vel, dmg, radio, target, edificio, humo, rastreador, _jugador))
 			}
-			dis = point_distance(a, b, target_x, target_y) + 1
-			if dispersion > 0{
-				target_y += random_range(-dispersion, dispersion)
-				target_x += random_range(-dispersion, dispersion)
-			}
-			array_push(municiones, add_municion(a, b, vel * (target_x - a) / dis, vel * (target_y - b) / dis, tipo, dis / vel, dmg, radio, target, edificio, humo, rastreador, _jugador))
 			if sonido
-				sound_play(snd_disparo, a, b, 0.1)
+				sound_play(snd_disparo, a, b, 0.1,, 1)
+			else if dron_tono[index] > 0
+				sound_play(snd_rifle, a, b, TONO_VOLUMEN,, dron_tono[index])
 		}
 		return false
 	}

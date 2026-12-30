@@ -6,7 +6,7 @@ function ia_continuar_plan(){
 		var _borde = array_create(0, 0), _salidas = array_create(0, 0), _q = array_create(0, 0), _lado = array_create(0, 0), _boca = array_create(0, 0)
 		var _sitios = array_create(0, array_create(0, 0)), _cerca = array_create(0, 0), _tomas = array_create(0, null_toma)
 		var _bombas = array_create(0, array_create(0, 0)), _receta = null_receta, e = null_edificio, _siguiente = null_edificio, _vecino = null_edificio
-		var _fuente = null_fuente, _sitio = null_sitio, _plantilla = null_plantilla, _ruta = null_ruta
+		var _fuente = null_fuente, _sitio = null_sitio, _plantilla = null_plantilla, _ruta = null_ruta, _mar = false, _tierra = false
 		var _nuclear = (p.obra.pegado and ia_queue[0][0] = ia_queue_mejorar), _clave = p.obra.pegado ? IA_PEGADO + (_nuclear ? rss_max + p.receta.fabrica : p.receta.rss) : 0, _lejos = 0
 		ia_zonas = p.receta.zonas
 		ia_medir_bloqueo()
@@ -184,14 +184,27 @@ function ia_continuar_plan(){
 			if ++p.pos = array_length(p.obra.tomas){
 				#region Elegir los mejores sitios
 					_lista = is_undefined(p.obra.hueco) ? array_create(0, array_create(4, 0)) : [p.obra.hueco]
-					_distancia = campo_de_equipo(JUGADOR_IA, false).dis
 					_q = p.obra.plantillas[0].piezas[0]
+					_mar = (tag_edificio_fabrica_drones[_q[0]] and tag_dron_marino[_q[4]])
+					_tierra = (tag_edificio_fabrica_drones[_q[0]] and not dron_aereo[_q[4]] and not _mar)
+					_distancia = campo_de_equipo(JUGADOR_IA, _mar).dis
 					len = is_undefined(p.obra.hueco) ? min(xsize - 1, p.ma + IA_TOMA_DISTANCIA) : -1
 					len_2 = min(ysize - 1, p.mb + IA_TOMA_DISTANCIA)
 					for(a = max(0, p.ma - IA_TOMA_DISTANCIA); a <= len; a++)
 						for(b = max(0, p.mb - IA_TOMA_DISTANCIA); b <= len_2; b++)
-							if not is_infinity(ia_grid_tomas[# a, b]) and (_q[0] != id_fabrica_de_drones or dron_aereo[_q[4]] or not is_infinity(_distancia[# a, b]))
-								for(m = 0; m < 2; m++){
+							if not is_infinity(ia_grid_tomas[# a, b]) and (not _tierra or not is_infinity(_distancia[# a, b]))
+								for(m = _mar ? 5 : 1; m >= 0; m--){
+									#region Comprobar que los barcos salen a un agua que llega al enemigo
+										_ok = not _mar
+										for(j = 0; j < 8 and _mar; j += 2){
+											n = a + next_to_cinta_grande[b & 1, m][j]
+											k = b + next_to_cinta_grande[b & 1, m][j + 1]
+											if n >= 0 and k >= 0 and n < xsize and k < ysize and tag_agua[terreno[# n, k]]
+												_ok = not is_infinity(_distancia[# n, k])
+										}
+										if not _ok
+											continue
+									#endregion
 									_lejos = p.obra.plantillas[0].liquido >= 0 ? ia_grid_liquido(p.obra.plantillas[0].liquido, true)[# a, b] : 0
 									if array_length(p.obra.plantillas[0].reserva) > 0
 										_lejos += min(ia_grid_dulce[# a, b], ia_grid_salada[# a, b])

@@ -3,10 +3,10 @@ function load_game_buffer(buffer){
 		var _version = buffer_read(buffer, buffer_u32)
 		var _xsize = 0, _ysize = 0, _bytes = 0, _pos = 0, a = 0, b = 0, c = 0, d = 0, e = 0, len = 0, _mision_actual = 0, _jugador = 0, i = 0, index = 0, dir = 0
 		var len_2 = 0, mask = 0, j = 0, _rss = 0, a1 = 0, b1 = 0, a2 = 0, b2 = 0, hmove = 0, vmove = 0, tipo = 0, radio = 0, _target = 0, _target_build = 0
-		var dis = 0, dmg = 0, _agua = -1, n = 0, humo = false, rastreador = false, isreal = false, _lejos = false, _terrenos = array_create(0, 0)
+		var dis = 0, max_dis = 0, dmg = 0, _agua = -1, n = 0, humo = false, rastreador = false, incendiario = false, isreal = false, _lejos = false, _terrenos = array_create(0, 0)
 		var _mision_counter = array_create(0, 0), _repair_array = array_create(0, 0), temp_edificios_target = array_create(0, 0)
 		var temp_dron_target = array_create(0, 0), temp_array = array_create(0, 0), edificio = null_edificio, flujo = null_flujo, dron = null_dron
-		var municion = null_municion, l = null_linea, _yacimiento = null_yacimiento
+		var municion = null_municion, caida = null_caida, l = null_linea, _yacimiento = null_yacimiento
 		if _version != FILE_VERSION
 			return false
 		mapa = buffer_read(buffer, buffer_s8)
@@ -61,6 +61,7 @@ function load_game_buffer(buffer){
 		misiones_pasadas = real(buffer_read(buffer, buffer_u16))
 		clima = buffer_read(buffer, buffer_u8)
 		clima_change = buffer_read(buffer, buffer_u64)
+		energia_solar = buffer_read(buffer, buffer_f64)
 		clima_vision = (bioma = 1) ? 1 - 0.5 * clima : 1
 		oleadas = bool(buffer_read(buffer, buffer_bool))
 		game_mode = real(buffer_read(buffer, buffer_u8))
@@ -219,6 +220,8 @@ function load_game_buffer(buffer){
 			dron.modo = DRON_IDLE
 			dron.x = real(buffer_read(buffer, buffer_f64))
 			dron.y = real(buffer_read(buffer, buffer_f64))
+			dron.mov_x = real(buffer_read(buffer, buffer_f64))
+			dron.mov_y = real(buffer_read(buffer, buffer_f64))
 			if mask & (1 << c++) dron.vida_max = real(buffer_read(buffer, buffer_f64))
 			dron.vida = dron.vida_max
 			if mask & (1 << c++) dron.vida = real(buffer_read(buffer, buffer_f64))
@@ -291,11 +294,13 @@ function load_game_buffer(buffer){
 			radio = 2500
 			humo = false
 			rastreador = false
+			incendiario = false
 			_target = U16_1
 			_target_build = U16_1
 			_jugador = 2
 			if mask & (1 << c++) tipo = real(buffer_read(buffer, buffer_u8))
 			dis = real(buffer_read(buffer, buffer_f64))
+			max_dis = real(buffer_read(buffer, buffer_f64))
 			dmg = real(buffer_read(buffer, buffer_f64))
 			if mask & (1 << c++) radio = real(buffer_read(buffer, buffer_f64))
 			if mask & (1 << c++) humo = true
@@ -303,9 +308,11 @@ function load_game_buffer(buffer){
 			if mask & (1 << c++) _jugador = real(buffer_read(buffer, buffer_u8))
 			if mask & (1 << c++) _target = buffer_read(buffer, buffer_u16)
 			if mask & (1 << c++) _target_build = buffer_read(buffer, buffer_u16)
-			municion = add_municion(a, b, hmove, vmove, tipo, dis, dmg, radio,,, humo, rastreador, _jugador)
+			if mask & (1 << c++) incendiario = true
+			municion = add_municion(a, b, hmove, vmove, tipo, dis, dmg, radio,,, humo, rastreador, _jugador, incendiario)
 			municion.x = a
 			municion.y = b
+			municion.dis_max = max_dis
 			municion.origen_x = a
 			municion.origen_y = b
 			array_push(municiones, municion)
@@ -313,6 +320,19 @@ function load_game_buffer(buffer){
 				municion.target = drones[_target]
 			if _target_build != U16_1
 				municion.target_build = edificios_totales[_target_build]
+		}
+		repeat(real(buffer_read(buffer, buffer_u16))){
+			caida = {x : 0, y : 0, vel : 0, rumbo : 0, dir : 0, giro : 0, index : 0, jugador : 0, time : 0}
+			caida.x = real(buffer_read(buffer, buffer_f64))
+			caida.y = real(buffer_read(buffer, buffer_f64))
+			caida.vel = real(buffer_read(buffer, buffer_f64))
+			caida.rumbo = real(buffer_read(buffer, buffer_f64))
+			caida.dir = real(buffer_read(buffer, buffer_f64))
+			caida.giro = real(buffer_read(buffer, buffer_s8))
+			caida.index = real(buffer_read(buffer, buffer_u8))
+			caida.jugador = real(buffer_read(buffer, buffer_u8))
+			caida.time = real(buffer_read(buffer, buffer_u8))
+			array_push(caidas, caida)
 		}
 		//Frecuencias
 		b = buffer_read(buffer, buffer_u8)
@@ -503,15 +523,17 @@ function load_game_buffer(buffer){
 							temp_array[j] = real(buffer_read(buffer, buffer_s16))
 						ia_rutas_mula[i] = temp_array
 					}
-					for(i = 0; i < 2; i++)
+					ia_sin_toma = array_create(dron_max, -1)
+					for(i = 0; i < dron_max; i++)
 						ia_sin_toma[i] = real(buffer_read(buffer, buffer_s8))
 				#endregion
 				ia_medir_agua()
 				ia_sincronizar()
 			}
 		#endregion
-		if clima and sonido
-			audio_play_sound(bioma = bioma_pradera ? snd_rain : snd_wind, 0, true)
+		audio_stop_sound(snd_rain)
+		audio_stop_sound(snd_wind)
+		clima_volumen = 0
 		return true
 	}
 }

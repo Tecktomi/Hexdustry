@@ -4,7 +4,7 @@ function step(){
 		var temp_script = -1, _continuar = 0, _equipo = 0, _produce = 0, msg = 0, trazo = 0, _dron_count = 0, len_2 = 0, max_dis = 0, _oleada_forzada = false
 		var _perdida = 0, _total = 0, _ganado = 0, _puntos = array_create(0, 0)
 		var _ataque = false, temp_array_real = array_create(0, 0), temp_complex_list = array_create(0, 0), _dron_order = array_create(0, 0)
-		var _grupo = array_create(0, null_dron), cambio = null_cambio, edificio = null_edificio, municion = null_municion, target = null_dron, red = null_red
+		var _grupo = array_create(0, null_dron), cambio = null_cambio, edificio = null_edificio, municion = null_municion, caida = null_caida, _avance = 0, _caida_x = 0, _caida_y = 0, target = null_dron, red = null_red
 		var flujo = null_flujo, temp_explosion = null_explosion, dron = null_dron
 		//Detenerse por LAG
 		if online and not servidor and timer + LAG > server_timer
@@ -169,18 +169,20 @@ function step(){
 				//Colisión Edificio
 				if muna >= 0 and munb >= 0 and muna < xsize and munb < ysize and edificio_bool[# muna, munb]{
 					edificio = edificio_id[# muna, munb]
-					if _tipo != municion_tipo_perforadora and aliados[# edificio.jugador, municion.jugador]{
-						municion.dis = 0
-						if _tipo = municion_tipo_fuego{
+					if _tipo != municion_tipo_mortero and aliados[# edificio.jugador, municion.jugador]{
+						if municion.incendiario{
 							if edificio.fuego = 0
 								array_disorder_push(edificios_fuego, edificio, ptre_fuego)
 							edificio.fuego = 300
 						}
-						break
+						if _tipo != municion_tipo_perforadora{
+							municion.dis = 0
+							break
+						}
 					}
 				}
 				//Colisión Dron
-				if _tipo != municion_tipo_fuego and _tipo != municion_tipo_perforadora and target != null_dron and target.vida > 0 and muna = target.a and munb = target.b{
+				if _tipo != municion_tipo_gas and _tipo != municion_tipo_perforadora and _tipo != municion_tipo_mortero and target != null_dron and target.vida > 0 and muna = target.a and munb = target.b{
 					municion.dis = 0
 					break
 				}
@@ -193,22 +195,53 @@ function step(){
 					munb = xytob(municion.x, municion.y)
 				}
 				swap_pop(municiones, a)
-				//Daño unidad
-				if target != null_dron and target.vida > 0{
-					if _tipo = municion_tipo_fuego
-						aplicar_efecto(1, 120, target)
-					else
-						herir_hexagono(muna, munb, _dmg,, municion.jugador)
+				if _tipo = municion_tipo_mortero
+					herir_hexagono(muna, munb, _dmg,, _jugador)
+				else{
+					//Daño unidad
+					if target != null_dron and target.vida > 0{
+						if municion.incendiario
+							aplicar_efecto(1, 120, target)
+						if _tipo != municion_tipo_gas
+							herir_hexagono(muna, munb, _dmg,, _jugador)
+					}
+					//Daño edificio
+					if municion.target_build != null_edificio and municion.target_build.vida > 0
+						herir_hexagono(muna, munb, _dmg,, _jugador)
 				}
-				//Daño edificio
-				if municion.target_build != null_edificio and municion.target_build.vida > 0
-					herir_hexagono(muna, munb, _dmg,, municion.jugador)
-				if _tipo = municion_tipo_misil
-					explosion(municion.x, municion.y, municion.target_build, municion.radio,,, _jugador)
-				else if _tipo = municion_tipo_misil_incendiario
-					explosion(municion.x, municion.y, municion.target_build, municion.radio,, true, _jugador)
+				if _tipo = municion_tipo_misil or _tipo = municion_tipo_mortero
+					explosion(municion.x, municion.y, municion.target_build, municion.radio,, municion.incendiario, _jugador)
 			}
 		}
+		#region Caída y hundimiento de drones
+			for(a = array_length(caidas) - 1; a >= 0; a--){
+				caida = caidas[a]
+				caida.time--
+				if dron_aereo[caida.index]{
+					caida.rumbo += caida.giro * CAIDA_CURVA / CAIDA_TIEMPO
+					caida.dir += caida.giro * CAIDA_GIRO / CAIDA_TIEMPO
+					_avance = caida.vel * lerp(CAIDA_FRENO, 1, caida.time / CAIDA_TIEMPO)
+					caida.x += lengthdir_x(_avance, caida.rumbo)
+					caida.y += lengthdir_y(_avance, caida.rumbo)
+					if grafic_humo and caida.time mod CAIDA_HUMO = 0
+						array_push(humos, add_particula(caida.x, caida.y, xytoa(caida.x, caida.y), xytob(caida.x, caida.y), sim_random_range(-1, 1), sim_random_range(-1, 1), sim_irandom_range(30, 50)))
+				}
+				else{
+					_avance = caida.vel * caida.time / HUNDIMIENTO_TIEMPO
+					_caida_x = caida.x + lengthdir_x(_avance, caida.rumbo)
+					_caida_y = caida.y + lengthdir_y(_avance, caida.rumbo)
+					if pos_libre(_caida_x, _caida_y, tag_agua){
+						caida.x = _caida_x
+						caida.y = _caida_y
+					}
+				}
+				if caida.time <= 0{
+					swap_pop(caidas, a)
+					if dron_aereo[caida.index]
+						explosion(caida.x, caida.y,, CAIDA_RADIO + CAIDA_RADIO_VIDA * dron_vida_max[caida.index], CAIDA_DMG * dron_vida_max[caida.index],, -1)
+				}
+			}
+		#endregion
 		//Oleadas
 		_oleada_forzada = accion_activa[accion_oleada]
 		accion_activa[accion_oleada] = false
@@ -224,7 +257,8 @@ function step(){
 				}
 				_ataque = true
 				temp_complex_list = get_size(spawn_x, spawn_y, 0, 7)
-				len = min(array_length(temp_complex_list), ++oleada_count + 2)
+				oleada_count++
+				len = min(OLEADA_FUERZA_MAX, floor(oleada_count + 2 + OLEADA_CUADRATICO * sqr(oleada_count)))
 				i = 0
 				_dron_count = 0
 				#region Traer una Mula en lugar de un par de unidades
@@ -466,10 +500,6 @@ function step(){
 			clima_change += irandom_range(6_000, 12_000)
 			if bioma = bioma_desierto
 				clima_vision = 1 - 0.5 * clima
-			audio_stop_sound(snd_rain)
-			audio_stop_sound(snd_wind)
-			if clima and sonido
-				audio_play_sound(bioma = bioma_pradera ? snd_rain : snd_wind, 0, true)
 		}
 		sim_random(0x7FFFFFFF, 0)
 		random_set_seed(_seed_vista)

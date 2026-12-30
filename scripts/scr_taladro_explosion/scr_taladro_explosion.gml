@@ -6,7 +6,7 @@ function scr_taladro_explosion(edificio = control.null_edificio){
 			if edificio.carga_total < edificio_carga_max[index]{
 				edificio.proceso += 1 + 0.4 * edificio.modulo
 				if edificio.proceso >= edificio_proceso[index]{
-					sound_play(snd_explosion, edificio.center_x, edificio.center_y)
+					sound_play(snd_explosion, edificio.center_x, edificio.center_y,,, 1)
 					edificio.carga[idr_explosivo]--
 					edificio.carga_total--
 					temp_list = get_size(edificio.a, edificio.b, edificio.dir, edificio_size[index] + 2)

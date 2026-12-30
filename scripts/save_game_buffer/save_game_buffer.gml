@@ -2,7 +2,7 @@ function save_game_buffer(buffer){
 	with control{
 		var _bytes = 0, _pos = 0, len = 0, a = 0, b = 0, c = 0, len_2 = 0, i = 0, mask = 0, j = 0, len_3 = 0, _repair_array = array_create(0, 0)
 		var temp_array = array_create(0, 0), q = array_create(0, 0), edificio = null_edificio, dron = null_dron, red = null_red, flujo = null_flujo
-		var municion = null_municion, d = null_yacimiento, l = null_linea
+		var municion = null_municion, caida = null_caida, d = null_yacimiento, l = null_linea
 		buffer_write(buffer, buffer_u32, FILE_VERSION)
 		if tutorial > 0
 			buffer_write(buffer, buffer_s8, -1 - tutorial)
@@ -43,6 +43,7 @@ function save_game_buffer(buffer){
 		buffer_write(buffer, buffer_u16, misiones_pasadas)
 		buffer_write(buffer, buffer_u8, clima)
 		buffer_write(buffer, buffer_u64, clima_change)
+		buffer_write(buffer, buffer_f64, energia_solar)
 		buffer_write(buffer, buffer_bool, oleadas)
 		buffer_write(buffer, buffer_u8, game_mode)
 		buffer_write(buffer, buffer_u8, EQUIPO_LIMIT)
@@ -213,6 +214,8 @@ function save_game_buffer(buffer){
 			c = 0
 			buffer_write(buffer, buffer_f64, real(dron.x))
 			buffer_write(buffer, buffer_f64, real(dron.y))
+			buffer_write(buffer, buffer_f64, real(dron.mov_x))
+			buffer_write(buffer, buffer_f64, real(dron.mov_y))
 			if mask & (1 << c++) buffer_write(buffer, buffer_f64, real(dron.vida_max))
 			if mask & (1 << c++) buffer_write(buffer, buffer_f64, real(dron.vida))
 			if mask & (1 << c++) buffer_write(buffer, buffer_u16, real(dron.target.punteros[ptre_total]))
@@ -263,10 +266,12 @@ function save_game_buffer(buffer){
 			mask |= (municion.jugador != 2) << c++
 			mask |= (municion.target != null_dron) << c++
 			mask |= (municion.target_build != null_edificio) << c++
+			mask |= (municion.incendiario) << c++
 			buffer_write(buffer, buffer_u8, mask)
 			c = 0
 			if mask & (1 << c++) buffer_write(buffer, buffer_u8, real(municion.tipo))
 			buffer_write(buffer, buffer_f64, real(municion.dis))
+			buffer_write(buffer, buffer_f64, real(municion.dis_max))
 			buffer_write(buffer, buffer_f64, real(municion.dmg))
 			if mask & (1 << c++) buffer_write(buffer, buffer_f64, real(municion.radio))
 			c++
@@ -274,6 +279,20 @@ function save_game_buffer(buffer){
 			if mask & (1 << c++) buffer_write(buffer, buffer_u8, real(municion.jugador))
 			if mask & (1 << c++) buffer_write(buffer, buffer_u16, real(municion.target.punteros[ptrd_total]))
 			if mask & (1 << c++) buffer_write(buffer, buffer_u16, real(municion.target_build.punteros[ptre_total]))
+		}
+		len = array_length(caidas)
+		buffer_write(buffer, buffer_u16, len)
+		for(a = 0; a < len; a++){
+			caida = caidas[a]
+			buffer_write(buffer, buffer_f64, real(caida.x))
+			buffer_write(buffer, buffer_f64, real(caida.y))
+			buffer_write(buffer, buffer_f64, real(caida.vel))
+			buffer_write(buffer, buffer_f64, real(caida.rumbo))
+			buffer_write(buffer, buffer_f64, real(caida.dir))
+			buffer_write(buffer, buffer_s8, real(caida.giro))
+			buffer_write(buffer, buffer_u8, real(caida.index))
+			buffer_write(buffer, buffer_u8, real(caida.jugador))
+			buffer_write(buffer, buffer_u8, real(caida.time))
 		}
 		//Frecuencias
 		b = 0
@@ -467,7 +486,7 @@ function save_game_buffer(buffer){
 				for(i = 0; i < len; i++)
 					for(j = 0; j < 7; j++)
 						buffer_write(buffer, buffer_s16, ia_rutas_mula[i][j])
-				for(i = 0; i < 2; i++)
+				for(i = 0; i < dron_max; i++)
 					buffer_write(buffer, buffer_s8, ia_sin_toma[i])
 			#endregion
 		#endregion

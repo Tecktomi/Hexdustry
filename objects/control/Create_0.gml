@@ -20,9 +20,9 @@ randomize()
 #region MACROS
 	#region VERSION
 		#macro ESCENARIO_VERSION 2026_12_26
-		#macro FILE_VERSION 2027_01_04
+		#macro FILE_VERSION 2027_01_07
 		#macro PROCESADOR_VERSION 2026_10_02
-		#macro GRABACION_VERSION 2027_01_14
+		#macro GRABACION_VERSION 2027_01_17
 	#endregion
 	#region RANGE
 		#macro CABLE_RANGE 90
@@ -46,9 +46,45 @@ randomize()
 	#region MUNICION
 		#macro municion_tipo_normal 0
 		#macro municion_tipo_misil 1
-		#macro municion_tipo_fuego 2
-		#macro municion_tipo_misil_incendiario 3
+		#macro municion_tipo_gas 2
+		#macro municion_tipo_mortero 3
 		#macro municion_tipo_perforadora 4
+		#macro MORTERO_SOMBRA 3
+		#macro MORTERO_VELOCIDAD 10
+		#macro MORTERO_VELOCIDAD_TITAN 6
+		#macro MORTERO_BALA 3
+		#macro MARCA_RADIO 20
+	#endregion
+	#region TONO
+		#macro TONO_MIN 0.9
+		#macro TONO_MAX 1.1
+		#macro TONO_MORTERO 0.5
+		#macro TONO_VOLUMEN 0.2
+	#endregion
+	#region MUERTE DE DRONES
+		#macro DRON_SOMBRA 20
+		#macro CAIDA_TIEMPO 75
+		#macro CAIDA_FRENO 0.5
+		#macro CAIDA_CURVA 15
+		#macro CAIDA_GIRO 100
+		#macro CAIDA_ESCALA 0.5
+		#macro CAIDA_HUMO 2
+		#macro CAIDA_DMG 2
+		#macro CAIDA_RADIO 40
+		#macro CAIDA_RADIO_VIDA 0.1
+		#macro HUNDIMIENTO_TIEMPO 120
+		#macro HUNDIMIENTO_VELOCIDAD 0.5
+	#endregion
+	#region PATAS DEL TITÁN
+		#macro PATA_CANTIDAD 4
+		#macro PATA_SIZE 7
+		#macro PATA_LARGO 36
+		#macro PATA_REPOSO 32
+		#macro PATA_HOLGURA 6
+		#macro PATA_PASO 10
+		#macro PATA_ADELANTO 1.2
+		#macro PATA_VELOCIDAD 0.2
+		#macro PATA_LEJOS 90
 	#endregion
 	#region MENUS
 		#macro MENU_PRINCIPAL 0
@@ -593,6 +629,8 @@ L = {}
 	camx = (xsize * 48 - room_width) / 2
 	camy = (ysize * 14 - room_height) / 2
 	oleada_count = 0
+	#macro OLEADA_CUADRATICO 0.05
+	#macro OLEADA_FUERZA_MAX 150
 	keyboard_step = 0
 	pre_build_list = array_create(0, [0, 0])
 	pre_build_list_cruce = array_create(0, false)
@@ -747,6 +785,9 @@ L = {}
 	clima = 0
 	clima_change = irandom_range(6_000, 12_000)
 	clima_step = 0
+	#macro CLIMA_FUNDIDO 240
+	clima_volumen = 0
+	clima_sonido = -1
 	clima_vision = 1
 	clima_array = array_create(200, 0)
 	fuegos_color = array_create(50)
@@ -1318,7 +1359,6 @@ L = {}
 	#macro IA_ENERGIA_CENTRAL 120
 	#macro IA_MEJORAR_CINTAS 0
 	#macro IA_MEJORAR_ENERGIA 1
-	#macro IA_MEJORAR_EJERCITO 2
 	#macro IA_MEJORAR_ACIDO 3
 	#macro IA_MEJORAR_BATERIAS 4
 	#macro IA_MEJORAR_MEZCLA 5
@@ -1343,7 +1383,7 @@ L = {}
 	#macro IA_PETROLEO_ALCANCE 100
 	#macro IA_TOMA_SALTO 15
 	#macro IA_PUNTOS_EJERCITO 0.5
-	#macro IA_MEJORAR_MULAS 7
+	#macro IA_PUNTOS_AEREO 0.3
 	#macro IA_PUNTOS_MULAS 0.8
 	#macro IA_MULA_RUTAS 3
 	#macro IA_RUTAS_NUCLEO 0.5
@@ -1366,6 +1406,9 @@ L = {}
 	#macro IA_MEJORAR_REFINAR 60
 	#macro IA_MEJORAR_ENRIQUECER 61
 	#macro IA_MEJORAR_SILO 62
+	#macro IA_MEJORAR_DRON 70
+	#macro IA_BARCO_ALCANCE 40
+	#macro IA_BARCO_COSTA 15
 	#macro IA_NUCLEAR_MARGEN 25
 	#macro IA_NUCLEAR_PESO 3
 	#macro IA_NUCLEAR_BOMBAS 2
@@ -1422,7 +1465,7 @@ L = {}
 	#macro IA_TORRE_INTENTOS 3
 	#macro IA_LASER_INTENTOS 2
 	ia_rutas_mula = array_create(0, array_create(7, 0))
-	ia_sin_toma = array_create(2, -1)
+	ia_sin_toma = array_create(0, -1)
 	ia_mulas_posibles = false
 	ia_chunk_municion = ds_grid_create(chunk_xsize, chunk_ysize)
 	ia_grid_municion = ds_grid_create(chunk_xsize, chunk_ysize)
@@ -1963,6 +2006,18 @@ for(a = 0; a < EQUIPOS; a++)
 //Disparos
 null_municion = add_municion()
 municiones = array_create(0, null_municion)
+null_caida = {
+	x : 0,
+	y : 0,
+	vel : 0,
+	rumbo : 0,
+	dir : 0,
+	giro : 0,
+	index : 0,
+	jugador : 0,
+	time : 0
+}
+caidas = array_create(0, null_caida)
 #region Tipos de Disparos
 	armas = [
 		[{recurso : idr_cobre, cantidad : 0.15, dmg : 6}, {recurso : idr_hierro, cantidad : 0.15, dmg : 10}, {recurso : idr_aluminio, cantidad : 0.15, dmg : 15}],
@@ -2707,6 +2762,18 @@ edificio_key[id_recurso_infinito] = "1Z"
 			tag_drones_de_ataque[idd_titan] = true
 			tag_drones_de_ataque[idd_bombardero] = true
 		#endregion
+		#region dron_target_air
+			tag_dron_target_air = array_create(dron_max, true)
+			tag_dron_target_air[idd_titan] = false
+			tag_dron_target_air[idd_destructor] = false
+		#endregion
+		#region dron_tono
+			dron_tono = array_create(dron_max, 0)
+			dron_tono[idd_helicoptero] = 0.8
+			dron_tono[idd_tanque] = 0.7
+			dron_tono[idd_destructor] = 0.6
+			dron_tono[idd_titan] = 0.5
+		#endregion
 		#region dron_marino
 			tag_dron_marino = array_create(dron_max, false)
 			tag_dron_marino[idd_barco] = true
@@ -2922,6 +2989,10 @@ edificio_key[id_recurso_infinito] = "1Z"
 			tag_edificio_solido[id_overflow] = false
 			tag_edificio_solido[id_cruce] = false
 			tag_edificio_solido[id_mina] = false
+		#endregion
+		#region edificio_target_air
+			tag_edificio_target_air = array_create(edificio_max, true)
+			tag_edificio_target_air[id_mortero] = false
 		#endregion
 		#region edificio_fabrica_drones
 			tag_edificio_fabrica_drones = array_create(edificio_max, false)
@@ -3443,7 +3514,7 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			ia_consumo[id_laser] *= IA_LASER_CONSUMO
 			ia_consumo[id_silo_de_misiles] *= IA_SILO_CONSUMO
 			ia_consumo[id_planta_quimica] = 80
-			ia_dron = idd_arana
+			ia_ejercito = [[idd_mula], [idd_tanque, idd_arana, idd_barco], [idd_helicoptero, idd_kamikaze]]
 			ia_para_mulas = array_concat(dron_precio_id[idd_mula], edificio_precio_id[id_puerto_de_carga])
 			ia_opcionales = [idr_sal, idr_alumina]
 			ia_potencia = array_create(rss_max, array_create(0, array_create(2, 0)))
@@ -3767,9 +3838,6 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			ia_subproducto[idr_explosivo] = id_planta_quimica
 			ia_subproducto[idr_plastico] = id_refineria_de_petroleo
 			#region Receta del ácido
-				ia_receta_dron = variable_clone(null_receta)
-				ia_receta_dron.rss = -1
-				ia_receta_dron.fabrica = id_fabrica_de_drones
 				ia_receta_acido = variable_clone(null_receta)
 				ia_receta_acido.rss = -1
 				ia_receta_acido.fabrica = id_planta_quimica
@@ -3783,6 +3851,28 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			#region Recetas del misil nuclear
 				ia_receta_mejora = array_create(100, null_receta)
 				ia_receta_mejora[IA_MEJORAR_ACIDO] = ia_receta_acido
+				#region Recetas de las fábricas de drones
+					for(i = array_length(ia_ejercito) - 1; i >= 0; i--)
+						for(j = array_length(ia_ejercito[i]) - 1; j >= 0; j--){
+							k = ia_ejercito[i, j]
+							_receta = variable_clone(null_receta)
+							_receta.rss = -1
+							_receta.fabrica = array_contains(fabrica_de_drones_array, k) ? id_fabrica_de_drones : id_fabrica_de_drones_grande
+							_receta.edificios = [id_tunel, _receta.fabrica]
+							_receta.zonas = IA_ZONA_CARBON
+							if _receta.fabrica = id_fabrica_de_drones_grande{
+								_receta.liquido = idl_acido
+								array_push(_receta.edificios, id_tuberia)
+							}
+							len_2 = array_length(dron_precio_id[k])
+							for(m = 0; m < len_2; m++)
+								array_push(_receta.entradas, [dron_precio_id[k, m]])
+							len_2 = tag_dron_marino[k] ? 6 : 2
+							for(m = 0; m < len_2; m++)
+								array_push(_receta.plantillas, {piezas : [[_receta.fabrica, m, 0, 0, k]], boca : 0, toma : 0, desecho : -1, salida : array_create(0, 0), reserva : array_create(0, 0), liquido : _receta.liquido, bombas : 0, evaporar : false})
+							ia_receta_mejora[IA_MEJORAR_DRON + k] = _receta
+						}
+				#endregion
 				_receta = variable_clone(null_receta)
 				_receta.rss = idr_uranio_enriquecido
 				_receta.fabrica = id_refineria_de_metales
@@ -3914,16 +4004,13 @@ dron_sort = ordenar_nombres(dron_nombre, dron_max)
 			len_2 = array_length(ia_emisores)
 			for(i = 0; i < len_2; i++)
 				ia_emite[ia_emisores[i]] = true
-			_lista = [id_turbina, id_fabrica_de_drones, id_refineria_de_metales, id_planta_de_enriquecimiento, id_silo_de_misiles]
+			_lista = [id_turbina, id_fabrica_de_drones, id_refineria_de_metales, id_planta_de_enriquecimiento, id_silo_de_misiles, id_fabrica_de_drones_grande]
 			len_2 = array_length(_lista)
 			for(i = 0; i < len_2; i++)
 				if i > 1 or array_contains(ia_tacticas, _lista[i]){
 					ia_es_industria[_lista[i]] = true
 					array_push(ia_industrias, _lista[i])
 				}
-			ia_plantillas_ejercito = array_create(0, null_plantilla)
-			for(i = 0; i < 2; i++)
-				array_push(ia_plantillas_ejercito, {piezas : [[id_fabrica_de_drones, i, 0, 0]], boca : 0, toma : 0, desecho : -1, salida : array_create(0, 0), reserva : array_create(0, 0), liquido : -1, bombas : 0, evaporar : false})
 		#endregion
 		#region Plantillas de central
 			_size = edificio_size[id_turbina]

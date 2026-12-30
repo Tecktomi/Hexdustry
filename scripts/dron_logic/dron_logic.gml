@@ -21,8 +21,6 @@ function dron_logic(){
 			dron_a = clamp(_ra, 0, xsize - 1)
 			dron_b = clamp(_rb, 0, ysize - 1)
 			_fuera = dron_a != _ra or dron_b != _rb
-			dron.mov_x = 0
-			dron.mov_y = 0
 			index = dron.index
 			vel = dron_vel[index]
 			chunk_x = dron.chunk_x
@@ -55,6 +53,8 @@ function dron_logic(){
 				delete_dron(dron)
 				continue
 			}
+			dron.mov_x = 0
+			dron.mov_y = 0
 			if dron_x < 0
 				dron.x++
 			else if dron_x > xsize * 48
@@ -488,6 +488,8 @@ function dron_logic(){
 										temp_chunk_dron = ds_grid_get(chunk_dron_jugador[c], u, v)
 										for(i = array_length(temp_chunk_dron) - 1; i >= 0; i--){
 											temp_dron = temp_chunk_dron[i]
+											if dron_aereo[temp_dron.index] and not tag_dron_target_air[index]
+												continue
 											temp_dis = point_distance(dron_x, dron_y, temp_dron.x, temp_dron.y)
 											if temp_dis < closest_dis{
 												closest_dis = temp_dis

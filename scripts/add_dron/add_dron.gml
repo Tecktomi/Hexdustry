@@ -43,7 +43,8 @@ function add_dron(a, b, index, _jugador = jugador, def = false, _oleada = false)
 			celda_v : 0,
 			orden : -1,
 			mov_x : 0,
-			mov_y : 0
+			mov_y : 0,
+			patas : array_create(0, 0)
 		}
 		var temp_complex = array_create(0, 0)
 		if def

@@ -20,7 +20,7 @@ function ia_step(){
 		var _floja = {edificio : null_edificio, falta : 0}, _otro = null_edificio, _receptor = null_edificio, _bateria = {red : null_red, faltan : 0}
 		var _potencia = {edificios : array_create(0, null_edificio), cintas : array_create(0, null_edificio), seca : false}, _receta = undefined, _salida = undefined
 		var _construye = (timer mod ia_dificultad.construir = 0), _planifica = (timer mod ia_dificultad.planificar = 0), _espera_max = IA_TEMPORIZADOR div ia_dificultad.planificar
-		var _silos = array_create(0, null_edificio), _urge = false
+		var _silos = array_create(0, null_edificio), _urge = false, _sobras = false, _secundaria = false, _tiene = 0
 		var _meta = null_meta, _total = array_create(0, 0), _fabrica_parada = undefined, _cuello = {puntos : 0, camino : array_create(0, 0)}
 		#region Medir ingresos
 			for(i = 0; i < rss_max; i++)
@@ -173,48 +173,84 @@ function ia_step(){
 				_salud = max(_salud, ia_personalidad.salud)
 				#region Proponer las fábricas de drones
 					_mejoras = ia_mejoras
-					for(i = 0; i < 2; i++){
-						_dron = (i = 0) ? idd_mula : ia_dron
-						_puntos = (i = 0) ? IA_PUNTOS_MULAS : IA_PUNTOS_EJERCITO * ia_personalidad.ejercito
-						_libre = (i = 0) ? ia_mulas_posibles : (array_contains(ia_tacticas, id_fabrica_de_drones) and terreno_caminable[terreno[# spawn_x, spawn_y]] and not is_infinity(campo_de_equipo(JUGADOR_IA, false).dis[# spawn_x, spawn_y]))
-						_lista = edificios_jugador_index[JUGADOR_IA, id_fabrica_de_drones]
-						for(k = array_length(_lista) - 1; k >= 0 and _libre; k--)
-							if _lista[k].select = _dron{
-								_libre = false
-								#region Vender la que ya no puede recibir algún material
-									r = ia_receta_dron
-									r.entradas = array_create(0, array_create(0, 0))
-									len = array_length(dron_precio_id[_dron])
-									for(j = 0; j < len; j++)
-										array_push(r.entradas, [dron_precio_id[_dron, j]])
-									_incompleta = (ia_orden_activa and ia_queue[0][0] = ia_queue_mejorar) ? undefined : ia_fabrica_parada(_lista[k], r)
-									if not is_undefined(_incompleta){
-										ia_vender(_lista[k])
+					for(i = 0; i < 3; i++){
+						_libre = true
+						_tiene = -1
+						len_2 = array_length(ia_ejercito[i])
+						#region Vender la que ya no puede recibir algún material o ya tiene reemplazo
+							for(n = 0; n < len_2 and _libre; n++){
+								_dron = ia_ejercito[i, n]
+								r = ia_receta_mejora[IA_MEJORAR_DRON + _dron]
+								_lista = edificios_jugador_index[JUGADOR_IA, r.fabrica]
+								for(k = array_length(_lista) - 1; k >= 0; k--)
+									if _lista[k].select = _dron
 										break
+								if k < 0
+									continue
+								if ia_orden_activa and ia_queue[0][0] = ia_queue_mejorar
+									_libre = true
+								else if _tiene < 0
+									_libre = is_undefined(ia_fabrica_parada(_lista[k], r))
+								else
+									_libre = (array_length(drones_jugador_index[JUGADOR_IA, ia_ejercito[i, _tiene]]) = 0)
+								if not _libre
+									ia_vender(_lista[k])
+								if _tiene < 0
+									_tiene = n
+							}
+						#endregion
+						_secundaria = (i = 2 and (ia_dron_posible(idd_arana) or ia_dron_posible(idd_barco)))
+						_puntos = (i = 0) ? IA_PUNTOS_MULAS : (_secundaria ? IA_PUNTOS_AEREO : IA_PUNTOS_EJERCITO) * ia_personalidad.ejercito
+						for(n = 0; n < len_2 and _libre; n++){
+							_dron = ia_ejercito[i, n]
+							r = ia_receta_mejora[IA_MEJORAR_DRON + _dron]
+							if _tiene >= 0 and r.fabrica = ia_receta_mejora[IA_MEJORAR_DRON + ia_ejercito[i, _tiene]].fabrica
+								break
+							_sobras = (_secundaria or r.liquido >= 0)
+							_ok = (i = 0) ? ia_mulas_posibles : (array_contains(ia_tacticas, id_fabrica_de_drones) and ia_dron_posible(_dron))
+							_reparar = repair_array[JUGADOR_IA]
+							len = array_length(_reparar)
+							for(k = 0; k < len and _ok; k += REPAIR_SIZE)
+								_ok = (_reparar[k + 2] != r.fabrica)
+							for(k = array_length(dron_precio_id[_dron]) - 1; k >= 0 and _ok; k--)
+								if ia_ritmo[dron_precio_id[_dron, k]] < equipo_dron_precio_num[JUGADOR_IA][_dron, k] * IA_EJERCITO_RITMO{
+									_ok = false
+									if i > 0 and not _sobras and ia_personalidad.ejercito > 1
+										_demanda[dron_precio_id[_dron, k]] = IA_DEMANDA_PESO
+								}
+							if _ok and _sobras{
+								#region Usar solo lo que le sobra a la meta, al silo y a las tuberías de Ácido
+									_ok = ia_sobra(dron_precio_id[_dron], equipo_dron_precio_num[JUGADOR_IA][_dron], _meta.reserva)
+									_silos = edificios_jugador_index[JUGADOR_IA, id_silo_de_misiles]
+									for(j = array_length(_silos) - 1; j >= 0; j--)
+										for(k = array_length(dron_precio_id[_dron]) - 1; k >= 0 and _ok; k--)
+											_ok = (_silos[j].carga[dron_precio_id[_dron, k]] >= _silos[j].carga_max[dron_precio_id[_dron, k]])
+									if _ok and r.liquido = idl_acido{
+										_lista = ia_plantas(0)
+										for(k = array_length(_lista) - 1; k >= 0; k--)
+											if 2 * _lista[k].flujo.almacen >= _lista[k].flujo.almacen_max
+												break
+										_ok = (k >= 0)
 									}
 								#endregion
 							}
-						_reparar = repair_array[JUGADOR_IA]
-						len = array_length(_reparar)
-						for(k = 0; k < len and _libre; k += REPAIR_SIZE)
-							_libre = (_reparar[k + 2] != id_fabrica_de_drones)
-						for(k = array_length(dron_precio_id[_dron]) - 1; k >= 0 and _libre; k--)
-							if ia_ritmo[dron_precio_id[_dron, k]] < equipo_dron_precio_num[JUGADOR_IA][_dron, k] * IA_EJERCITO_RITMO{
-								_libre = false
-								if i = 1 and ia_personalidad.ejercito > 1
-									_demanda[dron_precio_id[_dron, k]] = IA_DEMANDA_PESO
-							}
-						if _libre{
-							if not ia_desbloqueado(id_fabrica_de_drones) or not ia_desbloqueado(id_tunel)
-								_mejoras = array_concat(_mejoras, [[id_tunel, _puntos], [id_fabrica_de_drones, _puntos]])
-							else if ia_sin_toma[i] >= 0{
-								if ia_orden_fallos[ia_queue_producir * 100 + ia_sin_toma[i]] = 0
-									ia_proponer(_ordenes, ia_queue_producir, ia_sin_toma[i], _puntos * _salud)
+							for(k = _ok ? array_length(r.edificios) - 1 : -1; k >= 0; k--)
+								if not ia_desbloqueado(r.edificios[k]){
+									_mejoras = array_concat(_mejoras, [[r.edificios[k], _puntos]])
+									_ok = false
+								}
+							if not _ok
+								continue
+							if ia_sin_toma[_dron] >= 0{
+								if ia_orden_fallos[ia_queue_producir * 100 + ia_sin_toma[_dron]] = 0 and is_undefined(ia_requisito(ia_receta(ia_sin_toma[_dron])))
+									ia_proponer(_ordenes, ia_queue_producir, ia_sin_toma[_dron], _puntos * _salud)
 								else
-									ia_sin_toma[i] = -1
+									ia_sin_toma[_dron] = -1
 							}
-							else if not ia_demandar(_demanda, edificio_precio_id[id_fabrica_de_drones], equipo_precio_num[JUGADOR_IA][id_fabrica_de_drones])
-								ia_proponer(_ordenes, ia_queue_mejorar, (i = 0) ? IA_MEJORAR_MULAS : IA_MEJORAR_EJERCITO, _puntos * _salud)
+							else if (_sobras ? is_comprable(edificio_precio_id[r.fabrica], equipo_precio_num[JUGADOR_IA][r.fabrica], JUGADOR_IA, false) : not ia_demandar(_demanda, edificio_precio_id[r.fabrica], equipo_precio_num[JUGADOR_IA][r.fabrica])) and ia_sobra(edificio_precio_id[r.fabrica], equipo_precio_num[JUGADOR_IA][r.fabrica], _meta.reserva) and timer >= ia_orden_espera[ia_queue_mejorar * 100 + IA_MEJORAR_DRON + _dron]{
+								ia_proponer(_ordenes, ia_queue_mejorar, IA_MEJORAR_DRON + _dron, _puntos * _salud)
+								break
+							}
 						}
 					}
 				#endregion
@@ -1346,13 +1382,12 @@ function ia_step(){
 						ia_cancelar_proyecto()
 					#endregion
 				}
-				else if _dato = IA_MEJORAR_EJERCITO or _dato = IA_MEJORAR_MULAS{
+				else if _dato >= IA_MEJORAR_DRON{
 					#region Planear la fábrica de drones
-						_dron = (_dato = IA_MEJORAR_MULAS) ? idd_mula : ia_dron
-						_plantillas = variable_clone(ia_plantillas_ejercito)
-						for(k = array_length(_plantillas) - 1; k >= 0; k--)
-							_plantillas[k].piezas[0][4] = _dron
-						if ia_planear_tomas({zonas : IA_ZONA_CARBON, liquido : -1, ore : -1}, _plantillas, -1, dron_precio_id[_dron], ia_orden_fallos[ia_queue_mejorar * 100 + _dato], _tiles_usados)
+						r = ia_receta_mejora[_dato]
+						if r.liquido = idl_acido
+							ia_medir_acido(ia_plantas(0))
+						if ia_planear_tomas(r, r.plantillas, -1, dron_precio_id[_dato - IA_MEJORAR_DRON], ia_orden_fallos[ia_queue_mejorar * 100 + _dato], _tiles_usados)
 							exit
 						ia_cancelar_proyecto()
 					#endregion
@@ -1695,7 +1730,11 @@ function ia_step(){
 						ia_grid_camino[# a, b] = (ia_build_rss < 0) ? 0 : 1 << ia_build_rss
 					else if tag_edificio_fabrica_drones[index]{
 						set_edificio(true, temp_complex[4], edificio)
-						if not dron_aereo[temp_complex[4]]{
+						if tag_dron_marino[temp_complex[4]]{
+							ds_grid_clear(_tiles_usados, false)
+							ia_reservar_camino(campo_de_equipo(JUGADOR_IA, true), edificio.array_real[3], edificio.array_real[4], _tiles_usados)
+						}
+						else if not dron_aereo[temp_complex[4]]{
 							#region Reservar la salida hasta el spawn
 							_campo = campo_orden(JUGADOR_IA, false, spawn_x, spawn_y)
 							_borde = get_arround(a, b, temp_complex[1], edificio_size[index])

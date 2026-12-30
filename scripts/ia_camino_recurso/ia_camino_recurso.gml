@@ -3,7 +3,7 @@ function ia_camino_recurso(a = 0, b = 0, rss = array_create(0, 0), _distances, _
 		var i = 0, _mascara = 0
 		var aa = 0, bb = 0, _ca = 0, _cb = 0, j = 0, k = 0, n = 0, dir = 0, dis = 0, desj = 0, bmod = 0, _marca = 0, counter = 0, _lateral = 0, _giro = 0
 		var _lado = 0, len = 0, _pos = array_create(0, 0), temp_queue = array_create(0, 0), _libre = array_create(0, 0), e = null_edificio
-		var edificio = null_edificio, _nuclear = (ia_orden_activa and ia_queue[0][0] = ia_queue_mejorar and ia_queue[0][1] >= IA_MEJORAR_REFINAR), _prioridad = false, _estricta = false
+		var edificio = null_edificio, _nuclear = (ia_orden_activa and ia_queue[0][0] = ia_queue_mejorar and ia_queue[0][1] >= IA_MEJORAR_REFINAR and ia_queue[0][1] < IA_MEJORAR_DRON), _prioridad = false, _estricta = false
 		if ia_nuclear and ia_orden_activa and ia_desbloqueado(id_overflow){
 			_prioridad = _nuclear or (ia_queue[0][0] = ia_queue_mejorar ? (ia_queue[0][1] = IA_MEJORAR_ACIDO or (ia_queue[0][1] >= IA_POTENCIAR and array_contains(misiles_precio_id[MISIL_NUCLEAR], ia_queue[0][1] - IA_POTENCIAR))) : (ia_queue[0][0] = ia_queue_producir and (ia_queue[0][1] = idr_uranio_bruto or ia_queue[0][1] = idr_explosivo)))
 			_estricta = _prioridad and ia_orden_fallos[ia_queue[0][0] * 100 + ia_queue[0][1]] < IA_NUCLEAR_INTENTOS

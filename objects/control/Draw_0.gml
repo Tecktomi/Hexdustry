@@ -12,7 +12,7 @@ var chunk = array_create(0, null_edificio), _repair_array = array_create(0, 0), 
 var temp_array_bool = array_create(0, false), size = array_create(0, 0), temp_array_coord = array_create(0, 0), temp_coord = array_create(0, 0)
 var temp_coord_2 = array_create(0, 0), temp_array_dron = array_create(0, null_dron), next_chunk_x = array_create(0, 0), next_chunk_y = array_create(0, 0)
 var _coordenadas = array_create(0, 0), show_array = array_create(0, array_create(0, 0)), edificio = null_edificio, edificio_2 = null_edificio
-var dron = null_dron, municion = null_municion, efecto = null_efecto, humo = null_humo, fuego = null_fuego, temp_luz = {x : 0, y : 0, a : 0, b : 0, r : 0}
+var dron = null_dron, municion = null_municion, caida = null_caida, efecto = null_efecto, humo = null_humo, fuego = null_fuego, temp_luz = {x : 0, y : 0, a : 0, b : 0, r : 0}
 var _edificio = null_edificio, _final = null_edificio, _nucleo = null_edificio, temp_edificio = null_edificio, temp_blueprint = null_blueprint
 var red = null_red, flujo = null_flujo, _reconstruible = {_comprable : false, motivo : ""}, min_dron = null_dron, temp_edificio_2 = null_edificio
 #region Pre-event
@@ -179,6 +179,11 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 				}
 			}
 		}
+	for(a = array_length(caidas) - 1; a >= 0; a--){
+		caida = caidas[a]
+		if tag_dron_marino[caida.index] and caida.x >= world_minx and caida.y >= world_miny and caida.x <= world_maxx and caida.y <= world_maxy
+			draw_dron(caida, EQUIPO_COLOR[caida.jugador],,, caida.time / HUNDIMIENTO_TIEMPO)
+	}
 	//Dibujo Drones
 	for(a = array_length(drones_no_aereos) - 1; a >= 0; a--){
 		dron = drones_no_aereos[a]
@@ -190,7 +195,19 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 	//Munición
 	for(a = array_length(municiones) - 1; a >= 0; a--){
 		municion = municiones[a]
-		if municion.tipo != municion_tipo_fuego{
+		if municion.tipo = municion_tipo_mortero{
+			if municion.x >= world_minx and municion.y >= world_miny and municion.x <= world_maxx and municion.y <= world_maxy{
+				dis = MORTERO_SOMBRA * municion.dis * (municion.dis_max - municion.dis) / municion.dis_max
+				draw_set_color(c_black)
+				draw_set_alpha(0.4)
+				draw_circle_off(municion.x + dis, municion.y + dis, MORTERO_BALA, false)
+				draw_set_alpha(1)
+				draw_circle_off(municion.x, municion.y, MORTERO_BALA + 1, false)
+				draw_set_color(c_yellow)
+				draw_circle_off(municion.x, municion.y, MORTERO_BALA, false)
+			}
+		}
+		else if municion.tipo != municion_tipo_gas{
 			if municion.x >= world_minx and municion.y >= world_miny and municion.x <= world_maxx and municion.y <= world_maxy{
 				draw_set_color(c_black)
 				draw_circle_off(municion.x, municion.y, 2, false)
@@ -214,6 +231,11 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 		if --efecto.tiempo <= 0{
 			swap_pop(efectos, a)
 		}
+	}
+	for(a = array_length(caidas) - 1; a >= 0; a--){
+		caida = caidas[a]
+		if dron_aereo[caida.index] and caida.x >= world_minx and caida.y >= world_miny and caida.x <= world_maxx and caida.y <= world_maxy
+			draw_dron(caida, EQUIPO_COLOR[caida.jugador], lerp(CAIDA_ESCALA, 1, caida.time / CAIDA_TIEMPO), DRON_SOMBRA * caida.time / CAIDA_TIEMPO)
 	}
 	//Humo
 	for(a = array_length(humos) - 1; a >= 0; a--){
@@ -2045,6 +2067,20 @@ if menu = MENU_JUEGO or menu = MENU_EDITOR_JUEGO{
 	}
 	if flow > 0
 		draw_flow()
+	#region Fundido del sonido del clima
+		if sonido{
+			clima_volumen = clamp(clima_volumen + (clima > 0 ? 1 : -1) / CLIMA_FUNDIDO, 0, 1)
+			if clima_volumen > 0{
+				if clima_sonido < 0 or not audio_is_playing(clima_sonido)
+					clima_sonido = audio_play_sound(bioma = bioma_pradera ? snd_rain : snd_wind, 0, true, 0)
+				audio_sound_gain(clima_sonido, clima_volumen, 0)
+			}
+			else if clima_sonido >= 0{
+				audio_stop_sound(clima_sonido)
+				clima_sonido = -1
+			}
+		}
+	#endregion
 }
 update_cursor()
 if sprite_boton_text != ""

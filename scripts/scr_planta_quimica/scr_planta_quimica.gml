@@ -15,7 +15,7 @@ function scr_planta_quimica(edificio = control.null_edificio){
 			edificio.start = false
 			exit
 		}
-		if (edificio.select = 0 and carga[idr_azufre] >= 2 and (flujo.liquido = -1 or flujo.liquido = idl_acido) and flujo.almacen < flujo.almacen_max) or
+		if (edificio.select = 0 and carga[idr_azufre] >= 1 and (flujo.liquido = -1 or flujo.liquido = idl_acido) and flujo.almacen < flujo.almacen_max) or
 			(edificio.select = 1 and flujo.liquido = idl_acido and carga[idr_compuesto_incendiario] >= 1 and carga[idr_explosivo] < 10) or
 			(edificio.select = 2 and flujo.liquido = idl_acido and carga[idr_cobre] >= 2 and carga[idr_bateria] < 10){
 			//Apagar
@@ -43,8 +43,8 @@ function scr_planta_quimica(edificio = control.null_edificio){
 			if edificio.proceso >= edificio_proceso[index]{
 				//Ácido
 				if edificio.select = 0{
-					carga[idr_azufre] -= 2
-					edificio.carga_total -= 2
+					carga[idr_azufre]--
+					edificio.carga_total--
 					flujo.liquido = idl_acido
 					edificio.fuel = 60
 					mover_in(edificio)

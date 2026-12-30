@@ -5,6 +5,7 @@ function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos,
 		var _cambios = array_create(0, array_create(0, 0)), _celdas = array_create(0, 0), _cola = array_create(0, null_edificio), _celda = array_create(0, 0)
 		var _cercanas = array_create(0, array_create(0, 0)), _centro = array_create(0, 0), _queda = {}, _camino = null_camino, _receta_toma = null_receta
 		var _obra = null_obra, _toma = null_toma, _fuente = null_fuente, _sigue = false, _origen = array_create(0, null_edificio)
+		var _pieza = _plantillas[0].piezas[0], _mar = (tag_edificio_fabrica_drones[_pieza[0]] and tag_dron_marino[_pieza[4]]), _costa = _mar ? campo_de_equipo(JUGADOR_IA, true).dis : -1
 		#region Reunir las celdas donde se puede abrir una toma de cada material
 			_lista = ia_cintas()
 			ia_version_destinos = -1
@@ -116,7 +117,7 @@ function ia_planear_tomas(_receta, _plantillas, _producto, _materiales, _fallos,
 						if k != _base
 							d += _min
 					}
-					if not is_infinity(d)
+					if not is_infinity(d) and (not _mar or not is_infinity(ds_grid_get_min(_costa, max(0, _toma.ca - IA_BARCO_COSTA), max(0, _toma.cb - 2 * IA_BARCO_COSTA), min(xsize - 1, _toma.ca + IA_BARCO_COSTA), min(ysize - 1, _toma.cb + 2 * IA_BARCO_COSTA))))
 						array_push(_cercanas, [d, _toma.ca, _toma.cb])
 				}
 			}

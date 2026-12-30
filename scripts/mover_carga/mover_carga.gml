@@ -20,7 +20,7 @@ function mover_carga(edificio = control.null_edificio){
 				flag = true
 				if edificio.array_real[0] != -1
 					mover_dron(dron, edificio.array_real[0], edificio.array_real[1])
-				else if _jugador = JUGADOR_IA and edificio.select != idd_mula{
+				else if _jugador = JUGADOR_IA and edificio.select != idd_mula and not tag_dron_marino[edificio.select]{
 					_punto = abtoxy(spawn_x, spawn_y)
 					mover_dron(dron, _punto[0], _punto[1])
 				}
